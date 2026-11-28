@@ -5,11 +5,11 @@
 #include <mutex>
 #include <vector>
 
-#include "krosc/msgs.hpp"
-#include "krosc/simulator/robot.hpp"
-#include "krosc/simulator/world.hpp"
+#include "srf/msgs.hpp"
+#include "srf/simulator/robot.hpp"
+#include "srf/simulator/world.hpp"
 
-namespace krosc::simulator {
+namespace srf::simulator {
 
 // 시뮬레이션 스레드가 만드는 불변 스냅샷. 화면(Qt 스레드)은 이 값만 읽는다.
 struct SnapshotObject {
@@ -61,4 +61,4 @@ class SnapshotRecorder {
   SnapshotStore store_;
 };
 
-}  // namespace krosc::simulator
+}  // namespace srf::simulator

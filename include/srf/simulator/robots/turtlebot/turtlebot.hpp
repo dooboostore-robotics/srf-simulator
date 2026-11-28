@@ -11,11 +11,11 @@
 #include <string>
 #include <vector>
 
-#include "krosc/msgs.hpp"
-#include "krosc/simulator/robot.hpp"
-#include "krosc/simulator/world.hpp"
+#include "srf/msgs.hpp"
+#include "srf/simulator/robot.hpp"
+#include "srf/simulator/world.hpp"
 
-namespace krosc::simulator {
+namespace srf::simulator {
 
 struct Noise {
   double sigma = 0.0;
@@ -34,7 +34,7 @@ struct Noise {
 };
 
 // ROBOTIS TurtleBot3 waffle pi의 시뮬레이션 모델: 차동 구동, LDS-01 라이다, MPU-9250 IMU.
-// krosc 토픽과 무관하고 월드의 시계(tick)만 받는다. 다리(RobotBridge)가 이 값을 토픽으로 옮긴다.
+// srf 토픽과 무관하고 월드의 시계(tick)만 받는다. 다리(RobotBridge)가 이 값을 토픽으로 옮긴다.
 class TurtleBot : public SimulatorRobot {
  public:
   explicit TurtleBot(bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt);
@@ -109,4 +109,4 @@ class TurtleBot : public SimulatorRobot {
   msgs::Pose2D truth_scan_pose_;
 };
 
-}  // namespace krosc::simulator
+}  // namespace srf::simulator

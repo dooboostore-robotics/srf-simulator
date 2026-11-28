@@ -4,9 +4,9 @@
 #include <cstdint>
 #include <string>
 
-#include "krosc/simulator/world.hpp"
+#include "srf/simulator/world.hpp"
 
-namespace krosc::simulator {
+namespace srf::simulator {
 
 enum class PuckShape : std::uint8_t { Circle = 32, Triangle = 3, Square = 4, Hexagon = 6 };
 
@@ -17,4 +17,4 @@ class Puck final : public WorldObject {
   [[nodiscard]] std::string kind() const override { return "puck"; }
 };
 
-}  // namespace krosc::simulator
+}  // namespace srf::simulator

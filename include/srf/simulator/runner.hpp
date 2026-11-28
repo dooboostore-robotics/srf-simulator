@@ -8,9 +8,9 @@
 #include <thread>
 #include <vector>
 
-#include "krosc/simulator/world.hpp"
+#include "srf/simulator/world.hpp"
 
-namespace krosc::simulator {
+namespace srf::simulator {
 
 // 월드를 고정 간격(step_hz)으로 실시간에 맞춰 돌린다. 월드는 이 스레드만 만진다.
 // 스텝이 끝날 때마다 listener(world)를 부른다 (시뮬레이션 스레드).
@@ -44,4 +44,4 @@ class SimulationRunner {
   bool running_ = false;
 };
 
-}  // namespace krosc::simulator
+}  // namespace srf::simulator

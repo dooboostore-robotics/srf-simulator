@@ -10,9 +10,9 @@
 #include <utility>
 #include <vector>
 
-#include "krosc/msgs.hpp"
+#include "srf/msgs.hpp"
 
-namespace krosc::simulator {
+namespace srf::simulator {
 
 // 월드 축에 평행한 벽 상자 (반폭/반높이).
 struct Wall {
@@ -54,7 +54,7 @@ class WorldObject {
   [[nodiscard]] virtual std::string kind() const { return "object"; }
 };
 
-// 월드: 벽과 객체를 들고, 레이/원 충돌을 푼다. krosc 토픽과 무관하다.
+// 월드: 벽과 객체를 들고, 레이/원 충돌을 푼다. srf 토픽과 무관하다.
 class World {
  public:
   explicit World(double gravity = 9.81, double ground_friction = 0.3);
@@ -104,4 +104,4 @@ struct Push {
 [[nodiscard]] double ray_hit_box(const Wall& box, double x, double y, double dx, double dy);
 [[nodiscard]] double ray_hit_circle(double cx, double cy, double radius, double x, double y, double dx, double dy);
 
-}  // namespace krosc::simulator
+}  // namespace srf::simulator

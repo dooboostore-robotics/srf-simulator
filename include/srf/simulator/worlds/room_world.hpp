@@ -2,10 +2,10 @@
 
 #include <array>
 
-#include "krosc/msgs.hpp"
-#include "krosc/simulator/world.hpp"
+#include "srf/msgs.hpp"
+#include "srf/simulator/world.hpp"
 
-namespace krosc::simulator {
+namespace srf::simulator {
 
 // 가운데가 빈 단순 사각 방. 벽 두께/높이는 월드 좌표 기준이다.
 class RoomWorld final : public World {
@@ -14,4 +14,4 @@ class RoomWorld final : public World {
                      double wall_thickness = 0.05);
 };
 
-}  // namespace krosc::simulator
+}  // namespace srf::simulator

@@ -17,8 +17,8 @@
 #include <string>
 #include <vector>
 
-#include "krosc/simulator/snapshot.hpp"
-#include "krosc/simulator/world.hpp"
+#include "srf/simulator/snapshot.hpp"
+#include "srf/simulator/world.hpp"
 
 class QKeyEvent;
 class QMouseEvent;
@@ -28,11 +28,11 @@ class QTimer;
 class QVBoxLayout;
 class QWheelEvent;
 
-namespace krosc {
+namespace srf {
 class Node;
 }
 
-namespace krosc::simulator {
+namespace srf::simulator {
 
 // "진실" 화면: 월드/로봇의 실제 상태와 잡음 없는 라이다를 그린다.
 // 키보드 텔레옵은 로봇을 직접 만지지 않고 ROS 2 표준 cmd_vel 토픽으로 낸다.
@@ -40,7 +40,7 @@ class SimulatorView final : public QWidget {
   Q_OBJECT
 
  public:
-  SimulatorView(std::vector<Wall> walls, SnapshotStore& store, krosc::Node& node,
+  SimulatorView(std::vector<Wall> walls, SnapshotStore& store, srf::Node& node,
           std::string teleop_topic = "cmd_vel", QWidget* parent = nullptr);
 
   void reset_camera();
@@ -104,7 +104,7 @@ class SimulatorView final : public QWidget {
 
   std::vector<Wall> walls_;
   SnapshotStore& store_;
-  krosc::Node& node_;
+  srf::Node& node_;
   std::string teleop_topic_;
   Camera camera_;
   QMatrix4x4 matrix_;
@@ -139,7 +139,7 @@ class SimulatorWindow final : public QMainWindow {
   Q_OBJECT
 
  public:
-  SimulatorWindow(std::vector<Wall> walls, SnapshotStore& store, krosc::Node& node,
+  SimulatorWindow(std::vector<Wall> walls, SnapshotStore& store, srf::Node& node,
             std::string teleop_topic = "cmd_vel",
             std::vector<QWidget*> side_panels = {}, QWidget* parent = nullptr);
   ~SimulatorWindow() override;
@@ -156,4 +156,4 @@ class SimulatorWindow final : public QMainWindow {
   QTimer* timer_ = nullptr;
 };
 
-}  // namespace krosc::simulator
+}  // namespace srf::simulator

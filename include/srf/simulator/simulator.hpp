@@ -5,15 +5,15 @@
 
 #include <memory>
 
-#include "krosc/simulator/robot.hpp"
-#include "krosc/simulator/snapshot.hpp"
-#include "krosc/simulator/world.hpp"
+#include "srf/simulator/robot.hpp"
+#include "srf/simulator/snapshot.hpp"
+#include "srf/simulator/world.hpp"
 
-namespace krosc {
+namespace srf {
 class Context;
 }
 
-namespace krosc::simulator {
+namespace srf::simulator {
 
 class SimulationRunner;
 
@@ -23,7 +23,7 @@ struct SimulatorOptions {
 
 class Simulator {
  public:
-  Simulator(krosc::Context& context, World& world, SimulatorRobot& robot,
+  Simulator(srf::Context& context, World& world, SimulatorRobot& robot,
             SimulatorOptions options = {});
   ~Simulator();
 
@@ -44,4 +44,4 @@ class Simulator {
   std::unique_ptr<Impl> impl_;
 };
 
-}  // namespace krosc::simulator
+}  // namespace srf::simulator
