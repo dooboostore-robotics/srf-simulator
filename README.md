@@ -6,6 +6,116 @@
 
 *Truth view of the `srf_simulator` demo. The top-left HUD shows simulation time, true pose, command and wheel angles. Red dots are the noise-free lidar.*
 
+## Getting started
+
+Copy the blocks in order. Each one was run as written on macOS and on clean Ubuntu 24.04 and 26.04 machines.
+
+### 1. Prerequisites
+
+CMake 3.25 or newer, a C++20 compiler, git and zlib (for srf-engine). Qt 6.4 or newer for the truth view and the demo — without Qt the simulator library and its tests still build, but there is nothing to look at. MuJoCo is downloaded and built for you.
+
+**macOS** — the Xcode Command Line Tools (compiler, git, zlib) and [Homebrew](https://brew.sh):
+
+```bash
+xcode-select --install
+brew install cmake qt
+```
+
+**Ubuntu 24.04 / 26.04**:
+
+```bash
+sudo apt update && sudo apt install -y build-essential cmake git zlib1g-dev qt6-base-dev
+```
+
+Tested with Apple Clang 21 (Xcode 27) + CMake 3.28 on macOS, GCC 13 + CMake 3.28 (Ubuntu 24.04) and GCC 15 + CMake 4.2 (Ubuntu 26.04); Qt 6.9 (Homebrew), 6.4 (Ubuntu 24.04) and 6.10 (Ubuntu 26.04).
+
+### 2. Get the source
+
+```bash
+git clone https://github.com/dooboostore-robotics/srf-simulator.git && cd srf-simulator
+```
+
+### 3. Configure
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+```
+
+The first configure downloads what is not next to this repo: [srf-engine](https://github.com/dooboostore-robotics/srf-engine) (`../srf-engine`, `-DSRF_ENGINE_DIR=`, else GitHub at `-DSRF_ENGINE_GIT_TAG=main`), [srf-viz](https://github.com/dooboostore-robotics/srf-viz) for the demo's viewer window (`../srf-viz`, `-DSRF_VIZ_DIR=`, else GitHub at `-DSRF_VIZ_GIT_TAG=main`; only with Qt) and [MuJoCo](https://github.com/google-deepmind/mujoco) 3.3.0 unless an installed MuJoCo 3.3+ is found — so it needs network access and takes a minute. `-DSRF_SIMULATOR_BUILD_DEMO=OFF` skips the demo. For faster builds add `-G Ninja` (`brew install ninja` / `sudo apt install ninja-build`).
+
+### 4. Build
+
+```bash
+cmake --build build -j
+```
+
+The first build compiles MuJoCo too (a few minutes).
+
+### 5. Test
+
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+You should see `100% tests passed, 0 tests failed out of 1` (`srf_simulator_tests`: physics, worlds, the robot, sensors, the runner).
+
+### 6. Try it
+
+```bash
+./build/srf_simulator --duration 20
+```
+
+It logs the map (`지도: 101x139 (5.1 x 7.0 m …)`), the robot model and `Simulator: noisy=true, pucks=11, nodes=6`, and two windows open: the truth view (the world as it really is) and the Qt viewer (only what the robot publishes: map, noisy scan, EKF pose, URDF). The TurtleBot drives in a circle through the maze and the demo exits after 20 s. Without `--duration` it runs until you close it and you drive with W/A/S/D. Add `--server 9000` to let the [web viewer](https://github.com/dooboostore-robotics/srf-viz#getting-started) or the [srf command](https://github.com/dooboostore-robotics/srf#getting-started) attach (all options: `--help` and [Running the demo](#running-the-demo--srf_simulator)).
+
+On a machine without a display (SSH, a container) Qt can draw off screen:
+
+```bash
+QT_QPA_PLATFORM=offscreen ./build/srf_simulator --duration 5
+```
+
+It runs the same simulation for 5 s with the same log lines (plus Qt notices such as `This plugin does not support propagateSizeHints()`) and exits with status 0.
+
+### 7. Use it in your project
+
+With CMake's FetchContent (srf-engine comes along unless your project already has `srf::core`):
+
+```cmake
+cmake_minimum_required(VERSION 3.25)
+project(my_sim LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+
+include(FetchContent)
+set(SRF_SIMULATOR_BUILD_DEMO OFF)   # your app, not the demo
+FetchContent_Declare(srf_simulator GIT_REPOSITORY https://github.com/dooboostore-robotics/srf-simulator.git GIT_TAG main GIT_SHALLOW TRUE)
+FetchContent_MakeAvailable(srf_simulator)
+
+add_executable(my_sim main.cpp)
+target_link_libraries(my_sim PRIVATE srf::simulator_assets)   # + srf::simulator_qt for the truth view (Qt6)
+```
+
+Or as git submodules under `libs/` (what [srf-examples](https://github.com/dooboostore-robotics/srf-examples) does), engine first:
+
+```bash
+git submodule add https://github.com/dooboostore-robotics/srf-engine.git libs/srf-engine
+git submodule add https://github.com/dooboostore-robotics/srf-simulator.git libs/srf-simulator
+```
+
+```cmake
+add_subdirectory(libs/srf-engine)
+add_subdirectory(libs/srf-simulator)
+target_link_libraries(my_sim PRIVATE srf::simulator_assets srf::simulator_qt)   # or srf::simulator alone, headless
+```
+
+`GIT_TAG main` follows the latest commit; pin a commit hash for reproducible builds. How to build your own world and robot: [Extending](#extending--your-own-world-and-robot).
+
+### 8. Troubleshooting
+
+- **No `build/srf_simulator`** — Qt was not found (`srf/simulator: Qt6를 찾지 못해 SimulatorWindow/앱은 건너뛴다` in the configure output). Install Qt and configure again; with a CMake that is not from Homebrew add `-DCMAKE_PREFIX_PATH="$(brew --prefix qt)"`.
+- **`qt.qpa.xcb: could not connect to display`** — there is no display; use `QT_QPA_PLATFORM=offscreen` as above, or run it on a desktop session.
+- **Configure fails in MuJoCo's dependencies with `Compatibility with CMake < 3.5 has been removed`** — only with CMake 4 and an old cache; this repo sets `CMAKE_POLICY_VERSION_MINIMUM=3.5` for MuJoCo itself, so delete `build/` and configure again.
+- **The first configure is slow or fails while cloning** — srf-engine, srf-viz and MuJoCo with its dependencies come from GitHub. Check the network/proxy, or put srf-engine and srf-viz checkouts next to this repo.
+- **`CMake 3.25 or higher is required`** — install a newer CMake from [Kitware's APT repository](https://apt.kitware.com/) or with `pip install cmake`.
+
 ## When to use it
 
 - To run navigation, SLAM or control nodes without a robot, or without worrying about breaking one
@@ -58,11 +168,9 @@ The key point is that **the two worlds are separate**.
 
 A demo that puts a TurtleBot3 Waffle Pi in a maze world and attaches the same nodes as the real robot (odometry, EKF, robot_state_publisher). Two windows open: the truth view and the [Qt viewer](https://github.com/dooboostore-robotics/srf-viz/blob/main/README.md).
 
+Build it as in [Getting started](#getting-started) (needs Qt6; srf-engine and srf-viz are used from next to this repo or fetched), then:
+
 ```bash
-# standalone, with srf-engine and srf-viz checked out next to srf-simulator (the demo needs srf-viz's Qt viewer and Qt6)
-# override with -DSRF_ENGINE_DIR=/path/to/srf-engine -DSRF_VIZ_DIR=/path/to/srf-viz
-cmake -S srf-simulator -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --target srf_simulator -j
 ./build/srf_simulator                       # two windows + keyboard driving
 ./build/srf_simulator --server 9000         # let other devices (web viewer, srf command) connect
 ```
@@ -286,38 +394,6 @@ srf::simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), nod
 - `src/worlds/`, `src/objects/`, `src/robots/turtlebot/` — ready-made assets · `data/turtlebot.urdf` — the TurtleBot3 model
 - `examples/demo/` — `srf_simulator` demo (`main.cpp`, `robot_bridge.*`, `map_publisher.*`)
 - `tests/test_sim.cpp`
-
-## Quick start
-
-One command line — srf-engine is taken from a checkout next to this repo (`-DSRF_ENGINE_DIR=…`) or, when there is none, fetched from GitHub on the first configure (`-DSRF_ENGINE_GIT_TAG=main`). MuJoCo is found or fetched and built.
-
-```bash
-brew install qt            # macOS — or: sudo apt install qt6-base-dev   (optional: the truth view and the demo)
-git clone https://github.com/dooboostore-robotics/srf-simulator.git && cd srf-simulator
-cmake -S . -B build && cmake --build build -j && ctest --test-dir build
-```
-
-## Use it in your srf project
-
-```bash
-git submodule add https://github.com/dooboostore-robotics/srf-simulator.git srf-simulator
-```
-
-```cmake
-add_subdirectory(../srf-engine srf_engine_build)
-add_subdirectory(../srf-simulator srf_simulator_build)
-target_link_libraries(my_sim PRIVATE srf::simulator_assets srf::simulator_qt)   # or srf::simulator alone, headless
-```
-
-Requirements: C++20, CMake ≥ 3.25, [srf-engine](https://github.com/dooboostore-robotics/srf-engine), MuJoCo 3.3 (found, or fetched and built), Qt6 for the truth view and the demo.
-
-## Build and test on its own
-
-```bash
-cmake -S . -B build          # srf-engine: next to this repo, -DSRF_ENGINE_DIR=, or fetched (-DSRF_ENGINE_GIT_TAG=main); srf-viz for the demo: next to it or -DSRF_VIZ_DIR=
-cmake --build build -j
-ctest --test-dir build
-```
 
 ## Layout
 
