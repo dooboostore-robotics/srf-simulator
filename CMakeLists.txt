@@ -1,3 +1,28 @@
+cmake_minimum_required(VERSION 3.25)
+project(srf_simulator VERSION 0.1.0 LANGUAGES CXX)
+
+# srf::core (and srf::viz for the demo app) come from the parent project, or from SRF_DIR when this repo is built on its own.
+if(NOT TARGET srf::core)
+  set(SRF_DIR "" CACHE PATH "Path to a checkout of https://github.com/dooboostore-develop/srf")
+  if(NOT SRF_DIR)
+    message(FATAL_ERROR "srf_simulator needs srf: configure with -DSRF_DIR=/path/to/srf, or add srf/engine before this project")
+  endif()
+  set(CMAKE_CXX_STANDARD 20)
+  set(CMAKE_CXX_STANDARD_REQUIRED ON)
+  set(CMAKE_CXX_EXTENSIONS OFF)
+  set(SRF_BUILD_TESTS OFF)
+  set(SRF_BUILD_BENCH OFF)
+  add_subdirectory(${SRF_DIR}/engine srf_build)
+  option(SRF_SIMULATOR_BUILD_DEMO "Build the demo app (needs srf viz/qt, Qt6)" ON)
+  if(SRF_SIMULATOR_BUILD_DEMO)
+    add_subdirectory(${SRF_DIR}/viz/qt srf_viz_qt_build)  # srf::viz (skips itself without Qt6)
+  endif()
+endif()
+if(NOT DEFINED SRF_BUILD_EXAMPLES)
+  set(SRF_BUILD_EXAMPLES ON)
+endif()
+option(SRF_SIMULATOR_BUILD_TESTS "Build srf_simulator tests" ${PROJECT_IS_TOP_LEVEL})
+
 find_package(Threads REQUIRED)
 
 # 3D 강체 물리: MuJoCo (접촉·마찰·관절·모터). 설치된 것을 먼저 쓰고, 없으면 고정 버전을 받아 mujoco 라이브러리만 빌드한다
@@ -20,11 +45,11 @@ endif()
 
 # 물리/월드 + 런타임: Qt 없이도 빌드된다. 구체 로봇/월드는 assets 라이브러리에 둔다.
 add_library(srf_simulator_core STATIC
-  core/world.cpp
-  core/runner.cpp
-  core/snapshot.cpp
-  core/simulator.cpp
-  core/physics.cpp
+  src/world.cpp
+  src/runner.cpp
+  src/snapshot.cpp
+  src/simulator.cpp
+  src/physics.cpp
 )
 add_library(srf::simulator ALIAS srf_simulator_core)
 
@@ -32,8 +57,6 @@ target_include_directories(srf_simulator_core
   PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>
-  PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/core
 )
 
 target_link_libraries(srf_simulator_core PUBLIC srf::core Threads::Threads mujoco::mujoco)
@@ -43,11 +66,11 @@ target_compile_options(srf_simulator_core PRIVATE -Wall -Wextra -Wpedantic)
 # 바로 쓸 수 있는 월드/오브젝트/ROS 어댑터. 앱은 필요한 것만 골라 쓰거나
 # 자기 월드/로봇을 만들어 Simulator에 직접 넣으면 된다.
 add_library(srf_simulator_assets STATIC
-  worlds/maze_world.cpp
-  worlds/room_world.cpp
-  objects/puck.cpp
-  objects/obstacle.cpp
-  robots/turtlebot/turtlebot.cpp
+  src/worlds/maze_world.cpp
+  src/worlds/room_world.cpp
+  src/objects/puck.cpp
+  src/objects/obstacle.cpp
+  src/robots/turtlebot/turtlebot.cpp
 )
 add_library(srf::simulator_assets ALIAS srf_simulator_assets)
 target_include_directories(srf_simulator_assets
@@ -72,7 +95,7 @@ if(Qt6_FOUND)
   endif()
   set(CMAKE_AUTOMOC ON)
   add_library(srf_simulator_qt STATIC
-    core/simulator_window.cpp
+    src/simulator_window.cpp
     include/srf/simulator/simulator_window.hpp
   )
   add_library(srf::simulator_qt ALIAS srf_simulator_qt)
@@ -87,18 +110,18 @@ if(Qt6_FOUND)
 
   if(SRF_BUILD_EXAMPLES AND TARGET srf::viz)
     add_executable(srf_simulator
-      apps/demo/main.cpp
-      apps/demo/robot_bridge.cpp
-      apps/demo/map_publisher.cpp
+      examples/demo/main.cpp
+      examples/demo/robot_bridge.cpp
+      examples/demo/map_publisher.cpp
     )
-    target_include_directories(srf_simulator PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/apps/demo)
+    target_include_directories(srf_simulator PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/examples/demo)
     target_link_libraries(srf_simulator PRIVATE
       srf::simulator_assets
       srf::simulator_qt
       srf::viz
     )
     target_compile_definitions(srf_simulator PRIVATE
-      SRF_SIMULATOR_URDF="${CMAKE_CURRENT_SOURCE_DIR}/robots/turtlebot/turtlebot.urdf"
+      SRF_SIMULATOR_URDF="${CMAKE_CURRENT_SOURCE_DIR}/data/turtlebot.urdf"
     )
     target_compile_options(srf_simulator_core PRIVATE -Wall -Wextra -Wpedantic)
   endif()
@@ -106,15 +129,20 @@ else()
   message(STATUS "srf/simulator: Qt6를 찾지 못해 SimulatorWindow/앱은 건너뛴다")
 endif()
 
-if(SRF_BUILD_TESTS)
+# Tests use srf's test framework: SRF_DIR when standalone, SRF_SOURCE_DIR when srf includes this repo.
+if(NOT SRF_DIR AND SRF_SOURCE_DIR)
+  set(SRF_DIR ${SRF_SOURCE_DIR})
+endif()
+if((SRF_SIMULATOR_BUILD_TESTS OR SRF_BUILD_TESTS) AND SRF_DIR)
+  enable_testing()
   add_executable(srf_simulator_tests
     tests/test_sim.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/../engine/tests/test_main.cpp
+    ${SRF_DIR}/engine/tests/test_main.cpp
   )
-  target_include_directories(srf_simulator_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../engine/tests)
+  target_include_directories(srf_simulator_tests PRIVATE ${SRF_DIR}/engine/tests)
   target_link_libraries(srf_simulator_tests PRIVATE srf::simulator_assets)
   target_compile_definitions(srf_simulator_tests PRIVATE
-    SRF_SIMULATOR_URDF="${CMAKE_CURRENT_SOURCE_DIR}/robots/turtlebot/turtlebot.urdf"
+    SRF_SIMULATOR_URDF="${CMAKE_CURRENT_SOURCE_DIR}/data/turtlebot.urdf"
   )
   target_compile_options(srf_simulator_tests PRIVATE -Wall -Wextra -Wpedantic)
   add_test(NAME srf_simulator_tests COMMAND srf_simulator_tests)

@@ -30,7 +30,7 @@
 #include "robot_bridge.hpp"
 
 #ifndef SRF_SIMULATOR_URDF
-#define SRF_SIMULATOR_URDF "robots/turtlebot/turtlebot.urdf"
+#define SRF_SIMULATOR_URDF "data/turtlebot.urdf"
 #endif
 
 namespace {
