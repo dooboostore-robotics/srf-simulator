@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). No version has been released yet.
+
+## [Unreleased]
+
+### Added
+
+- Simulator split out of the srf repository as its own repository (`include/`, `src/`, `examples/`, `tests/`, `data/`); it builds against srf-engine found next to it or through `-DSRF_ENGINE_DIR`.
+- Simulator core (`srf::simulator`): `World`, `SimulationRunner` at a fixed rate, immutable snapshots for display, simulation speed control and simulated time.
+- 3D rigid-body physics with MuJoCo 3.3 (contacts, friction, joints, motors); downloaded and built when it is not installed.
+- Assets (`srf::simulator_assets`): maze and room worlds, pucks and obstacles, a TurtleBot3 robot with lidar, IMU and wheel encoders (optional noise).
+- Qt simulator window (`srf::simulator_qt`) and the `srf_simulator` demo app (with srf-viz).
+- Tests (`srf_simulator_tests`).

@@ -56,11 +56,12 @@ The key point is that **the two worlds are separate**.
 
 ## Running the demo — `srf_simulator`
 
-A demo that puts a TurtleBot3 Waffle Pi in a maze world and attaches the same nodes as the real robot (odometry, EKF, robot_state_publisher). Two windows open: the truth view and the [Qt viewer](https://github.com/dooboostore-robotics/srf/blob/main/documents/viz/qt.md).
+A demo that puts a TurtleBot3 Waffle Pi in a maze world and attaches the same nodes as the real robot (odometry, EKF, robot_state_publisher). Two windows open: the truth view and the [Qt viewer](https://github.com/dooboostore-robotics/srf-viz/blob/main/README.md).
 
 ```bash
-# standalone, next to an srf checkout (the demo also needs Qt6 for srf's Qt viewer)
-cmake -S srf-simulator -B build -DSRF_DIR=$PWD/srf -DCMAKE_BUILD_TYPE=Release
+# standalone, with srf-engine and srf-viz checked out next to srf-simulator (the demo needs srf-viz's Qt viewer and Qt6)
+# override with -DSRF_ENGINE_DIR=/path/to/srf-engine -DSRF_VIZ_DIR=/path/to/srf-viz
+cmake -S srf-simulator -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --target srf_simulator -j
 ./build/srf_simulator                       # two windows + keyboard driving
 ./build/srf_simulator --server 9000         # let other devices (web viewer, srf command) connect
@@ -68,13 +69,13 @@ cmake --build build --target srf_simulator -j
 
 Inside an srf workspace, srf's own build picks this repo up automatically when it sits next to srf (`../srf-simulator`, override with `-DSRF_SIMULATOR_DIR=`); the binary is then `build/simulator/srf_simulator`.
 
-![Qt viewer of the same demo — drawn only from topics the robot published (map, scan, TF, URDF)](https://github.com/dooboostore-robotics/srf/blob/main/documents/images/viz-qt-3d.png?raw=true)
+![The same demo: truth view (left) and Qt viewer (right) — the viewer draws only from topics the robot published (map, scan, TF, URDF)](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/images/vnc.png?raw=true)
 
 *The Qt viewer at the same moment. Unlike the truth view, it draws only what the robot published on topics (map, noisy scan, EKF pose, URDF).*
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--server PORT` | off | Listen on `0.0.0.0:PORT` via PeerNetwork. The [web viewer](https://github.com/dooboostore-robotics/srf/blob/main/documents/viz/web.md), [srf command](https://github.com/dooboostore-robotics/srf/blob/main/documents/tools/srf-cli.md) and [TUI](https://github.com/dooboostore-robotics/srf/blob/main/documents/viz/tui.md) connect here |
+| `--server PORT` | off | Listen on `0.0.0.0:PORT` via PeerNetwork. The [web viewer](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/web.md), [srf command](https://github.com/dooboostore-robotics/srf/blob/main/docs/srf-cli.md) and [TUI](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/tui.md) connect here |
 | `--pucks N` | 10 | Number of pucks to scatter (plus one separate thin graspable cylinder) |
 | `--seed N` | 42 | Random seed for puck placement and noise |
 | `--no-noise` | (noise on) | Turn off sensor noise |
@@ -273,10 +274,10 @@ srf::simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), nod
 
 ## Related documents
 
-- [Viewers (viz)](https://github.com/dooboostore-robotics/srf/blob/main/documents/viz/README.md) — Qt / web / TUI viewers to attach to the simulator
-- [srf command](https://github.com/dooboostore-robotics/srf/blob/main/documents/tools/srf-cli.md), [recording and playback](https://github.com/dooboostore-robotics/srf/blob/main/documents/tools/bag.md) — record simulation data for regression tests
-- [Engine concepts](https://github.com/dooboostore-robotics/srf/blob/main/documents/engine/README.md) — Context, time sources, nodes
-- [Peer network](https://github.com/dooboostore-robotics/srf/blob/main/documents/peer-network.md) — connect to other devices with `--server`
+- [Viewers (viz)](https://github.com/dooboostore-robotics/srf-viz/blob/main/README.md) — Qt / web / TUI viewers to attach to the simulator
+- [srf command](https://github.com/dooboostore-robotics/srf/blob/main/docs/srf-cli.md), [recording and playback](https://github.com/dooboostore-robotics/srf/blob/main/docs/bag.md) — record simulation data for regression tests
+- [Engine concepts](https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/README.md) — Context, time sources, nodes
+- [Peer network](https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/peer-network.md) — connect to other devices with `--server`
 
 ## Source locations
 
@@ -293,17 +294,17 @@ git submodule add https://github.com/dooboostore-robotics/srf-simulator.git srf-
 ```
 
 ```cmake
-add_subdirectory(../srf/engine srf_build)
+add_subdirectory(../srf-engine srf_engine_build)
 add_subdirectory(../srf-simulator srf_simulator_build)
 target_link_libraries(my_sim PRIVATE srf::simulator_assets srf::simulator_qt)   # or srf::simulator alone, headless
 ```
 
-Requirements: C++20, CMake ≥ 3.25, [srf](https://github.com/dooboostore-robotics/srf), MuJoCo 3.3 (found, or fetched and built), Qt6 for the truth view and the demo.
+Requirements: C++20, CMake ≥ 3.25, [srf-engine](https://github.com/dooboostore-robotics/srf-engine), MuJoCo 3.3 (found, or fetched and built), Qt6 for the truth view and the demo.
 
 ## Build and test on its own
 
 ```bash
-cmake -S . -B build -DSRF_DIR=/path/to/srf
+cmake -S . -B build          # finds srf-engine (and srf-viz, for the demo) next to this repo; or -DSRF_ENGINE_DIR= / -DSRF_VIZ_DIR=
 cmake --build build -j
 ctest --test-dir build
 ```

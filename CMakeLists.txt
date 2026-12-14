@@ -1,23 +1,26 @@
 cmake_minimum_required(VERSION 3.25)
 project(srf_simulator VERSION 0.1.0 LANGUAGES CXX)
 
-# srf::core (and srf::viz for the demo app) come from the parent project, or from SRF_DIR when this repo is built on its own.
+# srf::core (and srf::viz for the demo app) come from the parent project, or from checkouts next to this repo
+# (SRF_ENGINE_DIR, SRF_VIZ_DIR) when it is built on its own.
 if(NOT TARGET srf::core)
-  set(SRF_DIR "" CACHE PATH "Path to a checkout of https://github.com/dooboostore-robotics/srf")
-  if(NOT SRF_DIR)
-    message(FATAL_ERROR "srf_simulator needs srf: configure with -DSRF_DIR=/path/to/srf, or add srf/engine before this project")
+  set(SRF_ENGINE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../srf-engine" CACHE PATH "srf-engine checkout")
+  if(NOT EXISTS "${SRF_ENGINE_DIR}/CMakeLists.txt")
+    message(FATAL_ERROR "srf_simulator needs srf-engine: clone it next to this repo or pass -DSRF_ENGINE_DIR=/path/to/srf-engine")
   endif()
   set(CMAKE_CXX_STANDARD 20)
   set(CMAKE_CXX_STANDARD_REQUIRED ON)
   set(CMAKE_CXX_EXTENSIONS OFF)
   set(SRF_BUILD_TESTS OFF)
   set(SRF_BUILD_BENCH OFF)
-  add_subdirectory(${SRF_DIR}/engine srf_build)
-  option(SRF_SIMULATOR_BUILD_DEMO "Build the demo app (needs srf viz/qt, Qt6)" ON)
-  if(SRF_SIMULATOR_BUILD_DEMO)
-    add_subdirectory(${SRF_DIR}/viz/qt srf_viz_qt_build)  # srf::viz (skips itself without Qt6)
+  add_subdirectory(${SRF_ENGINE_DIR} srf_engine_build)
+  option(SRF_SIMULATOR_BUILD_DEMO "Build the demo app (needs srf-viz's Qt viewer, Qt6)" ON)
+  set(SRF_VIZ_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../srf-viz" CACHE PATH "srf-viz checkout (demo app only)")
+  if(SRF_SIMULATOR_BUILD_DEMO AND EXISTS "${SRF_VIZ_DIR}/qt/CMakeLists.txt")
+    add_subdirectory(${SRF_VIZ_DIR}/qt srf_viz_qt_build)  # srf::viz (skips itself without Qt6)
   endif()
 endif()
+get_target_property(SRF_ENGINE_SOURCE_DIR srf_core SOURCE_DIR)
 if(NOT DEFINED SRF_BUILD_EXAMPLES)
   set(SRF_BUILD_EXAMPLES ON)
 endif()
@@ -129,17 +132,14 @@ else()
   message(STATUS "srf/simulator: Qt6를 찾지 못해 SimulatorWindow/앱은 건너뛴다")
 endif()
 
-# Tests use srf's test framework: SRF_DIR when standalone, SRF_SOURCE_DIR when srf includes this repo.
-if(NOT SRF_DIR AND SRF_SOURCE_DIR)
-  set(SRF_DIR ${SRF_SOURCE_DIR})
-endif()
-if((SRF_SIMULATOR_BUILD_TESTS OR SRF_BUILD_TESTS) AND SRF_DIR)
+# Tests use the engine's test framework (srf-engine/tests).
+if(SRF_SIMULATOR_BUILD_TESTS OR SRF_BUILD_TESTS)
   enable_testing()
   add_executable(srf_simulator_tests
     tests/test_sim.cpp
-    ${SRF_DIR}/engine/tests/test_main.cpp
+    ${SRF_ENGINE_SOURCE_DIR}/tests/test_main.cpp
   )
-  target_include_directories(srf_simulator_tests PRIVATE ${SRF_DIR}/engine/tests)
+  target_include_directories(srf_simulator_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests)
   target_link_libraries(srf_simulator_tests PRIVATE srf::simulator_assets)
   target_compile_definitions(srf_simulator_tests PRIVATE
     SRF_SIMULATOR_URDF="${CMAKE_CURRENT_SOURCE_DIR}/data/turtlebot.urdf"
