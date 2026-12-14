@@ -3,7 +3,7 @@ project(srf_simulator VERSION 0.1.0 LANGUAGES CXX)
 
 # srf::core (and srf::viz for the demo app) come from the parent project, or from SRF_DIR when this repo is built on its own.
 if(NOT TARGET srf::core)
-  set(SRF_DIR "" CACHE PATH "Path to a checkout of https://github.com/dooboostore-develop/srf")
+  set(SRF_DIR "" CACHE PATH "Path to a checkout of https://github.com/dooboostore-robotics/srf")
   if(NOT SRF_DIR)
     message(FATAL_ERROR "srf_simulator needs srf: configure with -DSRF_DIR=/path/to/srf, or add srf/engine before this project")
   endif()

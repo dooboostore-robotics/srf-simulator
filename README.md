@@ -56,7 +56,7 @@ The key point is that **the two worlds are separate**.
 
 ## Running the demo — `srf_simulator`
 
-A demo that puts a TurtleBot3 Waffle Pi in a maze world and attaches the same nodes as the real robot (odometry, EKF, robot_state_publisher). Two windows open: the truth view and the [Qt viewer](https://github.com/dooboostore-develop/srf/blob/main/documents/viz/qt.md).
+A demo that puts a TurtleBot3 Waffle Pi in a maze world and attaches the same nodes as the real robot (odometry, EKF, robot_state_publisher). Two windows open: the truth view and the [Qt viewer](https://github.com/dooboostore-robotics/srf/blob/main/documents/viz/qt.md).
 
 ```bash
 # standalone, next to an srf checkout (the demo also needs Qt6 for srf's Qt viewer)
@@ -68,13 +68,13 @@ cmake --build build --target srf_simulator -j
 
 Inside an srf workspace, srf's own build picks this repo up automatically when it sits next to srf (`../srf-simulator`, override with `-DSRF_SIMULATOR_DIR=`); the binary is then `build/simulator/srf_simulator`.
 
-![Qt viewer of the same demo — drawn only from topics the robot published (map, scan, TF, URDF)](https://github.com/dooboostore-develop/srf/blob/main/documents/images/viz-qt-3d.png?raw=true)
+![Qt viewer of the same demo — drawn only from topics the robot published (map, scan, TF, URDF)](https://github.com/dooboostore-robotics/srf/blob/main/documents/images/viz-qt-3d.png?raw=true)
 
 *The Qt viewer at the same moment. Unlike the truth view, it draws only what the robot published on topics (map, noisy scan, EKF pose, URDF).*
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--server PORT` | off | Listen on `0.0.0.0:PORT` via PeerNetwork. The [web viewer](https://github.com/dooboostore-develop/srf/blob/main/documents/viz/web.md), [srf command](https://github.com/dooboostore-develop/srf/blob/main/documents/tools/srf-cli.md) and [TUI](https://github.com/dooboostore-develop/srf/blob/main/documents/viz/tui.md) connect here |
+| `--server PORT` | off | Listen on `0.0.0.0:PORT` via PeerNetwork. The [web viewer](https://github.com/dooboostore-robotics/srf/blob/main/documents/viz/web.md), [srf command](https://github.com/dooboostore-robotics/srf/blob/main/documents/tools/srf-cli.md) and [TUI](https://github.com/dooboostore-robotics/srf/blob/main/documents/viz/tui.md) connect here |
 | `--pucks N` | 10 | Number of pucks to scatter (plus one separate thin graspable cylinder) |
 | `--seed N` | 42 | Random seed for puck placement and noise |
 | `--no-noise` | (noise on) | Turn off sensor noise |
@@ -273,10 +273,10 @@ srf::simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), nod
 
 ## Related documents
 
-- [Viewers (viz)](https://github.com/dooboostore-develop/srf/blob/main/documents/viz/README.md) — Qt / web / TUI viewers to attach to the simulator
-- [srf command](https://github.com/dooboostore-develop/srf/blob/main/documents/tools/srf-cli.md), [recording and playback](https://github.com/dooboostore-develop/srf/blob/main/documents/tools/bag.md) — record simulation data for regression tests
-- [Engine concepts](https://github.com/dooboostore-develop/srf/blob/main/documents/engine/README.md) — Context, time sources, nodes
-- [Peer network](https://github.com/dooboostore-develop/srf/blob/main/documents/peer-network.md) — connect to other devices with `--server`
+- [Viewers (viz)](https://github.com/dooboostore-robotics/srf/blob/main/documents/viz/README.md) — Qt / web / TUI viewers to attach to the simulator
+- [srf command](https://github.com/dooboostore-robotics/srf/blob/main/documents/tools/srf-cli.md), [recording and playback](https://github.com/dooboostore-robotics/srf/blob/main/documents/tools/bag.md) — record simulation data for regression tests
+- [Engine concepts](https://github.com/dooboostore-robotics/srf/blob/main/documents/engine/README.md) — Context, time sources, nodes
+- [Peer network](https://github.com/dooboostore-robotics/srf/blob/main/documents/peer-network.md) — connect to other devices with `--server`
 
 ## Source locations
 
@@ -289,7 +289,7 @@ srf::simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), nod
 ## Use it in your srf project
 
 ```bash
-git submodule add https://github.com/dooboostore-develop/srf-simulator.git srf-simulator
+git submodule add https://github.com/dooboostore-robotics/srf-simulator.git srf-simulator
 ```
 
 ```cmake
@@ -298,7 +298,7 @@ add_subdirectory(../srf-simulator srf_simulator_build)
 target_link_libraries(my_sim PRIVATE srf::simulator_assets srf::simulator_qt)   # or srf::simulator alone, headless
 ```
 
-Requirements: C++20, CMake ≥ 3.25, [srf](https://github.com/dooboostore-develop/srf), MuJoCo 3.3 (found, or fetched and built), Qt6 for the truth view and the demo.
+Requirements: C++20, CMake ≥ 3.25, [srf](https://github.com/dooboostore-robotics/srf), MuJoCo 3.3 (found, or fetched and built), Qt6 for the truth view and the demo.
 
 ## Build and test on its own
 
