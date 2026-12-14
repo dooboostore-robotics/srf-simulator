@@ -287,6 +287,16 @@ srf::simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), nod
 - `examples/demo/` — `srf_simulator` demo (`main.cpp`, `robot_bridge.*`, `map_publisher.*`)
 - `tests/test_sim.cpp`
 
+## Quick start
+
+One command line — srf-engine is taken from a checkout next to this repo (`-DSRF_ENGINE_DIR=…`) or, when there is none, fetched from GitHub on the first configure (`-DSRF_ENGINE_GIT_TAG=main`). MuJoCo is found or fetched and built.
+
+```bash
+brew install qt            # macOS — or: sudo apt install qt6-base-dev   (optional: the truth view and the demo)
+git clone https://github.com/dooboostore-robotics/srf-simulator.git && cd srf-simulator
+cmake -S . -B build && cmake --build build -j && ctest --test-dir build
+```
+
 ## Use it in your srf project
 
 ```bash
@@ -304,7 +314,7 @@ Requirements: C++20, CMake ≥ 3.25, [srf-engine](https://github.com/dooboostore
 ## Build and test on its own
 
 ```bash
-cmake -S . -B build          # finds srf-engine (and srf-viz, for the demo) next to this repo; or -DSRF_ENGINE_DIR= / -DSRF_VIZ_DIR=
+cmake -S . -B build          # srf-engine: next to this repo, -DSRF_ENGINE_DIR=, or fetched (-DSRF_ENGINE_GIT_TAG=main); srf-viz for the demo: next to it or -DSRF_VIZ_DIR=
 cmake --build build -j
 ctest --test-dir build
 ```
