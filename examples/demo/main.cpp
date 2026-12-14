@@ -11,19 +11,19 @@
 #include <string>
 #include <vector>
 
-#include "srf/util/args.hpp"
-#include "srf/app.hpp"
-#include "srf/msgs.hpp"
-#include "srf/nodes/diff_drive_odometry.hpp"
-#include "srf/nodes/ekf.hpp"
-#include "srf/nodes/robot_state_publisher.hpp"
-#include "srf/qos.hpp"
-#include "srf/simulator/robots/turtlebot/turtlebot.hpp"
-#include "srf/simulator/simulator.hpp"
-#include "srf/simulator/simulator_window.hpp"
-#include "srf/simulator/worlds/maze_world.hpp"
-#include "srf/time/time.hpp"
-#include "srf/viz/viz_window.hpp"
+#include "srf_engine/util/args.hpp"
+#include "srf_engine/app.hpp"
+#include "srf_engine/msgs.hpp"
+#include "srf_engine/nodes/diff_drive_odometry.hpp"
+#include "srf_engine/nodes/ekf.hpp"
+#include "srf_engine/nodes/robot_state_publisher.hpp"
+#include "srf_engine/qos.hpp"
+#include "srf_simulator/robots/turtlebot/turtlebot.hpp"
+#include "srf_simulator/simulator.hpp"
+#include "srf_simulator/simulator_window.hpp"
+#include "srf_simulator/worlds/maze_world.hpp"
+#include "srf_engine/time/time.hpp"
+#include "srf_viz/qt/viz_window.hpp"
 
 // 데모 앱 로컬 ROS 접착제 (코어/에셋 라이브러리에 넣지 않는다).
 #include "map_publisher.hpp"
@@ -60,7 +60,7 @@ std::vector<bool> ekf_config(std::initializer_list<int> enabled) {
 int main(int argc, char** argv) {
   QApplication application(argc, argv);
 
-  const srf::Args args(argc, argv);
+  const srf_engine::Args args(argc, argv);
   if (args.help()) {
     std::cout << "usage: srf_simulator [--screenshot PATH] [--screenshot-sim PATH]\n"
                  "                       [--duration SEC] [--headless] [--no-noise]\n"
@@ -80,8 +80,8 @@ int main(int argc, char** argv) {
     duration = (screenshot.empty() && screenshot_sim.empty() && !headless) ? -1.0 : 4.0;
   }
 
-  auto time_source = std::make_shared<srf::SimulatedTimeSource>();
-  srf::Context::Options options;
+  auto time_source = std::make_shared<srf_engine::SimulatedTimeSource>();
+  srf_engine::Context::Options options;
   options.time_source = time_source;
   options.name = "srf_simulator";
   if (peer_port > 0) {
@@ -89,14 +89,14 @@ int main(int argc, char** argv) {
     options.network.host = "0.0.0.0";
     options.network.port = static_cast<std::uint16_t>(peer_port);
   }
-  srf::App app(nullptr, options);
+  srf_engine::App app(nullptr, options);
   if (const auto* peer = app.context().peer_network()) {
     std::printf("[srf] peer listen: 0.0.0.0:%d\n", static_cast<int>(peer->port()));
   }
 
-  auto world = std::make_unique<srf::simulator::MazeWorld>(pucks, seed);
-  auto robot_holder = std::make_unique<srf::simulator::TurtleBot>(noisy, seed);
-  auto* robot = static_cast<srf::simulator::TurtleBot*>(
+  auto world = std::make_unique<srf_simulator::MazeWorld>(pucks, seed);
+  auto robot_holder = std::make_unique<srf_simulator::TurtleBot>(noisy, seed);
+  auto* robot = static_cast<srf_simulator::TurtleBot*>(
       world->add(std::move(robot_holder)));
 
   const std::string urdf = read_text(SRF_SIMULATOR_URDF);
@@ -104,29 +104,29 @@ int main(int argc, char** argv) {
     std::cerr << "URDF를 읽지 못했다: " << SRF_SIMULATOR_URDF << "\n";
     return 1;
   }
-  srf::simulator::MapPublisher map_publisher(app.context(), world->walls());
-  srf::simulator::RobotBridge bridge(app.context(), *robot);
-  srf::nodes::RobotStatePublisher robot_state(
+  srf_simulator::MapPublisher map_publisher(app.context(), world->walls());
+  srf_simulator::RobotBridge bridge(app.context(), *robot);
+  srf_engine::nodes::RobotStatePublisher robot_state(
       app.context(), "robot_state_publisher",
-      std::map<std::string, srf::ParamValue>{{"robot_description", urdf}});
-  srf::nodes::DiffDriveOdometry odometry(
+      std::map<std::string, srf_engine::ParamValue>{{"robot_description", urdf}});
+  srf_engine::nodes::DiffDriveOdometry odometry(
       app.context(), "diff_drive_odometry",
-      std::map<std::string, srf::ParamValue>{
+      std::map<std::string, srf_engine::ParamValue>{
           {"publish_tf", false},
-          {"wheel_radius", srf::simulator::TurtleBot::kWheelRadius},
-          {"wheel_separation", srf::simulator::TurtleBot::kWheelSeparation}});
-  srf::nodes::Ekf ekf(
+          {"wheel_radius", srf_simulator::TurtleBot::kWheelRadius},
+          {"wheel_separation", srf_simulator::TurtleBot::kWheelSeparation}});
+  srf_engine::nodes::Ekf ekf(
       app.context(), "ekf_filter_node",
-      std::map<std::string, srf::ParamValue>{
+      std::map<std::string, srf_engine::ParamValue>{
           {"odom0", std::string("odom")},
           {"odom0_config", ekf_config({6, 11})},
           {"imu0", std::string("imu")},
           {"imu0_config", ekf_config({11})},
           {"publish_tf", true}});
 
-  srf::simulator::Simulator simulator(app.context(), *world, *robot);
-  srf::simulator::SimulatorWindow sim_window(world->walls(), simulator.snapshots(), bridge);
-  srf::viz::VizWindow window(app.context());
+  srf_simulator::Simulator simulator(app.context(), *world, *robot);
+  srf_simulator::SimulatorWindow sim_window(world->walls(), simulator.snapshots(), bridge);
+  srf_viz::qt::VizWindow window(app.context());
   window.set_fixed_frame("map");
   if (zoom > 0.0) {
     window.scene().set_camera_distance(zoom);
@@ -144,8 +144,8 @@ int main(int argc, char** argv) {
 
   const auto send_twist = [&bridge](double linear, double angular) {
     bridge.publish("cmd_vel",
-                   srf::msgs::Twist{{linear, 0.0, 0.0}, {0.0, 0.0, angular}},
-                   srf::QOS_COMMAND);
+                   srf_engine::msgs::Twist{{linear, 0.0, 0.0}, {0.0, 0.0, angular}},
+                   srf_engine::QOS_COMMAND);
   };
   if (screenshot.empty() && duration <= 0.0) {
     send_twist(0.0, 0.0);

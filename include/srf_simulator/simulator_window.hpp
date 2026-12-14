@@ -17,8 +17,8 @@
 #include <string>
 #include <vector>
 
-#include "srf/simulator/snapshot.hpp"
-#include "srf/simulator/world.hpp"
+#include "srf_simulator/snapshot.hpp"
+#include "srf_simulator/world.hpp"
 
 class QKeyEvent;
 class QMouseEvent;
@@ -28,11 +28,11 @@ class QTimer;
 class QVBoxLayout;
 class QWheelEvent;
 
-namespace srf {
+namespace srf_engine {
 class Node;
 }
 
-namespace srf::simulator {
+namespace srf_simulator {
 
 // "진실" 화면: 월드/로봇의 실제 상태와 잡음 없는 라이다를 그린다.
 // 키보드 텔레옵은 로봇을 직접 만지지 않고 ROS 2 표준 cmd_vel 토픽으로 낸다.
@@ -40,7 +40,7 @@ class SimulatorView final : public QWidget {
   Q_OBJECT
 
  public:
-  SimulatorView(std::vector<Wall> walls, SnapshotStore& store, srf::Node& node,
+  SimulatorView(std::vector<Wall> walls, SnapshotStore& store, srf_engine::Node& node,
           std::string teleop_topic = "cmd_vel", QWidget* parent = nullptr);
 
   void reset_camera();
@@ -87,9 +87,9 @@ class SimulatorView final : public QWidget {
   void draw_line(QPainter& painter, const QVector3D& a, const QVector3D& b, const QColor& color,
                  double width = 1.0) const;
   void queue_face(const std::vector<QVector3D>& points, const QColor& fill, const QColor& outline);
-  void queue_box(const msgs::Transform& transform, const std::array<double, 3>& size,
+  void queue_box(const srf_engine::msgs::Transform& transform, const std::array<double, 3>& size,
                  const QColor& fill, const QColor& outline);
-  void queue_cylinder(const msgs::Transform& transform, double radius, double length, int segments,
+  void queue_cylinder(const srf_engine::msgs::Transform& transform, double radius, double length, int segments,
                       const QColor& fill, const QColor& outline);
   void flush_faces(QPainter& painter);
   void draw_floor(QPainter& painter) const;
@@ -104,7 +104,7 @@ class SimulatorView final : public QWidget {
 
   std::vector<Wall> walls_;
   SnapshotStore& store_;
-  srf::Node& node_;
+  srf_engine::Node& node_;
   std::string teleop_topic_;
   Camera camera_;
   QMatrix4x4 matrix_;
@@ -139,7 +139,7 @@ class SimulatorWindow final : public QMainWindow {
   Q_OBJECT
 
  public:
-  SimulatorWindow(std::vector<Wall> walls, SnapshotStore& store, srf::Node& node,
+  SimulatorWindow(std::vector<Wall> walls, SnapshotStore& store, srf_engine::Node& node,
             std::string teleop_topic = "cmd_vel",
             std::vector<QWidget*> side_panels = {}, QWidget* parent = nullptr);
   ~SimulatorWindow() override;
@@ -156,4 +156,4 @@ class SimulatorWindow final : public QMainWindow {
   QTimer* timer_ = nullptr;
 };
 
-}  // namespace srf::simulator
+}  // namespace srf_simulator

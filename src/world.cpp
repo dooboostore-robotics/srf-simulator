@@ -1,11 +1,11 @@
-#include "srf/simulator/world.hpp"
+#include "srf_simulator/world.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <iterator>
 #include <limits>
 
-namespace srf::simulator {
+namespace srf_simulator {
 
 namespace {
 constexpr double kEpsilon = 1e-12;
@@ -169,7 +169,7 @@ void World::add_wall(const Wall& wall) {
   if (physics_) add_wall_body(wall);
 }
 
-WorldObject* World::add(std::unique_ptr<WorldObject> object, std::optional<msgs::Pose2D> pose) {
+WorldObject* World::add(std::unique_ptr<WorldObject> object, std::optional<srf_engine::msgs::Pose2D> pose) {
   if (pose) {
     object->pose = *pose;
   }
@@ -318,4 +318,4 @@ void World::resolve_walls() {
   }
 }
 
-}  // namespace srf::simulator
+}  // namespace srf_simulator

@@ -10,10 +10,10 @@
 #include <utility>
 #include <vector>
 
-#include "srf/msgs.hpp"
-#include "srf/simulator/physics.hpp"
+#include "srf_engine/msgs.hpp"
+#include "srf_simulator/physics.hpp"
 
-namespace srf::simulator {
+namespace srf_simulator {
 
 // 벽 상자 (반폭/반높이). yaw 로 돌릴 수 있다 (0 = 월드 축에 평행, half_x 가 yaw 방향).
 struct Wall {
@@ -32,7 +32,7 @@ class WorldObject {
  public:
   virtual ~WorldObject() = default;
 
-  msgs::Pose2D pose;
+  srf_engine::msgs::Pose2D pose;
   double radius = 0.0;    // 충돌 판정용 원 반지름 (0이면 충돌하지 않는다)
   double height = 0.0;    // 바닥에서 윗면까지 (센서 높이보다 낮으면 센서가 못 본다)
   double z = 0.0;         // 바닥 기준 아래면 높이 (들었을 때만 변한다)
@@ -81,7 +81,7 @@ class World {
 
   void add_wall(const Wall& wall);
   void truncate_walls(std::size_t count) { if (walls_.size() > count) walls_.resize(count); }  // 앞에서 count 개만 남긴다 (움직이는 장애물을 다시 놓을 때)
-  WorldObject* add(std::unique_ptr<WorldObject> object, std::optional<msgs::Pose2D> pose = std::nullopt);
+  WorldObject* add(std::unique_ptr<WorldObject> object, std::optional<srf_engine::msgs::Pose2D> pose = std::nullopt);
 
   void step(double dt);
   // step 끝 (물체 sync 뒤) 에 부른다 — 월드가 물리 결과로 자기 상태를 고칠 때 (접촉 집계 등)
@@ -125,4 +125,4 @@ struct Push {
 [[nodiscard]] double ray_hit_box(const Wall& box, double x, double y, double dx, double dy);
 [[nodiscard]] double ray_hit_circle(double cx, double cy, double radius, double x, double y, double dx, double dy);
 
-}  // namespace srf::simulator
+}  // namespace srf_simulator

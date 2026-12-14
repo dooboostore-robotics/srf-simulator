@@ -1,4 +1,4 @@
-#include "srf/simulator/runner.hpp"
+#include "srf_simulator/runner.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -6,7 +6,7 @@
 #include <utility>
 #include <vector>
 
-namespace srf::simulator {
+namespace srf_simulator {
 
 SimulationRunner::SimulationRunner(World& world, double step_hz) : world_(world), dt_(1.0 / step_hz) {
   if (!(step_hz > 0.0)) {
@@ -121,4 +121,4 @@ void SimulationRunner::loop() {
   }
 }
 
-}  // namespace srf::simulator
+}  // namespace srf_simulator

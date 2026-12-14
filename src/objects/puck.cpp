@@ -1,8 +1,8 @@
-#include "srf/simulator/objects/puck.hpp"
+#include "srf_simulator/objects/puck.hpp"
 
 #include <utility>
 
-namespace srf::simulator {
+namespace srf_simulator {
 
 Puck::Puck(PuckShape puck_shape, std::array<double, 3> puck_color) {
   radius = 0.06;
@@ -14,4 +14,4 @@ Puck::Puck(PuckShape puck_shape, std::array<double, 3> puck_color) {
   color = puck_color;
 }
 
-}  // namespace srf::simulator
+}  // namespace srf_simulator

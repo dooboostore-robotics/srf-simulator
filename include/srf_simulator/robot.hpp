@@ -5,10 +5,10 @@
 #include <string>
 #include <vector>
 
-#include "srf/msgs.hpp"
-#include "srf/simulator/world.hpp"
+#include "srf_engine/msgs.hpp"
+#include "srf_simulator/world.hpp"
 
-namespace srf::simulator {
+namespace srf_simulator {
 
 // 시뮬레이션 로봇이 스냅샷/화면에 제공하는 상태. 로봇 모델은 WorldObject를
 // 상속하고 이 상태를 구현한 뒤, 월드와 함께 Simulator에 주입한다.
@@ -17,7 +17,7 @@ enum class RobotVisualType { Box, Cylinder };
 // 로봇 링크를 화면에 그리기 위한 3D 조각. 로봇 모델이 state()에서 채운다.
 struct RobotVisual {
   RobotVisualType type = RobotVisualType::Box;
-  msgs::Transform transform;
+  srf_engine::msgs::Transform transform;
   std::array<double, 3> size{};   // Box: full x/y/z
   double radius = 0.0;            // Cylinder
   double length = 0.0;            // Cylinder
@@ -26,10 +26,10 @@ struct RobotVisual {
 };
 
 struct RobotState {
-  msgs::Twist command;
+  srf_engine::msgs::Twist command;
   std::map<std::string, double> joints;
   std::vector<float> scan_ranges;  // 진실 라이다 (잡음 없음)
-  msgs::Pose2D scan_pose;
+  srf_engine::msgs::Pose2D scan_pose;
   std::vector<RobotVisual> visuals;
 };
 
@@ -38,4 +38,4 @@ class SimulatorRobot : public WorldObject {
   [[nodiscard]] virtual RobotState state() const = 0;
 };
 
-}  // namespace srf::simulator
+}  // namespace srf_simulator

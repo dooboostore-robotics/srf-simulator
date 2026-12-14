@@ -5,16 +5,16 @@
 #include <mutex>
 #include <vector>
 
-#include "srf/msgs.hpp"
-#include "srf/simulator/robot.hpp"
-#include "srf/simulator/world.hpp"
+#include "srf_engine/msgs.hpp"
+#include "srf_simulator/robot.hpp"
+#include "srf_simulator/world.hpp"
 
-namespace srf::simulator {
+namespace srf_simulator {
 
 // 시뮬레이션 스레드가 만드는 불변 스냅샷. 화면(Qt 스레드)은 이 값만 읽는다.
 struct SnapshotObject {
   int id = -1;  // world.objects() 인덱스. 화면에서 퍽을 집어 옮길 때 쓴다.
-  msgs::Pose2D pose;
+  srf_engine::msgs::Pose2D pose;
   double radius = 0.06;
   double height = 0.04;
   double z = 0.0;
@@ -25,13 +25,13 @@ struct SnapshotObject {
 
 struct SimulatorSnapshot {
   double time = 0.0;
-  msgs::Pose2D robot_pose;
-  msgs::Twist command;
+  srf_engine::msgs::Pose2D robot_pose;
+  srf_engine::msgs::Twist command;
   double left_wheel = 0.0;
   double right_wheel = 0.0;
   std::vector<SnapshotObject> objects;
   std::vector<float> scan_ranges;  // 진실 라이다 (잡음 없음)
-  msgs::Pose2D scan_pose;
+  srf_engine::msgs::Pose2D scan_pose;
   std::vector<RobotVisual> visuals;
 };
 
@@ -61,4 +61,4 @@ class SnapshotRecorder {
   SnapshotStore store_;
 };
 
-}  // namespace srf::simulator
+}  // namespace srf_simulator

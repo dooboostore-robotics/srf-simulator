@@ -5,7 +5,7 @@
 
 #include <mujoco/mujoco.h>
 
-namespace srf::simulator {
+namespace srf_simulator {
 
 // 3D 자세 (월드): 위치 + 쿼터니언 (w, x, y, z)
 struct Pose3D {
@@ -64,4 +64,4 @@ class Physics {
   bool dirty_ = true;
 };
 
-}  // namespace srf::simulator
+}  // namespace srf_simulator

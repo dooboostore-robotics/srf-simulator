@@ -1,8 +1,8 @@
-#include "srf/simulator/objects/obstacle.hpp"
+#include "srf_simulator/objects/obstacle.hpp"
 
 #include <utility>
 
-namespace srf::simulator {
+namespace srf_simulator {
 
 BoxObstacle::BoxObstacle(double obstacle_radius, double obstacle_height,
                          std::array<double, 3> obstacle_color) {
@@ -26,4 +26,4 @@ CylinderObstacle::CylinderObstacle(double obstacle_radius, double obstacle_heigh
   color = obstacle_color;
 }
 
-}  // namespace srf::simulator
+}  // namespace srf_simulator

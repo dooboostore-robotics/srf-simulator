@@ -2,19 +2,19 @@
 
 #include <utility>
 
-#include "srf/msgs.hpp"
-#include "srf/qos.hpp"
-#include "srf/tf/tf_ros.hpp"
+#include "srf_engine/msgs.hpp"
+#include "srf_engine/qos.hpp"
+#include "srf_engine/tf/tf_ros.hpp"
 
-namespace srf::simulator {
+namespace srf_simulator {
 
-RobotBridge::RobotBridge(srf::Context& context, srf::simulator::TurtleBot& robot)
+RobotBridge::RobotBridge(srf_engine::Context& context, srf_simulator::TurtleBot& robot)
     : Node(context, "RobotBridge"), robot_(robot) {
   robot_.set_scan_callback(
-      [this](const srf::msgs::LaserScan& scan) { publish("scan", scan, srf::QOS_SENSOR_DATA); });
-  robot_.set_imu_callback([this](const srf::msgs::Imu& imu) { publish("imu", imu, srf::QOS_SENSOR_DATA); });
-  subscribe<srf::msgs::Twist>(
-      "cmd_vel", [this](const srf::msgs::Twist& twist) { robot_.set_command(twist); }, srf::QOS_COMMAND);
+      [this](const srf_engine::msgs::LaserScan& scan) { publish("scan", scan, srf_engine::QOS_SENSOR_DATA); });
+  robot_.set_imu_callback([this](const srf_engine::msgs::Imu& imu) { publish("imu", imu, srf_engine::QOS_SENSOR_DATA); });
+  subscribe<srf_engine::msgs::Twist>(
+      "cmd_vel", [this](const srf_engine::msgs::Twist& twist) { robot_.set_command(twist); }, srf_engine::QOS_COMMAND);
   joint_states_timer_ = create_timer(0.02, [this] { publish_joint_states(); });
 }
 
@@ -23,7 +23,7 @@ void RobotBridge::publish_joint_states() {
   if (positions.empty()) {
     return;
   }
-  srf::msgs::JointState state;
+  srf_engine::msgs::JointState state;
   state.header.stamp = now();
   state.name.reserve(positions.size());
   state.position.reserve(positions.size());
@@ -31,7 +31,7 @@ void RobotBridge::publish_joint_states() {
     state.name.push_back(name);
     state.position.push_back(position);
   }
-  publish(srf::JOINT_STATES_TOPIC_NAME, std::move(state));
+  publish(srf_engine::JOINT_STATES_TOPIC_NAME, std::move(state));
 }
 
-}  // namespace srf::simulator
+}  // namespace srf_simulator

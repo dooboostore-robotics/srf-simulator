@@ -1,11 +1,11 @@
-#include "srf/simulator/worlds/maze_world.hpp"
+#include "srf_simulator/worlds/maze_world.hpp"
 
 #include <cmath>
 #include <memory>
 #include <stdexcept>
 #include <utility>
 
-namespace srf::simulator {
+namespace srf_simulator {
 
 namespace {
 
@@ -67,11 +67,11 @@ MazeWorld::MazeWorld(int puck_count, std::optional<std::uint32_t> seed) {
   graspable->friction = 0.5;
   graspable->graspable = true;
   graspable_ = static_cast<Puck*>(
-      add(std::move(graspable), msgs::Pose2D{0.28, 0.0, 0.0}));
+      add(std::move(graspable), srf_engine::msgs::Pose2D{0.28, 0.0, 0.0}));
   pucks_.push_back(graspable_);
 }
 
-msgs::Pose2D MazeWorld::free_spot(std::mt19937& rng, double radius) const {
+srf_engine::msgs::Pose2D MazeWorld::free_spot(std::mt19937& rng, double radius) const {
   std::uniform_real_distribution<double> x_dist(kCenter[0] - kSize[0] / 2.0, kCenter[0] + kSize[0] / 2.0);
   std::uniform_real_distribution<double> y_dist(kCenter[1] - kSize[1] / 2.0, kCenter[1] + kSize[1] / 2.0);
   std::uniform_real_distribution<double> angle_dist(-3.14159265358979323846, 3.14159265358979323846);
@@ -100,4 +100,4 @@ msgs::Pose2D MazeWorld::free_spot(std::mt19937& rng, double radius) const {
   throw std::runtime_error("퍽을 놓을 빈 곳을 찾지 못했다");
 }
 
-}  // namespace srf::simulator
+}  // namespace srf_simulator

@@ -1,11 +1,11 @@
-#include "srf/simulator/physics.hpp"
+#include "srf_simulator/physics.hpp"
 
 #include <cmath>
 #include <limits>
 #include <stdexcept>
 #include <string>
 
-namespace srf::simulator {
+namespace srf_simulator {
 
 double Pose3D::yaw() const {
   const double w = q[0], x = q[1], y = q[2], z = q[3];
@@ -125,4 +125,4 @@ double Physics::ray(const std::array<double, 3>& from, const std::array<double, 
   return distance < 0.0 ? std::numeric_limits<double>::infinity() : distance;
 }
 
-}  // namespace srf::simulator
+}  // namespace srf_simulator

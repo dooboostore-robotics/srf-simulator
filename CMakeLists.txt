@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.25)
 project(srf_simulator VERSION 0.0.1 LANGUAGES CXX)
 
-# srf::core (and srf::viz for the demo app) come from the parent project, or from checkouts next to this repo
+# srf_engine::srf_engine (and srf_viz::qt for the demo app) come from the parent project, or from checkouts next to this repo
 # (SRF_ENGINE_DIR, SRF_VIZ_DIR) when it is built on its own.
-if(NOT TARGET srf::core)
+if(NOT TARGET srf_engine::srf_engine)
   set(SRF_ENGINE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../srf-engine" CACHE PATH "srf-engine checkout (fetched from GitHub when missing)")
   set(SRF_ENGINE_GIT_TAG "main" CACHE STRING "srf-engine branch or tag to fetch when there is no checkout")
   set(CMAKE_CXX_STANDARD 20)
@@ -21,7 +21,7 @@ if(NOT TARGET srf::core)
   option(SRF_SIMULATOR_BUILD_DEMO "Build the demo app (needs srf-viz's Qt viewer, Qt6)" ON)
   find_package(Qt6 6.4 QUIET COMPONENTS Core Gui Widgets)
   if(SRF_SIMULATOR_BUILD_DEMO AND Qt6_FOUND)
-    # The demo's second window is srf-viz's Qt viewer (srf::viz): next to this repo, or fetched once like the engine.
+    # The demo's second window is srf-viz's Qt viewer (srf_viz::qt): next to this repo, or fetched once like the engine.
     set(SRF_VIZ_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../srf-viz" CACHE PATH "srf-viz checkout (demo app only; fetched from GitHub when missing)")
     set(SRF_VIZ_GIT_TAG "main" CACHE STRING "srf-viz branch or tag to fetch when there is no checkout")
     set(SRF_BUILD_VIZ_WEB OFF)  # only the Qt viewer library
@@ -35,7 +35,7 @@ if(NOT TARGET srf::core)
     endif()
   endif()
 endif()
-get_target_property(SRF_ENGINE_SOURCE_DIR srf_core SOURCE_DIR)
+get_target_property(SRF_ENGINE_SOURCE_DIR srf_engine SOURCE_DIR)
 if(NOT DEFINED SRF_BUILD_EXAMPLES)
   set(SRF_BUILD_EXAMPLES ON)
 endif()
@@ -78,7 +78,7 @@ add_library(srf_simulator_core STATIC
   src/simulator.cpp
   src/physics.cpp
 )
-add_library(srf::simulator ALIAS srf_simulator_core)
+add_library(srf_simulator::srf_simulator ALIAS srf_simulator_core)
 
 target_include_directories(srf_simulator_core
   PUBLIC
@@ -86,7 +86,7 @@ target_include_directories(srf_simulator_core
     $<INSTALL_INTERFACE:include>
 )
 
-target_link_libraries(srf_simulator_core PUBLIC srf::core Threads::Threads mujoco::mujoco)
+target_link_libraries(srf_simulator_core PUBLIC srf_engine::srf_engine Threads::Threads mujoco::mujoco)
 target_compile_features(srf_simulator_core PUBLIC cxx_std_20)
 target_compile_options(srf_simulator_core PRIVATE -Wall -Wextra -Wpedantic)
 
@@ -99,13 +99,13 @@ add_library(srf_simulator_assets STATIC
   src/objects/obstacle.cpp
   src/robots/turtlebot/turtlebot.cpp
 )
-add_library(srf::simulator_assets ALIAS srf_simulator_assets)
+add_library(srf_simulator::assets ALIAS srf_simulator_assets)
 target_include_directories(srf_simulator_assets
   PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>
 )
-target_link_libraries(srf_simulator_assets PUBLIC srf::simulator)
+target_link_libraries(srf_simulator_assets PUBLIC srf_simulator::srf_simulator)
 target_compile_features(srf_simulator_assets PUBLIC cxx_std_20)
 target_compile_options(srf_simulator_assets PRIVATE -Wall -Wextra -Wpedantic)
 
@@ -123,19 +123,19 @@ if(Qt6_FOUND)
   set(CMAKE_AUTOMOC ON)
   add_library(srf_simulator_qt STATIC
     src/simulator_window.cpp
-    include/srf/simulator/simulator_window.hpp
+    include/srf_simulator/simulator_window.hpp
   )
-  add_library(srf::simulator_qt ALIAS srf_simulator_qt)
+  add_library(srf_simulator::qt ALIAS srf_simulator_qt)
   target_include_directories(srf_simulator_qt
     PUBLIC
       $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
       $<INSTALL_INTERFACE:include>
   )
   target_link_libraries(srf_simulator_qt PUBLIC
-    srf::simulator Qt6::Core Qt6::Gui Qt6::Widgets)
+    srf_simulator::srf_simulator Qt6::Core Qt6::Gui Qt6::Widgets)
   target_compile_options(srf_simulator_qt PRIVATE -Wall -Wextra -Wpedantic)
 
-  if(SRF_BUILD_EXAMPLES AND TARGET srf::viz)
+  if(SRF_BUILD_EXAMPLES AND TARGET srf_viz::qt)
     add_executable(srf_simulator
       examples/demo/main.cpp
       examples/demo/robot_bridge.cpp
@@ -143,9 +143,9 @@ if(Qt6_FOUND)
     )
     target_include_directories(srf_simulator PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/examples/demo)
     target_link_libraries(srf_simulator PRIVATE
-      srf::simulator_assets
-      srf::simulator_qt
-      srf::viz
+      srf_simulator::assets
+      srf_simulator::qt
+      srf_viz::qt
     )
     target_compile_definitions(srf_simulator PRIVATE
       SRF_SIMULATOR_URDF="${CMAKE_CURRENT_SOURCE_DIR}/data/turtlebot.urdf"
@@ -164,7 +164,7 @@ if(SRF_SIMULATOR_BUILD_TESTS OR SRF_BUILD_TESTS)
     ${SRF_ENGINE_SOURCE_DIR}/tests/test_main.cpp
   )
   target_include_directories(srf_simulator_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests)
-  target_link_libraries(srf_simulator_tests PRIVATE srf::simulator_assets)
+  target_link_libraries(srf_simulator_tests PRIVATE srf_simulator::assets)
   target_compile_definitions(srf_simulator_tests PRIVATE
     SRF_SIMULATOR_URDF="${CMAKE_CURRENT_SOURCE_DIR}/data/turtlebot.urdf"
   )

@@ -11,11 +11,11 @@
 #include <string>
 #include <vector>
 
-#include "srf/msgs.hpp"
-#include "srf/simulator/robot.hpp"
-#include "srf/simulator/world.hpp"
+#include "srf_engine/msgs.hpp"
+#include "srf_simulator/robot.hpp"
+#include "srf_simulator/world.hpp"
 
-namespace srf::simulator {
+namespace srf_simulator {
 
 struct Noise {
   double sigma = 0.0;
@@ -40,8 +40,8 @@ class TurtleBot : public SimulatorRobot {
   explicit TurtleBot(bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt);
 
   [[nodiscard]] RobotState state() const override;
-  void set_command(const msgs::Twist& command);
-  [[nodiscard]] msgs::Twist command() const;
+  void set_command(const srf_engine::msgs::Twist& command);
+  [[nodiscard]] srf_engine::msgs::Twist command() const;
   void tick(double time, double dt) override;
   [[nodiscard]] std::string kind() const override { return "turtlebot3"; }
 
@@ -50,10 +50,10 @@ class TurtleBot : public SimulatorRobot {
   [[nodiscard]] double right_position() const;
   [[nodiscard]] double left_velocity() const;
   [[nodiscard]] double right_velocity() const;
-  [[nodiscard]] msgs::Pose2D scan_pose() const;
+  [[nodiscard]] srf_engine::msgs::Pose2D scan_pose() const;
 
-  void set_scan_callback(std::function<void(const msgs::LaserScan&)> callback);
-  void set_imu_callback(std::function<void(const msgs::Imu&)> callback);
+  void set_scan_callback(std::function<void(const srf_engine::msgs::LaserScan&)> callback);
+  void set_imu_callback(std::function<void(const srf_engine::msgs::Imu&)> callback);
 
   static constexpr double kWheelRadius = 0.033;
   static constexpr double kWheelSeparation = 0.288;
@@ -75,7 +75,7 @@ class TurtleBot : public SimulatorRobot {
 
   mutable std::mutex command_mutex_;
   mutable std::mutex state_mutex_;
-  msgs::Twist command_;
+  srf_engine::msgs::Twist command_;
 
   bool noisy_ = false;
   std::mt19937 rng_;
@@ -103,10 +103,10 @@ class TurtleBot : public SimulatorRobot {
   double last_angular_velocity_ = 0.0;
   double last_imu_linear_velocity_ = 0.0;
 
-  std::function<void(const msgs::LaserScan&)> scan_callback_;
-  std::function<void(const msgs::Imu&)> imu_callback_;
+  std::function<void(const srf_engine::msgs::LaserScan&)> scan_callback_;
+  std::function<void(const srf_engine::msgs::Imu&)> imu_callback_;
   std::vector<float> truth_scan_ranges_;
-  msgs::Pose2D truth_scan_pose_;
+  srf_engine::msgs::Pose2D truth_scan_pose_;
 };
 
-}  // namespace srf::simulator
+}  // namespace srf_simulator

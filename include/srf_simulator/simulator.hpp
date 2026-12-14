@@ -5,15 +5,15 @@
 
 #include <memory>
 
-#include "srf/simulator/robot.hpp"
-#include "srf/simulator/snapshot.hpp"
-#include "srf/simulator/world.hpp"
+#include "srf_simulator/robot.hpp"
+#include "srf_simulator/snapshot.hpp"
+#include "srf_simulator/world.hpp"
 
-namespace srf {
+namespace srf_engine {
 class Context;
 }
 
-namespace srf::simulator {
+namespace srf_simulator {
 
 class SimulationRunner;
 
@@ -23,7 +23,7 @@ struct SimulatorOptions {
 
 class Simulator {
  public:
-  Simulator(srf::Context& context, World& world, SimulatorRobot& robot,
+  Simulator(srf_engine::Context& context, World& world, SimulatorRobot& robot,
             SimulatorOptions options = {});
   ~Simulator();
 
@@ -44,4 +44,4 @@ class Simulator {
   std::unique_ptr<Impl> impl_;
 };
 
-}  // namespace srf::simulator
+}  // namespace srf_simulator

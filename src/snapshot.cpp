@@ -1,8 +1,8 @@
-#include "srf/simulator/snapshot.hpp"
+#include "srf_simulator/snapshot.hpp"
 
 #include <utility>
 
-namespace srf::simulator {
+namespace srf_simulator {
 
 void SnapshotStore::set(std::shared_ptr<const SimulatorSnapshot> snapshot) {
   std::lock_guard<std::mutex> lock(mutex_);
@@ -53,4 +53,4 @@ void SnapshotRecorder::record() {
   store_.set(std::move(snapshot));
 }
 
-}  // namespace srf::simulator
+}  // namespace srf_simulator
