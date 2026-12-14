@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(srf_simulator VERSION 0.1.0 LANGUAGES CXX)
+project(srf_simulator VERSION 0.0.1 LANGUAGES CXX)
 
 # srf::core (and srf::viz for the demo app) come from the parent project, or from checkouts next to this repo
 # (SRF_ENGINE_DIR, SRF_VIZ_DIR) when it is built on its own.
