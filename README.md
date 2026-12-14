@@ -46,7 +46,7 @@ The first configure downloads what is not next to this repo: [srf-engine](https:
 ### 4. Build
 
 ```bash
-cmake --build build -j
+cmake --build build -j 4
 ```
 
 The first build compiles MuJoCo too (a few minutes).
@@ -77,7 +77,7 @@ It runs the same simulation for 5 s with the same log lines (plus Qt notices suc
 
 ### 7. Use it in your project
 
-With CMake's FetchContent (srf-engine comes along unless your project already has `srf::core`):
+With CMake's FetchContent (srf-engine comes along unless your project already has `srf_engine::srf_engine`):
 
 ```cmake
 cmake_minimum_required(VERSION 3.25)
@@ -90,7 +90,7 @@ FetchContent_Declare(srf_simulator GIT_REPOSITORY https://github.com/dooboostore
 FetchContent_MakeAvailable(srf_simulator)
 
 add_executable(my_sim main.cpp)
-target_link_libraries(my_sim PRIVATE srf::simulator_assets)   # + srf::simulator_qt for the truth view (Qt6)
+target_link_libraries(my_sim PRIVATE srf_simulator::assets)   # + srf_simulator::qt for the truth view (Qt6)
 ```
 
 Or as git submodules under `libs/` (what [srf-examples](https://github.com/dooboostore-robotics/srf-examples) does), engine first:
@@ -103,7 +103,7 @@ git submodule add https://github.com/dooboostore-robotics/srf-simulator.git libs
 ```cmake
 add_subdirectory(libs/srf-engine)
 add_subdirectory(libs/srf-simulator)
-target_link_libraries(my_sim PRIVATE srf::simulator_assets srf::simulator_qt)   # or srf::simulator alone, headless
+target_link_libraries(my_sim PRIVATE srf_simulator::assets srf_simulator::qt)   # or srf_simulator::srf_simulator alone, headless
 ```
 
 `GIT_TAG main` follows the latest commit; pin a commit hash for reproducible builds. How to build your own world and robot: [Extending](#extending--your-own-world-and-robot).
@@ -115,7 +115,7 @@ target_link_libraries(my_sim PRIVATE srf::simulator_assets srf::simulator_qt)   
 - **Configure fails in MuJoCo's dependencies with `Compatibility with CMake < 3.5 has been removed`** — only with CMake 4 and an old cache; this repo sets `CMAKE_POLICY_VERSION_MINIMUM=3.5` for MuJoCo itself, so delete `build/` and configure again.
 - **The first configure is slow or fails while cloning** — srf-engine, srf-viz and MuJoCo with its dependencies come from GitHub. Check the network/proxy, or put srf-engine and srf-viz checkouts next to this repo.
 - **`CMake 3.25 or higher is required`** — install a newer CMake from [Kitware's APT repository](https://apt.kitware.com/) or with `pip install cmake`.
-- **The machine slows to a crawl or the compiler gets killed during the build** — with the default Makefile generator, `-j` without a number starts every compile job at once. Use `cmake --build build -j 4`, or configure with `-G Ninja`, which picks a sensible number by itself.
+- **The machine slows to a crawl or the compiler gets killed during the build** — with the default Makefile generator, `-j` without a number starts every compile job at once, which is why the build commands here say `-j 4`. Raise the number if you have more cores and RAM (about 1 GB per job), or configure with `-G Ninja`, which picks a sensible number by itself.
 
 ## When to use it
 
@@ -302,31 +302,31 @@ classDiagram
 - **`SimulationRunner`** — a thread that steps the world at a fixed interval, paced to real time. **Only this thread touches the world.** Other threads (UI etc.) queue work with `post(task)`, which runs before the next step.
 - **`Simulator`** — takes `World&` + `SimulatorRobot&` and connects the Runner and `SnapshotRecorder`. The constructor throws if the robot was not first added with `World::add()`. `SimulatorOptions::step_hz` defaults to 100.
 - **Immutable snapshots** — every step builds a new `SimulatorSnapshot` (time, robot pose/command/wheels, object list, true lidar, RobotVisual) and swaps it in as `shared_ptr<const …>`. The display (Qt thread) just grabs the pointer with `latest()`, so it never blocks the simulation and never sees torn values.
-- **Qt truth view** — `SimulatorWindow` (separate library `srf::simulator_qt`) draws the latest snapshot with QPainter every 33 ms. The core knows nothing about Qt. A side panel (`QWidget`) can be injected.
-- **Headless** — `srf::simulator` (core) and `srf::simulator_assets` build without Qt. For tests or training without a display, link only the core and run `Simulator` (`tests/test_sim.cpp` does this).
+- **Qt truth view** — `SimulatorWindow` (separate library `srf_simulator::qt`) draws the latest snapshot with QPainter every 33 ms. The core knows nothing about Qt. A side panel (`QWidget`) can be injected.
+- **Headless** — `srf_simulator::srf_simulator` (core) and `srf_simulator::assets` build without Qt. For tests or training without a display, link only the core and run `Simulator` (`tests/test_sim.cpp` does this).
 
 | CMake target | Contents | Depends on |
 |---|---|---|
-| `srf::simulator` | World / Runner / Snapshot / Simulator | `srf::core` (no Qt) |
-| `srf::simulator_assets` | MazeWorld, RoomWorld, Puck, Box/CylinderObstacle, TurtleBot | `srf::simulator` |
-| `srf::simulator_qt` | SimulatorWindow (truth view) | Qt6 |
-| `srf_simulator` | Demo app | the above + `srf::viz`, `SRF_BUILD_EXAMPLES=ON` |
+| `srf_simulator::srf_simulator` | World / Runner / Snapshot / Simulator | `srf_engine::srf_engine` (no Qt) |
+| `srf_simulator::assets` | MazeWorld, RoomWorld, Puck, Box/CylinderObstacle, TurtleBot | `srf_simulator::srf_simulator` |
+| `srf_simulator::qt` | SimulatorWindow (truth view) | Qt6 |
+| `srf_simulator` | Demo app | the above + `srf_viz::qt`, `SRF_BUILD_EXAMPLES=ON` |
 
 ## Extending — your own world and robot
 
 ### Building a world
 
 ```cpp
-#include "srf/simulator/world.hpp"
-#include "srf/simulator/objects/obstacle.hpp"
+#include "srf_simulator/world.hpp"
+#include "srf_simulator/objects/obstacle.hpp"
 
-class MyWorld final : public srf::simulator::World {
+class MyWorld final : public srf_simulator::World {
  public:
   MyWorld() {
     add_wall({0.0,  2.0, 2.0, 0.025, 0.25});   // center_x, center_y, half_x, half_y, height
     add_wall({0.0, -2.0, 2.0, 0.025, 0.25});
-    add(std::make_unique<srf::simulator::CylinderObstacle>(0.15, 0.4, std::array{0.9, 0.3, 0.3}),
-        srf::msgs::Pose2D{1.0, 0.5, 0.0});
+    add(std::make_unique<srf_simulator::CylinderObstacle>(0.15, 0.4, std::array{0.9, 0.3, 0.3}),
+        srf_engine::msgs::Pose2D{1.0, 0.5, 0.0});
   }
 };
 ```
@@ -336,16 +336,16 @@ Ready-made worlds: `MazeWorld(puck_count, seed)` (4.48 × 6.37 m maze + pucks), 
 ### Building a robot
 
 ```cpp
-#include "srf/simulator/robot.hpp"
+#include "srf_simulator/robot.hpp"
 
-class MyRobot final : public srf::simulator::SimulatorRobot {
+class MyRobot final : public srf_simulator::SimulatorRobot {
  public:
   MyRobot() { radius = 0.2; height = 0.15; }
   void tick(double time, double dt) override {
     // integrate pose from the command, sample sensors (ray cast via World* world: world->ray_distances(...))
   }
-  srf::simulator::RobotState state() const override {
-    srf::simulator::RobotState s;
+  srf_simulator::RobotState state() const override {
+    srf_simulator::RobotState s;
     // fill s.scan_ranges, s.scan_pose, s.visuals (Box/Cylinder pieces)
     return s;
   }
@@ -358,7 +358,7 @@ class MyRobot final : public srf::simulator::SimulatorRobot {
 MyWorld world;
 auto* robot = static_cast<MyRobot*>(world.add(std::make_unique<MyRobot>()));   // add to the world first
 
-srf::simulator::Simulator simulator(app.context(), world, *robot);   // if the Context uses SimulatedTimeSource, the clock follows too
+srf_simulator::Simulator simulator(app.context(), world, *robot);   // if the Context uses SimulatedTimeSource, the clock follows too
 simulator.start();
 auto snapshot = simulator.snapshots().latest();                     // for display / telemetry
 ```
@@ -369,7 +369,7 @@ To attach a panel to the truth view:
 
 ```cpp
 auto* arm_panel = new ArmPanel(robot);  // a QWidget built by the app
-srf::simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node, "cmd_vel", {arm_panel});
+srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node, "cmd_vel", {arm_panel});
 ```
 
 ## Caveats and limits
@@ -390,8 +390,8 @@ srf::simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), nod
 
 ## Source locations
 
-- `include/srf/simulator/` — `world.hpp`, `robot.hpp`, `runner.hpp`, `snapshot.hpp`, `simulator.hpp`, `simulator_window.hpp`
-- `src/` — implementation, mirroring `include/srf/simulator/` (`simulator_window.cpp` is the Qt truth view)
+- `include/srf_simulator/` — `world.hpp`, `robot.hpp`, `runner.hpp`, `snapshot.hpp`, `simulator.hpp`, `simulator_window.hpp`
+- `src/` — implementation, mirroring `include/srf_simulator/` (`simulator_window.cpp` is the Qt truth view)
 - `src/worlds/`, `src/objects/`, `src/robots/turtlebot/` — ready-made assets · `data/turtlebot.urdf` — the TurtleBot3 model
 - `examples/demo/` — `srf_simulator` demo (`main.cpp`, `robot_bridge.*`, `map_publisher.*`)
 - `tests/test_sim.cpp`
@@ -399,7 +399,7 @@ srf::simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), nod
 ## Layout
 
 ```
-include/srf/simulator/   public headers (namespace srf::simulator)
+include/srf_simulator/   public headers (namespace srf_simulator)
 src/                     implementation, same tree as include/
 examples/demo/           srf_simulator demo app
 tests/                   unit tests
@@ -409,9 +409,9 @@ docs/images/             README images
 
 | CMake target | Contents | Needs |
 |---|---|---|
-| `srf::simulator` | world, physics (MuJoCo), runner, snapshots | srf::core |
-| `srf::simulator_assets` | maze / room worlds, puck, obstacle, TurtleBot | `srf::simulator` |
-| `srf::simulator_qt` | Qt truth view (`SimulatorWindow`) | Qt6 Widgets |
+| `srf_simulator::srf_simulator` | world, physics (MuJoCo), runner, snapshots | srf_engine::srf_engine |
+| `srf_simulator::assets` | maze / room worlds, puck, obstacle, TurtleBot | `srf_simulator::srf_simulator` |
+| `srf_simulator::qt` | Qt truth view (`SimulatorWindow`) | Qt6 Widgets |
 
 ## License
 
