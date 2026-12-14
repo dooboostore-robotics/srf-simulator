@@ -115,6 +115,7 @@ target_link_libraries(my_sim PRIVATE srf::simulator_assets srf::simulator_qt)   
 - **Configure fails in MuJoCo's dependencies with `Compatibility with CMake < 3.5 has been removed`** — only with CMake 4 and an old cache; this repo sets `CMAKE_POLICY_VERSION_MINIMUM=3.5` for MuJoCo itself, so delete `build/` and configure again.
 - **The first configure is slow or fails while cloning** — srf-engine, srf-viz and MuJoCo with its dependencies come from GitHub. Check the network/proxy, or put srf-engine and srf-viz checkouts next to this repo.
 - **`CMake 3.25 or higher is required`** — install a newer CMake from [Kitware's APT repository](https://apt.kitware.com/) or with `pip install cmake`.
+- **The machine slows to a crawl or the compiler gets killed during the build** — with the default Makefile generator, `-j` without a number starts every compile job at once. Use `cmake --build build -j 4`, or configure with `-G Ninja`, which picks a sensible number by itself.
 
 ## When to use it
 
