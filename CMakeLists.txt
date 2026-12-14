@@ -46,7 +46,16 @@ if(NOT mujoco_FOUND)
   set(MUJOCO_BUILD_SIMULATE OFF CACHE INTERNAL "")
   set(MUJOCO_BUILD_TESTS OFF CACHE INTERNAL "")
   set(MUJOCO_TEST_PYTHON_UTIL OFF CACHE INTERNAL "")
+  # MuJoCo 3.3.0 pulls in qhull, whose cmake_minimum_required is older than CMake 4 accepts.
+  if(CMAKE_VERSION VERSION_GREATER_EQUAL 4.0 AND NOT DEFINED CMAKE_POLICY_VERSION_MINIMUM)
+    set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+  endif()
   FetchContent_MakeAvailable(mujoco)
+  # MuJoCo turns on -Werror for GCC/Clang; newer GCC/glibc (C23 const strchr) warn in 3.3.0's engine_print.c.
+  # Keep the warnings, don't fail our build on them (the physics version stays pinned).
+  if(TARGET mujoco)
+    target_compile_options(mujoco PRIVATE -Wno-error)
+  endif()
   message(STATUS "srf/simulator: MuJoCo 3.3.0 (받아서 빌드)")
 endif()
 
