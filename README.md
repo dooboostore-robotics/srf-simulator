@@ -8,6 +8,10 @@ English · [한국어](README_KO.md)
 
 *Truth view of the `srf_simulator` demo. The top-left HUD shows simulation time, true pose, command and wheel angles. Red dots are the noise-free lidar.*
 
+![recycling-ws simulator built on srf-simulator: arena, recycling bins, a can and a bottle, the TurtleBot3 with its arm, the simulated RealSense color/depth images and arm sliders](docs/images/recycling-ws-simulator.jpg)
+
+*A project world built on the same core: [recycling-ws](https://github.com/dooboostore-robotics/srf-examples/tree/main/recycling-ws) adds an arena, bins and objects to pick, the arm and a simulated RealSense, and runs its full robot stack (nav, MoveIt-style planning, detector) against it — `./run-simulator-vizweb.sh`.*
+
 ## Getting started
 
 Copy the blocks in order. Each one was run as written on macOS and on clean Ubuntu 24.04 and 26.04 machines.

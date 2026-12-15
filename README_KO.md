@@ -8,6 +8,10 @@
 
 *`srf_simulator` 데모의 truth view. 왼쪽 위 HUD에 시뮬레이션 시간, 실제 pose, 명령, 바퀴 각도가 나온다. 빨간 점은 노이즈 없는 lidar다.*
 
+![srf-simulator 로 만든 recycling-ws 시뮬레이터: 경기장, 분리수거함, 캔과 병, 팔이 달린 TurtleBot3, 시뮬레이션 RealSense 컬러/깊이 영상, 팔 슬라이더](docs/images/recycling-ws-simulator.jpg)
+
+*같은 코어 위에 만든 프로젝트 world: [recycling-ws](https://github.com/dooboostore-robotics/srf-examples/tree/main/recycling-ws) 는 경기장, 수거함, 집을 물건, 팔, 시뮬레이션 RealSense 를 더하고, 전체 로봇 스택(nav, MoveIt 식 계획, detector)을 그대로 붙여 돌린다 — `./run-simulator-vizweb.sh`.*
+
 ## 시작하기
 
 블록을 순서대로 복사해 실행하면 된다. 모든 블록은 macOS와 깨끗한 Ubuntu 24.04, 26.04 머신에서 적힌 그대로 실행해 확인했다.
