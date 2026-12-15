@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The demo's nodes end in `Node`: `RobotBridge` → `RobotBridgeNode`, `MapPublisher` → `MapPublisherNode` (`examples/demo/robot_bridge_node.hpp`, `map_publisher_node.hpp`).
 - Headers, namespace and CMake targets renamed to `srf_simulator`: `srf_simulator/...`, `srf_simulator::`, targets `srf_simulator::srf_simulator`, `srf_simulator::assets` and `srf_simulator::qt` (were `srf/simulator/`, `srf::simulator`, `srf::simulator_assets`, `srf::simulator_qt`). Engine types are `srf_engine::` (ROS-style: repo name = include folder = namespace = CMake target). Wire, topic, service and action names are unchanged.
 - One-step build: srf-engine is fetched from GitHub when it is not next to the repo (`SRF_ENGINE_GIT_TAG`, default `main`); README quick start in one command line.
 

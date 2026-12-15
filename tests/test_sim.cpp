@@ -9,8 +9,8 @@
 
 #include "srf_engine/context.hpp"
 #include "srf_engine/math.hpp"
-#include "srf_localization/nodes/diff_drive_odometry.hpp"
-#include "srf_localization/nodes/ekf.hpp"
+#include "srf_localization/nodes/diff_drive_odometry_node.hpp"
+#include "srf_localization/nodes/ekf_node.hpp"
 #include "srf_simulator/simulator.hpp"
 #include "srf_simulator/worlds/maze_world.hpp"
 #include "srf_simulator/runner.hpp"
@@ -111,8 +111,8 @@ SRF_TEST(simulation_publishes_scan_imu_odom_and_filtered) {
   auto* robot = static_cast<srf_simulator::TurtleBot*>(world.add(std::move(robot_holder)));
 
   Bridge bridge(context, *robot);
-  srf_localization::DiffDriveOdometry odometry(context, "odom_node", {{"publish_tf", false}});
-  srf_localization::Ekf ekf(context, "ekf",
+  srf_localization::DiffDriveOdometryNode odometry(context, "odom_node", {{"publish_tf", false}});
+  srf_localization::EkfNode ekf(context, "ekf",
                         {{"odom0", std::string("odom")},
                          {"odom0_config", [] {
                             std::vector<bool> config(15, false);

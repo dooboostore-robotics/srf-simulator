@@ -1,4 +1,4 @@
-#include "map_publisher.hpp"
+#include "map_publisher_node.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -16,7 +16,7 @@ constexpr double kResolution = 0.05;
 constexpr double kMargin = 0.25;
 }
 
-MapPublisher::MapPublisher(srf_engine::Context& context, const std::vector<srf_simulator::Wall>& walls, std::string name)
+MapPublisherNode::MapPublisherNode(srf_engine::Context& context, const std::vector<srf_simulator::Wall>& walls, std::string name)
     : Node(context, std::move(name)), static_tf_(*this) {
   publish_map(walls);
   // 데모는 미리 아는 지도 + map→odom 정적 TF를 쓰므로 localization 상태로 알린다.
@@ -30,7 +30,7 @@ MapPublisher::MapPublisher(srf_engine::Context& context, const std::vector<srf_s
   static_tf_.send_transform(map_to_odom);
 }
 
-void MapPublisher::publish_map(const std::vector<srf_simulator::Wall>& walls) {
+void MapPublisherNode::publish_map(const std::vector<srf_simulator::Wall>& walls) {
   if (walls.empty()) {
     return;
   }

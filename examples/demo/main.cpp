@@ -14,9 +14,9 @@
 #include "srf_engine/util/args.hpp"
 #include "srf_engine/app.hpp"
 #include "srf_engine/msgs.hpp"
-#include "srf_localization/nodes/diff_drive_odometry.hpp"
-#include "srf_localization/nodes/ekf.hpp"
-#include "srf_tf/nodes/robot_state_publisher.hpp"
+#include "srf_localization/nodes/diff_drive_odometry_node.hpp"
+#include "srf_localization/nodes/ekf_node.hpp"
+#include "srf_tf/nodes/robot_state_publisher_node.hpp"
 #include "srf_engine/qos.hpp"
 #include "srf_simulator/robots/turtlebot/turtlebot.hpp"
 #include "srf_simulator/simulator.hpp"
@@ -26,8 +26,8 @@
 #include "srf_viz/qt/viz_window.hpp"
 
 // 데모 앱 로컬 ROS 접착제 (코어/에셋 라이브러리에 넣지 않는다).
-#include "map_publisher.hpp"
-#include "robot_bridge.hpp"
+#include "map_publisher_node.hpp"
+#include "robot_bridge_node.hpp"
 
 #ifndef SRF_SIMULATOR_URDF
 #define SRF_SIMULATOR_URDF "data/turtlebot.urdf"
@@ -104,18 +104,18 @@ int main(int argc, char** argv) {
     std::cerr << "URDF를 읽지 못했다: " << SRF_SIMULATOR_URDF << "\n";
     return 1;
   }
-  srf_simulator::MapPublisher map_publisher(app.context(), world->walls());
-  srf_simulator::RobotBridge bridge(app.context(), *robot);
-  srf_tf::RobotStatePublisher robot_state(
+  srf_simulator::MapPublisherNode map_publisher(app.context(), world->walls());
+  srf_simulator::RobotBridgeNode bridge(app.context(), *robot);
+  srf_tf::RobotStatePublisherNode robot_state(
       app.context(), "robot_state_publisher",
       std::map<std::string, srf_engine::ParamValue>{{"robot_description", urdf}});
-  srf_localization::DiffDriveOdometry odometry(
+  srf_localization::DiffDriveOdometryNode odometry(
       app.context(), "diff_drive_odometry",
       std::map<std::string, srf_engine::ParamValue>{
           {"publish_tf", false},
           {"wheel_radius", srf_simulator::TurtleBot::kWheelRadius},
           {"wheel_separation", srf_simulator::TurtleBot::kWheelSeparation}});
-  srf_localization::Ekf ekf(
+  srf_localization::EkfNode ekf(
       app.context(), "ekf_filter_node",
       std::map<std::string, srf_engine::ParamValue>{
           {"odom0", std::string("odom")},

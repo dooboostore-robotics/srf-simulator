@@ -162,7 +162,7 @@ The key point is that **the two worlds are separate**.
 
 | | Truth (simulator core) | What the robot knows (SRF topics) |
 |---|---|---|
-| Produced by | `World`, `SimulatorRobot` | the app's hardware stub (`RobotBridge`) + robot nodes |
+| Produced by | `World`, `SimulatorRobot` | the app's hardware stub (`RobotBridgeNode`) + robot nodes |
 | Noise | none | added by the stub / robot model |
 | Viewed in | `SimulatorWindow` (truth view) | `VizWindow` / web / TUI |
 | Knows about topics | **no** (independent of srf topics) | yes |
@@ -365,7 +365,7 @@ simulator.start();
 auto snapshot = simulator.snapshots().latest();                     // for display / telemetry
 ```
 
-The app wires up topics. To use the same robot stack as the real robot, write simulation stub nodes with **the same topic interface** as the real hardware drivers — the demo's `apps/demo/robot_bridge.cpp` is an example (`cmd_vel` → `set_command`, sensor callbacks → `scan`/`imu`, timer → `joint_states`). The stub (or robot model) adds sensor noise; the truth view draws the noise-free snapshot.
+The app wires up topics. To use the same robot stack as the real robot, write simulation stub nodes with **the same topic interface** as the real hardware drivers — the demo's `apps/demo/robot_bridge_node.cpp` is an example (`cmd_vel` → `set_command`, sensor callbacks → `scan`/`imu`, timer → `joint_states`). The stub (or robot model) adds sensor noise; the truth view draws the noise-free snapshot.
 
 To attach a panel to the truth view:
 

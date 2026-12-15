@@ -1,4 +1,4 @@
-#include "robot_bridge.hpp"
+#include "robot_bridge_node.hpp"
 
 #include <utility>
 
@@ -8,7 +8,7 @@
 
 namespace srf_simulator {
 
-RobotBridge::RobotBridge(srf_engine::Context& context, srf_simulator::TurtleBot& robot)
+RobotBridgeNode::RobotBridgeNode(srf_engine::Context& context, srf_simulator::TurtleBot& robot)
     : Node(context, "RobotBridge"), robot_(robot) {
   robot_.set_scan_callback(
       [this](const srf_engine::msgs::LaserScan& scan) { publish("scan", scan, srf_engine::QOS_SENSOR_DATA); });
@@ -18,7 +18,7 @@ RobotBridge::RobotBridge(srf_engine::Context& context, srf_simulator::TurtleBot&
   joint_states_timer_ = create_timer(0.02, [this] { publish_joint_states(); });
 }
 
-void RobotBridge::publish_joint_states() {
+void RobotBridgeNode::publish_joint_states() {
   const auto positions = robot_.joint_positions();
   if (positions.empty()) {
     return;

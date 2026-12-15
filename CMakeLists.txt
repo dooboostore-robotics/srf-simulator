@@ -151,8 +151,8 @@ if(Qt6_FOUND)
   if(SRF_BUILD_EXAMPLES AND TARGET srf_viz::qt)
     add_executable(srf_simulator
       examples/demo/main.cpp
-      examples/demo/robot_bridge.cpp
-      examples/demo/map_publisher.cpp
+      examples/demo/robot_bridge_node.cpp
+      examples/demo/map_publisher_node.cpp
     )
     target_include_directories(srf_simulator PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/examples/demo)
     target_link_libraries(srf_simulator PRIVATE

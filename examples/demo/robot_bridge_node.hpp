@@ -10,9 +10,9 @@ namespace srf_simulator {
 
 // 시뮬레이션 로봇과 srf 토픽을 잇는 접착제 노드 (실제 로봇의 하드웨어 드라이버 자리).
 // cmd_vel -> robot.command, 라이다/IMU 측정 -> scan/imu, 바퀴 위치 -> joint_states.
-class RobotBridge final : public srf_engine::Node {
+class RobotBridgeNode final : public srf_engine::Node {
  public:
-  RobotBridge(srf_engine::Context& context, srf_simulator::TurtleBot& robot);
+  RobotBridgeNode(srf_engine::Context& context, srf_simulator::TurtleBot& robot);
 
  private:
   void publish_joint_states();

@@ -162,7 +162,7 @@ flowchart LR
 
 | | 실제 값 (시뮬레이터 코어) | 로봇이 아는 값 (SRF topic) |
 |---|---|---|
-| 만드는 곳 | `World`, `SimulatorRobot` | 앱의 하드웨어 stub(`RobotBridge`) + 로봇 node |
+| 만드는 곳 | `World`, `SimulatorRobot` | 앱의 하드웨어 stub(`RobotBridgeNode`) + 로봇 node |
 | 노이즈 | 없음 | stub / 로봇 모델이 더함 |
 | 보는 곳 | `SimulatorWindow` (truth view) | `VizWindow` / web / TUI |
 | topic을 아는가 | **아니오** (srf topic과 무관) | 예 |
@@ -365,7 +365,7 @@ simulator.start();
 auto snapshot = simulator.snapshots().latest();                     // 화면 / telemetry용
 ```
 
-topic 연결은 앱이 한다. 실제 로봇과 같은 로봇 스택을 쓰려면 실제 하드웨어 드라이버와 **같은 topic 인터페이스**를 가진 시뮬레이션 stub node를 만든다 — 데모의 `apps/demo/robot_bridge.cpp`가 그 예다(`cmd_vel` → `set_command`, 센서 콜백 → `scan`/`imu`, timer → `joint_states`). 센서 노이즈는 stub(또는 로봇 모델)이 더하고, truth view는 노이즈 없는 snapshot을 그린다.
+topic 연결은 앱이 한다. 실제 로봇과 같은 로봇 스택을 쓰려면 실제 하드웨어 드라이버와 **같은 topic 인터페이스**를 가진 시뮬레이션 stub node를 만든다 — 데모의 `apps/demo/robot_bridge_node.cpp`가 그 예다(`cmd_vel` → `set_command`, 센서 콜백 → `scan`/`imu`, timer → `joint_states`). 센서 노이즈는 stub(또는 로봇 모델)이 더하고, truth view는 노이즈 없는 snapshot을 그린다.
 
 truth view에 패널을 붙이려면:
 
