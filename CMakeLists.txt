@@ -41,6 +41,19 @@ if(NOT DEFINED SRF_BUILD_EXAMPLES)
 endif()
 option(SRF_SIMULATOR_BUILD_TESTS "Build srf_simulator tests" ${PROJECT_IS_TOP_LEVEL})
 
+# The demo app and the tests run odometry / EKF / robot_state_publisher (srf-localization brings srf-tf).
+# srf_localization::srf_localization (odometry, EKF): from the parent project, or a srf-localization checkout next to this repo.
+if(NOT TARGET srf_localization::srf_localization)
+  set(SRF_LOCALIZATION_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../srf-localization" CACHE PATH "srf-localization checkout (fetched from GitHub when missing)")
+  if(EXISTS "${SRF_LOCALIZATION_DIR}/CMakeLists.txt")
+    add_subdirectory(${SRF_LOCALIZATION_DIR} srf_localization_build)
+  else()
+    include(FetchContent)
+    FetchContent_Declare(srf_localization GIT_REPOSITORY https://github.com/dooboostore-robotics/srf-localization.git GIT_TAG main GIT_SHALLOW TRUE)
+    FetchContent_MakeAvailable(srf_localization)
+  endif()
+endif()
+
 find_package(Threads REQUIRED)
 
 # 3D 강체 물리: MuJoCo (접촉·마찰·관절·모터). 설치된 것을 먼저 쓰고, 없으면 고정 버전을 받아 mujoco 라이브러리만 빌드한다
@@ -146,6 +159,7 @@ if(Qt6_FOUND)
       srf_simulator::assets
       srf_simulator::qt
       srf_viz::qt
+      srf_localization::srf_localization
     )
     target_compile_definitions(srf_simulator PRIVATE
       SRF_SIMULATOR_URDF="${CMAKE_CURRENT_SOURCE_DIR}/data/turtlebot.urdf"
@@ -164,7 +178,7 @@ if(SRF_SIMULATOR_BUILD_TESTS OR SRF_BUILD_TESTS)
     ${SRF_ENGINE_SOURCE_DIR}/tests/test_main.cpp
   )
   target_include_directories(srf_simulator_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests)
-  target_link_libraries(srf_simulator_tests PRIVATE srf_simulator::assets)
+  target_link_libraries(srf_simulator_tests PRIVATE srf_simulator::assets srf_localization::srf_localization)
   target_compile_definitions(srf_simulator_tests PRIVATE
     SRF_SIMULATOR_URDF="${CMAKE_CURRENT_SOURCE_DIR}/data/turtlebot.urdf"
   )

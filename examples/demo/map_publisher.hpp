@@ -5,7 +5,7 @@
 
 #include "srf_engine/node.hpp"
 #include "srf_simulator/world.hpp"
-#include "srf_engine/tf/tf_topics.hpp"
+#include "srf_tf/tf_topics.hpp"
 
 namespace srf_simulator {
 
@@ -18,7 +18,7 @@ class MapPublisher final : public srf_engine::Node {
  private:
   void publish_map(const std::vector<srf_simulator::Wall>& walls);
 
-  srf_engine::StaticTransformBroadcaster static_tf_;
+  srf_tf::StaticTransformBroadcaster static_tf_;
 };
 
 }  // namespace srf_simulator

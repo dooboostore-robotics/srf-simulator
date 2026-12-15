@@ -6,7 +6,7 @@
 #include <utility>
 #include <vector>
 
-#include "srf_engine/tf/math.hpp"
+#include "srf_engine/math.hpp"
 
 namespace srf_simulator {
 
@@ -85,9 +85,9 @@ RobotState TurtleBot::state() const {
     result.scan_pose = truth_scan_pose_;
   }
 
-  const srf_engine::msgs::Transform base{{pose.x, pose.y, 0.0}, srf_engine::tfmath::from_yaw(pose.theta)};
+  const srf_engine::msgs::Transform base{{pose.x, pose.y, 0.0}, srf_engine::math::from_yaw(pose.theta)};
   const auto local = [&](double x, double y, double z, const srf_engine::msgs::Quaternion& rotation = {}) {
-    return srf_engine::tfmath::compose(base, {{x, y, z}, rotation});
+    return srf_engine::math::compose(base, {{x, y, z}, rotation});
   };
   result.visuals.push_back(
       box_visual(local(0.0, 0.0, 0.057), {0.266, 0.266, 0.094}, {0.765, 0.792, 0.847}));
@@ -95,7 +95,7 @@ RobotState TurtleBot::state() const {
       box_visual(local(0.073, -0.011, 0.084), {0.04, 0.03, 0.03}, {0.216, 0.227, 0.259}));
   result.visuals.push_back(
       cylinder_visual(local(-0.064, 0.0, 0.132), 0.035, 0.03, 16, {0.255, 0.267, 0.306}));
-  const srf_engine::msgs::Quaternion wheel_rotation = srf_engine::tfmath::from_rpy(kPi / 2.0, 0.0, 0.0);
+  const srf_engine::msgs::Quaternion wheel_rotation = srf_engine::math::from_rpy(kPi / 2.0, 0.0, 0.0);
   for (double side : {-1.0, 1.0}) {
     result.visuals.push_back(cylinder_visual(local(0.0, side * 0.144, 0.023, wheel_rotation),
                                              0.033, 0.018, 16, {0.176, 0.184, 0.212}));
@@ -281,7 +281,7 @@ void TurtleBot::sample_imu(double time, double imu_dt) {
   srf_engine::msgs::Imu imu;
   imu.header.stamp = time;
   imu.header.frame_id = "imu_link";
-  imu.orientation = srf_engine::tfmath::from_yaw(yaw);
+  imu.orientation = srf_engine::math::from_yaw(yaw);
   imu.angular_velocity = {0.0, 0.0, measured_angular};
   imu.linear_acceleration = {measured_forward_accel, measured_lateral_accel,
                              noisy_ ? accel_.apply(gravity, rng_) : gravity};

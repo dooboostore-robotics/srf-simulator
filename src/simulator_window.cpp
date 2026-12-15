@@ -22,7 +22,7 @@
 
 #include "srf_engine/node.hpp"
 #include "srf_engine/qos.hpp"
-#include "srf_engine/tf/math.hpp"
+#include "srf_engine/math.hpp"
 
 namespace srf_simulator {
 
@@ -306,7 +306,7 @@ void SimulatorView::queue_box(const srf_engine::msgs::Transform& transform, cons
   for (int sx : {-1, 1}) {
     for (int sy : {-1, 1}) {
       for (int sz : {-1, 1}) {
-        const srf_engine::msgs::Vector3 point = srf_engine::tfmath::apply(transform, srf_engine::msgs::Vector3{sx * hx, sy * hy, sz * hz});
+        const srf_engine::msgs::Vector3 point = srf_engine::math::apply(transform, srf_engine::msgs::Vector3{sx * hx, sy * hy, sz * hz});
         corners[static_cast<std::size_t>(index++)] =
             QVector3D(static_cast<float>(point.x), static_cast<float>(point.y), static_cast<float>(point.z));
       }
@@ -335,8 +335,8 @@ void SimulatorView::queue_cylinder(const srf_engine::msgs::Transform& transform,
     const double angle = 2.0 * kPi * static_cast<double>(i) / static_cast<double>(count);
     const double x = radius * std::cos(angle);
     const double y = radius * std::sin(angle);
-    const srf_engine::msgs::Vector3 low = srf_engine::tfmath::apply(transform, srf_engine::msgs::Vector3{x, y, -half});
-    const srf_engine::msgs::Vector3 high = srf_engine::tfmath::apply(transform, srf_engine::msgs::Vector3{x, y, half});
+    const srf_engine::msgs::Vector3 low = srf_engine::math::apply(transform, srf_engine::msgs::Vector3{x, y, -half});
+    const srf_engine::msgs::Vector3 high = srf_engine::math::apply(transform, srf_engine::msgs::Vector3{x, y, half});
     bottom[static_cast<std::size_t>(i)] =
         QVector3D(static_cast<float>(low.x), static_cast<float>(low.y), static_cast<float>(low.z));
     top[static_cast<std::size_t>(i)] =
@@ -404,7 +404,7 @@ void SimulatorView::draw_grid(QPainter& painter) const {
 
 void SimulatorView::draw_walls() {
   for (const auto& wall : walls_) {
-    const srf_engine::msgs::Transform transform{{wall.center_x, wall.center_y, wall.height / 2.0}, srf_engine::tfmath::from_yaw(wall.yaw)};
+    const srf_engine::msgs::Transform transform{{wall.center_x, wall.center_y, wall.height / 2.0}, srf_engine::math::from_yaw(wall.yaw)};
     queue_box(transform, {wall.half_x * 2.0, wall.half_y * 2.0, wall.height},
               QColor(215, 220, 232, 235), QColor(250, 252, 255, 255));
   }
@@ -413,7 +413,7 @@ void SimulatorView::draw_walls() {
 void SimulatorView::draw_objects(const SimulatorSnapshot& snapshot) {
   for (const auto& object : snapshot.objects) {
     const srf_engine::msgs::Transform transform{{object.pose.x, object.pose.y, object.z + object.height / 2.0},
-                                    srf_engine::tfmath::from_yaw(object.pose.theta)};
+                                    srf_engine::math::from_yaw(object.pose.theta)};
     const QColor color(static_cast<int>(object.color[0] * 255.0), static_cast<int>(object.color[1] * 255.0),
                        static_cast<int>(object.color[2] * 255.0), 230);
     queue_cylinder(transform, object.radius, object.height, object.sides, color, color.lighter(130));
@@ -436,10 +436,10 @@ void SimulatorView::draw_robot(const SimulatorSnapshot& snapshot) {
 
 void SimulatorView::draw_robot_arrow(QPainter& painter, const SimulatorSnapshot& snapshot) const {
   const srf_engine::msgs::Transform base{{snapshot.robot_pose.x, snapshot.robot_pose.y, 0.0},
-                             srf_engine::tfmath::from_yaw(snapshot.robot_pose.theta)};
-  const auto arrow_end = srf_engine::tfmath::apply(base, srf_engine::msgs::Vector3{0.45, 0.0, 0.03});
-  const auto arrow_left = srf_engine::tfmath::apply(base, srf_engine::msgs::Vector3{0.32, 0.09, 0.03});
-  const auto arrow_right = srf_engine::tfmath::apply(base, srf_engine::msgs::Vector3{0.32, -0.09, 0.03});
+                             srf_engine::math::from_yaw(snapshot.robot_pose.theta)};
+  const auto arrow_end = srf_engine::math::apply(base, srf_engine::msgs::Vector3{0.45, 0.0, 0.03});
+  const auto arrow_left = srf_engine::math::apply(base, srf_engine::msgs::Vector3{0.32, 0.09, 0.03});
+  const auto arrow_right = srf_engine::math::apply(base, srf_engine::msgs::Vector3{0.32, -0.09, 0.03});
   draw_line(painter, QVector3D(static_cast<float>(base.translation.x), static_cast<float>(base.translation.y), 0.03F),
             QVector3D(static_cast<float>(arrow_end.x), static_cast<float>(arrow_end.y), 0.03F),
             QColor(80, 235, 255, 240), 2.5);

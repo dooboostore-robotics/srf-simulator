@@ -14,9 +14,9 @@
 #include "srf_engine/util/args.hpp"
 #include "srf_engine/app.hpp"
 #include "srf_engine/msgs.hpp"
-#include "srf_engine/nodes/diff_drive_odometry.hpp"
-#include "srf_engine/nodes/ekf.hpp"
-#include "srf_engine/nodes/robot_state_publisher.hpp"
+#include "srf_localization/nodes/diff_drive_odometry.hpp"
+#include "srf_localization/nodes/ekf.hpp"
+#include "srf_tf/nodes/robot_state_publisher.hpp"
 #include "srf_engine/qos.hpp"
 #include "srf_simulator/robots/turtlebot/turtlebot.hpp"
 #include "srf_simulator/simulator.hpp"
@@ -106,16 +106,16 @@ int main(int argc, char** argv) {
   }
   srf_simulator::MapPublisher map_publisher(app.context(), world->walls());
   srf_simulator::RobotBridge bridge(app.context(), *robot);
-  srf_engine::nodes::RobotStatePublisher robot_state(
+  srf_tf::RobotStatePublisher robot_state(
       app.context(), "robot_state_publisher",
       std::map<std::string, srf_engine::ParamValue>{{"robot_description", urdf}});
-  srf_engine::nodes::DiffDriveOdometry odometry(
+  srf_localization::DiffDriveOdometry odometry(
       app.context(), "diff_drive_odometry",
       std::map<std::string, srf_engine::ParamValue>{
           {"publish_tf", false},
           {"wheel_radius", srf_simulator::TurtleBot::kWheelRadius},
           {"wheel_separation", srf_simulator::TurtleBot::kWheelSeparation}});
-  srf_engine::nodes::Ekf ekf(
+  srf_localization::Ekf ekf(
       app.context(), "ekf_filter_node",
       std::map<std::string, srf_engine::ParamValue>{
           {"odom0", std::string("odom")},

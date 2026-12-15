@@ -1,3 +1,5 @@
+English · [한국어](README_KO.md)
+
 # srf-simulator
 
 > **In one line**: a lightweight 2.5D simulator that runs the **same robot stack** as the real robot, no hardware needed. The core steps a caller-built `World` and robot at a fixed rate and produces only **immutable snapshots** for the display to read. Topic wiring (`cmd_vel`, `scan` …) is attached by the app as "hardware stubs".

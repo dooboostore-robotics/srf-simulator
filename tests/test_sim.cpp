@@ -8,14 +8,14 @@
 #include <thread>
 
 #include "srf_engine/context.hpp"
-#include "srf_engine/tf/math.hpp"
-#include "srf_engine/nodes/diff_drive_odometry.hpp"
-#include "srf_engine/nodes/ekf.hpp"
+#include "srf_engine/math.hpp"
+#include "srf_localization/nodes/diff_drive_odometry.hpp"
+#include "srf_localization/nodes/ekf.hpp"
 #include "srf_simulator/simulator.hpp"
 #include "srf_simulator/worlds/maze_world.hpp"
 #include "srf_simulator/runner.hpp"
 #include "srf_simulator/robots/turtlebot/turtlebot.hpp"
-#include "srf_engine/tf/tf_topics.hpp"
+#include "srf_tf/tf_topics.hpp"
 #include "srf_engine/time/time.hpp"
 
 #include "test_framework.hpp"
@@ -111,8 +111,8 @@ SRF_TEST(simulation_publishes_scan_imu_odom_and_filtered) {
   auto* robot = static_cast<srf_simulator::TurtleBot*>(world.add(std::move(robot_holder)));
 
   Bridge bridge(context, *robot);
-  srf_engine::nodes::DiffDriveOdometry odometry(context, "odom_node", {{"publish_tf", false}});
-  srf_engine::nodes::Ekf ekf(context, "ekf",
+  srf_localization::DiffDriveOdometry odometry(context, "odom_node", {{"publish_tf", false}});
+  srf_localization::Ekf ekf(context, "ekf",
                         {{"odom0", std::string("odom")},
                          {"odom0_config", [] {
                             std::vector<bool> config(15, false);
