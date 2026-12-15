@@ -15,7 +15,7 @@
 #include "srf_simulator/worlds/maze_world.hpp"
 #include "srf_simulator/runner.hpp"
 #include "srf_simulator/robots/turtlebot/turtlebot.hpp"
-#include "srf_engine/tf/tf_ros.hpp"
+#include "srf_engine/tf/tf_topics.hpp"
 #include "srf_engine/time/time.hpp"
 
 #include "test_framework.hpp"
