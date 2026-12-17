@@ -226,9 +226,10 @@ void World::ray_distances(double x, double y, const std::vector<double>& angles,
   }
 }
 
-std::pair<double, double> World::push_out(double x, double y, double radius) const {
+std::pair<double, double> World::push_out(double x, double y, double radius, double bottom) const {
   for (int iteration = 0; iteration < 4; ++iteration) {
     for (const auto& wall : walls_) {
+      if (wall.height <= bottom) continue;  // 떠 있는 것 (드론) 은 자기 아랫면보다 낮은 벽을 넘어간다
       if (const auto hit = circle_vs_box(wall, x, y, radius); hit) {
         x += hit->nx * hit->depth;
         y += hit->ny * hit->depth;
@@ -311,7 +312,7 @@ void World::resolve_walls() {
   for (auto& object : objects_) {
     if (!object->is_static && !object->held && !object->on_robot &&
         object->radius > 0.0) {
-      const auto [x, y] = push_out(object->pose.x, object->pose.y, object->radius);
+      const auto [x, y] = push_out(object->pose.x, object->pose.y, object->radius, object->z);
       object->pose.x = x;
       object->pose.y = y;
     }

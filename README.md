@@ -314,7 +314,7 @@ classDiagram
 | CMake target | Contents | Depends on |
 |---|---|---|
 | `srf_simulator::srf_simulator` | World / Runner / Snapshot / Simulator | `srf_engine::srf_engine` (no Qt) |
-| `srf_simulator::assets` | MazeWorld, RoomWorld, Puck, Box/CylinderObstacle, TurtleBot | `srf_simulator::srf_simulator` |
+| `srf_simulator::assets` | MazeWorld, RoomWorld, Puck, Box/CylinderObstacle, TurtleBot, TurtleBotManipulator, Drone | `srf_simulator::srf_simulator` |
 | `srf_simulator::qt` | SimulatorWindow (truth view) | Qt6 |
 | `srf_simulator` | Demo app | the above + `srf_viz::qt`, `SRF_BUILD_EXAMPLES=ON` |
 
@@ -398,7 +398,7 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 
 - `include/srf_simulator/` — `world.hpp`, `robot.hpp`, `runner.hpp`, `snapshot.hpp`, `simulator.hpp`, `simulator_window.hpp`
 - `src/` — implementation, mirroring `include/srf_simulator/` (`simulator_window.cpp` is the Qt truth view)
-- `src/worlds/`, `src/objects/`, `src/robots/turtlebot/` — ready-made assets · `data/turtlebot.urdf` — the TurtleBot3 model
+- `src/worlds/`, `src/objects/`, `src/robots/turtlebot/`, `src/robots/turtlebot_manipulator/`, `src/robots/drone/` — ready-made assets · `data/turtlebot.urdf`, `data/turtlebot_manipulator.urdf`, `data/drone.urdf` — the TurtleBot3, TurtleBot3 + arm and drone models
 - `examples/demo/` — `srf_simulator` demo (`main.cpp`, `robot_bridge.*`, `map_publisher.*`)
 - `tests/test_sim.cpp`
 

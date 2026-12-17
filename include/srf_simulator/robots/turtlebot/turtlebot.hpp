@@ -45,7 +45,7 @@ class TurtleBot : public SimulatorRobot {
   void tick(double time, double dt) override;
   [[nodiscard]] std::string kind() const override { return "turtlebot3"; }
 
-  [[nodiscard]] std::map<std::string, double> joint_positions() const;
+  [[nodiscard]] virtual std::map<std::string, double> joint_positions() const;
   [[nodiscard]] double left_position() const;
   [[nodiscard]] double right_position() const;
   [[nodiscard]] double left_velocity() const;

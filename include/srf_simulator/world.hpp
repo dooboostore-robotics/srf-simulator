@@ -97,7 +97,8 @@ class World {
   [[nodiscard]] double ray_distance(double x, double y, double angle, double height = 0.0) const;
   void ray_distances(double x, double y, const std::vector<double>& angles, double height,
                      std::vector<float>& out) const;
-  [[nodiscard]] std::pair<double, double> push_out(double x, double y, double radius) const;
+  // 원 (x, y, radius) 을 벽 밖으로 민다. bottom = 원의 아랫면 높이: 그보다 낮은 벽은 건너뛴다
+  [[nodiscard]] std::pair<double, double> push_out(double x, double y, double radius, double bottom = 0.0) const;
 
  private:
   void add_wall_body(const Wall& wall);

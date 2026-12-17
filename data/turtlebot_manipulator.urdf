@@ -1,0 +1,356 @@
+<?xml version="1.0" ?>
+<robot name="turtlebot3_manipulator" xmlns:xacro="http://ros.org/wiki/xacro">
+  <!-- <xacro:include filename="$(find turtlebot3_description)/urdf/common_properties.urdf"/> -->
+
+  <xacro:arg name="namespace" default=""/>
+  <xacro:property name="namespace" value="$(arg namespace)"/>
+
+  <!-- Init colour -->
+  <material name="black">
+      <color rgba="0.0 0.0 0.0 1.0"/>
+  </material>
+
+  <material name="dark">
+    <color rgba="0.3 0.3 0.3 1.0"/>
+  </material>
+
+  <material name="light_black">
+    <color rgba="0.4 0.4 0.4 1.0"/>
+  </material>
+
+  <material name="blue">
+    <color rgba="0.0 0.0 0.8 1.0"/>
+  </material>
+
+  <material name="green">
+    <color rgba="0.0 0.8 0.0 1.0"/>
+  </material>
+
+  <material name="grey">
+    <color rgba="0.5 0.5 0.5 1.0"/>
+  </material>
+
+  <material name="orange">
+    <color rgba="1.0 0.4235 0.0392 1.0"/>
+  </material>
+
+  <material name="brown">
+    <color rgba="0.8706 0.8118 0.7647 1.0"/>
+  </material>
+
+  <material name="red">
+    <color rgba="0.8 0.0 0.0 1.0"/>
+  </material>
+
+  <material name="white">
+    <color rgba="1.0 1.0 1.0 1.0"/>
+  </material>
+
+  <link name="${namespace}base_footprint"/>
+
+  <joint name="${namespace}base_joint" type="fixed">
+    <parent link="${namespace}base_footprint"/>
+    <child link="${namespace}base_link" />
+    <origin xyz="0 0 0.010" rpy="0 0 0"/>
+  </joint>
+
+  <link name="${namespace}base_link">
+    <visual>
+      <origin xyz="-0.064 0 0.0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://turtlebot3_description/meshes/bases/waffle_pi_base.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="light_black"/>
+    </visual>
+
+    <collision>
+      <origin xyz="-0.064 0 0.047" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.266 0.266 0.094"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1.3729096e+00"/>
+      <inertia ixx="8.7002718e-03" ixy="-4.7576583e-05" ixz="1.1160499e-04"
+               iyy="8.6195418e-03" iyz="-3.5422299e-06"
+               izz="1.4612727e-02" />
+    </inertial>
+  </link>
+
+  <joint name="${namespace}wheel_left_joint" type="continuous">
+    <parent link="${namespace}base_link"/>
+    <child link="${namespace}wheel_left_link"/>
+    <origin xyz="0.0 0.144 0.023" rpy="-1.57 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <link name="${namespace}wheel_left_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.57 0 0"/>
+      <geometry>
+        <mesh filename="package://turtlebot3_description/meshes/wheels/left_tire.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="dark"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder length="0.018" radius="0.033"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <origin xyz="0 0 0" />
+      <mass value="2.8498940e-02" />
+      <inertia ixx="1.1175580e-05" ixy="-4.2369783e-11" ixz="-5.9381719e-09"
+               iyy="1.1192413e-05" iyz="-1.4400107e-11"
+               izz="2.0712558e-05" />
+      </inertial>
+  </link>
+
+  <joint name="${namespace}wheel_right_joint" type="continuous">
+    <parent link="${namespace}base_link"/>
+    <child link="${namespace}wheel_right_link"/>
+    <origin xyz="0.0 -0.144 0.023" rpy="-1.57 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <link name="${namespace}wheel_right_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.57 0 0"/>
+      <geometry>
+        <mesh filename="package://turtlebot3_description/meshes/wheels/right_tire.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="dark"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder length="0.018" radius="0.033"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <origin xyz="0 0 0" />
+      <mass value="2.8498940e-02" />
+      <inertia ixx="1.1175580e-05" ixy="-4.2369783e-11" ixz="-5.9381719e-09"
+               iyy="1.1192413e-05" iyz="-1.4400107e-11"
+               izz="2.0712558e-05" />
+      </inertial>
+  </link>
+
+  <joint name="${namespace}caster_back_right_joint" type="fixed">
+    <parent link="${namespace}base_link"/>
+    <child link="${namespace}caster_back_right_link"/>
+    <origin xyz="-0.177 -0.064 -0.004" rpy="-1.57 0 0"/>
+  </joint>
+
+  <link name="${namespace}caster_back_right_link">
+    <collision>
+      <origin xyz="0 0.001 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.030 0.009 0.020"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <origin xyz="0 0 0" />
+      <mass value="0.005" />
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0"
+               iyy="0.001" iyz="0.0"
+               izz="0.001" />
+    </inertial>
+  </link>
+
+  <joint name="${namespace}caster_back_left_joint" type="fixed">
+    <parent link="${namespace}base_link"/>
+    <child link="${namespace}caster_back_left_link"/>
+    <origin xyz="-0.177 0.064 -0.004" rpy="-1.57 0 0"/>
+  </joint>
+
+  <link name="${namespace}caster_back_left_link">
+    <collision>
+      <origin xyz="0 0.001 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.030 0.009 0.020"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <origin xyz="0 0 0" />
+      <mass value="0.005" />
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0"
+               iyy="0.001" iyz="0.0"
+               izz="0.001" />
+    </inertial>
+  </link>
+
+  <joint name="${namespace}imu_joint" type="fixed">
+    <parent link="${namespace}base_link"/>
+    <child link="${namespace}imu_link"/>
+    <origin xyz="0.0 0 0.068" rpy="0 0 0"/>
+  </joint>
+
+  <link name="${namespace}imu_link"/>
+
+  <joint name="${namespace}scan_joint" type="fixed">
+    <parent link="${namespace}base_link"/>
+    <child link="${namespace}base_scan"/>
+    <origin xyz="-0.064 0 0.122" rpy="0 0 0"/>
+  </joint>
+
+  <link name="${namespace}base_scan">
+    <visual>
+      <origin xyz="0 0 0.0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://turtlebot3_description/meshes/sensors/lds.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="dark"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0.015 0 -0.0065" rpy="0 0 0"/>
+      <geometry>
+        <cylinder length="0.0315" radius="0.055"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <mass value="0.114" />
+      <origin xyz="0 0 0" />
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0"
+               iyy="0.001" iyz="0.0"
+               izz="0.001" />
+    </inertial>
+  </link>
+
+  <!-- OpenMANIPULATOR-X (관절 4 + 그리퍼), 모양은 상자로 줄였다. joint origin 은 src/robots/turtlebot_manipulator 의 사슬과 같아야 한다 -->
+  <joint name="${namespace}arm_base_joint" type="fixed">
+    <origin xyz="-0.092 0 0.091" rpy="0 0 0"/>
+    <parent link="${namespace}base_link"/>
+    <child link="${namespace}link1"/>
+  </joint>
+  <link name="${namespace}link1">
+    <visual>
+      <origin xyz="0.006 0 0.008" rpy="0 0 0"/>
+      <geometry><box size="0.04 0.04 0.016"/></geometry>
+      <material name="dark"/>
+    </visual>
+  </link>
+  <joint name="${namespace}joint1" type="revolute">
+    <origin xyz="0.012 0 0.017" rpy="0 0 0"/>
+    <parent link="${namespace}link1"/>
+    <child link="${namespace}link2"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.83" upper="2.83" effort="1" velocity="1.5"/>
+  </joint>
+  <link name="${namespace}link2">
+    <visual>
+      <origin xyz="0 0 0.030" rpy="0 0 0"/>
+      <geometry><box size="0.04 0.04 0.06"/></geometry>
+      <material name="dark"/>
+    </visual>
+  </link>
+  <joint name="${namespace}joint2" type="revolute">
+    <origin xyz="0 0 0.0595" rpy="0 0 0"/>
+    <parent link="${namespace}link2"/>
+    <child link="${namespace}link3"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.79" upper="1.57" effort="1" velocity="1.5"/>
+  </joint>
+  <link name="${namespace}link3">
+    <visual>
+      <origin xyz="0.012 0 0.064" rpy="0 0 0"/>
+      <geometry><box size="0.03 0.03 0.13"/></geometry>
+      <material name="dark"/>
+    </visual>
+  </link>
+  <joint name="${namespace}joint3" type="revolute">
+    <origin xyz="0.024 0 0.128" rpy="0 0 0"/>
+    <parent link="${namespace}link3"/>
+    <child link="${namespace}link4"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.94" upper="1.38" effort="1" velocity="1.5"/>
+  </joint>
+  <link name="${namespace}link4">
+    <visual>
+      <origin xyz="0.062 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.124 0.03 0.03"/></geometry>
+      <material name="dark"/>
+    </visual>
+  </link>
+  <joint name="${namespace}joint4" type="revolute">
+    <origin xyz="0.124 0 0" rpy="0 0 0"/>
+    <parent link="${namespace}link4"/>
+    <child link="${namespace}link5"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.79" upper="2.04" effort="1" velocity="1.5"/>
+  </joint>
+  <link name="${namespace}link5">
+    <visual>
+      <origin xyz="0.050 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.10 0.06 0.03"/></geometry>
+      <material name="dark"/>
+    </visual>
+  </link>
+  <joint name="${namespace}gripper_left_joint" type="prismatic">
+    <origin xyz="0.0817 0.021 0" rpy="0 0 0"/>
+    <parent link="${namespace}link5"/>
+    <child link="${namespace}gripper_left_link"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.01" upper="0.019" effort="1" velocity="0.03"/>
+  </joint>
+  <link name="${namespace}gripper_left_link">
+    <visual>
+      <origin xyz="0.03 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.06 0.008 0.02"/></geometry>
+      <material name="light_black"/>
+    </visual>
+  </link>
+  <joint name="${namespace}gripper_right_joint" type="prismatic">
+    <origin xyz="0.0817 -0.021 0" rpy="0 0 0"/>
+    <parent link="${namespace}link5"/>
+    <child link="${namespace}gripper_right_link"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-0.01" upper="0.019" effort="1" velocity="0.03"/>
+    <mimic joint="${namespace}gripper_left_joint" multiplier="1"/>
+  </joint>
+  <link name="${namespace}gripper_right_link">
+    <visual>
+      <origin xyz="0.03 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.06 0.008 0.02"/></geometry>
+      <material name="light_black"/>
+    </visual>
+  </link>
+  <joint name="${namespace}end_effector_joint" type="fixed">
+    <origin xyz="0.126 0 0" rpy="0 0 0"/>
+    <parent link="${namespace}link5"/>
+    <child link="${namespace}end_effector_link"/>
+  </joint>
+  <link name="${namespace}end_effector_link"></link>
+
+  <!-- 그리퍼 위 RealSense -->
+  <joint name="${namespace}camera_joint" type="fixed">
+    <origin xyz="0.070 0 0.050" rpy="0 0 0"/>
+    <parent link="${namespace}link5"/>
+    <child link="${namespace}camera_link"/>
+  </joint>
+  <link name="${namespace}camera_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.025 0.09 0.025"/></geometry>
+      <material name="red"/>
+    </visual>
+  </link>
+  <joint name="${namespace}camera_rgb_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="-1.5708 0 -1.5708"/>
+    <parent link="${namespace}camera_link"/>
+    <child link="${namespace}camera_rgb_optical_frame"/>
+  </joint>
+  <link name="${namespace}camera_rgb_optical_frame"></link>
+
+</robot>

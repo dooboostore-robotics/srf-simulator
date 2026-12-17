@@ -14,7 +14,9 @@
 #include "srf_simulator/simulator.hpp"
 #include "srf_simulator/worlds/maze_world.hpp"
 #include "srf_simulator/runner.hpp"
+#include "srf_simulator/robots/drone/drone.hpp"
 #include "srf_simulator/robots/turtlebot/turtlebot.hpp"
+#include "srf_simulator/robots/turtlebot_manipulator/turtlebot_manipulator.hpp"
 #include "srf_tf/tf_topics.hpp"
 #include "srf_engine/time/time.hpp"
 
@@ -158,6 +160,49 @@ SRF_TEST(simulation_publishes_scan_imu_odom_and_filtered) {
   }
   time_source->set(world.time() + 0.01);
   context.shutdown();
+}
+
+SRF_TEST(drone_hovers_flies_over_low_walls_and_stops_at_tall_ones) {
+  srf_simulator::World world;
+  world.add_wall({0.6, 0.0, 0.05, 1.0, 0.10});  // 낮은 턱 (10 cm): 30 cm 로 나는 드론은 넘어간다
+  world.add_wall({1.6, 0.0, 0.05, 1.0, 1.00});  // 높은 벽: 막힌다
+  auto* drone = static_cast<srf_simulator::Drone*>(world.add(std::make_unique<srf_simulator::Drone>()));
+  std::optional<srf_engine::msgs::Odometry> odom;
+  drone->set_odom_callback([&](const srf_engine::msgs::Odometry& m) { odom = m; });
+  for (int i = 0; i < 200; ++i) world.step(0.01);  // 2 s: 뜬다
+  CHECK_NEAR(0.3, drone->z, 1e-6);
+  CHECK_NEAR(0.0, drone->pose.x, 1e-9);
+  drone->set_command({{0.5, 0.0, 0.0}, {0.0, 0.0, 0.0}});
+  for (int i = 0; i < 600; ++i) world.step(0.01);  // 6 s 를 앞으로: 턱은 넘고 벽 앞에서 선다
+  CHECK_NEAR(1.55 - srf_simulator::Drone::kBodyRadius, drone->pose.x, 1e-3);
+  CHECK(odom.has_value());
+  if (odom) {
+    CHECK_NEAR(0.3, odom->pose.pose.position.z, 1e-6);
+    CHECK(odom->pose.pose.position.x > 1.5);  // 추정은 명령대로 쌓인다 (벽에 막힌 것을 모른다)
+  }
+  drone->set_command({{0.0, 0.0, 0.2}, {0.0, 0.0, 0.0}});
+  for (int i = 0; i < 100; ++i) world.step(0.01);  // 1 s 를 0.2 m/s 로 오른다
+  CHECK_NEAR(0.5, drone->z, 1e-3);
+}
+
+SRF_TEST(turtlebot_manipulator_arm_follows_targets_and_carries_the_camera) {
+  srf_simulator::World world;
+  auto* robot = static_cast<srf_simulator::TurtleBotManipulator*>(
+      world.add(std::make_unique<srf_simulator::TurtleBotManipulator>(), srf_engine::msgs::Pose2D{1.0, 2.0, 0.0}));
+  CHECK(robot->joint_positions().count("joint1") == 1 && robot->joint_positions().count("wheel_left_joint") == 1);
+  robot->set_arm_target({0.0, 0.0, 0.0, 0.0, 0.0});
+  world.step(0.1);  // 관절은 1.5 rad/s 로 따라간다: joint4 는 0.9 → 0.75
+  CHECK_NEAR(0.75, robot->arm_positions()[3], 1e-9);
+  for (int i = 0; i < 200; ++i) world.step(0.01);
+  // 팔을 편 자세 (전부 0): 카메라는 URDF 의 joint origin 을 더한 자리, 광학 z 축은 로봇의 앞 (+x)
+  const auto camera = robot->camera_optical_pose();
+  CHECK_NEAR(1.0 + 0.138, camera.translation.x, 1e-9);
+  CHECK_NEAR(2.0, camera.translation.y, 1e-9);
+  CHECK_NEAR(0.3555, camera.translation.z, 1e-9);
+  const auto forward = srf_engine::math::rotate(camera.rotation, {0.0, 0.0, 1.0});
+  CHECK_NEAR(1.0, forward.x, 1e-6);
+  robot->set_arm_target({9.0, 0.0, 0.0, 0.0, 0.0});  // 한계 (2.83) 로 잘린다
+  CHECK_NEAR(2.83, robot->arm_target()[0], 1e-12);
 }
 
 SRF_TEST(simulation_runner_steps_world) {

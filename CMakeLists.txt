@@ -111,6 +111,8 @@ add_library(srf_simulator_assets STATIC
   src/objects/puck.cpp
   src/objects/obstacle.cpp
   src/robots/turtlebot/turtlebot.cpp
+  src/robots/drone/drone.cpp
+  src/robots/turtlebot_manipulator/turtlebot_manipulator.cpp
 )
 add_library(srf_simulator::assets ALIAS srf_simulator_assets)
 target_include_directories(srf_simulator_assets

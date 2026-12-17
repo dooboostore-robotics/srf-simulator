@@ -314,7 +314,7 @@ classDiagram
 | CMake target | 내용 | 의존 |
 |---|---|---|
 | `srf_simulator::srf_simulator` | World / Runner / Snapshot / Simulator | `srf_engine::srf_engine` (Qt 없음) |
-| `srf_simulator::assets` | MazeWorld, RoomWorld, Puck, Box/CylinderObstacle, TurtleBot | `srf_simulator::srf_simulator` |
+| `srf_simulator::assets` | MazeWorld, RoomWorld, Puck, Box/CylinderObstacle, TurtleBot, TurtleBotManipulator, Drone | `srf_simulator::srf_simulator` |
 | `srf_simulator::qt` | SimulatorWindow (truth view) | Qt6 |
 | `srf_simulator` | 데모 앱 | 위 전부 + `srf_viz::qt`, `SRF_BUILD_EXAMPLES=ON` |
 
@@ -398,7 +398,7 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 
 - `include/srf_simulator/` — `world.hpp`, `robot.hpp`, `runner.hpp`, `snapshot.hpp`, `simulator.hpp`, `simulator_window.hpp`
 - `src/` — 구현, `include/srf_simulator/`와 같은 구조(`simulator_window.cpp`가 Qt truth view)
-- `src/worlds/`, `src/objects/`, `src/robots/turtlebot/` — 미리 만들어 둔 asset · `data/turtlebot.urdf` — TurtleBot3 모델
+- `src/worlds/`, `src/objects/`, `src/robots/turtlebot/`, `src/robots/turtlebot_manipulator/`, `src/robots/drone/` — 미리 만들어 둔 asset · `data/turtlebot.urdf`, `data/turtlebot_manipulator.urdf`, `data/drone.urdf` — TurtleBot3 · 팔 달린 TurtleBot3 · 드론 모델
 - `examples/demo/` — `srf_simulator` 데모(`main.cpp`, `robot_bridge.*`, `map_publisher.*`)
 - `tests/test_sim.cpp`
 
