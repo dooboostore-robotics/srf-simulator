@@ -1,3 +1,4 @@
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <map>
@@ -208,7 +209,7 @@ SRF_TEST(turtlebot_manipulator_arm_follows_targets_and_carries_the_camera) {
 SRF_TEST(simulation_runner_steps_world) {
   srf_simulator::MazeWorld world(0, 3);
   srf_simulator::SimulationRunner runner(world, 120.0);
-  int steps = 0;
+  std::atomic<int> steps{0};  // runner 스레드가 올리고 여기서 읽는다
   runner.add_listener([&](srf_simulator::World&) { ++steps; });
   runner.step_once();
   CHECK_EQ(1, steps);

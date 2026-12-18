@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -101,7 +102,11 @@ void SimulationRunner::loop() {
       continue;
     }
     lock.unlock();
-    step_once();
+    try {
+      step_once();
+    } catch (const std::exception& error) {  // 한 step 의 예외 (월드 훅 · 하드웨어 모델) 로 시뮬레이터 프로세스가 죽지 않게
+      std::fprintf(stderr, "[srf_simulator] step 실패: %s\n", error.what());
+    }
     next += std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(dt_ / speed));
     lock.lock();
     if (stop_) {
