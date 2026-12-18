@@ -378,6 +378,16 @@ auto* arm_panel = new ArmPanel(robot);  // a QWidget built by the app
 srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node, "cmd_vel", {arm_panel});
 ```
 
+## Ready-made robots
+
+| Class (`kind()`) | What it simulates |
+|---|---|
+| `TurtleBot` (`turtlebot3`) | Differential drive, lidar, IMU, wheel encoders (see [Sensors](#sensors)) |
+| `TurtleBotManipulator` (`turtlebot3_manipulator`) | A `TurtleBot` plus a 4-joint arm and gripper (`data/turtlebot_manipulator.urdf`). `set_arm_target({joint1..4 rad, gripper m})` is clamped to the limits and followed at 1.5 rad/s (gripper 0.03 m/s). No forces, arm collision or grasping. No camera images: `camera_optical_pose()` gives the pose to render from |
+| `Drone` (`drone`) | Follows a body-frame `Twist` (`linear.x/y/z`, `angular.z`) with a 0.3 s time constant. Climbs to `hover_altitude` (default 0.3 m); `linear.z` moves the target height (0–10 m, 0.5 m/s). Flies over walls and objects lower than itself. No roll, pitch or thrust. The only sensor is its odometry (`set_odom_callback`, 50 Hz, drifts when `noisy`) |
+
+The demo app uses `TurtleBot` only. `World::push_out(x, y, radius, bottom)` skips walls no higher than `bottom`. An exception thrown inside a runner step is printed to stderr and the simulation keeps running.
+
 ## Caveats and limits
 
 - **2.5D**: collisions only between circles (objects) and axis-aligned boxes (walls) on the floor plane. No rotated walls, slopes or joint dynamics.

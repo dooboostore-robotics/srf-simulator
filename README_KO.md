@@ -378,6 +378,16 @@ auto* arm_panel = new ArmPanel(robot);  // 앱이 만든 QWidget
 srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node, "cmd_vel", {arm_panel});
 ```
 
+## 준비된 로봇
+
+| 클래스 (`kind()`) | 흉내 내는 것 |
+|---|---|
+| `TurtleBot` (`turtlebot3`) | 차동 구동, lidar, IMU, 바퀴 encoder ([센서](#센서) 참고) |
+| `TurtleBotManipulator` (`turtlebot3_manipulator`) | `TurtleBot` + 4 관절 팔과 그리퍼 (`data/turtlebot_manipulator.urdf`). `set_arm_target({joint1..4 rad, gripper m})` 은 한계 안으로 잘리고 1.5 rad/s (그리퍼 0.03 m/s) 로 따라간다. 힘·팔 충돌·집기는 없다. 카메라 영상은 만들지 않는다: `camera_optical_pose()` 의 자리에서 쓰는 쪽이 그린다 |
+| `Drone` (`drone`) | 몸 좌표 `Twist` (`linear.x/y/z`, `angular.z`) 를 시정수 0.3 s 로 따라간다. `hover_altitude` (기본 0.3 m) 까지 뜨고 `linear.z` 로 목표 높이를 바꾼다 (0–10 m, 0.5 m/s). 자기보다 낮은 벽·물체는 넘어간다. roll·pitch·추력은 없다. 센서는 자기 odometry 뿐 (`set_odom_callback`, 50 Hz, `noisy` 면 흘러간다) |
+
+데모 앱은 `TurtleBot` 만 쓴다. `World::push_out(x, y, radius, bottom)` 은 높이가 `bottom` 이하인 벽을 건너뛴다. runner 의 한 step 안에서 난 예외는 stderr 에 찍고 시뮬레이션은 계속 돈다.
+
 ## 주의할 점과 한계
 
 - **2.5D**: 바닥 평면 위에서 원(객체)과 축 정렬 박스(벽) 사이 충돌만 있다. 회전된 벽, 경사, 관절 동역학은 없다.
