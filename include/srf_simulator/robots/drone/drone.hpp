@@ -2,12 +2,14 @@
 
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <mutex>
 #include <optional>
 #include <random>
 #include <string>
 
 #include "srf_engine/msgs.hpp"
+#include "srf_simulator/mounts/camera_mount.hpp"
 #include "srf_simulator/robot.hpp"
 #include "srf_simulator/world.hpp"
 
@@ -17,7 +19,8 @@ namespace srf_simulator {
 // linear.z 로 높이를 바꾼다. 기울기 (roll · pitch) · 프로펠러 힘은 흉내 내지 않는다 — 자리 · 높이 · yaw 만 움직인다.
 // 충돌: 자기 높이에 걸리는 벽 · 물체만 막는다 (낮은 것은 넘어간다). 센서는 자기 odom (비행 컨트롤러의 추정: 잡음이 켜지면 조금씩 흘러간다) 뿐 —
 // 카메라 · 라이다는 쓰는 쪽이 pose · z 로 붙인다. srf 토픽과 무관하고 월드의 시계 (tick) 만 받는다.
-class Drone : public SimulatorRobot {
+// 카메라 장착 자리 (CameraMount): 카메라 시뮬이 떠 있는 높이 (base_height) 까지 더해 찍는다
+class Drone : public SimulatorRobot, public mounts::CameraMount {
  public:
   explicit Drone(bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt, double hover_altitude = 0.3);
 
@@ -26,9 +29,15 @@ class Drone : public SimulatorRobot {
   [[nodiscard]] srf_engine::msgs::Twist command() const;
   void tick(double time, double dt) override;
   [[nodiscard]] std::string kind() const override { return "drone"; }
+  [[nodiscard]] bool holonomic() const override { return true; }  // 옆 · 위아래로도 난다
 
   // odom 좌표 (출발 자리가 원점) 의 자세 · 몸 좌표 속도, kOdomPeriod 마다. frame_id "odom", child_frame_id "base_link"
   void set_odom_callback(std::function<void(const srf_engine::msgs::Odometry&)> callback);
+  // CameraMount
+  void set_camera_callback(std::function<void(double)> callback) override { camera_clock_.set(std::move(callback)); }  // 30 Hz
+  [[nodiscard]] srf_engine::msgs::Pose2D base_pose() const override { return pose; }
+  [[nodiscard]] std::map<std::string, double> joint_positions() const override { return {}; }  // 움직이는 관절이 없다
+  [[nodiscard]] double base_height() const override { return z; }
 
   static constexpr double kBodyRadius = 0.16;   // 프로펠러 끝까지
   static constexpr double kBodyHeight = 0.06;
@@ -50,6 +59,7 @@ class Drone : public SimulatorRobot {
   double gyro_bias_ = 0.0;
   double odom_accum_ = 0.0;
   std::function<void(const srf_engine::msgs::Odometry&)> odom_callback_;
+  mounts::CameraClock camera_clock_;
 };
 
 }  // namespace srf_simulator

@@ -149,6 +149,7 @@ void TurtleBot::tick(double time, double dt) {
     scan_accum_ = 0.0;
     sample_scan(time);
   }
+  camera_clock_.step(time, dt);  // 카메라 시뮬이 이 시각의 장면을 찍는다 (잠금 밖 — 콜백이 관절값을 읽는다)
 }
 
 void TurtleBot::apply_motion(double dt, double linear, double angular) {

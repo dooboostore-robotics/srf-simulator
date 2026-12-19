@@ -114,6 +114,21 @@ target_link_libraries(my_sim PRIVATE srf_simulator::assets srf_simulator::qt)   
 
 `GIT_TAG main`은 최신 커밋을 따라간다. 재현 가능한 빌드가 필요하면 커밋 해시로 고정한다. 나만의 world와 로봇을 만드는 법: [확장](#확장--직접-만드는-world와-로봇).
 
+**기본 제공 사무실 물건** (`srf_simulator::assets`): 책상, 사무용 의자, 모니터, 노트북, 스탠드, 서랍장, 벽, 기둥, 문, 통창,
+천장 설비, 화분, 쓰레기 등. 물건마다 폴더 하나 (`include/srf_simulator/objects/<이름>/`). seed 를 받아 인스턴스마다 모양 · 색 ·
+소품 · 낡은 정도가 조금씩 다르다. 바탕은 `Solid` (`objects/solid/`): MuJoCo 에서 부딪히는 부품, 곡면 화면 메시, 접촉 그림자,
+`data/textures` 의 겉면 (ambientCG 의 CC0 재질 그림 + 노멀 · 거칠기 맵, 직접 그린 그림 몇 장 — `data/textures/LICENSE.md`).
+떠 있는 물건 (가구) 은 진실 화면에서 옮길 수 있고, 질량 0 인 물건 (`is_static`: 벽 · 바닥 · 천장) 은 옮기지 않는다.
+
+```cpp
+#include "srf_simulator/objects/desk/desk.hpp"
+#include "srf_simulator/objects/office_chair/office_chair.hpp"
+
+world.enable_physics();  // 물건은 MuJoCo 몸이다
+world.add(std::make_unique<srf_simulator::Desk>(1.6, 0.8, std::array<double, 3>{0.95, 0.95, 0.94}, /*seed*/ 7), {2.0, 1.0, 0.0});
+world.add(std::make_unique<srf_simulator::OfficeChair>(0.45, /*seed*/ 8), {2.0, 0.3, 1.57});
+```
+
 ### 8. 문제 해결
 
 - **`build/srf_simulator`가 없다** — Qt를 찾지 못한 것이다(configure 출력에 `srf/simulator: Qt6를 찾지 못해 SimulatorWindow/앱은 건너뛴다`). Qt를 설치하고 다시 configure 한다. Homebrew가 아닌 CMake를 쓴다면 `-DCMAKE_PREFIX_PATH="$(brew --prefix qt)"`를 붙인다.
@@ -324,7 +339,7 @@ classDiagram
 
 ```cpp
 #include "srf_simulator/world.hpp"
-#include "srf_simulator/objects/obstacle.hpp"
+#include "srf_simulator/objects/obstacle/obstacle.hpp"
 
 class MyWorld final : public srf_simulator::World {
  public:

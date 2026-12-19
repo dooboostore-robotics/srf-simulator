@@ -86,6 +86,7 @@ endif()
 # 물리/월드 + 런타임: Qt 없이도 빌드된다. 구체 로봇/월드는 assets 라이브러리에 둔다.
 add_library(srf_simulator_core STATIC
   src/world.cpp
+  src/mesh/mesh.cpp
   src/runner.cpp
   src/snapshot.cpp
   src/simulator.cpp
@@ -108,8 +109,6 @@ target_compile_options(srf_simulator_core PRIVATE -Wall -Wextra -Wpedantic)
 add_library(srf_simulator_assets STATIC
   src/worlds/maze_world.cpp
   src/worlds/room_world.cpp
-  src/objects/puck.cpp
-  src/objects/obstacle.cpp
   src/robots/turtlebot/turtlebot.cpp
   src/robots/drone/drone.cpp
   src/robots/turtlebot_manipulator/turtlebot_manipulator.cpp
@@ -121,6 +120,11 @@ target_include_directories(srf_simulator_assets
     $<INSTALL_INTERFACE:include>
 )
 target_link_libraries(srf_simulator_assets PUBLIC srf_simulator::srf_simulator)
+# 사무실 물건 (책상 · 의자 · 벽 · 조명 …): 물건마다 폴더 하나 (include/srf_simulator/objects/<이름>/, src/objects/<이름>/).
+#   seed 로 모양 · 색 · 소품이 조금씩 다르고, 겉면 그림은 data/textures (CC0, LICENSE.md) 를 쓴다
+file(GLOB _srf_simulator_object_sources CONFIGURE_DEPENDS src/objects/*/*.cpp)
+target_sources(srf_simulator_assets PRIVATE ${_srf_simulator_object_sources})
+target_compile_definitions(srf_simulator_assets PRIVATE SRF_SIMULATOR_TEXTURES="${CMAKE_CURRENT_SOURCE_DIR}/data/textures")
 target_compile_features(srf_simulator_assets PUBLIC cxx_std_20)
 target_compile_options(srf_simulator_assets PRIVATE -Wall -Wextra -Wpedantic)
 
@@ -136,9 +140,77 @@ if(Qt6_FOUND)
     endif()
   endif()
   set(CMAKE_AUTOMOC ON)
+  # 진실 화면: window/ (창) · view/ (화면 부품 — 카메라 · 장면 · 입력 · HUD) · view/render/ (CPU · GPU 렌더러)
+  # 3D 장면 렌더러 (카메라 영상 · 진실 화면이 같이 쓴다): 삼각형 메시 + 재질 (텍스처 · 광택 · 투명 · 발광 · 곱하기 데칼) + 빛.
+  #   CPU 래스터는 늘 되고, GPU 는 리눅스 EGL (cuda → gpu) · 맥 CGL (mps). 텍스처 읽기에 QImage 를 쓴다 (화면은 필요 없다)
+  add_library(srf_simulator_render STATIC
+    src/render/scene_renderer.cpp
+    src/render/gpu_renderer.cpp
+    src/render/textures.cpp
+    src/render/scene_source.cpp
+    include/srf_simulator/render/scene_source.hpp
+    include/srf_simulator/render/scene_renderer.hpp
+    include/srf_simulator/render/gpu_renderer.hpp
+    include/srf_simulator/render/textures.hpp)
+  add_library(srf_simulator::render ALIAS srf_simulator_render)
+  target_include_directories(srf_simulator_render PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+  target_link_libraries(srf_simulator_render PUBLIC srf_simulator_core Qt6::Gui)  # 코어: World · 물체 화면 조각 (scene_source)
+  target_compile_features(srf_simulator_render PUBLIC cxx_std_20)
+  if(APPLE)
+    find_library(SRF_SIMULATOR_OPENGL_FRAMEWORK OpenGL)
+    if(SRF_SIMULATOR_OPENGL_FRAMEWORK)
+      target_link_libraries(srf_simulator_render PUBLIC ${SRF_SIMULATOR_OPENGL_FRAMEWORK})
+      target_compile_definitions(srf_simulator_render PRIVATE SRF_SIMULATOR_GPU_CGL)
+    endif()
+  else()
+    find_package(OpenGL QUIET COMPONENTS OpenGL EGL)
+    if(OpenGL_OpenGL_FOUND AND OpenGL_EGL_FOUND)
+      target_link_libraries(srf_simulator_render PUBLIC OpenGL::OpenGL OpenGL::EGL)
+      target_compile_definitions(srf_simulator_render PRIVATE SRF_SIMULATOR_GPU_EGL)
+    endif()
+  endif()
+
+  # 진실 화면 (렌더 인스턴스 장면): GPU (OpenGL) 화면 + CPU (같은 렌더러) 대체 + Ctrl+마우스 장면 편집 · 패널을 붙이는 창.
+  #   장면은 SharedScene (시뮬레이션 스레드가 채운다). 카메라와 같은 렌더러 · 같은 장면 데이터라 카메라 영상과 같아 보인다
+  find_package(Qt6 6.4 QUIET COMPONENTS OpenGL OpenGLWidgets)
+  if(TARGET Qt6::OpenGLWidgets)
+    add_library(srf_simulator_scene STATIC
+      src/scene/scene_view.cpp
+      src/scene/gpu_scene_view.cpp
+      include/srf_simulator/scene/scene_view.hpp
+      include/srf_simulator/scene/gpu_scene_view.hpp
+      include/srf_simulator/scene/shared_scene.hpp
+      include/srf_simulator/scene/scene_pick.hpp
+      include/srf_simulator/scene/scene_edit.hpp
+      include/srf_simulator/scene/sim_ui_plugin.hpp)
+    add_library(srf_simulator::scene ALIAS srf_simulator_scene)
+    target_include_directories(srf_simulator_scene PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+    target_link_libraries(srf_simulator_scene PUBLIC srf_simulator_render srf_simulator_core Qt6::Widgets Qt6::OpenGL Qt6::OpenGLWidgets)
+    target_compile_features(srf_simulator_scene PUBLIC cxx_std_20)
+  else()
+    message(STATUS "srf/simulator: Qt6 OpenGLWidgets 가 없어 진실 화면 (srf_simulator::scene) 은 건너뛴다")
+  endif()
+
   add_library(srf_simulator_qt STATIC
-    src/simulator_window.cpp
+    src/window/simulator_window.cpp
+    src/view/simulator_view.cpp
+    src/view/orbit_camera.cpp
+    src/view/scene.cpp
+    src/view/teleop.cpp
+    src/view/object_drag.cpp
+    src/view/hud.cpp
+    src/view/render/cpu_renderer.cpp
+    src/view/render/gpu_renderer.cpp
     include/srf_simulator/simulator_window.hpp
+    include/srf_simulator/window/simulator_window.hpp
+    include/srf_simulator/view/simulator_view.hpp
+    include/srf_simulator/view/orbit_camera.hpp
+    include/srf_simulator/view/scene.hpp
+    include/srf_simulator/view/teleop.hpp
+    include/srf_simulator/view/object_drag.hpp
+    include/srf_simulator/view/hud.hpp
+    include/srf_simulator/view/render/cpu_renderer.hpp
+    include/srf_simulator/view/render/gpu_renderer.hpp
   )
   add_library(srf_simulator::qt ALIAS srf_simulator_qt)
   target_include_directories(srf_simulator_qt
@@ -149,6 +221,21 @@ if(Qt6_FOUND)
   target_link_libraries(srf_simulator_qt PUBLIC
     srf_simulator::srf_simulator Qt6::Core Qt6::Gui Qt6::Widgets)
   target_compile_options(srf_simulator_qt PRIVATE -Wall -Wextra -Wpedantic)
+
+  # GPU 렌더링 (Qt RHI: Metal · D3D · Vulkan · OpenGL): Qt 6.7 이상 + ShaderTools 가 있을 때만. 없으면 CPU (QPainter) 만으로 빌드한다
+  option(SRF_SIMULATOR_GPU "Render the truth view on the GPU with Qt RHI when available" ON)
+  if(SRF_SIMULATOR_GPU AND Qt6_VERSION VERSION_GREATER_EQUAL 6.7)
+    find_package(Qt6 6.7 QUIET OPTIONAL_COMPONENTS ShaderTools GuiPrivate ShaderToolsPrivate)
+    if(TARGET Qt6::ShaderTools AND TARGET Qt6::GuiPrivate AND TARGET Qt6::ShaderToolsPrivate)
+      target_sources(srf_simulator_qt PRIVATE src/view/render/gpu_surface.cpp src/view/render/gpu_surface.hpp src/view/render/gpu_scene.hpp)
+      target_include_directories(srf_simulator_qt PRIVATE src/view/render)  # gpu_surface.hpp · gpu_scene.hpp (공개하지 않는 내부 헤더)
+      target_link_libraries(srf_simulator_qt PUBLIC Qt6::ShaderTools Qt6::GuiPrivate Qt6::ShaderToolsPrivate)
+      target_compile_definitions(srf_simulator_qt PUBLIC SRF_SIMULATOR_GPU=1)
+      message(STATUS "srf/simulator: GPU 렌더링 (Qt RHI) 켬 — SRF_SIM_RENDER=cpu 로 CPU 로 강제할 수 있다")
+    else()
+      message(STATUS "srf/simulator: Qt ShaderTools/GuiPrivate 가 없어 CPU 렌더링만")
+    endif()
+  endif()
 
   if(SRF_BUILD_EXAMPLES AND TARGET srf_viz::qt)
     add_executable(srf_simulator

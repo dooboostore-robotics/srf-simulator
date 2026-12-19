@@ -12,6 +12,9 @@
 #include <vector>
 
 #include "srf_engine/msgs.hpp"
+#include "srf_simulator/mounts/camera_mount.hpp"
+#include "srf_simulator/mounts/drive_mount.hpp"
+#include "srf_simulator/mounts/lidar_mount.hpp"
 #include "srf_simulator/robot.hpp"
 #include "srf_simulator/world.hpp"
 
@@ -35,25 +38,28 @@ struct Noise {
 
 // ROBOTIS TurtleBot3 waffle pi의 시뮬레이션 모델: 차동 구동, LDS-01 라이다, MPU-9250 IMU.
 // srf 토픽과 무관하고 월드의 시계(tick)만 받는다. 다리(RobotBridgeNode)가 이 값을 토픽으로 옮긴다.
-class TurtleBot : public SimulatorRobot {
+// 하드웨어 시뮬 플러그인이 붙는 자리 (srf_simulator/mounts): 바퀴 · IMU (DriveMount) · 라이다 (LidarMount) · 카메라 (CameraMount)
+class TurtleBot : public SimulatorRobot, public mounts::DriveMount, public mounts::LidarMount, public mounts::CameraMount {
  public:
   explicit TurtleBot(bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt);
 
   [[nodiscard]] RobotState state() const override;
-  void set_command(const srf_engine::msgs::Twist& command);
+  void set_command(const srf_engine::msgs::Twist& command) override;
   [[nodiscard]] srf_engine::msgs::Twist command() const;
   void tick(double time, double dt) override;
   [[nodiscard]] std::string kind() const override { return "turtlebot3"; }
 
-  [[nodiscard]] virtual std::map<std::string, double> joint_positions() const;
-  [[nodiscard]] double left_position() const;
-  [[nodiscard]] double right_position() const;
-  [[nodiscard]] double left_velocity() const;
-  [[nodiscard]] double right_velocity() const;
+  [[nodiscard]] std::map<std::string, double> joint_positions() const override;
+  [[nodiscard]] double left_position() const override;
+  [[nodiscard]] double right_position() const override;
+  [[nodiscard]] double left_velocity() const override;
+  [[nodiscard]] double right_velocity() const override;
+  [[nodiscard]] srf_engine::msgs::Pose2D base_pose() const override { return pose; }
+  void set_camera_callback(std::function<void(double)> callback) override { camera_clock_.set(std::move(callback)); }  // 30 Hz
   [[nodiscard]] srf_engine::msgs::Pose2D scan_pose() const;
 
-  void set_scan_callback(std::function<void(const srf_engine::msgs::LaserScan&)> callback);
-  void set_imu_callback(std::function<void(const srf_engine::msgs::Imu&)> callback);
+  void set_scan_callback(std::function<void(const srf_engine::msgs::LaserScan&)> callback) override;
+  void set_imu_callback(std::function<void(const srf_engine::msgs::Imu&)> callback) override;
 
   static constexpr double kWheelRadius = 0.033;
   static constexpr double kWheelSeparation = 0.288;
@@ -94,6 +100,7 @@ class TurtleBot : public SimulatorRobot {
   double left_velocity_ = 0.0;
   double right_velocity_ = 0.0;
 
+  mounts::CameraClock camera_clock_;
   double imu_accum_ = 0.0;
   double scan_accum_ = 0.0;
   double yaw_error_ = 0.0;

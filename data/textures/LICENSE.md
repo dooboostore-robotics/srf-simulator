@@ -1,0 +1,49 @@
+# Textures
+
+All images in this folder are material maps from [ambientCG](https://ambientcg.com),
+released under **CC0 1.0 Universal** (public domain): https://docs.ambientcg.com/license/
+
+Each material has three maps, all downscaled to 512 px (JPEG):
+
+- `<name>.jpg`: colour (albedo)
+- `<name>_normal.jpg`: normal map, OpenGL convention (ambientCG `NormalGL`), for fine surface relief
+- `<name>_rough.jpg`: roughness (ambientCG `Roughness`)
+
+Source assets:
+
+| File | ambientCG asset |
+|------|-----------------|
+| parquet.jpg | WoodFloor051 |
+| plaster_wall.jpg | PaintedPlaster017 |
+| plaster_ceiling.jpg | Plaster001 |
+| chipboard.jpg | Chipboard005 |
+| mesh_fabric.jpg | Fabric030 |
+| gravel.jpg | Gravel043 |
+| plastic.jpg | Plastic010 |
+| brushed_metal.jpg | Metal012 |
+| rubber.jpg | Rubber004 |
+| carpet.jpg | Carpet016 |
+| wood.jpg | Wood096 |
+| leaves.jpg | ScatteredLeaves009 |
+| fabric_light.jpg | Fabric086 |
+| leather.jpg | Leather016 |
+| paper.jpg | Paper001 |
+| terracotta.jpg | Clay005 |
+| soil.jpg | Ground048 |
+
+Material variants (`<family>_<n>`), picked per object by seed:
+
+| Family | 1 | 2 | 3 | 4 |
+|--------|---|---|---|---|
+| fabric | Fabric086 | Fabric087 | Fabric061 | Fabric082A |
+| leather | Leather037 | Leather030 | Leather026 | |
+| wood | Wood099 | Wood098 | Wood095 | Wood051 |
+| plaster | PaintedPlaster017 | PaintedPlaster016 | PaintedPlaster015 | PaintedPlaster010 |
+| concrete | Concrete049 | Concrete034 | Concrete046 | |
+| metal | Metal064 | Metal049A | Metal055A | Metal032 |
+| plastic | Plastic013A | Plastic006 | Plastic012A | Plastic010 |
+| carpet | Carpet016 | Carpet012 | Carpet015 | Carpet014 |
+| floor | WoodFloor051 | WoodFloor064 | WoodFloor043 | WoodFloor062 |
+
+Generated images (`make_generated.py`, no third-party content): `screen_1.png` … `screen_3.png` (monitor / laptop
+desktop content), `exit_sign.png` (running-man pictogram), `keyboard.png` (laptop keys).

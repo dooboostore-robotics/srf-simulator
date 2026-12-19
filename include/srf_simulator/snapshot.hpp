@@ -3,6 +3,8 @@
 #include <array>
 #include <memory>
 #include <mutex>
+#include <string>
+#include <utility>
 #include <vector>
 
 #include "srf_engine/msgs.hpp"
@@ -20,11 +22,22 @@ struct SnapshotObject {
   double z = 0.0;
   int sides = 32;
   bool held = false;  // 그리퍼가 들고 있으면 드래그로 옮기지 않는다.
+  bool is_static = false;  // 월드 지형 (WorldObject::is_static): 화면에서 집지 않는다
   std::array<double, 3> color{1.0, 1.0, 1.0};
+};
+
+// 시뮬레이터에 올린 로봇 하나 (여러 로봇: 진실 화면이 고른 로봇을 따라가고 그 라이다를 그린다)
+struct SnapshotRobot {
+  std::string name;  // = 그 로봇 App 이름
+  srf_engine::msgs::Pose2D pose;
+  double z = 0.0;    // 떠 있는 높이 (드론)
+  std::vector<float> scan_ranges;  // 진실 라이다 (잡음 없음, 없으면 비었다)
+  srf_engine::msgs::Pose2D scan_pose;
 };
 
 struct SimulatorSnapshot {
   double time = 0.0;
+  std::vector<SnapshotRobot> robots;  // add_robot 차례 — 아래 robot_pose · command · scan 은 첫 로봇 (로봇 하나짜리 화면용)
   srf_engine::msgs::Pose2D robot_pose;
   srf_engine::msgs::Twist command;
   double left_wheel = 0.0;
@@ -33,6 +46,7 @@ struct SimulatorSnapshot {
   std::vector<float> scan_ranges;  // 진실 라이다 (잡음 없음)
   srf_engine::msgs::Pose2D scan_pose;
   std::vector<RobotVisual> visuals;
+  std::vector<Light> lights;  // 물체들이 내는 빛 (화면용)
 };
 
 class SnapshotStore {
@@ -49,7 +63,9 @@ class SnapshotStore {
 // 여기서 읽어도 안전하다. 구체 로봇은 SimulatorRobot::state()로 자신의 센서 값을 준다.
 class SnapshotRecorder {
  public:
+  explicit SnapshotRecorder(const World& world);
   SnapshotRecorder(const World& world, const SimulatorRobot& robot);
+  void add_robot(const SimulatorRobot& robot, std::string name);
 
   void record();
   [[nodiscard]] SnapshotStore& store() { return store_; }
@@ -57,7 +73,7 @@ class SnapshotRecorder {
 
  private:
   const World& world_;
-  const SimulatorRobot& robot_;
+  std::vector<std::pair<const SimulatorRobot*, std::string>> robots_;
   SnapshotStore store_;
 };
 

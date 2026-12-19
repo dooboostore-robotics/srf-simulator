@@ -114,6 +114,23 @@ target_link_libraries(my_sim PRIVATE srf_simulator::assets srf_simulator::qt)   
 
 `GIT_TAG main` follows the latest commit; pin a commit hash for reproducible builds. How to build your own world and robot: [Extending](#extending--your-own-world-and-robot).
 
+**Built-in office objects** (`srf_simulator::assets`): desks, office chairs, monitors, laptops, desk lamps, pedestals,
+walls, columns, doors, window walls, ceiling fixtures, plants, litter and more, one class per folder under
+`include/srf_simulator/objects/<name>/`. Each takes a seed, so every instance differs a little (shape, colour,
+small items, wear). They are built on `Solid` (`objects/solid/`): parts that collide in MuJoCo, curved display meshes,
+contact shadows, and surfaces from `data/textures` (CC0 material maps from ambientCG with normal and roughness maps,
+plus a few generated images; see `data/textures/LICENSE.md`). Free objects (furniture) can be moved in the truth
+view; objects with mass 0 (`is_static`: walls, floor, ceiling) cannot.
+
+```cpp
+#include "srf_simulator/objects/desk/desk.hpp"
+#include "srf_simulator/objects/office_chair/office_chair.hpp"
+
+world.enable_physics();  // objects are MuJoCo bodies
+world.add(std::make_unique<srf_simulator::Desk>(1.6, 0.8, std::array<double, 3>{0.95, 0.95, 0.94}, /*seed*/ 7), {2.0, 1.0, 0.0});
+world.add(std::make_unique<srf_simulator::OfficeChair>(0.45, /*seed*/ 8), {2.0, 0.3, 1.57});
+```
+
 ### 8. Troubleshooting
 
 - **No `build/srf_simulator`** — Qt was not found (`srf/simulator: Qt6를 찾지 못해 SimulatorWindow/앱은 건너뛴다` in the configure output). Install Qt and configure again; with a CMake that is not from Homebrew add `-DCMAKE_PREFIX_PATH="$(brew --prefix qt)"`.
@@ -324,7 +341,7 @@ classDiagram
 
 ```cpp
 #include "srf_simulator/world.hpp"
-#include "srf_simulator/objects/obstacle.hpp"
+#include "srf_simulator/objects/obstacle/obstacle.hpp"
 
 class MyWorld final : public srf_simulator::World {
  public:

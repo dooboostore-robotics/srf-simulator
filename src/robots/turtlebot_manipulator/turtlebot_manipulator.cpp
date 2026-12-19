@@ -96,4 +96,19 @@ RobotState TurtleBotManipulator::state() const {
   return result;
 }
 
+void TurtleBotManipulator::set_arm_command(const std::vector<double>& target) {
+  Arm arm = arm_target();
+  for (std::size_t i = 0; i < arm.size() && i < target.size(); ++i) arm[i] = target[i];
+  set_arm_target(arm);
+}
+
+mounts::ArmState TurtleBotManipulator::arm_state() const {
+  const Arm q = arm_positions();
+  mounts::ArmState state;
+  state.position.assign(q.begin(), q.end());
+  state.velocity.assign(q.size(), 0.0);  // 운동학 팔: 힘 · 속도는 재지 않는다
+  state.effort.assign(q.size(), 0.0);
+  return state;
+}
+
 }  // namespace srf_simulator

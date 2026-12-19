@@ -1,52 +1,93 @@
 #include "srf_simulator/simulator.hpp"
 
+#include <algorithm>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
+#include "srf_engine/app.hpp"
 #include "srf_engine/context.hpp"
 #include "srf_simulator/runner.hpp"
 #include "srf_engine/time/time.hpp"
 
 namespace srf_simulator {
 
-struct Simulator::Impl {
-  Impl(srf_engine::Context& context_value, World& world_value, SimulatorRobot& robot_value,
-       const SimulatorOptions& options)
-      : world(world_value), robot(robot_value), recorder(world_value, robot_value),
-        runner(world_value, options.step_hz) {
-    if (robot.world != &world) {
-      throw std::invalid_argument("SimulatorRobot을 먼저 World::add()로 월드에 넣어야 한다");
-    }
-    auto* time_source = dynamic_cast<srf_engine::SimulatedTimeSource*>(&context_value.time_source());
-    runner.add_listener([this, time_source](World& current) {
-      if (time_source != nullptr) {
-        time_source->set(current.time());
-      }
+struct Simulator::Impl final : SimHost {
+  Impl(World& world_value, const SimulatorOptions& options) : world_ref(world_value), recorder(world_value), runner_ref(world_value, options.step_hz) {
+    runner_ref.add_listener([this](World& current) {
+      for (auto* time_source : time_sources) time_source->set(current.time());  // 로봇마다의 App 시계 = 시뮬레이션 시계
       recorder.record();
     });
   }
 
-  ~Impl() { runner.stop(); }
+  ~Impl() override { runner_ref.stop(); }
 
-  World& world;
-  SimulatorRobot& robot;
+  RobotSlot& add(SimulatorRobot& robot, srf_engine::Context& context, srf_engine::App* app) {
+    if (robot.world != &world_ref) throw std::invalid_argument("SimulatorRobot을 먼저 World::add()로 월드에 넣어야 한다");
+    if (started) throw std::logic_error("add_robot 은 start() 전에 부른다");
+    slots.push_back(std::make_unique<RobotSlot>(robot, context, app));
+    if (auto* time_source = dynamic_cast<srf_engine::SimulatedTimeSource*>(&context.time_source())) {
+      if (std::find(time_sources.begin(), time_sources.end(), time_source) == time_sources.end()) time_sources.push_back(time_source);
+    }
+    recorder.add_robot(robot, context.name());
+    return *slots.back();
+  }
+
+  World& world_ref;
   SnapshotRecorder recorder;
-  SimulationRunner runner;
+  SimulationRunner runner_ref;
   bool started = false;
+  std::vector<std::unique_ptr<RobotSlot>> slots;
+  std::vector<srf_engine::SimulatedTimeSource*> time_sources;
+  std::vector<ISimPlugin*> plugin_list;
+
+  std::vector<ISimPlugin*> plugins() override { return plugin_list; }
+  World& world() override { return world_ref; }
+  SimulationRunner& runner() override { return runner_ref; }
+  std::vector<RobotSlot*> robots() override {
+    std::vector<RobotSlot*> out;
+    for (auto& slot : slots) out.push_back(slot.get());
+    return out;
+  }
+  void shutdown_plugins() {
+    for (auto it = plugin_list.rbegin(); it != plugin_list.rend(); ++it) (*it)->shutdown();
+  }
 };
 
-Simulator::Simulator(srf_engine::Context& context, World& world, SimulatorRobot& robot,
-                     SimulatorOptions options)
-    : impl_(std::make_unique<Impl>(context, world, robot, options)) {}
+Simulator::Simulator(World& world, SimulatorOptions options) : impl_(std::make_unique<Impl>(world, options)) {}
 
-Simulator::~Simulator() { stop(); }
+Simulator::Simulator(srf_engine::Context& context, World& world, SimulatorRobot& robot, SimulatorOptions options)
+    : impl_(std::make_unique<Impl>(world, options)) {
+  impl_->add(robot, context, nullptr);
+}
+
+Simulator::~Simulator() {
+  stop();
+  if (impl_) impl_->shutdown_plugins();
+}
+
+RobotSlot& Simulator::add_robot(SimulatorRobot& robot, srf_engine::App& app) { return impl_->add(robot, app.context(), &app); }
+
+std::vector<RobotSlot*> Simulator::robots() { return impl_->robots(); }
+
+SimHost& Simulator::host() { return *impl_; }
+
+void Simulator::add_plugin(ISimPlugin& plugin, RobotSlot& robot) {
+  impl_->plugin_list.push_back(&plugin);
+  plugin.initialize(*impl_, robot);
+}
+
+void Simulator::add_plugin(ISimPlugin& plugin) {
+  if (impl_->slots.empty()) throw std::logic_error("add_plugin: 로봇이 없다 (add_robot 먼저)");
+  add_plugin(plugin, *impl_->slots.front());
+}
 
 void Simulator::start() {
   if (impl_->started) {
     return;
   }
   impl_->started = true;
-  impl_->runner.start();
+  impl_->runner_ref.start();
 }
 
 void Simulator::stop() {
@@ -54,12 +95,15 @@ void Simulator::stop() {
     return;
   }
   impl_->started = false;
-  impl_->runner.stop();
+  impl_->runner_ref.stop();
 }
 
-World& Simulator::world() { return impl_->world; }
-SimulatorRobot& Simulator::robot() { return impl_->robot; }
-SimulationRunner& Simulator::runner() { return impl_->runner; }
+World& Simulator::world() { return impl_->world_ref; }
+SimulatorRobot& Simulator::robot() {
+  if (impl_->slots.empty()) throw std::logic_error("Simulator::robot: 로봇이 없다");
+  return impl_->slots.front()->robot();
+}
+SimulationRunner& Simulator::runner() { return impl_->runner_ref; }
 SnapshotStore& Simulator::snapshots() { return impl_->recorder.store(); }
 const SnapshotStore& Simulator::snapshots() const { return impl_->recorder.store(); }
 

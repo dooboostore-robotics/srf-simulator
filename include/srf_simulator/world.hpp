@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "srf_engine/msgs.hpp"
+#include "srf_simulator/mesh/mesh.hpp"
 #include "srf_simulator/physics.hpp"
 
 namespace srf_simulator {
@@ -24,6 +25,36 @@ struct Wall {
   double height = 0.25;  // 바닥에서 벽 윗면까지 (시각/충돌 높이)
   bool lidar_visible = true;  // false 면 라이다 레이캐스트가 지나친다 (라이다보다 낮은 턱 등: 충돌·그림에는 쓴다)
   double yaw = 0.0;           // 상자 회전 (rad, z 축)
+};
+
+// 모양을 가진 물체를 화면에 그리는 3D 조각
+// Box: size = 전체 x/y/z · Cylinder: radius, length (축 z) · Sphere: radius · Capsule: radius, length = 끝에서 끝까지 (반구 포함, 축 z)
+enum class RobotVisualType { Box, Cylinder, Sphere, Capsule, Mesh };  // Mesh: mesh 를 transform 자리에 그린다
+
+// 화면에 그리기 위한 3D 조각 (상자 · 원기둥). 로봇은 state() 에서, 그 밖의 물체는 WorldObject::visuals() 에서 채운다.
+struct RobotVisual {
+  RobotVisualType type = RobotVisualType::Box;
+  srf_engine::msgs::Transform transform;
+  std::array<double, 3> size{};   // Box: full x/y/z
+  double radius = 0.0;            // Cylinder · Sphere · Capsule
+  double length = 0.0;            // Cylinder · Capsule
+  int sides = 24;
+  std::array<double, 3> color{0.55, 0.58, 0.65};  // 텍스처가 있으면 텍스처에 곱한다
+  std::string texture;            // 표면 그림 파일 경로 (비면 단색). 코어는 문자열만 나르고, 그리는 쪽 (GPU) 이 읽는다
+  double texture_size = 1.0;      // 그림 한 장이 덮는 크기 (m): 넓은 바닥에 한 장이 늘어나지 않고 되풀이된다
+  double gloss = 0.0;             // 반사광 0 (무광) ~ 1 (광택: 금속 · 유리 · 칠한 면)
+  double emission = 0.0;          // 스스로 빛나는 정도 (조명판 · 화면): 0 = 아님, 1 = 색 그대로 밝게
+  bool decal = false;             // 밑면에 곱해 그리는 얇은 판 (접촉 그림자 · 얼룩): 그림 밝기만큼 아래를 어둡게 한다 (흰색 = 그대로)
+  std::shared_ptr<const Mesh> mesh;  // type == Mesh 일 때 (지역 좌표)
+  bool overhead = false;          // 천장처럼 머리 위에 있는 것: 카메라가 그보다 높이 올라가 내려다보면 숨긴다
+};
+
+// 점광원 (천장 조명 · 스탠드 …): 그리는 쪽 (GPU) 이 이 빛으로 면을 비춘다. 물리 · 센서와는 상관없다
+struct Light {
+  srf_engine::msgs::Vector3 position;
+  std::array<double, 3> color{1.0, 0.95, 0.88};
+  double intensity = 1.0;  // 1 m 거리에서의 밝기 (상대 값)
+  double range = 6.0;      // 이 거리 밖은 빛이 닿지 않는다 (m)
 };
 
 class World;
@@ -59,6 +90,18 @@ class WorldObject {
   virtual void tick(double time, double dt) {
     (void)time;
     (void)dt;
+  }
+
+  // 화면용 3D 조각을 out 에 덧붙인다 (원기둥 · 다각기둥으로 충분하면 sides/radius 로 그려지니 안 덮어도 된다).
+  //   상자 · 관절 달린 모양처럼 그것으로 안 되는 물체가 덮어쓴다 — 쓰면 sides 를 0 으로 해서 이중으로 그리지 않게 한다
+  virtual void visuals(std::vector<RobotVisual>& out) const { (void)out; }
+  // 이 물체가 내는 빛 (조명). 화면만 쓴다
+  virtual void lights(std::vector<Light>& out) const { (void)out; }
+  // 장면 편집 (화면에서 집어 옮기기 · 돌리기): 시뮬레이션 스레드에서 부른다. 물리 몸이 있는 물체는 물리 쪽 자리도 옮겨야 한다 (Solid 등이 바꾼다)
+  virtual void move_to(const srf_engine::msgs::Pose2D& new_pose, double new_z) {
+    pose = new_pose;
+    z = new_z;
+    velocity = {0.0, 0.0};
   }
 
   [[nodiscard]] virtual std::string kind() const { return "object"; }

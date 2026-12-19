@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "srf_engine/msgs.hpp"
+#include "srf_simulator/mounts/arm_mount.hpp"
 #include "srf_simulator/robots/turtlebot/turtlebot.hpp"
 
 namespace srf_simulator {
@@ -15,7 +16,8 @@ namespace srf_simulator {
 // TurtleBot3 Waffle Pi + OpenMANIPULATOR-X (관절 4 + 그리퍼), 그리퍼 위에 RealSense. 모델은 data/turtlebot_manipulator.urdf.
 // 팔은 목표 각을 정해진 빠르기로 따라간다 (힘 · 충돌 · 물건 집기는 흉내 내지 않는다). 주행 · 라이다 · IMU 는 TurtleBot 그대로.
 // 카메라 영상은 만들지 않는다 — camera_optical_pose() 가 주는 자리에서 쓰는 쪽이 그린다.
-class TurtleBotManipulator : public TurtleBot {
+// + 팔 장착 자리 (ArmMount): 모터 보드 시뮬 (opencr-srf/sim) 이 관절 명령을 주고 상태를 읽는다
+class TurtleBotManipulator : public TurtleBot, public mounts::ArmMount {
  public:
   using Arm = std::array<double, 5>;  // joint1 ~ joint4 (rad), 그리퍼 (m, 한쪽 손가락이 벌어진 거리)
 
@@ -27,6 +29,8 @@ class TurtleBotManipulator : public TurtleBot {
   [[nodiscard]] std::map<std::string, double> joint_positions() const override;  // 바퀴 + joint1 ~ 4 + gripper_left_joint · gripper_right_joint
 
   void set_arm_target(const Arm& target);  // 한계 안으로 자른다
+  void set_arm_command(const std::vector<double>& target) override;  // ArmMount: 관절 넷 + 그리퍼 (모자라면 지금 목표 그대로)
+  [[nodiscard]] mounts::ArmState arm_state() const override;
   [[nodiscard]] Arm arm_target() const;
   [[nodiscard]] Arm arm_positions() const;
 

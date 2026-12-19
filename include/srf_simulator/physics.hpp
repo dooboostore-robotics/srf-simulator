@@ -51,6 +51,8 @@ class Physics {
   [[nodiscard]] Pose3D body_pose(int id) const;
   // freejoint 로 떠 있는 몸을 그 자세에 놓는다 (속도 0) — 장면 편집
   void place(const std::string& body, const Pose3D& pose);
+  // 고정 형상 (월드 몸에 붙은 것) 을 옮긴다 — 장면 편집. 지금 모델과 명세를 함께 고쳐 다시 컴파일해도 그 자리에 남는다
+  void set_geom_pose(const std::string& geom, const std::array<double, 3>& pos, const std::array<double, 4>& quat_wxyz);
   // 광선: from 에서 dir 쪽 첫 형상까지 거리 (없으면 +inf). groups[i] = 1 이면 그 group 을 본다
   [[nodiscard]] double ray(const std::array<double, 3>& from, const std::array<double, 3>& dir,
                            const std::array<unsigned char, 6>& groups) const;

@@ -8,7 +8,7 @@
 #include <vector>
 
 #include "srf_engine/msgs.hpp"
-#include "srf_simulator/objects/puck.hpp"
+#include "srf_simulator/objects/puck/puck.hpp"
 #include "srf_simulator/world.hpp"
 
 namespace srf_simulator {

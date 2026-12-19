@@ -87,6 +87,7 @@ void Drone::tick(double time, double dt) {
   odom_y_ += (os * mvx + oc * mvy) * dt;
   odom_yaw_ = std::atan2(std::sin(odom_yaw_ + mwz * dt), std::cos(odom_yaw_ + mwz * dt));
 
+  camera_clock_.step(time, dt);  // 카메라 시뮬이 이 시각의 장면을 찍는다
   odom_accum_ += dt;
   if (odom_accum_ + 1e-12 < kOdomPeriod || !odom_callback_) return;
   odom_accum_ = 0.0;

@@ -27,6 +27,8 @@ Physics::Physics(double timestep) : timestep_(timestep) {
   spec_->option.cone = mjCONE_ELLIPTIC;  // 쥐기: 타원 마찰 원뿔 + 높은 impratio 가 미끄러짐을 덜 흘린다
   spec_->option.impratio = 10.0;
   spec_->option.noslip_iterations = 3;
+  // 볼록 모양끼리 (원기둥 받침이 상자 상판 · 바닥에 놓인 것) 접점을 여럿 잡는다: 하나뿐이면 받침이 흔들려 물체가 떨고 기어간다 (MuJoCo multi-CCD)
+  spec_->option.enableflags |= mjENBL_MULTICCD;
   spec_->memory = 256u << 20;  // 접촉·제약 메모리 (물품이 많이 겹쳐도 넘치지 않게)  // 쥔 물체가 마찰 안에서 미끄러져 흘러내리지 않게 (MuJoCo 쥐기 권장)
   mjs_setString(spec_->modelname, "srf");
 }
@@ -114,6 +116,20 @@ void Physics::place(const std::string& name, const Pose3D& pose) {
   for (int k = 0; k < 4; ++k) q[3 + k] = pose.q[static_cast<std::size_t>(k)];
   mjtNum* v = data_->qvel + model_->jnt_dofadr[joint_id];
   for (int k = 0; k < 6; ++k) v[k] = 0.0;
+  mj_forward(model_, data_);
+}
+
+void Physics::set_geom_pose(const std::string& name, const std::array<double, 3>& pos, const std::array<double, 4>& quat) {
+  if (mjsElement* element = mjs_findElement(spec_, mjOBJ_GEOM, name.c_str()); element != nullptr) {
+    mjsGeom* geom = mjs_asGeom(element);
+    for (int k = 0; k < 3; ++k) geom->pos[k] = pos[static_cast<std::size_t>(k)];
+    for (int k = 0; k < 4; ++k) geom->quat[k] = quat[static_cast<std::size_t>(k)];
+  }
+  if (model_ == nullptr) return;
+  const int id = mj_name2id(model_, mjOBJ_GEOM, name.c_str());
+  if (id < 0) return;
+  for (int k = 0; k < 3; ++k) model_->geom_pos[3 * id + k] = pos[static_cast<std::size_t>(k)];
+  for (int k = 0; k < 4; ++k) model_->geom_quat[4 * id + k] = quat[static_cast<std::size_t>(k)];
   mj_forward(model_, data_);
 }
 
