@@ -76,12 +76,12 @@ std::vector<SolidPart> worn(std::vector<SolidPart> parts, unsigned seed, const W
     const double top_area = 4.0 * part.a * part.b, top = part.z0 + part.height;
     for (int k = 0, n = count(v, wear.scuffs * 0.6, top_area); k < n; ++k) {
       const double size = std::min(2.0 * std::min(part.a, part.b), wear.size * v.uniform(0.6, 2.0));
-      patch(v.uniform(-part.a + size / 2, part.a - size / 2), v.uniform(-part.b + size / 2, part.b - size / 2), top, size / 2.0, size * v.uniform(0.2, 0.5), 0.0002,
+      patch(v.uniform(-part.a + size / 2, part.a - size / 2), v.uniform(-part.b + size / 2, part.b - size / 2), top + kLift, size / 2.0, size * v.uniform(0.2, 0.5), 0.0002,
             scaled(part.color, v.uniform(1.0 - wear.fade, 1.0 + wear.fade)), v.uniform(-1.5, 1.5), faded);
     }
     for (int k = 0, n = count(v, wear.stains * 0.6, top_area); k < n; ++k) {
       const double size = std::min(2.0 * std::min(part.a, part.b), wear.size * v.uniform(0.3, 0.9));
-      patch(v.uniform(-part.a + size / 2, part.a - size / 2), v.uniform(-part.b + size / 2, part.b - size / 2), top, size / 2.0, size / 2.0 * v.uniform(0.5, 1.0), 0.0003,
+      patch(v.uniform(-part.a + size / 2, part.a - size / 2), v.uniform(-part.b + size / 2, part.b - size / 2), top + kLift * 1.5, size / 2.0, size / 2.0 * v.uniform(0.5, 1.0), 0.0002,
             scaled(part.color, 1.0 - wear.grime * v.uniform(0.6, 1.3)), v.uniform(-1.5, 1.5), faded);
     }
     // 윗모서리 이 빠짐 · 찢김: 모서리에 박힌 짙은 작은 조각 (안쪽 바탕이 드러난 자리)

@@ -20,9 +20,10 @@ std::vector<SolidPart> CardboardBox::make_parts(unsigned seed, bool crushed, dou
   const double w = width / 2.0, t = thickness / 2.0, h = box_height, e = 0.0004;
   const Color tint = v.shade({1.0, 1.0, 1.0}, 0.04);  // 골판지 색 (바래거나 짙다)
   std::vector<SolidPart> parts{
-      box(0, 0, w - (crushed ? 0.02 : 0.007), t - (crushed ? 0.02 : 0.007), 0.0, h, {0.45 * tint[0], 0.4 * tint[1], 0.33 * tint[2]}).with({"cardboard_plain", 0.12, 0.05}),  // 몸 — 안으로 (면이 눌려 들어가도 속이 비치지 않게)
-      box(0, 0, w + e, t + e, h - 0.002, 0.002, tint).with({"cardboard_plain", 0.12, 0.05}),         // 윗면 · 밑면 덮개 (무늬 없는 골판지, 옆 판 끝까지)
-      box(0, 0, w + e, t + e, 0.0, 0.002, tint).with({"cardboard_plain", 0.12, 0.05}),
+      box(0, 0, w - (crushed ? 0.02 : 0.007), t - (crushed ? 0.02 : 0.007), 0.003, h - 0.006, {0.45 * tint[0], 0.4 * tint[1], 0.33 * tint[2]}, false).with({"cardboard_plain", 0.12, 0.05}),  // 몸 — 안으로 (면이 눌려 들어가도 속이 비치지 않게), 위아래는 덮개 안쪽 (같은 높이 면이 겹쳐 깜빡이지 않게)
+      box(0, 0, w + e, t + e, h - 0.002, 0.002, tint, false).with({"cardboard_plain", 0.12, 0.05}),         // 윗면 · 밑면 덮개 (무늬 없는 골판지, 옆 판 끝까지)
+      box(0, 0, w + e, t + e, 0.0, 0.002, tint, false).with({"cardboard_plain", 0.12, 0.05}),
+      hidden(box(0, 0, w, t, 0.0, h, tint)),  // 충돌: 상자 크기 그대로 하나
   };
   // 눌린 자국 (실제 골판지가 눌리는 모양): 부딪힌 자리가 곧은 접힘선으로 꺾여 들어간다 — 윗모서리가 눌려 가로로 접힌 줄,
   //   면 가운데 점으로 눌린 자국 (각뿔), 모서리 근처 짧은 비스듬한 접힘. 상자마다 0 ~ 3 개, 2 ~ 6 mm. 판 가장자리는 붙어 있다 (pin)
