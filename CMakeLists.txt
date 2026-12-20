@@ -267,7 +267,7 @@ if(SRF_SIMULATOR_BUILD_TESTS OR SRF_BUILD_TESTS)
     ${SRF_ENGINE_SOURCE_DIR}/tests/test_main.cpp
   )
   target_include_directories(srf_simulator_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests)
-  target_link_libraries(srf_simulator_tests PRIVATE srf_simulator::assets srf_localization::srf_localization)
+  target_link_libraries(srf_simulator_tests PRIVATE srf_simulator::assets srf_simulator::render srf_localization::srf_localization)
   target_compile_definitions(srf_simulator_tests PRIVATE
     SRF_SIMULATOR_URDF="${CMAKE_CURRENT_SOURCE_DIR}/data/turtlebot.urdf"
   )

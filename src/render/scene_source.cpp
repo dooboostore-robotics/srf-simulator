@@ -122,6 +122,20 @@ Pose to_pose(const srf_engine::msgs::Transform& t) {
 }
 }  // namespace
 
+// 그림에 투명한 화소가 있나 (그림마다 한 번 세어 둔다)
+static bool has_alpha(const std::shared_ptr<const Texture>& texture) {
+  if (!texture) return false;
+  static std::mutex mutex;
+  static std::map<const Texture*, std::pair<std::weak_ptr<const Texture>, bool>> seen;
+  std::lock_guard<std::mutex> lock(mutex);
+  auto it = seen.find(texture.get());
+  if (it != seen.end() && !it->second.first.expired()) return it->second.second;
+  bool any = false;
+  for (std::size_t i = 3; i < texture->rgba.size() && !any; i += 4) any = texture->rgba[i] < 250;
+  seen[texture.get()] = {texture, any};
+  return any;
+}
+
 void add_visual_instances(const std::vector<RobotVisual>& visuals, int id, std::vector<Instance>& out, std::vector<Instance>* overhead) {
   for (const auto& v : visuals) {
     Material material;
@@ -134,6 +148,11 @@ void add_visual_instances(const std::vector<RobotVisual>& visuals, int id, std::
     material.specular = static_cast<float>(0.04 + 0.5 * v.gloss);
     material.shininess = static_cast<float>(16.0 + 80.0 * v.gloss);
     material.emissive = static_cast<float>(std::clamp(v.emission, 0.0, 1.0));
+    material.opacity = static_cast<float>(std::clamp(v.opacity, 0.0, 1.0));
+    if (!v.decal && (v.opacity < 1.0 || has_alpha(material.texture))) {  // 투명 PET · 유리: 섞어 그려 뒤가 비친다 (센서 · 진실 화면도)
+      material.blend = Blend::Alpha;
+      material.see_through = true;
+    }
     const float per_m = static_cast<float>(1.0 / std::max(1e-3, v.texture_size));  // 그림 한 장 = texture_size m
     auto& into = overhead != nullptr && v.overhead ? *overhead : out;
     const Pose pose = to_pose(v.transform);

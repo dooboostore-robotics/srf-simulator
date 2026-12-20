@@ -131,6 +131,13 @@ world.add(std::make_unique<srf_simulator::Desk>(1.6, 0.8, std::array<double, 3>{
 world.add(std::make_unique<srf_simulator::OfficeChair>(0.45, /*seed*/ 8), {2.0, 0.3, 1.57});
 ```
 
+**Recycling items and maze parts** (same library, measured from the real objects and textured with our own photos):
+`CocaColaCan` (250 ml, crushed variant), `PokemonSodaBottle` (220 ml pentagonal PET, labeled or bare, see-through
+plastic, optional drink level), `EmongCarton` (190 ml milk carton, choco or matcha, crushed variant) and `AcrylicWall`
+(glossy acrylic maze panel). Every surface is closed (can dome and lid, bottle foot and cap, carton bottom and top),
+checked by the `builtin_objects_are_closed_top_and_bottom` test. The carpet floor texture is `carpet_floor`.
+Transparent surfaces use `Surface::opacity` / `RobotVisual::opacity` or a texture with alpha.
+
 ### 8. Troubleshooting
 
 - **No `build/srf_simulator`** — Qt was not found (`srf/simulator: Qt6를 찾지 못해 SimulatorWindow/앱은 건너뛴다` in the configure output). Install Qt and configure again; with a CMake that is not from Homebrew add `-DCMAKE_PREFIX_PATH="$(brew --prefix qt)"`.

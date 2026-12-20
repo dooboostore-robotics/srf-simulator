@@ -19,11 +19,13 @@ using Color = std::array<double, 3>;
 
 enum class SolidShape { Box, Cylinder, Sphere, Capsule, Mesh };  // Mesh: 화면에만 (충돌은 다른 부품이 맡는다)
 
-// 표면: 그림 (srf-simulator data/textures/ 의 이름, 확장자 없이) · 그림 한 장이 덮는 크기 (m) · 광택 0 ~ 1. 그림이 없으면 색만
+// 표면: 그림 (srf-simulator data/textures/ 의 이름, 확장자 없이 = .jpg, 투명이 있는 그림은 .png 까지) · 그림 한 장이 덮는 크기 (m) · 광택 (RobotVisual::gloss) · 불투명도.
+//   그림이 없으면 색만
 struct Surface {
   std::string texture;
   double size = 1.0;
   double gloss = 0.0;
+  double opacity = 1.0;  // 1 미만 또는 그림의 알파 → 뒤가 비친다
 };
 
 struct SolidPart {

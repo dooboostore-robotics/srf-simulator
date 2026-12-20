@@ -107,6 +107,52 @@ std::shared_ptr<const Mesh> lathe(const std::vector<Vec2f>& profile, int segment
   return mesh;
 }
 
+std::shared_ptr<const Mesh> wrapped_prism(double bottom_radius, double top_radius, double height, int sides, double crush, unsigned seed) {
+  auto mesh = std::make_shared<Mesh>();
+  sides = std::max(3, sides);
+  const bool flat = sides <= 8;
+  const int rings = crush > 0.0 ? 16 : 1;                       // 우그러짐은 높이로도 나눠야 보인다
+  const int around = flat ? sides * (crush > 0.0 ? 6 : 1) : sides;  // 각기둥은 면마다 (우그러지면 면을 더 나눈다)
+  std::mt19937 rng(seed);
+  std::uniform_real_distribution<double> u01(0.0, 1.0);
+  struct Dent {
+    double k, phase, z, width, depth;
+  };
+  std::vector<Dent> dents;
+  for (int i = 0; crush > 0.0 && i < 4; ++i) dents.push_back({1.0 + std::floor(u01(rng) * 3.0), 2.0 * kPi * u01(rng), 0.25 + 0.5 * u01(rng), 0.15 + 0.2 * u01(rng), 0.4 + 0.6 * u01(rng)});
+  const auto corner = [&](int j) {  // 각기둥 꼭짓점 사이를 곧게 (j = 둘레 칸)
+    const double a = 2.0 * kPi * j / around;
+    if (!flat) return std::array<double, 3>{std::cos(a), std::sin(a), a};
+    const double step = 2.0 * kPi / sides, f = a / step - std::floor(a / step + 1e-9);
+    const double a0 = std::floor(a / step + 1e-9) * step;
+    const double x = (1 - f) * std::cos(a0) + f * std::cos(a0 + step), y = (1 - f) * std::sin(a0) + f * std::sin(a0 + step);
+    return std::array<double, 3>{x, y, a};
+  };
+  const auto squeeze = [&](double a, double t) {  // t = 높이 비율 (0 아래 · 1 위)
+    double d = 0.0;
+    for (const auto& dent : dents) d += dent.depth * std::exp(-std::pow((t - dent.z) / dent.width, 2)) * (0.5 + 0.5 * std::cos(dent.k * a + dent.phase));
+    return 1.0 - crush * std::min(1.0, d) * std::sin(kPi * t);
+  };
+  for (int j = 0; j < around; ++j) {
+    for (int r = 0; r < rings; ++r) {
+      const double t0 = static_cast<double>(r) / rings, t1 = static_cast<double>(r + 1) / rings;
+      const auto c0 = corner(j), c1 = corner(j + 1);
+      const auto point = [&](const std::array<double, 3>& c, double t) {
+        const double radius = (bottom_radius + (top_radius - bottom_radius) * t) * squeeze(c[2], t);
+        return Vec3f{c[0] * radius, c[1] * radius, t * height};
+      };
+      const Vec3f p00 = point(c0, t0), p10 = point(c1, t0), p11 = point(c1, t1), p01 = point(c0, t1);
+      const double slope = (bottom_radius - top_radius) / std::max(1e-9, height);
+      const auto radial = [&](const std::array<double, 3>& c) { return unit(Vec3f{c[0], c[1], slope}); };
+      Vec3f n0 = radial(c0), n1 = radial(c1);
+      if (crush > 0.0 || flat) n0 = n1 = unit(cross(sub(p10, p00), sub(p01, p00)));  // 면 법선 (평평한 면 · 우그러진 조각)
+      const double ua = static_cast<double>(j) / around, ub = static_cast<double>(j + 1) / around;
+      quad(*mesh, push(*mesh, p00, n0, {ua, 1.0 - t0}), push(*mesh, p10, n1, {ub, 1.0 - t0}), push(*mesh, p11, n1, {ub, 1.0 - t1}), push(*mesh, p01, n0, {ua, 1.0 - t1}));
+    }
+  }
+  return mesh;
+}
+
 std::shared_ptr<const Mesh> sweep(const std::vector<Vec3f>& path, const std::vector<Vec2f>& section, Vec3f up, bool caps) {
   auto mesh = std::make_shared<Mesh>();
   if (path.size() < 2 || section.size() < 3) return mesh;

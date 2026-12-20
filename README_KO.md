@@ -129,6 +129,12 @@ world.add(std::make_unique<srf_simulator::Desk>(1.6, 0.8, std::array<double, 3>{
 world.add(std::make_unique<srf_simulator::OfficeChair>(0.45, /*seed*/ 8), {2.0, 0.3, 1.57});
 ```
 
+**분리수거 물품 · 미로 부품** (같은 라이브러리, 실물을 재고 직접 찍은 사진을 입혔다): `CocaColaCan` (250 ml, 찌그러진 것),
+`PokemonSodaBottle` (220 ml 5각 PET, 라벨 있음 · 없음, 뒤가 비치는 플라스틱, 든 음료 높이), `EmongCarton` (190 ml 우유팩, 초코 · 말차, 찌그러진 것),
+`AcrylicWall` (광택 있는 아크릴 미로 판). 면이 모두 닫혀 있다 (캔 바닥 돔 · 뚜껑, 병 발 · 뚜껑, 우유팩 밑면 · 윗면) —
+`builtin_objects_are_closed_top_and_bottom` 시험이 확인한다. 카펫 바닥 그림은 `carpet_floor`.
+투명한 면은 `Surface::opacity` / `RobotVisual::opacity` 또는 알파가 있는 그림으로.
+
 ### 8. 문제 해결
 
 - **`build/srf_simulator`가 없다** — Qt를 찾지 못한 것이다(configure 출력에 `srf/simulator: Qt6를 찾지 못해 SimulatorWindow/앱은 건너뛴다`). Qt를 설치하고 다시 configure 한다. Homebrew가 아닌 CMake를 쓴다면 `-DCMAKE_PREFIX_PATH="$(brew --prefix qt)"`를 붙인다.

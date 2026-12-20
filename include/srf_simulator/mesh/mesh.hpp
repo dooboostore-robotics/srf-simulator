@@ -33,6 +33,11 @@ std::shared_ptr<const Mesh> sweep(const std::vector<Vec3f>& path, const std::vec
 
 // 울퉁불퉁한 구: 반지름을 seed 로 흔든다 (bumpiness = 반지름에 대한 비율, 0 = 매끈한 구). 구겨진 종이 · 돌 · 잎 덩어리
 std::shared_ptr<const Mesh> lumpy_sphere(double radius, double bumpiness, unsigned seed, int rings = 10);
+// 둘레에 그림 한 장을 감는 기둥 옆면 (캔 · 병 몸통): 아래면 z = 0 ~ 윗면 z = height. 그림 좌표는 0..1 (Surface 크기 1 로 쓴다):
+//   u = 한 바퀴 (+x 에서 시작해 반시계 — 밖에서 보면 왼쪽 → 오른쪽), v = 위 0 → 아래 1. 옆면만 (윗면 · 아랫면은 lathe 로 따로 닫는다).
+//   sides 가 8 이하면 각기둥 (5 = 5각 PET — 면마다 평평한 법선, 꼭짓점은 lathe(…, sides) 와 같은 각). crush > 0 이면 가운데를 눌러
+//   우그러뜨린다 (반지름이 최대 crush 비율만큼 줄어든다, seed 로 모양 — 위아래 끝은 그대로라 뚜껑 · 바닥과 이어진다)
+std::shared_ptr<const Mesh> wrapped_prism(double bottom_radius, double top_radius, double height, int sides = 32, double crush = 0.0, unsigned seed = 0);
 // 찌그러뜨린 사본: 점마다 seed 로 amount (m) 만큼 흔들고 법선을 다시 구한다 (구겨진 포장지 · 찌그러진 캔 · 깨진 조각)
 std::shared_ptr<const Mesh> crumple(const Mesh& mesh, double amount, unsigned seed);
 

@@ -47,3 +47,18 @@ Material variants (`<family>_<n>`), picked per object by seed:
 
 Generated images (`make_generated.py`, no third-party content): `screen_1.png` … `screen_3.png` (monitor / laptop
 desktop content), `exit_sign.png` (running-man pictogram), `keyboard.png` (laptop keys).
+
+Our own photos (not CC0), cropped and downscaled by `examples/recycling-ws/simulator/assets/make_textures.py`
+from the source photos in that folder:
+
+| File | Used by | Photo |
+|------|---------|-------|
+| `carpet_floor.jpg` | floors (recycling maze, multi-control arena) | carpet floor of the test room |
+| `acrylic_wall.jpg` | `AcrylicWall` | acrylic maze wall panel |
+| `coca_cola_250ml_wrap.jpg` | `CocaColaCan` | Coca-Cola 250 ml can, front and back joined into one wrap |
+| `pokemon_soda_220ml_wrap.png`, `pokemon_soda_220ml_bare_wrap.png` | `PokemonSodaBottle` | Pokémon Monster Ball soda 220 ml PET, labeled and bare (alpha = see-through plastic) |
+| `choco_emong_190ml_front.jpg`, `choco_emong_190ml_side.jpg` | `EmongCarton` | Namyang Choco Emong 190 ml carton |
+| `matcha_emong_190ml_front.jpg`, `matcha_emong_190ml_side.jpg` | `EmongCarton` | Namyang Matcha Emong 190 ml carton |
+
+The product packaging shown in these photos and its trademarks belong to their owners. They are used only as simulator
+textures so that training images from the simulator look like the real camera images.

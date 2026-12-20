@@ -12,6 +12,11 @@
 #include "srf_engine/math.hpp"
 #include "srf_localization/nodes/diff_drive_odometry_node.hpp"
 #include "srf_localization/nodes/ekf_node.hpp"
+#include "srf_simulator/objects/acrylic_wall/acrylic_wall.hpp"
+#include "srf_simulator/objects/coca_cola_can/coca_cola_can.hpp"
+#include "srf_simulator/objects/emong_carton/emong_carton.hpp"
+#include "srf_simulator/objects/pokemon_soda_bottle/pokemon_soda_bottle.hpp"
+#include "srf_simulator/render/scene_source.hpp"
 #include "srf_simulator/simulator.hpp"
 #include "srf_simulator/worlds/maze_world.hpp"
 #include "srf_simulator/runner.hpp"
@@ -255,4 +260,38 @@ SRF_TEST(simulator_uses_injected_world_and_robot) {
     CHECK_NEAR(robot->pose.x, snapshot->robot_pose.x, 1e-12);
   }
   context.shutdown();
+}
+
+// 기본 물건 (캔 · PET · 우유팩 · 아크릴 벽판) 은 윗면 · 아랫면이 닫혀 있다: 바로 위 · 바로 아래 30 cm 에서 본 가운데 깊이가
+//   물건 겉면 (윗면 · 바닥) 이어야 한다 — 면이 비면 속을 지나 반대쪽 안쪽 면까지 깊이가 길어진다
+SRF_TEST(builtin_objects_are_closed_top_and_bottom) {
+  using namespace srf_simulator;
+  const auto depth_at_center = [](const Solid& object, double eye_z, double target_z) {
+    std::vector<RobotVisual> visuals;
+    object.visuals(visuals);
+    for (auto& v : visuals) v.opacity = 1.0, v.texture.clear();  // 모양만 본다 (투명 PET 는 깊이 카메라에 안 잡힌다 — 실제 D435 처럼)
+    std::vector<render::Instance> instances;
+    render::add_visual_instances(visuals, -1, instances);
+    render::Camera camera;
+    camera.width = 64, camera.height = 64;
+    camera.set_fov(0.5);
+    camera.world_from_optical = render::Pose::scale_free_look({0.0005, 0.0, eye_z}, {0.0, 0.0, target_z});
+    render::Frame frame;
+    render::RenderOptions options;
+    options.supersample = 1;
+    render::render(camera, instances, render::Lighting{}, frame, options);
+    return frame.depth_mm[32 * 64 + 32] / 1000.0;
+  };
+  const CocaColaCan can;
+  const CocaColaCan crushed(true, 7);
+  const PokemonSodaBottle bottle;
+  const PokemonSodaBottle bare(true, false, 0.5, 3);
+  const EmongCarton carton(EmongCarton::Flavor::Matcha, true, 5);
+  const AcrylicWall wall(0.5, 0.3, 0.02);
+  for (const Solid* object : std::initializer_list<const Solid*>{&can, &crushed, &bottle, &bare, &carton, &wall}) {
+    const double top = depth_at_center(*object, object->height + 0.3, object->height / 2);
+    const double bottom = depth_at_center(*object, -0.3, object->height / 2);
+    CHECK_NEAR(top, 0.3, 0.004);
+    CHECK(bottom > 0.29 && bottom < 0.31);  // 캔 · PET 바닥은 가운데가 5 mm 까지 들어갔다
+  }
 }

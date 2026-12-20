@@ -236,6 +236,7 @@ void Solid::visuals(std::vector<RobotVisual>& out) const {
     v.texture = texture_path(part.surface.texture.empty() ? std::string("plastic_1") : part.surface.texture);
     v.texture_size = part.surface.texture.empty() ? 0.3 : part.surface.size;
     v.gloss = part.surface.gloss;
+    v.opacity = part.surface.opacity;
     v.emission = part.emission;
     if (part.shape == SolidShape::Box) v.size = {2 * part.a, 2 * part.b, part.height};
     else v.radius = part.a, v.length = part.height;  // 구는 radius 만 쓴다

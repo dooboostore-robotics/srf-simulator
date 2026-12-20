@@ -42,7 +42,8 @@ struct RobotVisual {
   std::array<double, 3> color{0.55, 0.58, 0.65};  // 텍스처가 있으면 텍스처에 곱한다
   std::string texture;            // 표면 그림 파일 경로 (비면 단색). 코어는 문자열만 나르고, 그리는 쪽 (GPU) 이 읽는다
   double texture_size = 1.0;      // 그림 한 장이 덮는 크기 (m): 넓은 바닥에 한 장이 늘어나지 않고 되풀이된다
-  double gloss = 0.0;             // 반사광 0 (무광) ~ 1 (광택: 금속 · 유리 · 칠한 면)
+  double gloss = 0.0;             // 반사광 0 (무광) ~ 1 (광택: 금속 · 칠한 면). 1 보다 크면 더 좁고 밝은 반사 (아크릴 판 · 칠한 캔 ≈ 1.3 ~ 1.6)
+  double opacity = 1.0;           // 1 미만이거나 그림에 투명 (알파) 이 있으면 뒤가 비친다 (투명 PET · 유리)
   double emission = 0.0;          // 스스로 빛나는 정도 (조명판 · 화면): 0 = 아님, 1 = 색 그대로 밝게
   bool decal = false;             // 밑면에 곱해 그리는 얇은 판 (접촉 그림자 · 얼룩): 그림 밝기만큼 아래를 어둡게 한다 (흰색 = 그대로)
   std::shared_ptr<const Mesh> mesh;  // type == Mesh 일 때 (지역 좌표)
