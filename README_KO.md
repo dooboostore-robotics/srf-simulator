@@ -47,7 +47,7 @@ git clone https://github.com/dooboostore-robotics/srf-simulator.git && cd srf-si
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 ```
 
-처음 configure 할 때 이 repo 옆에 없는 것들을 내려받는다: [srf-engine](https://github.com/dooboostore-robotics/srf-engine)(`../srf-engine`, `-DSRF_ENGINE_DIR=`, 없으면 GitHub의 `-DSRF_ENGINE_GIT_TAG=main`), 데모 뷰어 창에 쓰는 [srf-viz](https://github.com/dooboostore-robotics/srf-viz)(`../srf-viz`, `-DSRF_VIZ_DIR=`, 없으면 GitHub의 `-DSRF_VIZ_GIT_TAG=main`; Qt가 있을 때만), 그리고 설치된 MuJoCo 3.3+를 찾지 못하면 [MuJoCo](https://github.com/google-deepmind/mujoco) 3.3.0 — 그래서 네트워크가 필요하고 1분쯤 걸린다. `-DSRF_SIMULATOR_BUILD_DEMO=OFF`를 주면 데모를 건너뛴다. 빌드를 빠르게 하려면 `-G Ninja`를 붙인다(`brew install ninja` / `sudo apt install ninja-build`).
+처음 configure 할 때 이 repo 옆에 없는 것들을 내려받는다: [srf-engine](https://github.com/dooboostore-robotics/srf-engine)(`../srf-engine`, `-DSRF_ENGINE_DIR=`, 없으면 GitHub의 `-DSRF_ENGINE_GIT_TAG=main`), 데모 뷰어 창에 쓰는 [srf-viz](https://github.com/dooboostore-robotics/srf-viz)(`../srf-viz`, `-DSRF_VIZ_DIR=`, 없으면 GitHub의 `-DSRF_VIZ_GIT_TAG=main`; Qt가 있을 때만), 데모의 odometry·EKF와 시험에 쓰는 [srf-localization](https://github.com/dooboostore-robotics/srf-localization)(`../srf-localization`, 없으면 GitHub의 `main`), 그리고 설치된 MuJoCo 3.3+를 찾지 못하면 [MuJoCo](https://github.com/google-deepmind/mujoco) 3.3.0 — 그래서 네트워크가 필요하고 1분쯤 걸린다. `-DSRF_SIMULATOR_BUILD_DEMO=OFF`를 주면 데모를 건너뛴다. 진실 화면은 Qt 6.7 이상과 ShaderTools가 있으면 GPU(Qt RHI)로 그린다. `-DSRF_SIMULATOR_GPU=OFF`를 주면 GPU 경로를 빼고 만든다(실행할 때 `SRF_SIM_RENDER=cpu`로 CPU 렌더러를 고를 수도 있다). 빌드를 빠르게 하려면 `-G Ninja`를 붙인다(`brew install ninja` / `sudo apt install ninja-build`).
 
 ### 4. 빌드
 
@@ -117,7 +117,7 @@ target_link_libraries(my_sim PRIVATE srf_simulator::assets srf_simulator::qt)   
 **기본 제공 사무실 물건** (`srf_simulator::assets`): 책상, 사무용 의자, 모니터, 노트북, 스탠드, 서랍장, 벽, 기둥, 문, 통창,
 천장 설비, 화분, 쓰레기 등. 물건마다 폴더 하나 (`include/srf_simulator/objects/<이름>/`). seed 를 받아 인스턴스마다 모양 · 색 ·
 소품 · 낡은 정도가 조금씩 다르다. 바탕은 `Solid` (`objects/solid/`): MuJoCo 에서 부딪히는 부품, 곡면 화면 메시, 접촉 그림자,
-`data/textures` 의 겉면 (ambientCG 의 CC0 재질 그림 + 노멀 · 거칠기 맵, 직접 그린 그림 몇 장 — `data/textures/LICENSE.md`).
+`data/textures` 의 겉면 (ambientCG 의 CC0 재질 그림 + 노멀 · 거칠기 맵, 직접 그린 그림 몇 장 — `data/textures/LICENSE.md`). `sensed = false` 인 부품은 화면에만 그린다 (사용감 얼룩 · 긁힘): MuJoCo 형상도, 라이다 · 깊이 광선도 없다.
 떠 있는 물건 (가구) 은 진실 화면에서 옮길 수 있고, 질량 0 인 물건 (`is_static`: 벽 · 바닥 · 천장) 은 옮기지 않는다.
 
 ```cpp
@@ -175,7 +175,7 @@ flowchart LR
   end
   STEP -.-> TICK
   LIS --> STORE[("SnapshotStore<br/>shared_ptr&lt;const Snapshot&gt;")]
-  STORE --> VIEW["Qt truth view<br/>SimulatorWindow (33 ms)"]
+  STORE --> VIEW["Qt truth view<br/>SimulatorWindow (16 ms)"]
 
   subgraph APP["데모 앱 연결 코드 (examples/demo)"]
     BR["RobotBridge node"]
@@ -245,9 +245,12 @@ srf workspace 안에서는 이 repo가 srf 옆(`../srf-simulator`, `-DSRF_SIMULA
 | `Q` / `Z` | 운전 속도 ×1.25 / ÷1.25 (0.25–4×) |
 | `F` | 로봇 따라가기 켜기/끄기 |
 | `L` | lidar 표시 켜기/끄기 |
+| `T` | 천장: 자동 → 항상 보임 → 항상 숨김 |
 | `C` 또는 `R` | 카메라 초기화 |
-| 드래그 / 휠 | 회전 / 확대·축소 |
-| `Alt`+드래그 | puck 옮기기(높이는 `Alt+Shift`) |
+| 왼쪽 드래그 / 휠 | 회전 / 확대·축소 |
+| 오른쪽 또는 가운데 드래그 | 이동 (보는 방향 기준) |
+| `Alt`+드래그 | 물건 옮기기(높이는 `Alt+Shift`) |
+| `Alt`+휠 | 커서 아래 물건 돌리기 (한 칸 15°) |
 | `Esc` | 창 닫기 |
 
 ### 데모가 publish 하는 topic
@@ -271,10 +274,10 @@ srf workspace 안에서는 이 repo가 srf 옆(`../srf-simulator`, `-DSRF_SIMULA
 
 | 센서 | 구현 | 노이즈 (`noisy=true`) |
 |---|---|---|
-| Lidar (LDS-01) | `World::ray_distances()` — 벽 박스 + 센서 높이에 걸치는 원기둥 객체에 ray cast. 360 빔, 10 Hz, 0.12–3.5 m, 장착 위치 x=-0.064 m · 높이 0.132 m | 거리 σ 0.01 m, 1% dropout |
+| Lidar (LDS-01) | `World::ray_distances()` — 벽 박스 + 센서 높이에 걸치는 원기둥 객체에 ray cast. 360 빔, 10 Hz, 0.12–3.5 m, 장착 위치 x=-0.064 m · 높이 0.132 m (`TurtleBot3Manipulation`: x=-0.024 m, 0.122 m, 팔이 그 자리에 선다) | 거리 σ 0.01 m, 1% dropout |
 | IMU (MPU-9250) | 몸체 각속도와 가속도, 100 Hz | gyro σ 0.01 + bias 0.005 + bias random walk, accel σ 0.05 + bias 0.02 |
 | 바퀴 엔코더 | 바퀴 각도(4096 tick 양자화) → `joint_states` | 좌/우 미끄러짐 σ 0.05, 스케일 -1% / +1.5% |
-| 카메라 | **없음** | — |
+| 카메라 | 자체 카메라는 **없다**. `mounts::CameraMount`가 카메라 시뮬에 로봇의 카메라 자세를 준다 ([준비된 로봇](#준비된-로봇) 참고) | — |
 
 lidar는 객체 높이를 따진다: 센서보다 낮은 puck은 보이지 않고, 잡고 있는 객체(`held`)와 로봇 위에 실린 객체(`on_robot`)도 보이지 않는다.
 
@@ -331,22 +334,26 @@ classDiagram
   Simulator --> SnapshotStore
 ```
 
-- **`World`** — 축 정렬된 벽 박스(`Wall`)와 객체들. `step(dt)`는 ① 모든 객체의 `tick()` ② 원-원 충돌(움직이는 객체끼리 서로 민다) ③ 벽 밖으로 밀어내기를 이 순서로 실행한다. srf topic과 무관하다.
+- **`World`** — 축 정렬된 벽 박스(`Wall`)와 객체들. `step(dt)`는 ① 모든 객체의 `tick()` ② 원-원 충돌(움직이는 객체끼리 서로 민다) ③ 벽 밖으로 밀어내기를 이 순서로 실행한다. srf topic과 무관하다. `enable_physics()`를 켜면 순서가 `tick()`(모터 명령) → MuJoCo step → 각 객체의 `sync()`가 되고, 2D 원 충돌은 쓰지 않는다.
 - **`WorldObject`** — 바닥 위의 원기둥/각기둥 하나. `sides`가 3, 4, 6, 32이면 삼각형, 사각형, 육각형, 원으로 그리고, 0이면 snapshot에서 빠진다.
 - **`SimulatorRobot`** — `WorldObject` + `state()`(명령, joint, 실제 lidar, 화면용 3D 조각 `RobotVisual`). 로봇은 스스로 움직이므로 `movable=false`다.
 - **`SimulationRunner`** — world를 고정 간격으로 step 하는 스레드로, 실시간에 맞춰 돈다. **world는 이 스레드만 건드린다.** 다른 스레드(UI 등)는 `post(task)`로 작업을 넣고, 그 작업은 다음 step 전에 실행된다.
-- **`Simulator`** — `World&` + `SimulatorRobot&`를 받아 Runner와 `SnapshotRecorder`를 연결한다. 로봇을 먼저 `World::add()`로 넣지 않았으면 생성자가 예외를 던진다. `SimulatorOptions::step_hz` 기본값은 100이다.
+- **`Simulator`** — `World&` + `SimulatorRobot&`를 받아 Runner와 `SnapshotRecorder`를 연결한다. 로봇을 먼저 `World::add()`로 넣지 않았으면 생성자가 예외를 던진다. `SimulatorOptions::step_hz` 기본값은 100이다. 로봇이 여럿이면 `World&`만 주고 로봇마다 `add_robot(robot, app)`을 부른다(로봇마다 `srf_engine::App` 하나). `add_plugin(plugin)`은 시뮬레이션 하드웨어를 붙인다(`sim_plugin.hpp`).
 - **불변 snapshot** — 매 step마다 새 `SimulatorSnapshot`(시간, 로봇 pose/명령/바퀴, 객체 목록, 실제 lidar, RobotVisual)을 만들어 `shared_ptr<const …>`로 바꿔 끼운다. 화면(Qt 스레드)은 `latest()`로 포인터만 가져가므로 시뮬레이션을 막지 않고, 반쯤 바뀐 값을 볼 일도 없다.
-- **Qt truth view** — `SimulatorWindow`(별도 라이브러리 `srf_simulator::qt`)가 33 ms마다 QPainter로 최신 snapshot을 그린다. 코어는 Qt를 전혀 모른다. 옆 패널(`QWidget`)을 넣어 줄 수 있다.
+- **Qt truth view** — `SimulatorWindow`(별도 라이브러리 `srf_simulator::qt`)가 16 ms마다 최신 snapshot을 다시 그린다. 가능하면 GPU(Qt RHI), 아니면 QPainter로 그린다(`SRF_SIM_RENDER=cpu`면 QPainter 강제). 코어는 Qt를 전혀 모른다. 옆 패널(`QWidget`)을 넣어 줄 수 있다.
+- **`SceneWindow`**(`srf_simulator::scene`, Qt6 OpenGLWidgets가 있을 때만) — 로봇 카메라와 같은 3D 렌더러로 그리는 두 번째 진실 창. 로봇 고르기, 일시정지(Space), 배속(`[` `]`), 장면 편집이 있다. 데모는 가벼운 `SimulatorWindow`를 쓴다.
+- **Mounts**(`include/srf_simulator/mounts/`) — 시뮬레이션 하드웨어가 로봇에 붙는 자리: `DriveMount`, `LidarMount`, `CameraMount`, `ArmMount`. 로봇은 가진 것만 구현하고, 다른 레포의 하드웨어 시뮬이 `RobotSlot::mount<…>()`로 읽는다.
 - **Headless** — `srf_simulator::srf_simulator`(코어)와 `srf_simulator::assets`는 Qt 없이 빌드된다. 디스플레이 없는 테스트나 학습에는 코어만 링크하고 `Simulator`를 돌리면 된다(`tests/test_sim.cpp`가 이렇게 한다).
 
 | CMake target | 내용 | 의존 |
 |---|---|---|
-| `srf_simulator::srf_simulator` | World / Runner / Snapshot / Simulator | `srf_engine::srf_engine` (Qt 없음) |
-| `srf_simulator::assets` | MazeWorld, RoomWorld, Puck, Box/CylinderObstacle, TurtleBot3WafflePi, UR 팔, Drone | `srf_simulator::srf_simulator` |
-| `srf_simulator::robots` | OpenManipulatorX, TurtleBot3Manipulation | `srf_simulator::assets` + `srf_simulator::render` |
-| `srf_simulator::qt` | SimulatorWindow (truth view) | Qt6 |
-| `srf_simulator` | 데모 앱 | 위 전부 + `srf_viz::qt`, `SRF_BUILD_EXAMPLES=ON` |
+| `srf_simulator::srf_simulator` | World / Runner / Snapshot / Simulator, MuJoCo 물리 | `srf_engine::srf_engine` (Qt 없음) |
+| `srf_simulator::assets` | MazeWorld, RoomWorld, 사무실 · 분리수거 물건, Puck, Box/CylinderObstacle, TurtleBot3WafflePi, UR 팔 빌더, Drone, RobotBuilder, URDF 내보내기 | `srf_simulator::srf_simulator` |
+| `srf_simulator::render` | 3D 장면 렌더러 (진실 화면과 로봇 카메라가 같이 쓴다) | `srf_simulator::srf_simulator`, Qt6 Gui |
+| `srf_simulator::robots` | OpenManipulatorX, TurtleBot3Manipulation, ArmCollision | `srf_simulator::assets` + `srf_simulator::render` (Qt6) |
+| `srf_simulator::qt` | SimulatorWindow (truth view) | Qt6 Widgets |
+| `srf_simulator::scene` | SceneWindow (3D truth window), Qt6 OpenGLWidgets가 있을 때 | `srf_simulator::render`, Qt6 Widgets / OpenGL |
+| `srf_simulator` | 데모 앱 | 위 전부 + `srf_viz::qt`, `srf_localization`, `SRF_BUILD_EXAMPLES=ON` |
 
 ## 확장 — 직접 만드는 world와 로봇
 
@@ -399,7 +406,7 @@ simulator.start();
 auto snapshot = simulator.snapshots().latest();                     // 화면 / telemetry용
 ```
 
-topic 연결은 앱이 한다. 실제 로봇과 같은 로봇 스택을 쓰려면 실제 하드웨어 드라이버와 **같은 topic 인터페이스**를 가진 시뮬레이션 stub node를 만든다 — 데모의 `apps/demo/robot_bridge_node.cpp`가 그 예다(`cmd_vel` → `set_command`, 센서 콜백 → `scan`/`imu`, timer → `joint_states`). 센서 노이즈는 stub(또는 로봇 모델)이 더하고, truth view는 노이즈 없는 snapshot을 그린다.
+topic 연결은 앱이 한다. 실제 로봇과 같은 로봇 스택을 쓰려면 실제 하드웨어 드라이버와 **같은 topic 인터페이스**를 가진 시뮬레이션 stub node를 만든다 — 데모의 `examples/demo/robot_bridge_node.cpp`가 그 예다(`cmd_vel` → `set_command`, 센서 콜백 → `scan`/`imu`, timer → `joint_states`). 센서 노이즈는 stub(또는 로봇 모델)이 더하고, truth view는 노이즈 없는 snapshot을 그린다.
 
 truth view에 패널을 붙이려면:
 
@@ -412,7 +419,7 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 
 | 클래스 (`kind()`) | 흉내 내는 것 |
 |---|---|
-| `robots::robotis::TurtleBot3WafflePi` (`turtlebot3_waffle_pi`) | ROBOTIS TurtleBot3 Waffle Pi: 차동 구동, LDS 라이다, IMU, 바퀴 encoder, Pi 카메라 자리 ([센서](#센서) 참고). 물리 월드 (`World::enable_physics`) 에서는 URDF 로 몸을 만들고 바퀴 속도 모터로 굴린다. 아니면 기구학 |
+| `robots::robotis::TurtleBot3WafflePi` (`turtlebot3_waffle_pi`) | ROBOTIS TurtleBot3 Waffle Pi: 차동 구동, LDS 라이다, IMU, 바퀴 encoder, Pi 카메라를 다는 `CameraMount` ([센서](#센서) 참고). 물리 월드 (`World::enable_physics`) 에서는 URDF 로 몸을 만들고 바퀴 속도 모터로 굴린다. 아니면 기구학 |
 | `robots::robotis::OpenManipulatorX` | ROBOTIS OpenMANIPULATOR-X — 다른 로봇에 다는 부품: 위치 모터 4 (펌웨어의 사다리꼴 프로파일), 힘 한도 2손가락 그리퍼, 로봇 SRDF 로 자기 충돌 검사 (`ArmCollision`), 쥠 판정 |
 | `robots::robotis::TurtleBot3Manipulation` (`turtlebot3_manipulation`) | `TurtleBot3WafflePi` + `OpenManipulatorX`. RealSense 없음 — 센서를 더 단 로봇은 상속하고 URDF · SRDF 사본을 준다 |
 | `robots::universal_robots::build_ur_arm` (UR5e, UR3e) | 코드로 쌓는 UR 6축 팔 (팔만, 도구 플랜지까지 — 그리퍼 같은 도구는 단 쪽이 붙인다) |
@@ -420,14 +427,21 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 
 데모 앱은 `TurtleBot3WafflePi` 만 쓴다. `World::push_out(x, y, radius, bottom)` 은 높이가 `bottom` 이하인 벽을 건너뛴다. runner 의 한 step 안에서 난 예외는 stderr 에 찍고 시뮬레이션은 계속 돈다.
 
+`srf_simulator::robots`의 공용 도우미: `RobotBuilder`(물체 · 형상 · 관절 · 모터로 MuJoCo 로봇 몸을 쌓는다), `ArmCollision`(URDF + SRDF 로 자기 충돌 검사), `export_urdf()`(쌓은 몸을 URDF 글로 내보낸다), `UrdfRobotVisualizer`(URDF 의 visual 을 진실 화면에 그린다).
+
+### 로봇 몸 설명 (URDF)
+
+`data/robots/<제조사>/<ROS 패키지>/`에 srf-simulator가 주는 로봇의 설명(URDF · SRDF · 메시)이 있다: `robotis/turtlebot3_description`(Waffle Pi, 메시), `robotis/open_manipulator_x_description`(팔, 메시), `robotis/turtlebot3_manipulation_description`(둘의 조합 + SRDF), `universal_robots/ur_description`(UR5e, UR3e; `tools/generate_robot_urdfs.cpp`로 코드 몸에서 생성, CMake 타깃 `srf_simulator_generate_robot_urdfs`), `drone_description`.
+이 파일들은 서비스, 시작점이다. srf-simulator가 실제 로봇과 맞는다고 주장하지 않는다. 앱은 출발점으로 삼은 것을 자기 폴더에 복사해 자기 로봇에 맞게 고친다(센서, 브래킷, 한계). 복사본에서도 순정 부품의 `package://` 메시는 여기서 찾는다(`srf_simulator::robots::resolve_package_path`). 파일 위치는 `robot_description(relative)`와 `robots_directory()`가 준다.
+
 ## 주의할 점과 한계
 
 - **2.5D**: 바닥 평면 위에서 원(객체)과 축 정렬 박스(벽) 사이 충돌만 있다. 회전된 벽, 경사, 관절 동역학은 없다.
-- **카메라 센서 없음**: lidar, IMU, 바퀴 엔코더만 있다.
+- **자체 카메라 없음**: 내장 센서는 lidar, IMU, 바퀴 엔코더다. 로봇의 카메라는 `CameraMount`로 붙는 카메라 시뮬이 준다.
 - 데모의 `--headless`는 창을 숨기지 않는다(Qt 창은 그대로 열리고, 종료 시간만 4초로 정한다). 디스플레이가 없는 머신에서는 `QT_QPA_PLATFORM=offscreen`을 쓰거나 코어만 링크하는 앱을 직접 만든다.
 - 데모는 SLAM 대신 지도를 이미 안다고 보고 `map → odom`을 static TF로 publish 한다.
 - `SimulationRunner` 단독으로는 기본 60 Hz이고, `Simulator`를 거치면 `SimulatorOptions::step_hz`(기본 100 Hz)를 쓴다.
-- 실시간에 맞춰 돈다. step이 조금 밀리면 여러 번 연달아 돌려 따라잡고, 250 ms보다 더 밀리면 따라잡지 않고 그 시간을 버린다(실시간보다 빠르게 돌리는 모드는 없다. 더 빨리 돌리려면 `step_once()`를 직접 호출한다).
+- 기본은 실시간에 맞춰 돈다. `SimulationRunner::set_speed(x)`(`Simulator::runner()`로 접근)가 배속을 정한다: 2.0 = 두 배, 최대 200×, 0 = 일시정지. step 간격은 그대로다. step이 조금 밀리면 여러 번 연달아 돌려 따라잡고, 250 ms보다 더 밀리면 따라잡지 않고 그 시간을 버린다. `step_once()`로 직접 한 step씩 돌릴 수도 있다.
 
 ## 관련 문서
 
@@ -441,7 +455,7 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 - `include/srf_simulator/` — `world.hpp`, `robot.hpp`, `runner.hpp`, `snapshot.hpp`, `simulator.hpp`, `simulator_window.hpp`
 - `src/` — 구현, `include/srf_simulator/`와 같은 구조(`simulator_window.cpp`가 Qt truth view)
 - `src/worlds/`, `src/objects/`, `src/robots/` (`robotis/`, `universal_robots/`, `drone/`) — 미리 만들어 둔 asset · `data/robots/` — 로봇 몸 설명 (URDF · SRDF · 메시, 서비스로 주는 시작점)
-- `examples/demo/` — `srf_simulator` 데모(`main.cpp`, `robot_bridge.*`, `map_publisher.*`)
+- `examples/demo/` — `srf_simulator` 데모(`main.cpp`, `robot_bridge_node.*`, `map_publisher_node.*`)
 - `tests/test_sim.cpp`
 
 ## 디렉터리 구성
@@ -451,7 +465,7 @@ include/srf_simulator/   공개 헤더 (namespace srf_simulator)
 src/                     구현, include/와 같은 트리
 examples/demo/           srf_simulator 데모 앱
 tests/                   유닛 테스트
-data/                    코드가 아닌 asset (TurtleBot3 URDF)
+data/                    코드가 아닌 asset (로봇 몸 설명 · 텍스처)
 docs/images/             README 이미지
 ```
 
@@ -459,7 +473,10 @@ docs/images/             README 이미지
 |---|---|---|
 | `srf_simulator::srf_simulator` | world, 물리(MuJoCo), runner, snapshot | srf_engine::srf_engine |
 | `srf_simulator::assets` | 미로 / 방 world, 물건, TurtleBot3WafflePi, UR 팔, 드론 | `srf_simulator::srf_simulator` |
+| `srf_simulator::robots` | OpenManipulatorX, TurtleBot3Manipulation, ArmCollision | `srf_simulator::assets`, `srf_simulator::render` (Qt6 Gui) |
+| `srf_simulator::render` | 3D 장면 렌더러 | Qt6 Gui |
 | `srf_simulator::qt` | Qt truth view (`SimulatorWindow`) | Qt6 Widgets |
+| `srf_simulator::scene` | SceneWindow (3D truth window), Qt6 OpenGLWidgets가 있을 때 | Qt6 Widgets, OpenGL |
 
 ## 라이선스
 
