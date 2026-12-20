@@ -3,7 +3,8 @@
 
 namespace srf_simulator {
 
-// 가로등 (고정): 빨강 · 흰 줄무늬 기둥 + 받침 + 팔 + 등 (흰 빛나는 갓). 기둥은 부딪힌다, 팔 · 등은 그림만
+// 가로등 (고정): 기둥 (빨강 · 흰 줄무늬) + 받침 + 등 — 모양 4 가지 (seed): 팔 하나 (등 하나) · 팔 둘 (양쪽 등) · 꼭대기 초롱 (팔 없음) · 납작 LED 판 (긴 팔).
+//   기둥 (과 받침) 은 부딪힌다, 팔 · 등은 그림만
 class StreetLamp final : public Solid {
  public:
   explicit StreetLamp(double height = 1.6, unsigned seed = 0);
