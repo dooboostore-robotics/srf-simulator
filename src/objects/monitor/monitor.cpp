@@ -31,8 +31,8 @@ std::vector<SolidPart> Monitor::make_parts(double desk_height, unsigned seed) {
     panels.push_back({0.0, hw, hw * 9.0 / 21.0});
   } else if (layout == 3) {
     const double hw = v.jitter(0.14, 0.08);
-    panels.push_back({-(hw + 0.012), hw, hw * 0.5625});
-    panels.push_back({hw + 0.012, hw, hw * 0.5625});
+    panels.push_back({-(hw + 0.02), hw, hw * 0.5625});
+    panels.push_back({hw + 0.02, hw, hw * 0.5625});
   } else {
     const double hw = v.jitter(0.27, 0.12);
     panels.push_back({0.0, hw, hw * 0.5625});  // hw = 반폭 → 전체 16:9
@@ -55,10 +55,10 @@ std::vector<SolidPart> Monitor::make_parts(double desk_height, unsigned seed) {
                               0, 0, 0, silver)
                         .with(metal));
   }
-  if (panels.size() == 2) {  // 듀얼: 두 장을 잇는 가로대 (뒤에서 받친다)
-    const double reach = panels[1].oy + panels[1].hw;
-    const auto bar = at(-depth - 0.01, 0.0);
-    parts.push_back(mesh_part(srf_simulator::rounded_box(0.012, reach, 0.01, 0.004, 2), bar[0], bar[1], bottom + 0.02, frame, crooked).with({"plastic_2", 0.25, 0.35}));
+  if (panels.size() == 2) {  // 듀얼: 목 끝에서 두 장 뒤로 가로지르는 가로대 (두 장 사이 틈에서도 보인다)
+    const double reach = panels[1].oy + panels[1].hw - 0.02;
+    const auto bar = at(-depth - 0.012, 0.0);
+    parts.push_back(mesh_part(srf_simulator::rounded_box(0.012, reach, 0.012, 0.004, 2), bar[0], bar[1], top, frame, crooked).with({"plastic_2", 0.25, 0.35}));
   }
   for (const auto& p : panels) {
     const double cz = bottom + p.hh;  // 화면 가운데 높이
