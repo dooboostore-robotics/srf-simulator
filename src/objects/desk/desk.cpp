@@ -18,8 +18,10 @@ std::vector<SolidPart> Desk::make_parts(double width, double depth, std::array<d
   Variation v(seed);
   const double top_t = std::array<double, 3>{0.025, 0.03, 0.04}[static_cast<std::size_t>(v.pick(3))];
   const double corner = std::min(std::array<double, 3>{0.002, 0.008, 0.016}[static_cast<std::size_t>(v.pick(3))], 0.45 * top_t);
-  const int base = v.pick(3);      // 0 = A자 다리 · 1 = 사각 기둥 · 2 = 패널 측판
-  const int pedestal = v.pick(3);  // 0 = 없음 · 1 = 왼쪽 (−x) 서랍 보조대 · 2 = 오른쪽 (+x)
+  // 다리 · 서랍 보조대 조합을 seed % 9 로 돌려 8 seed 가 모두 다른 실루엣이 되게 한다
+  const int combo = static_cast<int>(seed % 9);
+  const int base = combo % 3;      // 0 = A자 다리 · 1 = 사각 기둥 · 2 = 패널 측판
+  const int pedestal = combo / 3;  // 0 = 없음 · 1 = 왼쪽 (−x) 서랍 보조대 · 2 = 오른쪽 (+x)
   const bool tray = v.chance(0.5);
   const double kHeight = kTopHeight, top_base = kHeight - top_t;
   const double hx = width / 2.0, hy = depth / 2.0;
@@ -70,14 +72,14 @@ std::vector<SolidPart> Desk::make_parts(double width, double depth, std::array<d
   }
   if (v.chance(0.35)) {
     const double sx = v.chance(0.5) ? 1.0 : -1.0, sy = v.chance(0.5) ? 1.0 : -1.0;
-    parts.push_back(mesh_part(srf_simulator::crumple(*srf_simulator::rounded_box(0.025, 0.02, top_t / 2.0 + 0.001, 0.004, 2), 0.004, seed + 77U), sx * (hx - 0.012), sy * (hy - 0.01),
+    parts.push_back(mesh_part(srf_simulator::crumple(*srf_simulator::rounded_box(0.025, 0.02, top_t / 2.0 + 0.001, 0.004, 2), 0.004, seed + 77U), sx * (hx - 0.03), sy * (hy - 0.03),
                               kHeight - top_t / 2.0, {0.62, 0.55, 0.45})
                         .with({"chipboard", 0.2, 0.05}));
   }
   // 소품 (화면에만): 오른쪽 앞 · 왼쪽 뒤 자리에 seed 로 몇 개
   const double top = kHeight;
   for (int i = 0, n = 1 + v.pick(3); i < n; ++i) {
-    const double x = v.uniform(-hx + 0.15, hx - 0.15), y = v.uniform(-hy + 0.12, -hy + 0.3), yaw = v.uniform(-0.5, 0.5);
+    const double x = v.uniform(-hx + 0.15, hx - 0.15), y = v.uniform(-hy + 0.2, -hy + 0.28), yaw = v.uniform(-0.5, 0.5);  // 공책 (기울면 반깊이 0.17) 이 발자국 밖으로 안 나가게
     switch (v.pick(4)) {
       case 0:  // 종이 뭉치
         parts.push_back(mesh_part(srf_simulator::rounded_box(0.105, 0.148, 0.004 + v.uniform(0.0, 0.01), 0.002, 1), x, y, top + 0.008, {0.97, 0.97, 0.95}, yaw).with({"paper", 0.21, 0.05}));

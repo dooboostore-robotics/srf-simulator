@@ -11,8 +11,11 @@ Bench::Bench(double length, double depth, unsigned seed) : Solid(worn(make_parts
 std::vector<SolidPart> Bench::make_parts(double length, double depth, unsigned seed) {
   Variation v(seed);
   const Color iron{0.12, 0.12, 0.13}, wood{0.85, 0.65, 0.45};
-  const int slats = 2 + v.pick(4), legs = v.pick(3);
-  const bool backrest = v.chance(0.5);
+  // 다리 · 등받이 · 판 수 조합을 seed % 12 로 돌려 8 seed 가 모두 다른 실루엣이 되게 한다
+  const int combo = static_cast<int>(seed % 12);
+  const int legs = combo % 3;
+  const bool backrest = (combo / 3) % 2 == 1;
+  const int slats = (combo / 6) % 2 == 0 ? 3 : 5;
   std::vector<SolidPart> parts;
   const double pitch = depth / slats, half = pitch / 2.0 - 0.006;
   for (int i = 0; i < slats; ++i) {

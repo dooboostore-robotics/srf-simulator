@@ -12,7 +12,9 @@ std::vector<SolidPart> Table::make_parts(double width, double depth, unsigned se
   Variation v(seed);
   const double hx = width / 2.0, hy = depth / 2.0;
   const Color walnut = v.shade({0.62, 0.42, 0.28}, 0.05), steel{0.75, 0.77, 0.8};
-  const int top = v.pick(3), legs = v.pick(3);  // top: 0 = 테두리 캡슐 · 1 = 널빤지 · 2 = 각진 판. legs: 0 = 철제 받침 · 1 = 사각 기둥 · 2 = 측판
+  // 상판 · 다리 조합을 seed % 9 로 돌려 8 seed 가 모두 다른 실루엣이 되게 한다
+  const int combo = static_cast<int>(seed % 9);
+  const int legs = combo % 3, top = combo / 3;  // top: 0 = 테두리 캡슐 · 1 = 널빤지 · 2 = 각진 판. legs: 0 = 철제 받침 · 1 = 사각 기둥 · 2 = 측판
   std::vector<SolidPart> parts;
   if (top == 1) {  // 널빤지: 2 ~ 4 장, 사이 틈 6 mm
     const int planks = 2 + v.pick(3);
@@ -22,7 +24,9 @@ std::vector<SolidPart> Table::make_parts(double width, double depth, unsigned se
       parts.push_back(box(0, y, hx - 0.02, pw / 2.0 - 0.003, 0.71, 0.04, v.shade({0.62, 0.42, 0.28}, 0.06)).with({"wood", 1.2, 0.45}));
     }
   } else {
-    parts.push_back(box(0, 0, hx - 0.02, hy - 0.02, 0.71, 0.04, walnut).with({"wood", 1.2, 0.45}));
+    // 각진 판 (top 2) 은 두꺼운 판으로 — 테두리 캡슐 판과 한눈에 구분된다
+    const double slab_h = top == 2 ? 0.07 : 0.04, slab_z = 0.75 - slab_h;
+    parts.push_back(box(0, 0, hx - 0.02, hy - 0.02, slab_z, slab_h, walnut).with({"wood", 1.2, 0.45}));
     if (top == 0) {  // 테두리 캡슐
       for (const double sy : {-1.0, 1.0}) parts.push_back(lying(SolidShape::Capsule, 0, sy * (hy - 0.02), 0.73, 0.02, width - 0.04, 0.0, walnut).with({"wood", 1.2, 0.45}));
       for (const double sx : {-1.0, 1.0}) parts.push_back(lying(SolidShape::Capsule, sx * (hx - 0.02), 0, 0.73, 0.02, depth - 0.04, 1.5707963267948966, walnut).with({"wood", 1.2, 0.45}));
