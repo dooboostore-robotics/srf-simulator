@@ -66,4 +66,20 @@ class Physics {
   bool dirty_ = true;
 };
 
+// 광선 사본: 지금 자세 (mjData) 를 따로 복사해 들고 있다. 라이다처럼 시뮬레이션 스레드 밖에서 광선을 쏠 때 쓴다 (걸음과 겹치지 않는다).
+//   모델 (형상 · 몸) 은 Physics 가 가진 것을 가리킨다 — 물체를 더하면 모델이 다시 컴파일되니 그 뒤에 새로 만든다. 광선 규칙은 Physics::ray 와 같다.
+class RaySnapshot {
+ public:
+  explicit RaySnapshot(const Physics& physics);
+  ~RaySnapshot();
+  RaySnapshot(const RaySnapshot&) = delete;
+  RaySnapshot& operator=(const RaySnapshot&) = delete;
+
+  [[nodiscard]] double ray(const std::array<double, 3>& from, const std::array<double, 3>& dir, const std::array<unsigned char, 6>& groups) const;
+
+ private:
+  const mjModel* model_ = nullptr;
+  mjData* data_ = nullptr;
+};
+
 }  // namespace srf_simulator

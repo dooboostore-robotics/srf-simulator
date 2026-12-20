@@ -38,7 +38,7 @@ class Img:
         ppm = os.path.join(HERE, name + '.ppm')
         with open(ppm, 'wb') as f:
             f.write(b'P6 %d %d 255\n' % (self.w, self.h))
-            f.write(bytes(c for p in self.px for c in p))
+            f.write(bytes(max(0, min(255, int(c))) for p in self.px for c in p))
         png = os.path.join(HERE, name + '.png')
         if shutil.which('sips'):
             subprocess.run(['sips', '-s', 'format', 'png', ppm, '--out', png], check=True, capture_output=True)
@@ -140,9 +140,179 @@ def keyboard():
     return img
 
 
+def brick():
+    """Red clay brick, running bond, 6 courses per 0.4 m tile (tileable). Brick 0.2 x 0.065 m, mortar 5 mm."""
+    rng = random.Random(11)
+    n = 256
+    img = Img(n, n, (196, 192, 184))  # mortar
+    course = n / 6.0
+    for row in range(6):
+        y0 = row * course
+        offset = 64 if row % 2 else 0
+        for x0 in range(-offset, n, 128):
+            c = (rng.uniform(128, 168), rng.uniform(62, 78), rng.uniform(46, 60))
+            img.rect(max(0, x0 + 3), y0 + 2, min(n, x0 + 125), y0 + course - 2, c)
+            for _ in range(10):  # 흠집 · 밝은 자리
+                px, py = x0 + rng.uniform(8, 110), y0 + rng.uniform(6, course - 6)
+                img.rect(px, py, px + rng.uniform(2, 6), py + 1, (rng.uniform(150, 190), rng.uniform(90, 110), rng.uniform(70, 90)))
+    return img
+
+
+def roof_tile():
+    """Clay roof tiles (기와), 4 rows per 0.3 m tile, staggered, tileable."""
+    rng = random.Random(12)
+    n = 256
+    img = Img(n, n, (80, 30, 26))
+    row_h = n / 4.0
+    for row in range(4):
+        offset = 64 if row % 2 else 0
+        for x0 in range(-offset, n, 128):
+            c = (rng.uniform(165, 200), rng.uniform(62, 80), rng.uniform(44, 58))
+            img.rect(max(0, x0 + 4), row * row_h + 3, min(n, x0 + 124), row * row_h + row_h - 2, c)
+            img.rect(max(0, x0 + 20), row * row_h + 3, min(n, x0 + 108), row * row_h + 9, (c[0] * 1.12, c[1] * 1.1, c[2] * 1.1))  # 윗 줄 밝은 자리
+    return img
+
+
+def poster():
+    """Poster card: yellow frame, red / white checker inside (same as the old room poster)."""
+    n = 256
+    img = Img(n, n, (240, 200, 40))
+    inner = 200  # 포스터 안쪽 (틀 28 px)
+    s = inner / 4.0
+    for i in range(4):
+        for j in range(4):
+            img.rect(28 + i * s, 28 + j * s, 28 + (i + 1) * s, 28 + (j + 1) * s, (200, 40, 40) if (i + j) % 2 else (240, 240, 240))
+    return img
+
+
+def tile_floor():
+    """Floor tile 0.3 m (2 x 2 tiles of 15 cm, checker of blue-grey and white, grout), tileable."""
+    n = 256
+    img = Img(n, n, (205, 205, 200))
+    half = n / 2.0
+    for i in range(2):
+        for j in range(2):
+            c = (60, 90, 120) if (i + j) % 2 else (232, 232, 226)
+            img.rect(i * half + 2, j * half + 2, (i + 1) * half - 2, (j + 1) * half - 2, c)
+    return img
+
+
+def grass():
+    """Grass for a hill: green speckles and short blades, tileable (0.5 m)."""
+    rng = random.Random(13)
+    n = 256
+    img = Img(n, n, (70, 140, 60))
+    for _ in range(3000):
+        x, y = rng.uniform(0, n), rng.uniform(0, n)
+        g = rng.uniform(0.7, 1.15)
+        c = (int(60 * g), int(140 * g), int(55 * g))
+        img.rect(x, y, x + 2, y + 2, c)
+    return img
+
+
+def rug():
+    """Rectangular rug (plate of one picture): navy border, beige field with red / beige rings."""
+    n = 512
+    img = Img(n, n, (30, 40, 110))
+    for y in range(n):
+        for x in range(n):
+            u, v = (x - n / 2) / (n / 2), (y - n / 2) / (n / 2)
+            r = (u * u + v * v) ** 0.5
+            if max(abs(u), abs(v)) > 0.9:
+                continue
+            ring = int(r * 6)
+            img.px[y * n + x] = [30, 40, 110] if max(abs(u), abs(v)) > 0.86 else ([170, 30, 40] if ring % 2 == 0 else [230, 200, 120])
+    return img
+
+
+def stripes(a, b):
+    """Diagonal stripes, period 64 px (tileable). Used for pillars and hazard ramps."""
+    n = 256
+    img = Img(n, n, a)
+    for y in range(n):
+        for x in range(n):
+            if ((x + y) // 32) % 2:
+                img.px[y * n + x] = list(b)
+    return img
+
+
+def balloon():
+    """Hot-air balloon envelope, equirectangular: 12 gores (red, yellow, blue), white band, dark mouth at the bottom."""
+    w, h = 512, 256
+    img = Img(w, h, (40, 90, 190))
+    gores = [(220, 50, 45), (245, 200, 50), (40, 90, 190)]
+    for x in range(w):
+        gore = int(x / (w / 12.0)) % 12
+        for y in range(h):
+            if 0.42 * h < y < 0.5 * h:
+                c = (245, 245, 240)
+            elif y > 0.9 * h:
+                c = (60, 40, 35)
+            else:
+                c = gores[gore % 3]
+            img.px[y * w + x] = list(c)
+    return img
+
+
+def town_ground():
+    """Town ground, 12 x 12 m at 80 px/m (north up): grass, 30 cm sidewalk tiles, asphalt roads with
+    yellow dashes, white edge lines and zebra crossings at the crossroads (the old scene.hpp town layout)."""
+    rng = random.Random(15)
+    n = 960
+    img = Img(n, n, (70, 140, 65))
+    for py in range(n):
+        for px in range(n):
+            x, y = (px + 0.5) / 80.0 - 6.0, 6.0 - (py + 0.5) / 80.0
+            ax, ay = abs(x), abs(y)
+            ew, ns = ay < 0.75, ax < 0.75
+            if ew or ns:
+                g = rng.uniform(0.9, 1.1)
+                c = (62 * g, 64 * g, 70 * g)
+                if not (ew and ns):
+                    across, along = (y, ax) if ew else (x, ay)
+                    if 0.85 < along < 1.35:
+                        c = (235, 235, 235) if int((across + 0.75) / 0.15) % 2 else c
+                    elif abs(across) < 0.03:
+                        c = (235, 200, 40) if (along % 0.6) < 0.35 else c
+                    elif abs(across) > 0.68:
+                        c = (225, 225, 225)
+                img.px[py * n + px] = [int(c[0]), int(c[1]), int(c[2])]
+            elif ax < 1.2 or ay < 1.2:
+                i, j = int(x // 0.3), int(y // 0.3)
+                edge = (x % 0.3) < 0.012 or (y % 0.3) < 0.012
+                g = 0.85 + 0.25 * ((i * 73 + j * 151) % 97) / 97.0
+                c = (140, 138, 132) if edge else (160 * g, 154 * g, 144 * g)
+                img.px[py * n + px] = [int(c[0]), int(c[1]), int(c[2])]
+    return img
+
+
+def window_facade():
+    """Building facade tile 0.5 m: grey wall, one window (white frame, blue glass with a sheen), dark base band."""
+    n = 256
+    img = Img(n, n, (172, 174, 178))
+    img.rect(0, 0, n, 30, (70, 72, 78))
+    img.rect(40, 70, 216, 200, (240, 240, 236))
+    img.rect(52, 82, 204, 188, (70, 120, 170))
+    img.rect(120, 82, 134, 188, (240, 240, 236))
+    img.rect(52, 130, 204, 136, (240, 240, 236))
+    img.rect(60, 90, 90, 110, (150, 190, 225))
+    return img
+
+
 if __name__ == '__main__':
     desktop(1, True).save('screen_1')
     desktop(2, False).save('screen_2')
     desktop(3, True).save('screen_3')
     exit_sign().save('exit_sign')
     keyboard().save('keyboard')
+    brick().save('brick')
+    roof_tile().save('roof_tile')
+    poster().save('poster')
+    tile_floor().save('tile_floor')
+    grass().save('grass')
+    rug().save('rug')
+    stripes((210, 40, 40), (240, 240, 240)).save('stripes_red')
+    stripes((235, 200, 40), (25, 25, 25)).save('hazard')
+    balloon().save('balloon')
+    town_ground().save('town_ground')
+    window_facade().save('window_facade')

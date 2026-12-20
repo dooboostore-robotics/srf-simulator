@@ -142,3 +142,24 @@ double Physics::ray(const std::array<double, 3>& from, const std::array<double, 
 }
 
 }  // namespace srf_simulator
+
+namespace srf_simulator {
+
+RaySnapshot::RaySnapshot(const Physics& physics) : model_(physics.model()) {
+  if (model_ == nullptr) return;
+  data_ = mj_makeData(model_);
+  mj_copyData(data_, model_, physics.data());
+}
+
+RaySnapshot::~RaySnapshot() {
+  if (data_ != nullptr) mj_deleteData(data_);
+}
+
+double RaySnapshot::ray(const std::array<double, 3>& from, const std::array<double, 3>& dir, const std::array<unsigned char, 6>& groups) const {
+  if (model_ == nullptr || data_ == nullptr) return std::numeric_limits<double>::infinity();
+  int geom = -1;
+  const mjtNum distance = mj_ray(model_, data_, from.data(), dir.data(), groups.data(), 1, -1, &geom);
+  return distance < 0.0 ? std::numeric_limits<double>::infinity() : distance;
+}
+
+}  // namespace srf_simulator

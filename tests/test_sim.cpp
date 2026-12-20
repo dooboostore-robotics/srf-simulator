@@ -14,6 +14,12 @@
 #include "srf_localization/nodes/diff_drive_odometry_node.hpp"
 #include "srf_localization/nodes/ekf_node.hpp"
 #include "srf_simulator/objects/acrylic_wall/acrylic_wall.hpp"
+#include "srf_simulator/objects/hot_air_balloon/hot_air_balloon.hpp"
+#include "srf_simulator/objects/striped_pillar/striped_pillar.hpp"
+#include "srf_simulator/physics.hpp"
+#include "srf_simulator/worlds/arena_world.hpp"
+#include "srf_simulator/worlds/brick_room_world.hpp"
+#include "srf_simulator/worlds/town_world.hpp"
 #include "srf_simulator/objects/coca_cola_can/coca_cola_can.hpp"
 #include "srf_simulator/objects/carpet_floor/carpet_floor.hpp"
 #include "srf_simulator/objects/emong_carton/emong_carton.hpp"
@@ -336,7 +342,8 @@ SRF_TEST(builtin_objects_are_closed_top_and_bottom) {
   const PokemonSodaBottle bare(true, false, 0.5, 3);
   const EmongCarton carton(EmongCarton::Flavor::Matcha, true, 5);
   const AcrylicWall wall(0.5, 0.3, 0.02);
-  for (const Solid* object : std::initializer_list<const Solid*>{&can, &crushed, &bottle, &bare, &carton, &wall}) {
+  const StripedPillar pillar;  // 줄무늬 기둥 (원기둥 · 윗뚜껑 · 받침 판)
+  for (const Solid* object : std::initializer_list<const Solid*>{&can, &crushed, &bottle, &bare, &carton, &wall, &pillar}) {
     const double top = depth_at_center(*object, object->height + 0.3, object->height / 2);
     const double bottom = depth_at_center(*object, -0.3, object->height / 2);
     CHECK_NEAR(top, 0.3, 0.007);  // 캔 뚜껑 판은 이음 테보다 약 6 mm 들어갔다 (countersink)
@@ -377,3 +384,46 @@ SRF_TEST(recycling_facility_world_builds_walls_bins_and_boxes) {
   world.add_render_instances(instances, true);
   CHECK(instances.size() > 30);
 }
+
+// 제공 월드 (마을 · 벽돌 방 · 경기장): 물리 (MuJoCo) 로 모델이 컴파일되고, 물체가 든다
+SRF_TEST(provided_worlds_build_with_physics) {
+  using namespace srf_simulator;
+  worlds::TownWorld town;
+  worlds::BrickRoomWorld room;
+  worlds::ArenaWorld arena;
+  for (World* world : std::initializer_list<World*>{&town, &room, &arena}) {
+    CHECK(world->physics() != nullptr);
+    CHECK(world->objects().size() > 10);
+    world->step(0.01);  // 첫 걸음에 몸을 컴파일한다 (형상 이름 · 충돌 짝이 맞아야 한다)
+    CHECK(world->physics()->model() != nullptr);
+  }
+}
+
+// 광선: 벽돌 방에서 남쪽 벽 (y −1.5) 과 북쪽 칸막이 (x 1.5, y 0.8) 가 닿는 거리 — 물리 형상이 자리에 맞게 놓였다
+SRF_TEST(brick_room_ray_hits_wall_and_partition) {
+  using namespace srf_simulator;
+  worlds::BrickRoomWorld room;
+  room.step(0.01);
+  const RaySnapshot rays(*room.physics());
+  const std::array<unsigned char, 6> groups{1, 0, 1, 0, 0, 0};  // 환경 · 낮은 턱
+  CHECK_NEAR(1.5, rays.ray({1.5, 0.0, 0.2}, {0.0, -1.0, 0.0}, groups), 0.02);
+  CHECK_NEAR(0.8, rays.ray({1.5, 0.0, 0.2}, {0.0, 1.0, 0.0}, groups), 0.03);
+  CHECK(std::isinf(rays.ray({1.5, 0.0, 0.2}, {0.0, 1.0, 0.0}, {0, 0, 0, 0, 0, 0})));  // 본 그룹이 없으면 아무것도 안 맞는다
+}
+
+// 열기구: 화면에서 옮긴다 (자리 · 높이). 바구니가 땅에 닿지 않게 높이는 반지름 + 0.6 m 밑으로 안 내려간다. 물리 몸은 없다 (드론이 지난다)
+SRF_TEST(town_balloon_moves_and_stays_airborne) {
+  using namespace srf_simulator;
+  worlds::TownWorld town;
+  WorldObject* balloon = town.balloon();
+  CHECK(balloon != nullptr && !balloon->is_static && balloon->body.empty());
+  std::vector<RobotVisual> visuals;
+  balloon->visuals(visuals);
+  CHECK(visuals.size() == 6);  // 풍선 · 바구니 · 줄 넷
+  balloon->move_to(srf_engine::msgs::Pose2D{1.0, 2.0, 0.0}, 3.0);
+  CHECK_NEAR(1.0, balloon->pose.x, 1e-12);
+  CHECK_NEAR(3.0, balloon->z, 1e-12);
+  balloon->move_to(srf_engine::msgs::Pose2D{1.0, 2.0, 0.0}, 0.1);
+  CHECK(balloon->z >= 0.7 + 0.6 - 1e-12);
+}
+

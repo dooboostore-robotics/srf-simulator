@@ -46,7 +46,10 @@ Material variants (`<family>_<n>`), picked per object by seed:
 | floor | WoodFloor051 | WoodFloor064 | WoodFloor043 | WoodFloor062 |
 
 Generated images (`make_generated.py`, no third-party content): `screen_1.png` … `screen_3.png` (monitor / laptop
-desktop content), `exit_sign.png` (running-man pictogram), `keyboard.png` (laptop keys).
+desktop content), `exit_sign.png` (running-man pictogram), `keyboard.png` (laptop keys), and the town / room set drawn in code:
+`brick.png` (running-bond brick), `roof_tile.png` (clay roof tile), `poster.png` (room poster), `tile_floor.png` (floor tile),
+`grass.png`, `rug.png`, `stripes_red.png` (striped pillar), `hazard.png` (ramp), `balloon.png` (balloon gores),
+`town_ground.png` (grass, sidewalk, roads and crossings of the town), `window_facade.png` (building window tile).
 
 Our own photos (not CC0), cropped and downscaled by `examples/recycling-ws/simulator/assets/make_textures.py`
 from the source photos in that folder:
