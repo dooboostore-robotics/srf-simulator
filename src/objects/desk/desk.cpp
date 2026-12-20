@@ -2,6 +2,7 @@
 
 #include "srf_simulator/objects/solid/wear.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -12,27 +13,55 @@ namespace srf_simulator {
 
 Desk::Desk(double width, double depth, std::array<double, 3> top_color, unsigned seed) : Solid(worn(make_parts(width, depth, top_color, seed), seed, Wear::furniture()), 35.0) {}
 
+// seed 마다 고르는 구조: 다리 (A자 · 사각 기둥 · 패널 측판) · 서랍 보조대 (없음 · 왼쪽 · 오른쪽) · 상판 두께 · 모서리 반경 · 케이블 트레이
 std::vector<SolidPart> Desk::make_parts(double width, double depth, std::array<double, 3> top_color, unsigned seed) {
-  constexpr double kHeight = kTopHeight, kTop = 0.03;
   Variation v(seed);
+  const double top_t = std::array<double, 3>{0.025, 0.03, 0.04}[static_cast<std::size_t>(v.pick(3))];
+  const double corner = std::min(std::array<double, 3>{0.002, 0.008, 0.016}[static_cast<std::size_t>(v.pick(3))], 0.45 * top_t);
+  const int base = v.pick(3);      // 0 = A자 다리 · 1 = 사각 기둥 · 2 = 패널 측판
+  const int pedestal = v.pick(3);  // 0 = 없음 · 1 = 왼쪽 (−x) 서랍 보조대 · 2 = 오른쪽 (+x)
+  const bool tray = v.chance(0.5);
+  const double kHeight = kTopHeight, top_base = kHeight - top_t;
   const double hx = width / 2.0, hy = depth / 2.0;
   const Color frame{0.92, 0.92, 0.93};
   const Surface plastic{v.material("plastic", {1, 4}), 0.6, 0.45}, metal{v.material("metal", {2, 3, 4}), 0.3, 0.6};
-  std::vector<SolidPart> parts{mesh_part(srf_simulator::rounded_box(hx, hy, kTop / 2.0, 0.012, 3), 0, 0, kHeight - kTop / 2.0, v.shade(top_color, 0.02)).with(plastic),
-                               hidden(box(0, 0, hx, hy, kHeight - kTop, kTop, top_color))};
+  std::vector<SolidPart> parts{mesh_part(srf_simulator::rounded_box(hx, hy, top_t / 2.0, corner, 3), 0, 0, kHeight - top_t / 2.0, v.shade(top_color, 0.02)).with(plastic),
+                               hidden(box(0, 0, hx, hy, top_base, top_t, top_color))};
   // 상판 테두리 띠 (엣지밴딩): 상판 옆면을 두른 조금 다른 색 ABS 띠
   const Color band = v.shade({top_color[0] * 0.9, top_color[1] * 0.9, top_color[2] * 0.9}, 0.02);
-  for (const double sy : {-1.0, 1.0}) parts.push_back(box(0, sy * (hy + 0.0008), hx - 0.01, 0.0008, kHeight - kTop + 0.002, kTop - 0.004, band, false).with({"plastic_4", 0.3, 0.5}));
-  for (const double sx : {-1.0, 1.0}) parts.push_back(box(sx * (hx + 0.0008), 0, 0.0008, hy - 0.01, kHeight - kTop + 0.002, kTop - 0.004, band, false).with({"plastic_4", 0.3, 0.5}));
-  // A자 다리: 양끝에서 상판 아래 → 바닥으로 벌어진 두 다리 + 바닥 막대
+  for (const double sy : {-1.0, 1.0}) parts.push_back(box(0, sy * (hy + 0.0008), hx - 0.01, 0.0008, top_base + 0.002, top_t - 0.004, band, false).with({"plastic_4", 0.3, 0.5}));
+  for (const double sx : {-1.0, 1.0}) parts.push_back(box(sx * (hx + 0.0008), 0, 0.0008, hy - 0.01, top_base + 0.002, top_t - 0.004, band, false).with({"plastic_4", 0.3, 0.5}));
+  // 케이블 트레이: 상판 뒤쪽 밑에 매달린 얇은 통 (보이기만 한다)
+  if (tray) parts.push_back(box(0, hy - 0.07, hx * 0.5, 0.05, top_base - 0.06, 0.05, frame, false).with(plastic));
+  // 서랍 보조대: 한쪽 끝에 서랍장 (앞면 −y), 그 쪽 다리는 빼고 서랍장이 받친다
+  const double ped_x = pedestal == 0 ? 0.0 : (pedestal == 1 ? -1.0 : 1.0) * (hx - 0.27), ped_hy = std::min(0.27, hy - 0.03), ped_h = top_base - 0.08;
+  if (pedestal != 0) {
+    const Color drawer_color = v.shade({0.9, 0.9, 0.91}, 0.04);
+    parts.push_back(mesh_part(srf_simulator::rounded_box(0.19, ped_hy, ped_h / 2.0, 0.01, 2), ped_x, 0, 0.08 + ped_h / 2.0, frame).with(plastic));
+    parts.push_back(hidden(box(ped_x, 0, 0.19, ped_hy, 0.08, ped_h, frame)));
+    const int drawers = 3;
+    const double dh = ped_h / drawers;
+    for (int i = 0; i < drawers; ++i) {
+      const double z = 0.08 + i * dh;
+      parts.push_back(box(ped_x, -ped_hy - 0.004, 0.185, 0.004, z + 0.01, dh - 0.02, drawer_color, false).with({"plastic", 0.5, 0.45}));
+      parts.push_back(box(ped_x, -ped_hy - 0.012, 0.05, 0.006, z + dh * 0.7, 0.012, {0.55, 0.56, 0.58}, false).with({"brushed_metal", 0.1, 0.8}));
+    }
+  }
+  // 다리: 한쪽이 서랍장이면 그 쪽은 빼고 다른 쪽만 세운다
   const auto tube = srf_simulator::rounded_rect_section(0.02, 0.012, 0.008, 3);
   for (const double sx : {-1.0, 1.0}) {
+    if (pedestal != 0 && sx * (pedestal == 1 ? -1.0 : 1.0) > 0) continue;  // 서랍장 쪽
     const double x = sx * (hx - 0.08);
-    for (const double sy : {-1.0, 1.0}) {
-      parts.push_back(mesh_part(srf_simulator::sweep({{x, sy * (hy - 0.22), kHeight - kTop}, {x, sy * (hy - 0.06), 0.015}}, tube, {1, 0, 0}, true), 0, 0, 0, frame).with(metal));
+    if (base == 0) {  // A자 다리
+      for (const double sy : {-1.0, 1.0}) parts.push_back(mesh_part(srf_simulator::sweep({{x, sy * (hy - 0.22), top_base}, {x, sy * (hy - 0.06), 0.015}}, tube, {1, 0, 0}, true), 0, 0, 0, frame).with(metal));
+      parts.push_back(mesh_part(srf_simulator::sweep({{x, -(hy - 0.24), top_base - 0.015}, {x, hy - 0.24, top_base - 0.015}}, tube, {0, 0, 1}, true), 0, 0, 0, frame).with(metal));
+      parts.push_back(hidden(box(x, 0, 0.02, hy - 0.06, 0.0, top_base, frame)));
+    } else if (base == 1) {  // 사각 기둥 네 개 (앞뒤 기둥 + 가로대)
+      for (const double sy : {-1.0, 1.0}) parts.push_back(box(x, sy * (hy - 0.05), 0.018, 0.018, 0.0, top_base, frame).with(metal));
+      parts.push_back(box(x, 0, 0.012, hy - 0.05, 0.02, 0.02, frame, false).with(metal));
+    } else {  // 패널 측판: 옆을 막은 얇은 판 (충돌 있음)
+      parts.push_back(box(sx * (hx - 0.05), 0, 0.0125, hy - 0.03, 0.0, top_base, frame).with({"chipboard", 0.6, 0.1}));
     }
-    parts.push_back(mesh_part(srf_simulator::sweep({{x, -(hy - 0.24), kHeight - kTop - 0.015}, {x, hy - 0.24, kHeight - kTop - 0.015}}, tube, {0, 0, 1}, true), 0, 0, 0, frame).with(metal));
-    parts.push_back(hidden(box(x, 0, 0.02, hy - 0.06, 0.0, kHeight - kTop, frame)));
   }
   // 흠집: 커피 자국 (얇은 고리) · 깨진 모서리 (모서리가 떨어져 나가 속이 보이는 자리)
   if (v.chance(0.5)) {
@@ -41,8 +70,8 @@ std::vector<SolidPart> Desk::make_parts(double width, double depth, std::array<d
   }
   if (v.chance(0.35)) {
     const double sx = v.chance(0.5) ? 1.0 : -1.0, sy = v.chance(0.5) ? 1.0 : -1.0;
-    parts.push_back(mesh_part(srf_simulator::crumple(*srf_simulator::rounded_box(0.025, 0.02, kTop / 2.0 + 0.001, 0.004, 2), 0.004, seed + 77U), sx * (hx - 0.012), sy * (hy - 0.01),
-                              kHeight - kTop / 2.0, {0.62, 0.55, 0.45})
+    parts.push_back(mesh_part(srf_simulator::crumple(*srf_simulator::rounded_box(0.025, 0.02, top_t / 2.0 + 0.001, 0.004, 2), 0.004, seed + 77U), sx * (hx - 0.012), sy * (hy - 0.01),
+                              kHeight - top_t / 2.0, {0.62, 0.55, 0.45})
                         .with({"chipboard", 0.2, 0.05}));
   }
   // 소품 (화면에만): 오른쪽 앞 · 왼쪽 뒤 자리에 seed 로 몇 개
