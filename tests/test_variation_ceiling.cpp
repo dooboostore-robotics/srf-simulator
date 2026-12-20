@@ -113,18 +113,32 @@ constexpr int kMin = 5;
 
 SRF_TEST(ceiling_structure_differs_by_seed) {
   using namespace srf_simulator;
+  CHECK(structures([](unsigned s) -> Made { return std::make_unique<AcousticCeiling>(4.0, 3.0, 2.9, s); }) >= kMin);
   CHECK(structures([](unsigned s) -> Made { return std::make_unique<CeilingGrid>(4.0, 3.0, 2.9, s); }) >= kMin);
   CHECK(structures([](unsigned s) -> Made { return std::make_unique<CeilingLight>(2.9, s); }) >= kMin);
   CHECK(structures([](unsigned s) -> Made { return std::make_unique<CeilingDiffuser>(2.9, s); }) >= kMin);
+  CHECK(structures([](unsigned s) -> Made { return std::make_unique<CeilingSpeaker>(2.9, s); }) >= kMin);
+  CHECK(structures([](unsigned s) -> Made { return std::make_unique<SmokeDetector>(2.9, s); }) >= kMin);
+  CHECK(structures([](unsigned s) -> Made { return std::make_unique<Sprinkler>(2.9, s); }) >= kMin);
+  CHECK(structures([](unsigned s) -> Made { return std::make_unique<ExitSign>(2.7, s); }) >= kMin);
   CHECK(structures([](unsigned s) -> Made { return std::make_unique<PendantLight>(1.6, 2.9, 0.8, s); }) >= kMin);
+  CHECK(structures([](unsigned s) -> Made { return std::make_unique<ParquetFloor>(4.0, 3.0, s); }) >= kMin);
+  CHECK(structures([](unsigned s) -> Made { return std::make_unique<CarpetFloor>(3.0, 3.0, s); }) >= kMin);
+  CHECK(structures([](unsigned s) -> Made { return std::make_unique<FloorTape>(2.4, 2.0, s); }) >= kMin);
   CHECK(structures([](unsigned s) -> Made { return std::make_unique<WavyFloor>(3.0, 3.0, std::string("parquet"), 1.2, 0.0, 0.0, s); }) >= kMin);
 }
 
 SRF_TEST(ceiling_footprint_stays_within_parameters) {
   using namespace srf_simulator;
   for (unsigned s = 0; s < 8; ++s) {
+    CHECK(within(footprint(AcousticCeiling(4.0, 3.0, 2.9, s)), 2.0, 1.5));
     CHECK(within(footprint(CeilingGrid(4.0, 3.0, 2.9, s)), 2.0, 1.5));
     CHECK(within(footprint(CeilingLight(2.9, s)), 0.33, 0.33));
     CHECK(within(footprint(CeilingDiffuser(2.9, s)), 0.30, 0.30));
+    CHECK(within(footprint(CeilingSpeaker(2.9, s)), 0.12, 0.12));
+    CHECK(within(footprint(SmokeDetector(2.9, s)), 0.07, 0.07));
+    CHECK(within(footprint(Sprinkler(2.9, s)), 0.05, 0.05));
+    CHECK(within(footprint(ParquetFloor(4.0, 3.0, s)), 2.0, 1.5));
+    CHECK(within(footprint(CarpetFloor(3.0, 3.0, s)), 1.5, 1.5));
   }
 }

@@ -53,7 +53,7 @@ void add_building(std::vector<Entry>& out) {
       {"ceiling_diffuser", OBJ(CeilingDiffuser, 2.9, seed), 1.4, 1.4, 2.9},
       {"ceiling_speaker", OBJ(CeilingSpeaker, 2.9, seed), 1.4, 1.2, 2.9},
       {"smoke_detector", OBJ(SmokeDetector, 2.9, seed), 1.2, 1.2, 2.9},
-      {"sprinkler", OBJ(Sprinkler, 2.9, seed), 1.2, 1.2, 2.9},
+      {"sprinkler", OBJ(Sprinkler, 2.9, seed), 0.5, 2.6, 2.9},
       {"exit_sign", OBJ(ExitSign, 2.7, seed), 1.6, 1.4, 2.7},
       {"pendant_light", OBJ(PendantLight, 1.6, 2.9, 0.8, seed), 3.0, 1.5, 2.2},
       {"parquet_floor", OBJ(ParquetFloor, 4.0, 3.0, seed), 4.0, 3.0, 0.0},

@@ -28,7 +28,7 @@ RecyclingFacilityWorld::RecyclingFacilityWorld(RecyclingFacilityLayout layout) :
   floor.pose = {hx / 2, hy / 2, 0.0};
   add_static(floor);
   // ---- 외곽 테이프 ----
-  const FloorTape tape(hx, hy, 0, 0.012, 0);  // 끊이지 않는 띠 (실기 녹화와 맞춘 월드)
+  const FloorTape tape(hx, hy, 0, 0.012, 0, 1);  // 끊이지 않는 한 줄 띠 (실기 녹화와 맞춘 월드)
   add_static(tape);
 
   // ---- 벽판 · 기둥 (충돌·라이다): srf-simulator 아크릴 미로 (판 + 기둥, 판 둘 이상이 만나면 파란 연결 기둥) ----

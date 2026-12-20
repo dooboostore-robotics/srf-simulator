@@ -70,7 +70,7 @@ std::vector<SolidPart> CarpetFloor::make_parts(double width, double depth, unsig
         push(a, c, d, uv(i, j), uv(i + 1, j + 1), uv(i, j + 1));
       }
   };
-  Variation v(seed);
+  Variation v(seed * 2654435761U + 1U);  // seed 를 섞어 쓴다 (작은 seed 끼리 무늬가 몰리지 않게)
   const int pattern = pattern_choice >= 0 ? pattern_choice : v.pick(4);
   const Surface carpet{"carpet_floor", kTile, 0.0, 1.0, 0.7};  // 대비 0.7: 실기 손목 D435 영상 (2026-12-14) 의 바닥 무늬 거칠기에 맞춘 값
   auto mesh = std::make_shared<Mesh>();
@@ -80,35 +80,39 @@ std::vector<SolidPart> CarpetFloor::make_parts(double width, double depth, unsig
   floor.sensed = false;  // 그리기만: 라이다 · 깊이 광선에 안 맞는다
   std::vector<SolidPart> parts{floor};
   const double band = v.chance(0.5) ? 0.2 : 0.4;  // 띠 폭 (m)
-  const auto band_index = [&](int i, int j, bool across_x) {
-    const double c = across_x ? x0 + (i + 0.5) * kCell : y0 + (j + 0.5) * kCell;
-    return static_cast<int>(std::floor((c - (across_x ? x0 : y0)) / band));
-  };
-  const auto stripe = [&](bool across_x, const Color& tint, double lift) {
-    auto stripes = std::make_shared<Mesh>();
-    emit(*stripes, lift, [&](int i, int j) { return band_index(i, j, across_x) % 2 == 1; });
-    SolidPart part = mesh_part(stripes, 0.0, 0.0, 0.0, tint);
-    part.surface = carpet;
-    part.sensed = false;
-    return part;
+  // 띠 한 줄 = 얇은 상자 (화면에만): 세로 띠 (across_x) 는 x 방향 폭 band, 가로 띠는 y 방향. 홀수 칸만 칠한다
+  const auto stripe = [&](bool across_x, const Color& tint, double lift, double band, std::vector<SolidPart>& into) {
+    const double s0 = across_x ? x0 : y0, s1 = across_x ? -x0 : -y0;
+    for (int k = 0; s0 + k * band < s1; ++k) {
+      if (k % 2 == 0) continue;
+      const double a = s0 + k * band, b = std::min(s0 + (k + 1) * band, s1), c = (a + b) / 2.0, half = (b - a) / 2.0;
+      SolidPart part = across_x ? box(c, 0.0, half, depth / 2.0, lift, 0.002, tint, false) : box(0.0, c, width / 2.0, half, lift, 0.002, tint, false);
+      part.sensed = false;
+      part.surface = carpet;
+      into.push_back(part);
+    }
   };
   if (pattern == 1) {  // 세로 띠: 빨강 또는 남색
     const Color tint = v.chance(0.5) ? Color{0.6, 0.22, 0.2} : Color{0.24, 0.3, 0.55};
-    parts.push_back(stripe(true, tint, 0.0012));
+    stripe(true, tint, 0.0012, band, parts);
   } else if (pattern == 2) {  // 격자: 세로 띠 위에 가로 띠 (겹친 자리는 조금 더 짙게 보이게 높이를 달리한다)
-    parts.push_back(stripe(true, {0.6, 0.22, 0.2}, 0.0012));
-    parts.push_back(stripe(false, {0.24, 0.3, 0.55}, 0.0016));
-  } else if (pattern == 3) {  // 카펫 타일 이음매: 0.5 m 마다 어두운 줄 (가로 · 세로)
-    auto seams = std::make_shared<Mesh>();
-    emit(*seams, 0.0012, [&](int i, int j) {
-      const double cx = x0 + (i + 0.5) * kCell, cy = y0 + (j + 0.5) * kCell;
-      const double rx = std::fabs(std::fmod(cx - x0, 0.5)), ry = std::fabs(std::fmod(cy - y0, 0.5));
-      return std::min(rx, 0.5 - rx) < kCell / 2 || std::min(ry, 0.5 - ry) < kCell / 2;
-    });
-    SolidPart part = mesh_part(seams, 0.0, 0.0, 0.0, {0.25, 0.26, 0.26});
-    part.surface = carpet;
-    part.sensed = false;
-    parts.push_back(part);
+    stripe(true, {0.6, 0.22, 0.2}, 0.0012, band, parts);
+    stripe(false, {0.24, 0.3, 0.55}, 0.0016, band == 0.2 ? 0.3 : 0.6, parts);  // 가로 띠는 세로 띠와 다른 폭
+  } else if (pattern == 3) {  // 카펫 타일 이음매: 0.5 m (또는 1 m) 마다 어두운 줄 (가로 · 세로) — 줄 하나가 얇은 상자 (화면에만)
+    const double seam_pitch = v.chance(0.5) ? 0.5 : 1.0;
+    const Color seam_color{0.25, 0.26, 0.26};
+    for (double x = x0 + seam_pitch / 2.0; x < -x0; x += seam_pitch) {
+      SolidPart part = box(x, 0.0, 0.006, depth / 2.0, 0.0, 0.004, seam_color, false);
+      part.sensed = false;
+      part.surface = carpet;
+      parts.push_back(part);
+    }
+    for (double y = y0 + seam_pitch / 2.0; y < -y0; y += seam_pitch) {
+      SolidPart part = box(0.0, y, width / 2.0, 0.006, 0.0, 0.004, seam_color, false);
+      part.sensed = false;
+      part.surface = carpet;
+      parts.push_back(part);
+    }
   }
   return parts;
 }

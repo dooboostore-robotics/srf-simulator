@@ -360,7 +360,7 @@ SRF_TEST(recycling_facility_world_builds_walls_bins_and_boxes) {
   std::vector<RobotVisual> carpet;
   floor.visuals(carpet);
   CHECK(carpet.size() == 1 && carpet[0].type == RobotVisualType::Mesh && carpet[0].texture.find("carpet_floor") != std::string::npos);
-  const FloorTape tape(2.4, 2.0, 1, 0.012, 0);
+  const FloorTape tape(2.4, 2.0, 1, 0.012, 0, 1);
   std::vector<RobotVisual> strips;
   tape.visuals(strips);
   CHECK(strips.size() == 4);
