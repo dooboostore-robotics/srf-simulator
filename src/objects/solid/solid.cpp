@@ -206,12 +206,12 @@ std::shared_ptr<const srf_simulator::Mesh> planar_uv(const srf_simulator::Mesh& 
 std::shared_ptr<const srf_simulator::Mesh> image_flat(double along_x, double along_y, bool up) {
   auto mesh = std::make_shared<srf_simulator::Mesh>();
   const float hx = static_cast<float>(along_x / 2.0), hy = static_cast<float>(along_y / 2.0), n = up ? 1.0F : -1.0F;
-  // 그림 (u 가로 = y, v 세로 = 위가 +x). 아래를 보는 판은 y 를 뒤집어 아래에서 본 모습이 그림 그대로
-  const float s = up ? 1.0F : -1.0F;
+  // 그림 (v 세로 = 위가 +x). 위에서 내려다보면 화면 오른쪽이 −y, 아래에서 올려다보면 +y — 어느 쪽에서 보아도 그림이 뒤집히지 않게 y 를 고른다
+  const float s = up ? -1.0F : 1.0F;
   mesh->positions = {{hx, -s * hy, 0.0F}, {hx, s * hy, 0.0F}, {-hx, s * hy, 0.0F}, {-hx, -s * hy, 0.0F}};
   mesh->normals.assign(4, {0.0F, 0.0F, n});
   mesh->uvs = {{0.0F, 0.0F}, {1.0F, 0.0F}, {1.0F, 1.0F}, {0.0F, 1.0F}};
-  mesh->indices = up ? std::vector<std::uint32_t>{0, 1, 2, 0, 2, 3} : std::vector<std::uint32_t>{0, 2, 1, 0, 3, 2};
+  mesh->indices = {0, 2, 1, 0, 3, 2};  // 보는 쪽에서 반시계
   return mesh;
 }
 

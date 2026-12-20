@@ -38,7 +38,7 @@ std::vector<SolidPart> EmongCarton::make_parts(Flavor flavor, bool crushed, unsi
   const Surface paper{"paper", 0.1, 0.25};
   std::vector<SolidPart> parts;
   // 몸통 상자 (윗면 · 밑면 · 옆 모서리가 닫힌다): 밑면은 접어 붙인 흰 종이
-  parts.push_back(box(0, 0, D / 2.0 - inset, W / 2.0 - inset, 0.0008, H - 0.0008, {0.92, 0.91, 0.88}, false).with(paper));  // 밑면 그림 판 (0.7 mm) 이 보이게 0.8 mm 위에서
+  parts.push_back(box(0, 0, D / 2.0 - inset, W / 2.0 - inset, 0.0008, H - 0.0008, {0.92, 0.91, 0.88}, false).with(paper));  // 바닥의 밑면 그림 판 위로 0.8 mm 띄운다
   // 접힌 자국 (실제 종이팩이 눌리는 모양): 종이판은 출렁이지 않고 곧은 접힘선에서 꺾여 평평한 면 둘이 된다.
   //   쥐어 짠 팩: 앞 · 뒤 판에 가로로 (± 25°) 접힌 선이 들어가고 (2.5 ~ 5 mm), 옆 판은 가운데 세로선으로 안으로 꺾인다.
   //   멀쩡한 팩: 모서리 · 가장자리 가까이 눌린 자국 0 ~ 2 개 (1 ~ 2 mm). 판 가장자리는 옆 판과 붙어 있다 (pin)
@@ -73,10 +73,9 @@ std::vector<SolidPart> EmongCarton::make_parts(Flavor flavor, bool crushed, unsi
   parts.push_back(mesh_part(image_flat(D, W, true), 0, 0, H + kTop + 0.0001, {0.78, 0.78, 0.78}).with({name + "_top", 1.0, 0.15}));
   parts.push_back(box(D / 2.0 - 0.0028, 0, 0.0025, W * 0.48, H + kTop, kFin, scaled_top(0.95), false, v.uniform(-0.02, 0.02)).with(paper));
   // 밑면 그림 (실물 사진 — 사용자가 준 흰 팩 밑면: 접혀 눕은 봉합 띠 · 귀가 접힌 비스듬한 선 · 인쇄 표시): 밝기만 담긴 그림에 이 팩의 색을 곱한다.
-  //   봉합 띠 (그림 세로 0.62 쯤, 가로로 길게) 는 모양으로도 0.6 mm 도드라진다
+  //   옆면 판 아래 끝과 같은 높이 (바닥 z = 0) 에서 네 옆면 끝까지 덮는다 — 안으로 들어가 있으면 누운 팩에서 속 (몸통 상자) 이 턱처럼 보였다
   const Color bottom_color = scaled_top(1.7);
-  parts.push_back(mesh_part(image_flat(D - 2.0 * inset, W - 2.0 * inset, false), 0, 0, 0.0007, bottom_color).with({"emong_190ml_bottom", 1.0, 0.25}));
-  parts.push_back(box(-0.12 * D, 0, 0.0025, W / 2.0 - inset, 0.0, 0.0006, bottom_color, false).with(paper));
+  parts.push_back(mesh_part(image_flat(D + 2.0 * e, W + 2.0 * e, false), 0, 0, 0.0, bottom_color).with({"emong_190ml_bottom", 1.0, 0.25}));
   // 충돌: 상자 하나
   parts.push_back(hidden(box(0, 0, D / 2.0, W / 2.0, 0.0, H + kTop + kFin, top)));
   return parts;

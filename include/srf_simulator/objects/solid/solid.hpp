@@ -92,7 +92,7 @@ std::shared_ptr<const srf_simulator::Mesh> image_disc(double radius, double imag
 // 메시에 위 (z) 에서 내려다본 사진 한 장을 비춘다 (그림 좌표를 x · y 로 다시 매긴다): 가운데 = 그림 가운데, radius = 그림 가장자리 (캔 바닥 돔처럼 굽은 면)
 std::shared_ptr<const srf_simulator::Mesh> planar_uv(const srf_simulator::Mesh& mesh, double radius);
 // 위 (up) 또는 아래를 보는 판 (지역 z = 0, 가운데가 원점): x 길이 along_x · y 길이 along_y, 그림 한 장이 판에 꽉 차게 —
-//   그림 가로 = y (+y 쪽이 오른쪽), 그림 세로 = x (그림 위 = +x). 아래를 보면 아래에서 본 모습 그대로 (종이팩 윗면 · 밑면)
+//   그림 세로 = x (그림 위 = +x), 그림 가로 = y — 보는 쪽 (위 · 아래) 에서 그림이 뒤집히지 않는다 (종이팩 윗면 · 밑면)
 std::shared_ptr<const srf_simulator::Mesh> image_flat(double along_x, double along_y, bool up);
 
 // 보이지 않는 충돌 모양 (메시 물체의 몸 대신)
