@@ -86,6 +86,12 @@ void RecyclingFacilityWorld::place_obstacles(int count, std::mt19937& rng) {
   refresh_obstacle_view();
 }
 
+void RecyclingFacilityWorld::reset_collision_counts() {
+  obstacle_collisions_ = 0;
+  wall_collisions_ = 0;
+  last_touch_.clear();
+}
+
 // 지금 로봇 자리에서 r 밖인가 — 재배치는 로봇을 출발 칸으로 옮기지 않는다 (지난 미션이 끝난 자리에 있다).
 bool RecyclingFacilityWorld::clear_of_robot(double x, double y, double r) const {
   for (const auto& object : objects()) {

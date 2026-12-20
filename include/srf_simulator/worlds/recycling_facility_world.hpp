@@ -39,6 +39,7 @@ struct BinSpec {
   double inner_x = 0.1888;  // 안쪽 깊이
   double inner_y = 0.2388;  // 안쪽 폭
   double height = 0.16;
+  double wall = 0.0031;  // 벽 두께 (실측 3.1 mm)
   [[nodiscard]] Rect inner() const { return {x - inner_x / 2, y - inner_y / 2, x + inner_x / 2, y + inner_y / 2}; }
 };
 
@@ -148,6 +149,7 @@ class RecyclingFacilityWorld : public World, public render::SceneSource {
   void after_step() override;  // 물리 뒤: 박스 자리를 받아 오고, 로봇 몸이 박스·벽에 새로 닿으면 감점
   // out 의 from 번째부터의 그림 재질을 불투명하게 (투명 PET 같은 것도 뒤가 안 비친다 — 접촉 그림자 판은 그대로)
   static void make_opaque(std::vector<render::Instance>& out, std::size_t from);
+  void reset_collision_counts();  // 감점 · 닿음 기록을 지운다 (새 장면을 놓을 때)
   // 지금 로봇 자리에서 r 밖인가 (로봇 몸 위에 물체를 놓지 않는다)
   [[nodiscard]] bool clear_of_robot(double x, double y, double r) const;
 
