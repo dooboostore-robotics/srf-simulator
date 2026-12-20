@@ -7,7 +7,7 @@
 
 #include "srf_engine/math.hpp"
 
-namespace srf_simulator {
+namespace srf_simulator::robots {
 
 Drone::Drone(bool noisy, std::optional<std::uint32_t> seed, double hover_altitude)
     : noisy_(noisy), rng_(seed ? *seed : std::random_device{}()), altitude_target_(std::clamp(hover_altitude, 0.0, kMaxAltitude)) {
@@ -114,4 +114,4 @@ void Drone::collide() {
   }
 }
 
-}  // namespace srf_simulator
+}  // namespace srf_simulator::robots

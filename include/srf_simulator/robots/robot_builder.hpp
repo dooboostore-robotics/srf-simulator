@@ -8,7 +8,7 @@
 #include "srf_simulator/physics.hpp"
 #include "srf_simulator/world.hpp"
 
-namespace srf_simulator {
+namespace srf_simulator::robots {
 
 using Vec3 = std::array<double, 3>;
 using Quat = std::array<double, 4>;  // w, x, y, z (MuJoCo 순서, 정규화 안 해도 된다)
@@ -55,4 +55,4 @@ class RobotBuilder {
   std::vector<GeomVisual>& visuals_;
 };
 
-}  // namespace srf_simulator
+}  // namespace srf_simulator::robots

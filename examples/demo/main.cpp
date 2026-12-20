@@ -95,8 +95,8 @@ int main(int argc, char** argv) {
   }
 
   auto world = std::make_unique<srf_simulator::MazeWorld>(pucks, seed);
-  auto robot_holder = std::make_unique<srf_simulator::robotis::TurtleBot3WafflePi>(noisy, seed);
-  auto* robot = static_cast<srf_simulator::robotis::TurtleBot3WafflePi*>(
+  auto robot_holder = std::make_unique<srf_simulator::robots::robotis::TurtleBot3WafflePi>(noisy, seed);
+  auto* robot = static_cast<srf_simulator::robots::robotis::TurtleBot3WafflePi*>(
       world->add(std::move(robot_holder)));
 
   const std::string urdf = read_text(SRF_SIMULATOR_URDF);
@@ -113,8 +113,8 @@ int main(int argc, char** argv) {
       app.context(), "diff_drive_odometry",
       std::map<std::string, srf_engine::ParamValue>{
           {"publish_tf", false},
-          {"wheel_radius", srf_simulator::robotis::TurtleBot3WafflePi::kWheelRadius},
-          {"wheel_separation", srf_simulator::robotis::TurtleBot3WafflePi::kWheelSeparation}});
+          {"wheel_radius", srf_simulator::robots::robotis::TurtleBot3WafflePi::kWheelRadius},
+          {"wheel_separation", srf_simulator::robots::robotis::TurtleBot3WafflePi::kWheelSeparation}});
   srf_localization::EkfNode ekf(
       app.context(), "ekf_filter_node",
       std::map<std::string, srf_engine::ParamValue>{

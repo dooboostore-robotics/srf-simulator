@@ -6,7 +6,7 @@
 
 #include "srf_engine/math.hpp"
 
-namespace srf_simulator {
+namespace srf_simulator::robots {
 
 namespace {
 
@@ -141,4 +141,4 @@ std::string export_urdf(const mjModel* m, const std::string& root_body, const st
   return out.str();
 }
 
-}  // namespace srf_simulator
+}  // namespace srf_simulator::robots

@@ -857,7 +857,7 @@ RobotMesh::RobotMesh(const std::string& urdf_text, const std::string& urdf_dir) 
   }
 }
 
-std::string resolve_mesh_path(const std::string& urdf_dir, const std::string& filename) { return resolve_package_path(urdf_dir, filename); }
+std::string resolve_mesh_path(const std::string& urdf_dir, const std::string& filename) { return robots::resolve_package_path(urdf_dir, filename); }
 
 std::map<std::string, Pose> forward_kinematics(const srf_engine::UrdfRobot& robot, const srf_engine::msgs::Pose2D& base,
                                                const std::map<std::string, double>& joints) {

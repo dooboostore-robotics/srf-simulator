@@ -11,11 +11,11 @@
 #include "srf_simulator/robots/robotis/open_manipulator_x/open_manipulator_x.hpp"
 #include "srf_simulator/robots/robotis/turtlebot3_waffle_pi/turtlebot3_waffle_pi.hpp"
 
-namespace srf_simulator {
+namespace srf_simulator::robots {
 class UrdfRobotVisualizer;
 }
 
-namespace srf_simulator::robotis {
+namespace srf_simulator::robots::robotis {
 
 // ROBOTIS TurtleBot3 Manipulation = TurtleBot3WafflePi (바퀴 · LDS · IMU · Pi 카메라) + OpenManipulatorX (차체 위 팔).
 //   몸 설명 = data/robots/robotis/turtlebot3_manipulation_description (URDF = 두 부품 URDF 의 조합, SRDF = 자기 충돌에서 뺄 쌍).
@@ -66,4 +66,4 @@ class TurtleBot3Manipulation : public TurtleBot3WafflePi, public mounts::ArmMoun
   std::unique_ptr<UrdfRobotVisualizer> visualizer_;
 };
 
-}  // namespace srf_simulator::robotis
+}  // namespace srf_simulator::robots::robotis

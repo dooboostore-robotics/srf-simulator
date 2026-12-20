@@ -5,7 +5,7 @@
 #include <sstream>
 #include <string_view>
 
-namespace srf_simulator {
+namespace srf_simulator::robots {
 
 std::string robots_directory() { return SRF_SIMULATOR_ROBOTS; }
 
@@ -49,4 +49,4 @@ std::string resolve_packages(std::string urdf, const std::string& urdf_dir) {
   return urdf;
 }
 
-}  // namespace srf_simulator
+}  // namespace srf_simulator::robots

@@ -7,7 +7,7 @@
 #include "srf_simulator/robot.hpp"
 #include "srf_engine/urdf.hpp"
 
-namespace srf_simulator {
+namespace srf_simulator::robots {
 
 // URDF의 link visual을 읽어 현재 관절값으로 월드 좌표 조각을 만든다.
 // 시뮬레이터 truth view가 손으로 그린 도형 대신 실제 URDF와 같은 형상을 쓰게 한다.
@@ -22,4 +22,4 @@ class UrdfRobotVisualizer {
   srf_engine::UrdfRobot robot_;
 };
 
-}  // namespace srf_simulator
+}  // namespace srf_simulator::robots

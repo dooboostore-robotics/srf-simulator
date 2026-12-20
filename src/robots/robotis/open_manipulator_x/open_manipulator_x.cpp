@@ -10,7 +10,7 @@
 #include "srf_simulator/robots/arm_collision.hpp"
 #include "srf_simulator/robots/robot_descriptions.hpp"
 
-namespace srf_simulator::robotis {
+namespace srf_simulator::robots::robotis {
 
 namespace {
 
@@ -314,4 +314,4 @@ void OpenManipulatorX::move(Joints& position, const Joints& next) {
   blocked_by_ = by;
 }
 
-}  // namespace srf_simulator::robotis
+}  // namespace srf_simulator::robots::robotis

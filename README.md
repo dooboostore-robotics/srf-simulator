@@ -417,10 +417,10 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 
 | Class (`kind()`) | What it simulates |
 |---|---|
-| `robotis::TurtleBot3WafflePi` (`turtlebot3_waffle_pi`) | ROBOTIS TurtleBot3 Waffle Pi: differential drive, LDS lidar, IMU, wheel encoders, Pi camera mount (see [Sensors](#sensors)). In a physics world (`World::enable_physics`) its body is built from its URDF and driven by wheel velocity motors; otherwise it moves kinematically |
-| `robotis::OpenManipulatorX` | ROBOTIS OpenMANIPULATOR-X, a part mounted on another robot: 4 position motors with the firmware's trapezoid profile, a force-limited two-finger gripper, self-collision checking from the robot's SRDF (`ArmCollision`), grasp detection (both fingers touching) |
-| `robotis::TurtleBot3Manipulation` (`turtlebot3_manipulation`) | `TurtleBot3WafflePi` + `OpenManipulatorX`. No RealSense: a robot with more sensors derives from it and passes its own copy of the URDF / SRDF |
-| `universal_robots::build_ur_arm` (UR5e, UR3e) | A 6-axis UR arm built in code with `RobotBuilder` (arm only, ending at the tool flange; tools such as a gripper are added by the robot that mounts it) |
+| `robots::robotis::TurtleBot3WafflePi` (`turtlebot3_waffle_pi`) | ROBOTIS TurtleBot3 Waffle Pi: differential drive, LDS lidar, IMU, wheel encoders, Pi camera mount (see [Sensors](#sensors)). In a physics world (`World::enable_physics`) its body is built from its URDF and driven by wheel velocity motors; otherwise it moves kinematically |
+| `robots::robotis::OpenManipulatorX` | ROBOTIS OpenMANIPULATOR-X, a part mounted on another robot: 4 position motors with the firmware's trapezoid profile, a force-limited two-finger gripper, self-collision checking from the robot's SRDF (`ArmCollision`), grasp detection (both fingers touching) |
+| `robots::robotis::TurtleBot3Manipulation` (`turtlebot3_manipulation`) | `TurtleBot3WafflePi` + `OpenManipulatorX`. No RealSense: a robot with more sensors derives from it and passes its own copy of the URDF / SRDF |
+| `robots::universal_robots::build_ur_arm` (UR5e, UR3e) | A 6-axis UR arm built in code with `RobotBuilder` (arm only, ending at the tool flange; tools such as a gripper are added by the robot that mounts it) |
 | `Drone` (`drone`) | Follows a body-frame `Twist` (`linear.x/y/z`, `angular.z`) with a 0.3 s time constant. Climbs to `hover_altitude` (default 0.3 m); `linear.z` moves the target height (0–10 m, 0.5 m/s). Flies over walls and objects lower than itself. No roll, pitch or thrust. The only sensor is its odometry (`set_odom_callback`, 50 Hz, drifts when `noisy`) |
 
 The demo app uses `TurtleBot3WafflePi` only. `World::push_out(x, y, radius, bottom)` skips walls no higher than `bottom`. An exception thrown inside a runner step is printed to stderr and the simulation keeps running.

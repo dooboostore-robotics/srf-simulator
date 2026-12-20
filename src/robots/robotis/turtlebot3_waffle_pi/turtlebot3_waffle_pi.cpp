@@ -13,7 +13,7 @@
 #include "srf_engine/math.hpp"
 #include "srf_simulator/robots/robot_descriptions.hpp"
 
-namespace srf_simulator::robotis {
+namespace srf_simulator::robots::robotis {
 
 namespace {
 
@@ -462,4 +462,4 @@ void TurtleBot3WafflePi::sample_imu(double time, double imu_dt) {
   }
 }
 
-}  // namespace srf_simulator::robotis
+}  // namespace srf_simulator::robots::robotis

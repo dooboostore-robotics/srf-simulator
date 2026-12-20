@@ -11,11 +11,11 @@
 #include "srf_simulator/physics.hpp"
 #include "srf_simulator/world.hpp"
 
-namespace srf_simulator {
+namespace srf_simulator::robots {
 class ArmCollision;
 }
 
-namespace srf_simulator::robotis {
+namespace srf_simulator::robots::robotis {
 
 // ROBOTIS OpenMANIPULATOR-X: 관절 4 (joint1 ~ 4) + 그리퍼 (gripper_left_joint, 오른 손가락은 같이 움직인다). 혼자 서는 로봇이 아니라
 //   다른 로봇 몸에 다는 부품이다 (예: TurtleBot3Manipulation). 몸 설명 = data/robots/robotis/open_manipulator_x_description/urdf/open_manipulator_x.urdf —
@@ -89,4 +89,4 @@ class OpenManipulatorX {
   std::atomic<bool> gripping_{false};
 };
 
-}  // namespace srf_simulator::robotis
+}  // namespace srf_simulator::robots::robotis

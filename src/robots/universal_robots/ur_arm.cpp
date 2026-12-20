@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace srf_simulator::universal_robots {
+namespace srf_simulator::robots::universal_robots {
 
 namespace {
 
@@ -111,4 +111,4 @@ UrArm build_ur_arm(RobotBuilder& b, mjsBody* mount, const std::string& p, const 
   return arm;
 }
 
-}  // namespace srf_simulator::universal_robots
+}  // namespace srf_simulator::robots::universal_robots

@@ -10,7 +10,7 @@
 #include "srf_simulator/render/scene_renderer.hpp"
 #include "srf_engine/urdf.hpp"
 
-namespace srf_simulator {
+namespace srf_simulator::robots {
 
 // 로봇 자기 충돌 + 팔-바닥 충돌 검사 (MoveIt 충돌 검사의 축소판).
 //   - 형상: URDF <collision> 그대로 (STL 메시는 실제 부품 삼각형, 상자·원기둥·구는 메시로 만든다).
@@ -49,4 +49,4 @@ class ArmCollision {
 
 std::string to_string(const std::vector<ArmCollision::Contact>& contacts);
 
-}  // namespace srf_simulator
+}  // namespace srf_simulator::robots

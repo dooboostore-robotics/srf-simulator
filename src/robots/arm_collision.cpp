@@ -10,7 +10,7 @@
 #include <sstream>
 #include <stdexcept>
 
-namespace srf_simulator {
+namespace srf_simulator::robots {
 
 using srf_simulator::render::Pose;
 using srf_simulator::render::Vec3;
@@ -342,4 +342,4 @@ std::string to_string(const std::vector<ArmCollision::Contact>& contacts) {
   return text;
 }
 
-}  // namespace srf_simulator
+}  // namespace srf_simulator::robots

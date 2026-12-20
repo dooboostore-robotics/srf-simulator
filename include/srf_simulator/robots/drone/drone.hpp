@@ -13,7 +13,7 @@
 #include "srf_simulator/robot.hpp"
 #include "srf_simulator/world.hpp"
 
-namespace srf_simulator {
+namespace srf_simulator::robots {
 
 // 간단한 쿼드콥터: 몸 좌표 속도 명령 (linear x · y · z, angular z) 을 따라 난다. 뜨면 hover_altitude 까지 올라가 그 높이를 지키고,
 // linear.z 로 높이를 바꾼다. 기울기 (roll · pitch) · 프로펠러 힘은 흉내 내지 않는다 — 자리 · 높이 · yaw 만 움직인다.
@@ -62,4 +62,4 @@ class Drone : public SimulatorRobot, public mounts::CameraMount {
   mounts::CameraClock camera_clock_;
 };
 
-}  // namespace srf_simulator
+}  // namespace srf_simulator::robots

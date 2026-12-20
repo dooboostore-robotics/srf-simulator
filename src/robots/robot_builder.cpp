@@ -2,7 +2,7 @@
 
 #include "srf_simulator/objects/solid/texture_path.hpp"
 
-namespace srf_simulator {
+namespace srf_simulator::robots {
 
 
 using srf_simulator::RobotVisualType;
@@ -121,4 +121,4 @@ void RobotBuilder::imu(mjsBody* b, const std::string& name) {
   }
 }
 
-}  // namespace srf_simulator
+}  // namespace srf_simulator::robots

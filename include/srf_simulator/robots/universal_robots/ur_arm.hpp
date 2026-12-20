@@ -8,7 +8,7 @@
 
 #include "srf_simulator/robots/robot_builder.hpp"
 
-namespace srf_simulator::universal_robots {
+namespace srf_simulator::robots::universal_robots {
 
 struct UrArmSpec {
   const char* model;
@@ -39,4 +39,4 @@ UrArm build_ur_arm(RobotBuilder& builder, mjsBody* mount, const std::string& pre
 // 관절 이름 (prefix 없이) 의 한계 (rad): UR 은 ±2π, 팔꿈치만 ±π
 void ur_joint_range(const std::string& joint, double& lower, double& upper);
 
-}  // namespace srf_simulator::universal_robots
+}  // namespace srf_simulator::robots::universal_robots

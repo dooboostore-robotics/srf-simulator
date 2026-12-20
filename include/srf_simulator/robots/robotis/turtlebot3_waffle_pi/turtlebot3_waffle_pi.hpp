@@ -19,7 +19,7 @@
 #include "srf_simulator/robot.hpp"
 #include "srf_simulator/world.hpp"
 
-namespace srf_simulator {
+namespace srf_simulator::robots {
 
 struct Noise {
   double sigma = 0.0;
@@ -37,9 +37,9 @@ struct Noise {
   [[nodiscard]] double variance() const { return sigma * sigma + bias * bias; }
 };
 
-}  // namespace srf_simulator
+}  // namespace srf_simulator::robots
 
-namespace srf_simulator::robotis {
+namespace srf_simulator::robots::robotis {
 
 // ROBOTIS TurtleBot3 Waffle Pi: 차동 구동, LDS-01 라이다, MPU-9250 IMU, 차체 앞 Pi 카메라.
 //   몸 설명 = data/robots/robotis/turtlebot3_description/urdf/turtlebot3_waffle_pi.urdf (기본, 다른 URDF 를 줄 수 있다).
@@ -148,4 +148,4 @@ class TurtleBot3WafflePi : public SimulatorRobot, public mounts::DriveMount, pub
   srf_engine::msgs::Pose2D truth_scan_pose_;
 };
 
-}  // namespace srf_simulator::robotis
+}  // namespace srf_simulator::robots::robotis

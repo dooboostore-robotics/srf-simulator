@@ -6,7 +6,7 @@
 
 #include "srf_engine/math.hpp"
 
-namespace srf_simulator {
+namespace srf_simulator::robots {
 
 namespace {
 
@@ -117,4 +117,4 @@ std::vector<RobotVisual> UrdfRobotVisualizer::visuals(
   return result;
 }
 
-}  // namespace srf_simulator
+}  // namespace srf_simulator::robots

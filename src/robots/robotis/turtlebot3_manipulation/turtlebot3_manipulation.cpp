@@ -7,7 +7,7 @@
 #include "srf_simulator/robots/robot_descriptions.hpp"
 #include "srf_simulator/robots/urdf_robot_visualizer.hpp"
 
-namespace srf_simulator::robotis {
+namespace srf_simulator::robots::robotis {
 
 TurtleBot3Manipulation::TurtleBot3Manipulation(bool noisy, std::optional<std::uint32_t> seed, std::string urdf_path, std::string srdf_path)
     : TurtleBot3WafflePi(noisy, seed, urdf_path), arm_(urdf_path, srdf_path) {
@@ -65,4 +65,4 @@ std::array<double, 3> TurtleBot3Manipulation::tcp_world() const {
   return arm_.tcp_world(physics);
 }
 
-}  // namespace srf_simulator::robotis
+}  // namespace srf_simulator::robots::robotis

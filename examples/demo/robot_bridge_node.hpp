@@ -12,12 +12,12 @@ namespace srf_simulator {
 // cmd_vel -> robot.command, 라이다/IMU 측정 -> scan/imu, 바퀴 위치 -> joint_states.
 class RobotBridgeNode final : public srf_engine::Node {
  public:
-  RobotBridgeNode(srf_engine::Context& context, srf_simulator::robotis::TurtleBot3WafflePi& robot);
+  RobotBridgeNode(srf_engine::Context& context, srf_simulator::robots::robotis::TurtleBot3WafflePi& robot);
 
  private:
   void publish_joint_states();
 
-  srf_simulator::robotis::TurtleBot3WafflePi& robot_;
+  srf_simulator::robots::robotis::TurtleBot3WafflePi& robot_;
   srf_engine::Timer joint_states_timer_;
 };
 

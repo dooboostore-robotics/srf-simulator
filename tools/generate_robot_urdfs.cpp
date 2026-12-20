@@ -14,11 +14,11 @@
 
 int main(int argc, char** argv) {
   const std::filesystem::path robots = argc > 1 ? argv[1] : SRF_SIMULATOR_ROBOTS_DIR;
-  namespace ur = srf_simulator::universal_robots;
+  namespace ur = srf_simulator::robots::universal_robots;
   for (const auto& [name, spec] : {std::pair{"ur5e", ur::UrArmSpec::ur5e()}, std::pair{"ur3e", ur::UrArmSpec::ur3e()}}) {
     srf_simulator::Physics physics;
-    std::vector<srf_simulator::GeomVisual> visuals;
-    srf_simulator::RobotBuilder builder(physics.spec(), visuals);
+    std::vector<srf_simulator::robots::GeomVisual> visuals;
+    srf_simulator::robots::RobotBuilder builder(physics.spec(), visuals);
     mjsBody* mount = builder.body(physics.world_body(), std::string(name) + "_mount", {0, 0, 0});  // 팔을 바닥에 고정 (뿌리 = base_link)
     ur::build_ur_arm(builder, mount, "", spec, {0, 0, 0});
     physics.changed();
@@ -27,7 +27,7 @@ int main(int argc, char** argv) {
       std::fprintf(stderr, "%s: MuJoCo 컴파일 실패: %s\n", name, error.c_str());
       return 1;
     }
-    const std::string urdf = srf_simulator::export_urdf(physics.model(), std::string(name) + "_mount", name);
+    const std::string urdf = srf_simulator::robots::export_urdf(physics.model(), std::string(name) + "_mount", name);
     const auto path = robots / "universal_robots/ur_description/urdf" / (std::string(name) + ".urdf");
     std::filesystem::create_directories(path.parent_path());
     std::ofstream(path) << urdf;

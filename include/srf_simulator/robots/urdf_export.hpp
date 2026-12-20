@@ -8,9 +8,9 @@
 
 #include "srf_simulator/physics.hpp"
 
-namespace srf_simulator {
+namespace srf_simulator::robots {
 
 // root_body = 로봇 뿌리 몸 이름 (자유 관절이 달린 것). 그 아래 몸만 쓴다
 std::string export_urdf(const mjModel* model, const std::string& root_body, const std::string& robot_name);
 
-}  // namespace srf_simulator
+}  // namespace srf_simulator::robots

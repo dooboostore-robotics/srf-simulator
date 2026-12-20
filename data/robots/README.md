@@ -4,15 +4,15 @@ Descriptions (URDF, SRDF, meshes) of the robots srf-simulator provides, one ROS-
 
 | Package | Robot | Code |
 |---|---|---|
-| `robotis/turtlebot3_description` | ROBOTIS TurtleBot3 Waffle Pi (LDS-01, Pi camera) | `srf_simulator::robotis::TurtleBot3WafflePi` |
-| `robotis/open_manipulator_x_description` | ROBOTIS OpenMANIPULATOR-X (4 joints + gripper), root link `link1` | `srf_simulator::robotis::OpenManipulatorX` |
-| `robotis/turtlebot3_manipulation_description` | Waffle Pi + OpenMANIPULATOR-X (`base_fixed`: base_link → link1 at −0.092 0 0.091; the LDS moves to x −0.024), SRDF for self-collision | `srf_simulator::robotis::TurtleBot3Manipulation` |
-| `universal_robots/ur_description` | UR5e, UR3e, arm only (generated from the code body by `tools/generate_robot_urdfs.cpp`) | `srf_simulator::universal_robots::build_ur_arm` |
-| `drone_description` | srf's simple drone | `srf_simulator::Drone` |
+| `robotis/turtlebot3_description` | ROBOTIS TurtleBot3 Waffle Pi (LDS-01, Pi camera) | `srf_simulator::robots::robotis::TurtleBot3WafflePi` |
+| `robotis/open_manipulator_x_description` | ROBOTIS OpenMANIPULATOR-X (4 joints + gripper), root link `link1` | `srf_simulator::robots::robotis::OpenManipulatorX` |
+| `robotis/turtlebot3_manipulation_description` | Waffle Pi + OpenMANIPULATOR-X (`base_fixed`: base_link → link1 at −0.092 0 0.091; the LDS moves to x −0.024), SRDF for self-collision | `srf_simulator::robots::robotis::TurtleBot3Manipulation` |
+| `universal_robots/ur_description` | UR5e, UR3e, arm only (generated from the code body by `tools/generate_robot_urdfs.cpp`) | `srf_simulator::robots::universal_robots::build_ur_arm` |
+| `drone_description` | srf's simple drone | `srf_simulator::robots::Drone` |
 
 These files are a **service, a starting point**. The simulator does not claim they match a real robot.
 An app copies the one it starts from into its own folder and changes it for its robot (sensors, brackets, limits).
-Stock `package://` meshes are still found here from the copy (`srf_simulator::resolve_package_path`).
+Stock `package://` meshes are still found here from the copy (`srf_simulator::robots::resolve_package_path`).
 
 The test `robot_descriptions_compose_the_parts` (`tests/test_sim.cpp`) only checks that the combination file keeps the two part files' joints. It does not compare them with any real robot.
 
