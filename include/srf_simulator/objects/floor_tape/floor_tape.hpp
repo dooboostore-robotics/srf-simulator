@@ -1,0 +1,17 @@
+#pragma once
+// 바닥 테이프 띠 (눈에만 보인다): 사각형 (0,0) ~ (width, depth) 의 둘레를 따라 붙인 올리브색 띠 4 개 (폭 strip, 두께 0.8 mm, 바닥에서 1 mm 위).
+//   물체 원점은 사각형 가운데가 아니라 (0,0) 모서리 기준 (pose 는 그대로 쓴다). seed 마다 색이 조금 다르다 (바랜 정도).
+#include "srf_simulator/objects/solid/solid.hpp"
+
+namespace srf_simulator {
+
+class FloorTape final : public Solid {
+ public:
+  explicit FloorTape(double width = 2.4, double depth = 2.0, unsigned seed = 0, double strip = 0.012);
+  [[nodiscard]] std::string kind() const override { return "floor_tape"; }
+
+ private:
+  static std::vector<SolidPart> make_parts(double width, double depth, unsigned seed, double strip);
+};
+
+}  // namespace srf_simulator

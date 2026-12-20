@@ -5,6 +5,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <random>
 #include <string>
 #include <thread>
 
@@ -14,11 +15,14 @@
 #include "srf_localization/nodes/ekf_node.hpp"
 #include "srf_simulator/objects/acrylic_wall/acrylic_wall.hpp"
 #include "srf_simulator/objects/coca_cola_can/coca_cola_can.hpp"
+#include "srf_simulator/objects/carpet_floor/carpet_floor.hpp"
 #include "srf_simulator/objects/emong_carton/emong_carton.hpp"
+#include "srf_simulator/objects/floor_tape/floor_tape.hpp"
 #include "srf_simulator/objects/pokemon_soda_bottle/pokemon_soda_bottle.hpp"
 #include "srf_simulator/render/scene_source.hpp"
 #include "srf_simulator/simulator.hpp"
 #include "srf_simulator/worlds/maze_world.hpp"
+#include "srf_simulator/worlds/recycling_facility_world.hpp"
 #include "srf_simulator/runner.hpp"
 #include "srf_simulator/robots/drone/drone.hpp"
 #include "srf_simulator/robots/robotis/turtlebot3_waffle_pi/turtlebot3_waffle_pi.hpp"
@@ -338,4 +342,38 @@ SRF_TEST(builtin_objects_are_closed_top_and_bottom) {
     CHECK_NEAR(top, 0.3, 0.007);  // 캔 뚜껑 판은 이음 테보다 약 6 mm 들어갔다 (countersink)
     CHECK(bottom > 0.29 && bottom < 0.31);  // 캔 · PET 바닥은 가운데가 5 mm 까지 들어갔다
   }
+}
+
+// 분리수거 시설 월드: 벽 · 수거함은 물리와 진실 지도에, 카펫 · 테이프는 그림에만 들어간다. 박스는 물체로 더하고 뺀다
+SRF_TEST(recycling_facility_world_builds_walls_bins_and_boxes) {
+  using namespace srf_simulator;
+  const CarpetFloor floor(4.4, 4.0, 1);
+  std::vector<RobotVisual> carpet;
+  floor.visuals(carpet);
+  CHECK(carpet.size() == 1 && carpet[0].type == RobotVisualType::Mesh && carpet[0].texture.find("carpet_floor") != std::string::npos);
+  const FloorTape tape(2.4, 2.0, 1);
+  std::vector<RobotVisual> strips;
+  tape.visuals(strips);
+  CHECK(strips.size() == 4);
+
+  worlds::RecyclingFacilityWorld world;
+  CHECK(world.physics() != nullptr);
+  CHECK(world.walls().size() > 20);  // 벽판 · 기둥 · 수거함 벽
+  CHECK(world.obstacles().empty());
+  CHECK(world.add_obstacle(1.0, 0.8, 0.3));
+  std::mt19937 rng(7);
+  world.place_obstacles(2, rng);
+  CHECK(world.obstacles().size() == 2);
+  CHECK(world.remove_obstacle(0));
+  CHECK(world.obstacles().size() == 1);
+  // 진실 지도: 남쪽 바깥 벽 (y 0.05) 칸은 점유, 가운데 빈 칸은 비점유 (박스는 지도에 안 든다)
+  const auto grid = world.truth_map(0.05);
+  const auto cell = [&](double x, double y) {
+    return grid.data[static_cast<std::size_t>((y + 0.5) / 0.05) * grid.info.width + static_cast<std::size_t>((x + 0.5) / 0.05)];
+  };
+  CHECK(cell(0.4, 0.05) == 100);
+  CHECK(cell(1.2, 0.8) == 0);
+  std::vector<render::Instance> instances;
+  world.add_render_instances(instances, true);
+  CHECK(instances.size() > 30);
 }
