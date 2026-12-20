@@ -22,7 +22,7 @@ std::vector<SolidPart> Stool::make_parts(double radius, double height, unsigned 
   const Color seat = v.shade({0.55, 0.25, 0.65}, 0.08), metal = v.shade({0.7, 0.7, 0.72}, 0.05);
   std::vector<SolidPart> parts;
   if (square) {
-    parts.push_back(mesh_part(srf_simulator::rounded_box(radius * 0.85, radius * 0.85, 0.015, 0.012, 2), 0, 0, height - 0.015, seat).with(leather));
+    parts.push_back(mesh_part(srf_simulator::rounded_box(radius * 0.7, radius * 0.7, 0.015, 0.012, 2), 0, 0, height - 0.015, seat).with(leather));
   } else {
     parts.push_back(cyl(0, 0, radius, height - 0.03, 0.03, seat).with(leather));
   }

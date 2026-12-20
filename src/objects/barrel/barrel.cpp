@@ -21,7 +21,7 @@ std::vector<SolidPart> Barrel::make_parts(double barrel_radius, double barrel_he
   const double r = barrel_radius, h = barrel_height;
   // 몸통 모양: 곧은 통 · 배부른 통 (가운데가 부푼) · 위로 좁아지는 통
   const int shape = v.pick(3);
-  const double taper = shape == 2 ? 0.12 : 0.0, bulge = shape == 1 ? 0.07 : 0.0;
+  const double taper = shape == 2 ? 0.12 : 0.0, bulge = shape == 1 ? 0.03 : 0.0;
   const auto radius = [&](double t) { return r * (1.0 - taper * t + bulge * std::sin(kPi * t)); };  // t = 0 아래 ~ 1 위
   // 뚜껑: 열린 통 (속이 보이는 컵) · 닫힌 통 · 닫힌 통 + 마개
   const int lid = v.pick(3);
@@ -47,7 +47,7 @@ std::vector<SolidPart> Barrel::make_parts(double barrel_radius, double barrel_he
   const int hoops = 2 + v.pick(2);
   for (int i = 0; i < hoops; ++i) {
     const double t = (i + 1.0) / (hoops + 1.0);
-    parts.push_back(cyl(0, 0, radius(t) * 1.025, t * h - 0.012, 0.024, rim, false).with({"plastic_1", 0.3, 0.5}));
+    parts.push_back(cyl(0, 0, radius(t) * 1.01, t * h - 0.012, 0.024, rim, false).with({"plastic_1", 0.3, 0.5}));
   }
   if (lid != 0) {  // 닫힌 뚜껑 둘레 띠
     parts.push_back(cyl(0, 0, radius(1.0) * 1.015, h - 0.03, 0.03, rim, false).with({"plastic_1", 0.3, 0.5}));

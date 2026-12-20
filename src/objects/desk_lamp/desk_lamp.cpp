@@ -39,7 +39,7 @@ std::vector<SolidPart> DeskLamp::make_parts(double desk_height, unsigned seed) {
     hz = base_top + height * 0.85;
     parts.push_back(mesh_part(srf_simulator::sweep(path, srf_simulator::circle_section(0.007, 10), {0, 1, 0}), 0, 0, 0, black, turn).with({"plastic_3", 0.15, 0.45}));
   } else {
-    const double lower = 0.30, upper = 0.28, tilt_low = v.uniform(0.1, 0.5), tilt_up = v.uniform(1.6, 2.2);
+    const double lower = 0.30, upper = 0.28, tilt_low = v.uniform(0.1, 0.5), tilt_up = v.uniform(1.2, 1.9);  // 위 마디는 너무 아래로 접히지 않는다 (갓이 받침에 붙지 않게)
     const double jx = lower * std::sin(tilt_low), jz = base_top + lower * std::cos(tilt_low);
     hx = jx + upper * std::sin(tilt_up), hz = jz + upper * std::cos(tilt_up);
     const auto arm = srf_simulator::sweep({{0, 0, base_top}, {jx, 0, jz}}, srf_simulator::circle_section(0.009, 12), {1, 0, 0});
