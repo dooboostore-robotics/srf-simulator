@@ -28,10 +28,11 @@ std::vector<SolidPart> MazePillar::make_parts(Kind kind, double size, double pil
   std::vector<SolidPart> parts{box(0, 0, h, h, 0.0, pillar_height, v.shade({0.78, 0.80, 0.83}, 0.03)).with({"brushed_metal", 0.1, 1.2})};
   const double groove = size * 0.2, inset = h + 0.0005;  // 홈: 폭 = 한 변의 1/5, 면에서 살짝 밖에 어두운 띠로
   const Color slot{0.30, 0.31, 0.33};
-  parts.push_back(box(inset, 0, 0.0005, groove / 2.0, 0.0, pillar_height, slot, false));
-  parts.push_back(box(-inset, 0, 0.0005, groove / 2.0, 0.0, pillar_height, slot, false));
-  parts.push_back(box(0, inset, groove / 2.0, 0.0005, 0.0, pillar_height, slot, false));
-  parts.push_back(box(0, -inset, groove / 2.0, 0.0005, 0.0, pillar_height, slot, false));
+  // 홈 (압출 알루미늄 프로파일): 면마다 있거나 없다 — 한 면은 막혀 매끈하고, 다른 면은 홈이 뚫려 있다 (절단 · 재고 프로파일이 섞여 있다)
+  if (v.chance(0.7)) parts.push_back(box(inset, 0, 0.0005, groove / 2.0, 0.0, pillar_height, slot, false));
+  if (v.chance(0.7)) parts.push_back(box(-inset, 0, 0.0005, groove / 2.0, 0.0, pillar_height, slot, false));
+  if (v.chance(0.7)) parts.push_back(box(0, inset, groove / 2.0, 0.0005, 0.0, pillar_height, slot, false));
+  if (v.chance(0.7)) parts.push_back(box(0, -inset, groove / 2.0, 0.0005, 0.0, pillar_height, slot, false));
   return parts;
 }
 

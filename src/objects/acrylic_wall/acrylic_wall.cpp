@@ -20,6 +20,12 @@ std::vector<SolidPart> AcrylicWall::make_parts(double length, double wall_height
   std::vector<SolidPart> parts{box(0, 0, length / 2.0, thickness / 2.0, 0.0, wall_height - edge, tint).with({"acrylic_wall", 2.0 * wall_height, 1.6}),
                                // 윗면 (잘린 단면): 판과 같은 파란 회색에 반사는 약하게 — 두꺼운 벽의 넓은 윗면이 천장 빛에 하얗게 날지 않게
                                box(0, 0, length / 2.0, thickness / 2.0, wall_height - edge, edge, {0.40 * tint[0], 0.41 * tint[1], 0.46 * tint[2]}).with({"plastic_1", 0.05, 0.3})};
+  // 모서리 이 빠짐 (운반 중 부딪힌 자리): 윗모서리에 0 ~ 2 개, 흰 깨진 면이 보인다 — 겉모양만
+  for (int i = 0, n = v.pick(3); i < n; ++i) {
+    SolidPart chip = box((v.chance(0.5) ? 1.0 : -1.0) * (length / 2.0 - 0.004), 0.0, 0.004, thickness / 2.0 + 0.0003, wall_height - 0.012, 0.012, {0.93, 0.94, 0.96}, false);
+    chip.sensed = false;
+    parts.push_back(chip);
+  }
   return parts;
 }
 
