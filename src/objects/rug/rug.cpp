@@ -35,7 +35,8 @@ std::vector<SolidPart> Rug::make_parts(double length, double width, double cente
     const double h = WavyFloor::ripple(center_x + x, center_y + y) + 0.004;
     mesh->positions.push_back({static_cast<float>(x), static_cast<float>(y), static_cast<float>(h)});
     mesh->normals.push_back({0.0F, 0.0F, 1.0F});
-    mesh->uvs.push_back({static_cast<float>(u), static_cast<float>(1.0 - w)});
+    // 그림은 위에서 내려다본 평면 그대로 입힌다 (정사영): 둥근 러그도 그림의 동심원이 찌그러지지 않는다
+    mesh->uvs.push_back({static_cast<float>(x / length + 0.5), static_cast<float>(0.5 - y / width)});
     return static_cast<std::uint32_t>(mesh->positions.size() - 1);
   };
   for (int j = 0; j < kCells; ++j) {
