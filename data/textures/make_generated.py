@@ -236,21 +236,49 @@ def stripes(a, b):
     return img
 
 
-def balloon():
-    """Hot-air balloon envelope, equirectangular: 12 gores (red, yellow, blue), white band, dark mouth at the bottom."""
+def balloon(variant=1):
+    """Hot-air balloon envelope, equirectangular (u = around, v = bottom → top): dark mouth at the bottom.
+    1 = 12 gores (red, yellow, blue) with a white band; 2 = 8 gores red / cream with a blue band near the top;
+    3 = 6 gores green / yellow / orange with a thin white band."""
     w, h = 512, 256
-    img = Img(w, h, (40, 90, 190))
-    gores = [(220, 50, 45), (245, 200, 50), (40, 90, 190)]
-    for x in range(w):
-        gore = int(x / (w / 12.0)) % 12
-        for y in range(h):
-            if 0.42 * h < y < 0.5 * h:
-                c = (245, 245, 240)
-            elif y > 0.9 * h:
-                c = (60, 40, 35)
-            else:
-                c = gores[gore % 3]
-            img.px[y * w + x] = list(c)
+    if variant == 1:
+        img = Img(w, h, (40, 90, 190))
+        gores = [(220, 50, 45), (245, 200, 50), (40, 90, 190)]
+        for x in range(w):
+            gore = int(x / (w / 12.0)) % 12
+            for y in range(h):
+                if 0.42 * h < y < 0.5 * h:
+                    c = (245, 245, 240)
+                elif y > 0.9 * h:
+                    c = (60, 40, 35)
+                else:
+                    c = gores[gore % 3]
+                img.px[y * w + x] = list(c)
+    elif variant == 2:
+        img = Img(w, h, (200, 40, 40))
+        for x in range(w):
+            gore = int(x / (w / 8.0)) % 8
+            for y in range(h):
+                if 0.15 * h < y < 0.25 * h:
+                    c = (35, 70, 160)
+                elif y > 0.92 * h:
+                    c = (50, 36, 30)
+                else:
+                    c = (235, 225, 200) if gore % 2 else (200, 40, 40)
+                img.px[y * w + x] = list(c)
+    else:
+        img = Img(w, h, (60, 150, 80))
+        gores = [(60, 150, 80), (245, 220, 60), (240, 140, 40)]
+        for x in range(w):
+            gore = int(x / (w / 6.0)) % 6
+            for y in range(h):
+                if 0.6 * h < y < 0.63 * h:
+                    c = (245, 245, 240)
+                elif y > 0.94 * h:
+                    c = (40, 40, 40)
+                else:
+                    c = gores[gore % 3]
+                img.px[y * w + x] = list(c)
     return img
 
 
@@ -313,6 +341,8 @@ if __name__ == '__main__':
     rug().save('rug')
     stripes((210, 40, 40), (240, 240, 240)).save('stripes_red')
     stripes((235, 200, 40), (25, 25, 25)).save('hazard')
-    balloon().save('balloon')
+    balloon(1).save('balloon_1')
+    balloon(2).save('balloon_2')
+    balloon(3).save('balloon_3')
     town_ground().save('town_ground')
     window_facade().save('window_facade')
