@@ -134,7 +134,8 @@ world.add(std::make_unique<srf_simulator::OfficeChair>(0.45, /*seed*/ 8), {2.0, 
 **Recycling items and maze parts** (same library, measured from the real objects and textured with our own photos):
 `CocaColaCan` (250 ml, crushed variant), `PokemonSodaBottle` (220 ml pentagonal PET, labeled or bare, see-through
 plastic, optional drink level), `EmongCarton` (190 ml milk carton, choco or matcha, crushed variant) and `AcrylicWall`
-(glossy acrylic maze panel). Every surface is closed (can dome and lid, bottle foot and cap, carton bottom and top),
+(glossy acrylic maze panel), `MazePillar` (blue connector where panels meet, aluminum profile at a free end) and
+`build_acrylic_maze()` (wall centerlines → panels, pillars and their collision boxes, the recycling maze rule). Every surface is closed (can dome and lid, bottle foot and cap, carton bottom and top),
 checked by the `builtin_objects_are_closed_top_and_bottom` test. The carpet floor texture is `carpet_floor`.
 Transparent surfaces use `Surface::opacity` / `RobotVisual::opacity` or a texture with alpha.
 

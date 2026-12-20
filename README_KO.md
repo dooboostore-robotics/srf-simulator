@@ -131,7 +131,8 @@ world.add(std::make_unique<srf_simulator::OfficeChair>(0.45, /*seed*/ 8), {2.0, 
 
 **분리수거 물품 · 미로 부품** (같은 라이브러리, 실물을 재고 직접 찍은 사진을 입혔다): `CocaColaCan` (250 ml, 찌그러진 것),
 `PokemonSodaBottle` (220 ml 5각 PET, 라벨 있음 · 없음, 뒤가 비치는 플라스틱, 든 음료 높이), `EmongCarton` (190 ml 우유팩, 초코 · 말차, 찌그러진 것),
-`AcrylicWall` (광택 있는 아크릴 미로 판). 면이 모두 닫혀 있다 (캔 바닥 돔 · 뚜껑, 병 발 · 뚜껑, 우유팩 밑면 · 윗면) —
+`AcrylicWall` (광택 있는 아크릴 미로 판), `MazePillar` (판이 만나는 곳의 파란 연결 기둥 · 자유 끝의 알루미늄 프로파일),
+`build_acrylic_maze()` (벽 중심선 → 판 · 기둥 · 충돌 상자, 분리수거 미로와 같은 규칙). 면이 모두 닫혀 있다 (캔 바닥 돔 · 뚜껑, 병 발 · 뚜껑, 우유팩 밑면 · 윗면) —
 `builtin_objects_are_closed_top_and_bottom` 시험이 확인한다. 카펫 바닥 그림은 `carpet_floor`.
 투명한 면은 `Surface::opacity` / `RobotVisual::opacity` 또는 알파가 있는 그림으로.
 
