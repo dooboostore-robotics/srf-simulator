@@ -81,8 +81,6 @@ void add_velocity_motor(mjSpec* spec, const char* name, const char* joint, doubl
 
 TurtleBot3WafflePi::TurtleBot3WafflePi(bool noisy, std::optional<std::uint32_t> seed, std::string urdf_path)
     : urdf_path_(std::move(urdf_path)), noisy_(noisy), rng_(seed ? *seed : std::random_device{}()) {
-  static std::atomic<unsigned> robots{0};  // 이 프로세스의 로봇 번호 — 물리 이름이 로봇끼리 겹치지 않게
-  name_prefix_ = "r" + std::to_string(++robots) + "_";
   radius = kBodyRadius;
   height = kBodyHeight;
   mass = 1.8;
@@ -102,6 +100,7 @@ std::string TurtleBot3WafflePi::default_urdf() { return robots_directory() + "/r
 //   - base_link 무게 중심: URDF 는 바퀴 축 (0,0,0) 으로 적혀 있어 앞으로 넘어진다 → 몸체 상자 가운데 (-0.064, 0, 0.047)
 void TurtleBot3WafflePi::attach_physics(Physics& physics) {
   attached_ = true;
+  name_prefix_ = physics.claim_robot_prefix();  // 물리 이름 앞머리 — 이 월드의 첫 로봇은 "" (이름 그대로)
   std::ifstream stream(urdf_path_);
   std::ostringstream buffer;
   buffer << stream.rdbuf();

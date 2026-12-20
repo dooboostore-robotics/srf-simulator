@@ -111,7 +111,7 @@ class TurtleBot3WafflePi : public SimulatorRobot, public mounts::DriveMount, pub
 
   std::string urdf_path_;
   bool attached_ = false;
-  std::string name_prefix_;  // 물리 이름 앞머리 (r<번호>_) — 생성자에서 정한다
+  std::string name_prefix_;  // 물리 이름 앞머리 — 물리 몸을 붙일 때 정한다 (Physics::claim_robot_prefix)
   mjSpec* robot_spec_ = nullptr;  // URDF 에서 읽은 spec (월드 spec 에 붙인 원본)
 
   mutable std::mutex command_mutex_;

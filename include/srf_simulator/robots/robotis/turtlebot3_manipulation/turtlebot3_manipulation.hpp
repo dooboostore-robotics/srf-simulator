@@ -57,7 +57,10 @@ class TurtleBot3Manipulation : public TurtleBot3WafflePi, public mounts::ArmMoun
   static constexpr double kLidarMountHeight = 0.122;
 
  protected:
-  void prepare_body(mjSpec* robot) override { arm_.prepare_body(robot); }
+  void prepare_body(mjSpec* robot) override {
+    arm_.set_name_prefix(name_prefix());  // 팔의 물리 이름도 이 로봇의 앞머리를 단다 (앞머리는 붙이기 직전에 정해진다)
+    arm_.prepare_body(robot);
+  }
   void add_motors(mjSpec* world) override { arm_.add_motors(world); }
   void tick_parts(Physics* physics, double time, double dt) override;
 

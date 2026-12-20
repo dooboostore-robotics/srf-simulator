@@ -30,12 +30,16 @@ std::vector<SolidPart> Laptop::make_parts(double desk_height, unsigned seed) {
                         : mesh_part(srf_simulator::rounded_box(0.0008, 0.155, 0.1, 0.0005, 1), screen_at[0], screen_at[1], sz, {0.03, 0.035, 0.04}, yaw).with({"plastic_1", 0.3, 0.95});
   screen.pitch = -lid;
   if (on) screen.emission = 0.85;
-  // 자판: 위를 보는 그림 판 (그림 위쪽 = 경첩 쪽)
-  const auto keys_at = at(0.01, 0.0);
+  // 자판: 위를 보는 그림 판 (그림 위쪽 = 경첩 쪽). 몸체 깊이 0.23 m (x -0.115 ~ 0.115) 중 뒤쪽에 두고, 앞쪽은 손목 받침 + 터치패드
+  const auto keys_at = at(-0.035, 0.0);
   SolidPart keyboard = mesh_part(image_quad(0.28, 0.14), keys_at[0], keys_at[1], desk_height + 0.0168, {1.0, 1.0, 1.0}, yaw).with({"keyboard.png", 1.0, 0.3});
   keyboard.pitch = -1.5707963267948966;
-  return {mesh_part(srf_simulator::rounded_box(0.165, 0.115, 0.008, 0.006, 3), 0, 0, desk_height + 0.008, alu, yaw).with({"brushed_metal", 0.3, 0.7}),
-          keyboard, cover.with({"brushed_metal", 0.3, 0.7}), screen, hidden(box(0, 0, 0.165, 0.115, desk_height, 0.016, alu, true, yaw))};  // 책상 위에 얹히는 몸체 (충돌)
+  // 터치패드: 손목 받침 가운데의 얇은 판 (알루미늄보다 살짝 어둡다)
+  const auto pad_at = at(0.077, 0.0);
+  SolidPart trackpad = mesh_part(srf_simulator::rounded_box(0.03, 0.055, 0.0004, 0.0003, 1), pad_at[0], pad_at[1], desk_height + 0.0164, v.shade({0.72, 0.73, 0.75}, 0.04), yaw).with({"brushed_metal", 0.3, 0.4});
+  // 몸체: 폭 0.33 (y) × 깊이 0.23 (x) × 두께 0.016 — 덮개 (폭 0.33) · 경첩 (뒤 가장자리 x = -0.115) 과 같은 치수
+  return {mesh_part(srf_simulator::rounded_box(0.115, 0.165, 0.008, 0.006, 3), 0, 0, desk_height + 0.008, alu, yaw).with({"brushed_metal", 0.3, 0.7}),
+          keyboard, trackpad, cover.with({"brushed_metal", 0.3, 0.7}), screen, hidden(box(0, 0, 0.115, 0.165, desk_height, 0.016, alu, true, yaw))};  // 책상 위에 얹히는 몸체 (충돌)
 }
 
 }  // namespace srf_simulator

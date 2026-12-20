@@ -36,6 +36,8 @@ class Physics {
 
   [[nodiscard]] mjSpec* spec() { return spec_; }
   [[nodiscard]] mjsBody* world_body();
+  // 이 물리 월드에 붙이는 로봇의 MuJoCo 이름 앞머리: 첫 로봇은 "" (이름 그대로), 둘째부터 "r2_" · "r3_" … — 한 월드에 로봇이 여럿이어도 몸 · 관절 · 모터 이름이 겹치지 않는다
+  [[nodiscard]] std::string claim_robot_prefix() { return ++robots_attached_ == 1 ? std::string() : "r" + std::to_string(robots_attached_) + "_"; }
   void changed() { dirty_ = true; }  // spec 을 고쳤다 → 다음 step 전에 다시 컴파일
   bool compile(std::string& error);  // 바뀐 것이 있으면 지금 컴파일 (실패하면 error, 모델은 그대로)
 
@@ -58,6 +60,7 @@ class Physics {
                            const std::array<unsigned char, 6>& groups) const;
 
  private:
+  int robots_attached_ = 0;
   mjSpec* spec_ = nullptr;
   mjModel* model_ = nullptr;
   mjData* data_ = nullptr;
