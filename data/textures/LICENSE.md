@@ -47,7 +47,7 @@ Material variants (`<family>_<n>`), picked per object by seed:
 
 Generated images (`make_generated.py`, no third-party content): `screen_1.png` … `screen_3.png` (monitor / laptop
 desktop content), `exit_sign.png` (running-man pictogram), `keyboard.png` (laptop keys), and the town / room set drawn in code:
-`brick.png` (running-bond brick), `roof_tile.png` (clay roof tile), `poster.png` (room poster), `tile_floor.png` (floor tile),
+`brick.png` (running-bond brick), `brick_english.png` (English-bond brick), `brick_flemish.png` (Flemish-style brick: stretcher + two headers per course), `roof_tile.png` (clay roof tile), `poster.png` (room poster), `tile_floor.png` (floor tile),
 `grass.png`, `rug.png`, `stripes_red.png` (striped pillar), `hazard.png` (ramp), `balloon_1.png` … `balloon_3.png` (balloon gores),
 `town_ground.png` (grass, sidewalk, roads and crossings of the town), `window_facade.png` (building window tile).
 

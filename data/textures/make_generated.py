@@ -140,18 +140,28 @@ def keyboard():
     return img
 
 
-def brick():
-    """Red clay brick, running bond, 6 courses per 0.4 m tile (tileable). Brick 0.2 x 0.065 m, mortar 5 mm."""
+def brick(bond='running'):
+    """Red clay brick, 6 courses per 0.4 m tile (tileable). Brick 0.2 x 0.065 m, mortar 5 mm.
+    bond: running (stretcher courses, half offset) · english (stretcher course, then header course) · flemish (stretcher + 2 headers per course, alternate offset)."""
     rng = random.Random(11)
     n = 256
     img = Img(n, n, (196, 192, 184))  # mortar
     course = n / 6.0
     for row in range(6):
         y0 = row * course
-        offset = 64 if row % 2 else 0
-        for x0 in range(-offset, n, 128):
+        if bond == 'english':
+            spans = [(x0, x0 + 128) for x0 in range(0, n, 128)] if row % 2 == 0 else [(x0, x0 + 64) for x0 in range(0, n, 64)]
+        elif bond == 'flemish':
+            off = 128 if row % 2 else 0
+            spans = []
+            for x0 in range(-off, n, 256):
+                spans += [(x0, x0 + 128), (x0 + 128, x0 + 192), (x0 + 192, x0 + 256)]
+        else:
+            offset = 64 if row % 2 else 0
+            spans = [(x0, x0 + 128) for x0 in range(-offset, n, 128)]
+        for x0, x1 in spans:
             c = (rng.uniform(128, 168), rng.uniform(62, 78), rng.uniform(46, 60))
-            img.rect(max(0, x0 + 3), y0 + 2, min(n, x0 + 125), y0 + course - 2, c)
+            img.rect(max(0, x0 + 3), y0 + 2, min(n, x1 - 3), y0 + course - 2, c)
             for _ in range(10):  # 흠집 · 밝은 자리
                 px, py = x0 + rng.uniform(8, 110), y0 + rng.uniform(6, course - 6)
                 img.rect(px, py, px + rng.uniform(2, 6), py + 1, (rng.uniform(150, 190), rng.uniform(90, 110), rng.uniform(70, 90)))
@@ -334,6 +344,8 @@ if __name__ == '__main__':
     exit_sign().save('exit_sign')
     keyboard().save('keyboard')
     brick().save('brick')
+    brick('english').save('brick_english')
+    brick('flemish').save('brick_flemish')
     roof_tile().save('roof_tile')
     poster().save('poster')
     tile_floor().save('tile_floor')
