@@ -26,6 +26,8 @@
 #include "srf_simulator/objects/floor_tape/floor_tape.hpp"
 #include "srf_simulator/objects/pokemon_soda_bottle/pokemon_soda_bottle.hpp"
 #include "srf_simulator/render/scene_source.hpp"
+#include "srf_simulator/render/textures.hpp"
+#include "srf_simulator/objects/solid/texture_path.hpp"
 #include "srf_simulator/simulator.hpp"
 #include "srf_simulator/worlds/maze_world.hpp"
 #include "srf_simulator/worlds/recycling_facility_world.hpp"
@@ -427,3 +429,26 @@ SRF_TEST(town_balloon_moves_and_stays_airborne) {
   CHECK(balloon->z >= 0.7 + 0.6 - 1e-12);
 }
 
+
+// 그림 대비: 0.7 사본은 RGB 평균은 같고 흩어짐 (분산) 이 줄어든다 (약 0.49 배). 같은 (그림, 대비) 는 한 벌만 만든다. 1 은 원본
+SRF_TEST(texture_contrast_keeps_mean_and_shrinks_spread) {
+  using namespace srf_simulator;
+  const std::string path = texture_path("carpet_floor");
+  const auto source = textures::get(path);
+  CHECK(textures::contrast(path, 1.0F) == source);
+  const auto soft = textures::contrast(path, 0.7F);
+  CHECK(soft != source);
+  CHECK(textures::contrast(path, 0.7F) == soft);
+  const auto stats = [](const render::Texture& t) {
+    const std::size_t n = t.rgba.size() / 4;
+    double mean = 0.0, var = 0.0;
+    for (std::size_t i = 0; i < n; ++i) mean += t.rgba[i * 4];
+    mean /= static_cast<double>(n);
+    for (std::size_t i = 0; i < n; ++i) var += (t.rgba[i * 4] - mean) * (t.rgba[i * 4] - mean);
+    return std::pair<double, double>{mean, var / static_cast<double>(n)};
+  };
+  const auto [mean0, var0] = stats(*source);
+  const auto [mean1, var1] = stats(*soft);
+  CHECK_NEAR(mean1, mean0, 1.0);
+  CHECK(var1 < var0 * 0.6);
+}

@@ -3,8 +3,12 @@
 #include <QImage>
 #include <QString>
 
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
 #include <cstring>
 #include <map>
+#include <utility>
 #include <mutex>
 #include <string>
 
@@ -80,6 +84,29 @@ std::shared_ptr<const render::Texture> get(const std::string& name) {
   auto texture = from_image(make(name));  // 잠금 밖에서 읽는다 (느릴 수 있다)
   std::lock_guard<std::mutex> lock(mutex);
   return cache.emplace(name, std::move(texture)).first->second;
+}
+
+std::shared_ptr<const render::Texture> contrast(const std::string& name, float k) {
+  if (k == 1.0F) return get(name);
+  static std::mutex mutex;
+  static std::map<std::pair<std::string, int>, std::shared_ptr<const render::Texture>> cache;
+  const auto key = std::make_pair(name, static_cast<int>(std::lround(k * 10000.0F)));  // 대비는 1e-4 단위로 묶는다
+  std::lock_guard<std::mutex> lock(mutex);
+  if (const auto found = cache.find(key); found != cache.end()) return found->second;
+  const auto source = get(name);
+  auto out = std::make_shared<render::Texture>(*source);
+  const std::size_t n = out->rgba.size() / 4;  // RGB 만 (알파는 그대로)
+  if (n == 0) return cache.emplace(key, std::move(out)).first->second;
+  double mean[3] = {0, 0, 0};
+  for (std::size_t i = 0; i < n; ++i)
+    for (std::size_t c = 0; c < 3; ++c) mean[c] += out->rgba[i * 4 + c];
+  for (auto& m : mean) m /= static_cast<double>(n);
+  for (std::size_t i = 0; i < n; ++i)
+    for (std::size_t c = 0; c < 3; ++c) {
+      auto& v = out->rgba[i * 4 + c];
+      v = static_cast<std::uint8_t>(std::clamp(mean[c] + (v - mean[c]) * k, 0.0, 255.0));
+    }
+  return cache.emplace(key, std::move(out)).first->second;
 }
 
 }  // namespace srf_simulator::textures

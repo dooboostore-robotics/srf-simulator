@@ -61,7 +61,7 @@ std::vector<SolidPart> CarpetFloor::make_parts(double width, double depth, unsig
       push(a, c, d, uv(i, j), uv(i + 1, j + 1), uv(i, j + 1));
     }
   SolidPart floor = mesh_part(mesh, 0.0, 0.0, 0.0, {0.39, 0.42, 0.42});  // 색 곱 (실물 카펫은 사진보다 어둡다)
-  floor.surface = Surface{"carpet_floor", kTile, 0.0, 1.0};
+  floor.surface = Surface{"carpet_floor", kTile, 0.0, 1.0, 0.7};  // 대비 0.7: 실기 손목 D435 영상 (2026-12-14) 의 바닥 무늬 거칠기에 맞춘 값
   floor.sensed = false;  // 그리기만: 라이다 · 깊이 광선에 안 맞는다
   return {floor};
 }

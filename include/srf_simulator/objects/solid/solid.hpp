@@ -26,6 +26,7 @@ struct Surface {
   double size = 1.0;
   double gloss = 0.0;
   double opacity = 1.0;  // 1 미만 또는 그림의 알파 → 뒤가 비친다
+  double contrast = 1.0;  // 그림 대비 (1 = 원본, 0.7 = 평균 둘레로 0.7 배 — 실기 카메라 영상에 맞춘 흐림). 같은 (그림, 대비) 는 한 벌만 만든다
 };
 
 struct SolidPart {

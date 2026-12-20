@@ -18,6 +18,9 @@ void set_root(const std::string& prefix, const std::string& directory, const std
 // 이름: <접두사>/<경로>  (예: photo/coca-cola-250ml/can_wrap → <폴더>/coca-cola-250ml/can_wrap.png), 또는 / 로 시작하는 파일 경로 그대로
 std::shared_ptr<const render::Texture> get(const std::string& name);
 
+// 같은 그림의 대비 k 배 사본 (RGB 를 평균 둘레로 k 배: k < 1 이면 흐려진다, 1 이면 get 과 같은 그림). 같은 (이름, k) 는 한 번만 만들어 공유한다
+std::shared_ptr<const render::Texture> contrast(const std::string& name, float k);
+
 // QImage → Texture (RGBA8).
 std::shared_ptr<render::Texture> from_image(const QImage& image);
 
