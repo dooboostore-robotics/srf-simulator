@@ -180,8 +180,9 @@ void SceneView::mouseMoveEvent(QMouseEvent* event) {
   } else if (panning_) {
     follow_ = false;
     const double k = distance_ * 0.0015;
-    target_.x += (-std::sin(yaw_) * delta.x() - std::cos(yaw_) * delta.y()) * k;
-    target_.y += (std::cos(yaw_) * delta.x() - std::sin(yaw_) * delta.y()) * k;
+    // 보는 방향 기준으로 화면을 잡아 끈다: 오른쪽으로 끌면 장면이 오른쪽으로, 아래로 끌면 장면이 내 쪽으로 (지금 yaw 의 앞 · 오른쪽 방향)
+    target_.x += (-std::sin(yaw_) * delta.x() + std::cos(yaw_) * delta.y()) * k;
+    target_.y += (std::cos(yaw_) * delta.x() + std::sin(yaw_) * delta.y()) * k;
   }
   update();
 }
@@ -400,7 +401,7 @@ void SceneWindow::set_simulation(SimHost* host) {
   if (host == nullptr) return;
   const auto robots = host->robots();
   for (auto* slot : robots) teleop_nodes_.push_back(std::make_unique<srf_engine::Node>(slot->context(), "sim_window_teleop"));
-  if (robots.size() > 1) {  // 위쪽 메뉴: 로봇 고르기 (이름 = 그 로봇 App 이름)
+  if (!robots.empty()) {  // 위쪽 메뉴: 로봇 고르기 (이름 = 그 로봇 App 이름) — 한 대여도 보인다 (어느 로봇인지 알 수 있게)
     if (auto* toolbar = findChild<QToolBar*>()) {
       toolbar->addSeparator();
       auto* chooser = new QComboBox(toolbar);
