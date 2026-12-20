@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/desk/desk.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -8,7 +10,7 @@
 namespace srf_simulator {
 
 
-Desk::Desk(double width, double depth, std::array<double, 3> top_color, unsigned seed) : Solid(make_parts(width, depth, top_color, seed), 35.0) {}
+Desk::Desk(double width, double depth, std::array<double, 3> top_color, unsigned seed) : Solid(worn(make_parts(width, depth, top_color, seed), seed, Wear::furniture()), 35.0) {}
 
 std::vector<SolidPart> Desk::make_parts(double width, double depth, std::array<double, 3> top_color, unsigned seed) {
   constexpr double kHeight = kTopHeight, kTop = 0.03;

@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/reception_counter/reception_counter.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -8,7 +10,7 @@
 namespace srf_simulator {
 
 
-ReceptionCounter::ReceptionCounter(double length, double depth, unsigned seed) : Solid(make_parts(length, depth, seed), 80.0) {}
+ReceptionCounter::ReceptionCounter(double length, double depth, unsigned seed) : Solid(worn(make_parts(length, depth, seed), seed, Wear::furniture()), 80.0) {}
 
 std::vector<SolidPart> ReceptionCounter::make_parts(double length, double depth, unsigned seed) {
   Variation v(seed);

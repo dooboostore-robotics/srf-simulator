@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/door/door.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <atomic>
 #include <cmath>
 
@@ -16,7 +18,7 @@ constexpr double kLeaf = 0.04;  // 문짝 두께
 }  // namespace
 
 Door::Door(double width, double door_height, double wall_thickness, unsigned seed)
-    : Solid(make_parts(width, door_height, wall_thickness, seed), 0.0), width_(width), height_(door_height), thickness_(wall_thickness), seed_(seed) {
+    : Solid(worn(make_parts(width, door_height, wall_thickness, seed), seed, Wear::architecture()), 0.0), width_(width), height_(door_height), thickness_(wall_thickness), seed_(seed) {
   Variation v(seed);
   const std::string wood = texture_path(v.material("wood", {1, 2, 3, 4}));
   // 문짝 모양 (경첩 축 = 원점, 문짝은 +x 로 뻗는다): 판 · 손잡이 (양쪽) · 아래 긁힘

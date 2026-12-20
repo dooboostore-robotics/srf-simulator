@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/pendant_light/pendant_light.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -7,7 +9,7 @@
 
 namespace srf_simulator {
 
-PendantLight::PendantLight(double length, double level, double hang, unsigned seed) : Solid(make_parts(length, level, hang, seed), 0) {
+PendantLight::PendantLight(double length, double level, double hang, unsigned seed) : Solid(worn(make_parts(length, level, hang, seed), seed, Wear::architecture()), 0) {
   contact_shadow_ = ContactShadow::None; if (Variation(seed).chance(0.9)) { emit_light(-length * 0.25, 0, level - hang - 0.1, {1.0, 0.97, 0.9}, 2.5, 5.0); emit_light(length * 0.25, 0, level - hang - 0.1, {1.0, 0.97, 0.9}, 2.5, 5.0); } }
 
 std::vector<SolidPart> PendantLight::make_parts(double length, double level, double hang, unsigned seed) {

@@ -1,4 +1,6 @@
 #include "srf_simulator/objects/arc_desk/arc_desk.hpp"
+
+#include "srf_simulator/objects/solid/wear.hpp"
 #include "srf_simulator/objects/desk/desk.hpp"
 
 #include <cmath>
@@ -10,7 +12,7 @@
 namespace srf_simulator {
 
 
-ArcDesk::ArcDesk(double radius, double from_deg, double to_deg, double depth, unsigned seed) : Solid(make_parts(radius, from_deg, to_deg, depth, seed), 120.0) {}
+ArcDesk::ArcDesk(double radius, double from_deg, double to_deg, double depth, unsigned seed) : Solid(worn(make_parts(radius, from_deg, to_deg, depth, seed), seed, Wear::furniture()), 120.0) {}
 
 std::vector<SolidPart> ArcDesk::make_parts(double radius, double from_deg, double to_deg, double depth, unsigned seed) {
   constexpr double kPi = 3.14159265358979323846, kHeight = Desk::kTopHeight, kTop = 0.03;  // 직선 책상과 같은 높이

@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/exit_sign/exit_sign.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -7,7 +9,7 @@
 
 namespace srf_simulator {
 
-ExitSign::ExitSign(double level, unsigned seed) : Solid(make_parts(level, seed), 0) {
+ExitSign::ExitSign(double level, unsigned seed) : Solid(worn(make_parts(level, seed), seed, Wear::plastic()), 0) {
   contact_shadow_ = ContactShadow::None; emit_light(0, 0, level - 0.3, {0.3, 1.0, 0.45}, 0.4, 3.0); }
 
 std::vector<SolidPart> ExitSign::make_parts(double level, unsigned seed) {

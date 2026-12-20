@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/ceiling_grid/ceiling_grid.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -7,7 +9,7 @@
 
 namespace srf_simulator {
 
-CeilingGrid::CeilingGrid(double width, double depth, double level) : Solid(make_parts(width, depth, level), 0) {
+CeilingGrid::CeilingGrid(double width, double depth, double level, unsigned seed) : Solid(worn(make_parts(width, depth, level), seed, Wear::architecture()), 0) {
   contact_shadow_ = ContactShadow::None;
 }
 

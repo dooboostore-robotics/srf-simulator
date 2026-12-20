@@ -1,8 +1,10 @@
 #include "srf_simulator/objects/bench/bench.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 namespace srf_simulator {
 
-Bench::Bench(double length, double depth) : Solid(make_parts(length, depth), 25.0) {}
+Bench::Bench(double length, double depth, unsigned seed) : Solid(worn(make_parts(length, depth), seed, Wear::furniture()), 25.0) {}
 
 std::vector<SolidPart> Bench::make_parts(double length, double depth) {
   std::vector<SolidPart> parts;

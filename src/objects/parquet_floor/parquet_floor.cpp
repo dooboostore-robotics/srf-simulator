@@ -1,10 +1,12 @@
 #include "srf_simulator/objects/parquet_floor/parquet_floor.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include "srf_simulator/objects/solid/variation.hpp"
 
 namespace srf_simulator {
 
-ParquetFloor::ParquetFloor(double width, double depth, unsigned seed) : Solid(make_parts(width, depth, seed), 0) {
+ParquetFloor::ParquetFloor(double width, double depth, unsigned seed) : Solid(worn(make_parts(width, depth, seed), seed, Wear::architecture()), 0) {
   contact_shadow_ = ContactShadow::None;
 }
 

@@ -6,7 +6,7 @@ namespace srf_simulator {
 // 흰 타공 흡음 천장판 (눈에만 보인다, 카메라가 위에서 내려다보면 숨는다)
 class AcousticCeiling final : public Solid {
  public:
-  explicit AcousticCeiling(double width = 22.0, double depth = 14.0, double level = 2.9);
+  explicit AcousticCeiling(double width = 22.0, double depth = 14.0, double level = 2.9, unsigned seed = 0);
   [[nodiscard]] std::string kind() const override { return "acoustic_ceiling"; }
 
  private:

@@ -95,6 +95,9 @@ void SceneView::paintEvent(QPaintEvent* event) {
     for (const auto& instance : scene_.overhead) {
       if (eye_z < instance.pose.t.z) instances_.push_back(instance);
     }
+    // 진실 화면 (CPU): 모두 불투명으로. 접촉 그림자 판 (Multiply) 은 뺀다 — 불투명으로 바꾸면 바닥에 흰 판이 깔린다
+    instances_.erase(std::remove_if(instances_.begin(), instances_.end(), [](const render::Instance& i) { return i.material.blend == render::Blend::Multiply; }),
+                     instances_.end());
     for (auto& instance : instances_) {
       instance.material.blend = render::Blend::Opaque;
       instance.material.opacity = 1.0F;

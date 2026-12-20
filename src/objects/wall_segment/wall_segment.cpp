@@ -1,12 +1,14 @@
 #include "srf_simulator/objects/wall_segment/wall_segment.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include "srf_simulator/objects/solid/variation.hpp"
 #include "srf_simulator/mesh/mesh.hpp"
 
 namespace srf_simulator {
 
 WallSegment::WallSegment(double length, double thickness, double wall_height, std::array<double, 3> wall_color, unsigned seed)
-    : Solid(make_parts(length, thickness, wall_height, wall_color, seed), 0.0) {
+    : Solid(worn(make_parts(length, thickness, wall_height, wall_color, seed), seed, Wear::architecture()), 0.0) {
   contact_shadow_ = ContactShadow::Edge;
 }
 

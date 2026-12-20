@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/desk_lamp/desk_lamp.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -8,7 +10,7 @@
 namespace srf_simulator {
 
 
-DeskLamp::DeskLamp(double desk_height, unsigned seed) : Solid(make_parts(desk_height, seed), 1.2) {}
+DeskLamp::DeskLamp(double desk_height, unsigned seed) : Solid(worn(make_parts(desk_height, seed), seed, Wear::plastic()), 1.2) {}
 
 std::vector<SolidPart> DeskLamp::make_parts(double desk_height, unsigned seed) {
   Variation v(seed);

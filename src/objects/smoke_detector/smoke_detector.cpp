@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/smoke_detector/smoke_detector.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -7,7 +9,7 @@
 
 namespace srf_simulator {
 
-SmokeDetector::SmokeDetector(double level, unsigned seed) : Solid(make_parts(level, seed), 0) {
+SmokeDetector::SmokeDetector(double level, unsigned seed) : Solid(worn(make_parts(level, seed), seed, Wear::architecture()), 0) {
   contact_shadow_ = ContactShadow::None;
 }
 

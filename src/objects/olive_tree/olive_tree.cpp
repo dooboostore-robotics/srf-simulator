@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/olive_tree/olive_tree.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -8,7 +10,7 @@
 namespace srf_simulator {
 
 
-OliveTree::OliveTree(unsigned seed) : Solid(make_parts(seed), 60.0) {}
+OliveTree::OliveTree(unsigned seed) : Solid(worn(make_parts(seed), seed, Wear::soft()), 60.0) {}
 
 std::vector<SolidPart> OliveTree::make_parts(unsigned seed) {
   constexpr double kPi = 3.14159265358979323846;

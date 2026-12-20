@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/pedestal/pedestal.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -8,7 +10,7 @@
 namespace srf_simulator {
 
 
-Pedestal::Pedestal(unsigned seed) : Solid(make_parts(seed), 12.0) {}
+Pedestal::Pedestal(unsigned seed) : Solid(worn(make_parts(seed), seed, Wear::furniture()), 12.0) {}
 
 std::vector<SolidPart> Pedestal::make_parts(unsigned seed) {
   Variation v(seed);

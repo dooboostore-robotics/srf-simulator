@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/floor_damage/floor_damage.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -8,7 +10,7 @@
 namespace srf_simulator {
 
 
-FloorDamage::FloorDamage(double size, unsigned seed) : Solid(make_parts(size, seed), 0) {
+FloorDamage::FloorDamage(double size, unsigned seed) : Solid(worn(make_parts(size, seed), seed, Wear::architecture()), 0) {
   contact_shadow_ = ContactShadow::None;
 }
 

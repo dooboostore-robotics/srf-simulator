@@ -1,9 +1,11 @@
 #include "srf_simulator/objects/mural_wall/mural_wall.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 
 namespace srf_simulator {
 
-MuralWall::MuralWall(double length, double level) : Solid(make_parts(length, level), 0) {
+MuralWall::MuralWall(double length, double level, unsigned seed) : Solid(worn(make_parts(length, level), seed, Wear::architecture()), 0) {
   contact_shadow_ = ContactShadow::Edge;
 }
 

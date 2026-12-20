@@ -1,9 +1,11 @@
 #include "srf_simulator/objects/bookshelf/bookshelf.hpp"
+
+#include "srf_simulator/objects/solid/wear.hpp"
 #include <algorithm>
 
 namespace srf_simulator {
 
-Bookshelf::Bookshelf(double width, double depth, double shelf_height) : Solid(make_parts(width, depth, shelf_height), 40.0) {}
+Bookshelf::Bookshelf(double width, double depth, double shelf_height, unsigned seed) : Solid(worn(make_parts(width, depth, shelf_height), seed, Wear::furniture()), 40.0) {}
 
 std::vector<SolidPart> Bookshelf::make_parts(double width, double depth, double shelf_height) {
   constexpr double kBoard = 0.02;

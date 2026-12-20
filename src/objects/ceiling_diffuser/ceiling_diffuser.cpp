@@ -1,8 +1,10 @@
 #include "srf_simulator/objects/ceiling_diffuser/ceiling_diffuser.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 namespace srf_simulator {
 
-CeilingDiffuser::CeilingDiffuser(double level) : Solid(make_parts(level), 0) {
+CeilingDiffuser::CeilingDiffuser(double level, unsigned seed) : Solid(worn(make_parts(level), seed, Wear::architecture()), 0) {
   contact_shadow_ = ContactShadow::None;
 }
 

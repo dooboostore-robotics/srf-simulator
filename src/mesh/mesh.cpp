@@ -4,6 +4,7 @@
 #include <cmath>
 #include <random>
 
+
 namespace srf_simulator {
 
 namespace {
@@ -107,19 +108,13 @@ std::shared_ptr<const Mesh> lathe(const std::vector<Vec2f>& profile, int segment
   return mesh;
 }
 
-std::shared_ptr<const Mesh> wrapped_prism(double bottom_radius, double top_radius, double height, int sides, double crush, unsigned seed) {
+std::shared_ptr<const Mesh> wrapped_prism(double bottom_radius, double top_radius, double height, int sides,
+                                          const std::function<double(double, double)>& radius_scale) {
   auto mesh = std::make_shared<Mesh>();
   sides = std::max(3, sides);
-  const bool flat = sides <= 8;
-  const int rings = crush > 0.0 ? 16 : 1;                       // 우그러짐은 높이로도 나눠야 보인다
-  const int around = flat ? sides * (crush > 0.0 ? 6 : 1) : sides;  // 각기둥은 면마다 (우그러지면 면을 더 나눈다)
-  std::mt19937 rng(seed);
-  std::uniform_real_distribution<double> u01(0.0, 1.0);
-  struct Dent {
-    double k, phase, z, width, depth;
-  };
-  std::vector<Dent> dents;
-  for (int i = 0; crush > 0.0 && i < 4; ++i) dents.push_back({1.0 + std::floor(u01(rng) * 3.0), 2.0 * kPi * u01(rng), 0.25 + 0.5 * u01(rng), 0.15 + 0.2 * u01(rng), 0.4 + 0.6 * u01(rng)});
+  const bool flat = sides <= 8, shaped = static_cast<bool>(radius_scale);
+  const int rings = shaped ? 48 : 1;                                // 찌그러진 모양은 높이로도 잘게
+  const int around = flat ? sides * (shaped ? 12 : 1) : (shaped ? std::max(sides, 72) : sides);
   const auto corner = [&](int j) {  // 각기둥 꼭짓점 사이를 곧게 (j = 둘레 칸)
     const double a = 2.0 * kPi * j / around;
     if (!flat) return std::array<double, 3>{std::cos(a), std::sin(a), a};
@@ -128,24 +123,19 @@ std::shared_ptr<const Mesh> wrapped_prism(double bottom_radius, double top_radiu
     const double x = (1 - f) * std::cos(a0) + f * std::cos(a0 + step), y = (1 - f) * std::sin(a0) + f * std::sin(a0 + step);
     return std::array<double, 3>{x, y, a};
   };
-  const auto squeeze = [&](double a, double t) {  // t = 높이 비율 (0 아래 · 1 위)
-    double d = 0.0;
-    for (const auto& dent : dents) d += dent.depth * std::exp(-std::pow((t - dent.z) / dent.width, 2)) * (0.5 + 0.5 * std::cos(dent.k * a + dent.phase));
-    return 1.0 - crush * std::min(1.0, d) * std::sin(kPi * t);
-  };
   for (int j = 0; j < around; ++j) {
     for (int r = 0; r < rings; ++r) {
       const double t0 = static_cast<double>(r) / rings, t1 = static_cast<double>(r + 1) / rings;
       const auto c0 = corner(j), c1 = corner(j + 1);
       const auto point = [&](const std::array<double, 3>& c, double t) {
-        const double radius = (bottom_radius + (top_radius - bottom_radius) * t) * squeeze(c[2], t);
+        const double radius = (bottom_radius + (top_radius - bottom_radius) * t) * (shaped ? radius_scale(c[2], t) : 1.0);
         return Vec3f{c[0] * radius, c[1] * radius, t * height};
       };
       const Vec3f p00 = point(c0, t0), p10 = point(c1, t0), p11 = point(c1, t1), p01 = point(c0, t1);
       const double slope = (bottom_radius - top_radius) / std::max(1e-9, height);
       const auto radial = [&](const std::array<double, 3>& c) { return unit(Vec3f{c[0], c[1], slope}); };
       Vec3f n0 = radial(c0), n1 = radial(c1);
-      if (crush > 0.0 || flat) n0 = n1 = unit(cross(sub(p10, p00), sub(p01, p00)));  // 면 법선 (평평한 면 · 우그러진 조각)
+      if (shaped || flat) n0 = n1 = unit(cross(sub(p10, p00), sub(p01, p00)));  // 면 법선 (평평한 면 · 접힌 조각 — 접힌 선이 날카롭게 보인다)
       const double ua = static_cast<double>(j) / around, ub = static_cast<double>(j + 1) / around;
       quad(*mesh, push(*mesh, p00, n0, {ua, 1.0 - t0}), push(*mesh, p10, n1, {ub, 1.0 - t0}), push(*mesh, p11, n1, {ub, 1.0 - t1}), push(*mesh, p01, n0, {ua, 1.0 - t1}));
     }
@@ -272,12 +262,42 @@ std::shared_ptr<const Mesh> lumpy_sphere(double radius, double bumpiness, unsign
   return mesh;
 }
 
-std::shared_ptr<const Mesh> crumple(const Mesh& source, double amount, unsigned seed) {
+std::shared_ptr<const Mesh> crumple(const Mesh& source, double amount, unsigned seed, double frequency) {
   auto mesh = std::make_shared<Mesh>(source);
   for (auto& p : mesh->positions) {
     const Vec3f q{p[0], p[1], p[2]};
-    const Vec3f offset{smooth_noise(mul(q, 8.0), seed), smooth_noise(mul(q, 8.0), seed + 1), smooth_noise(mul(q, 8.0), seed + 2)};
+    const Vec3f offset{smooth_noise(mul(q, frequency), seed), smooth_noise(mul(q, frequency), seed + 1), smooth_noise(mul(q, frequency), seed + 2)};
     for (int k = 0; k < 3; ++k) p[static_cast<std::size_t>(k)] += static_cast<float>(offset[static_cast<std::size_t>(k)] * amount);
+  }
+  recompute_normals(*mesh);
+  return mesh;
+}
+
+std::shared_ptr<const Mesh> creased(const Mesh& source, const std::vector<Crease>& creases, double pin) {
+  auto mesh = std::make_shared<Mesh>(source);
+  Vec3f lo{1e9, 1e9, 1e9}, hi{-1e9, -1e9, -1e9};
+  for (const auto& p : mesh->positions)
+    for (int k = 0; k < 3; ++k) lo[k] = std::min(lo[k], static_cast<double>(p[k])), hi[k] = std::max(hi[k], static_cast<double>(p[k]));
+  for (std::size_t i = 0; i < mesh->positions.size(); ++i) {
+    auto& p = mesh->positions[i];
+    const Vec3f q{p[0], p[1], p[2]};
+    double d = 0.0;
+    for (const auto& c : creases) {
+      const Vec3f ab = sub(c.b, c.a);
+      const double len2 = dot(ab, ab);
+      const double t = len2 > 1e-12 ? std::clamp(dot(sub(q, c.a), ab) / len2, 0.0, 1.0) : 0.0;
+      const Vec3f nearest{c.a[0] + ab[0] * t, c.a[1] + ab[1] * t, c.a[2] + ab[2] * t};
+      const Vec3f off = sub(q, nearest);
+      d = std::max(d, c.depth * std::max(0.0, 1.0 - std::sqrt(dot(off, off)) / c.width));  // 겹치면 깊은 쪽 (접힌 자국은 더해지지 않는다)
+    }
+    if (pin > 0.0) {  // 판 가장자리는 붙어 있다
+      double edge = 1e9;
+      for (int k = 0; k < 3; ++k)
+        if (hi[k] - lo[k] > 1e-6) edge = std::min({edge, q[k] - lo[k], hi[k] - q[k]});
+      d *= std::clamp(edge / pin, 0.0, 1.0);
+    }
+    const auto& n = mesh->normals[i];
+    for (int k = 0; k < 3; ++k) p[static_cast<std::size_t>(k)] -= static_cast<float>(n[static_cast<std::size_t>(k)] * d);
   }
   recompute_normals(*mesh);
   return mesh;

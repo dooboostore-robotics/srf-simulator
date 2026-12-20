@@ -19,6 +19,7 @@ struct AcrylicMazeOptions {
   double thickness = 0.012;
   double pillar_size = 0.04;
   double max_panel = 0.75;  // 이보다 긴 벽은 같은 길이 판 여럿으로 (그 사이는 연결 기둥)
+  unsigned seed = 0;        // 판 · 기둥마다 이 seed 에서 뽑은 seed (얼룩 · 색 · 나사 자리가 다르다)
 };
 
 struct AcrylicMaze {

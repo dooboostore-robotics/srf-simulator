@@ -1,8 +1,10 @@
 #include "srf_simulator/objects/table/table.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 namespace srf_simulator {
 
-Table::Table(double width, double depth) : Solid(make_parts(width, depth), 45.0) {}
+Table::Table(double width, double depth, unsigned seed) : Solid(worn(make_parts(width, depth), seed, Wear::furniture()), 45.0) {}
 
 std::vector<SolidPart> Table::make_parts(double width, double depth) {
   const double hx = width / 2.0, hy = depth / 2.0;

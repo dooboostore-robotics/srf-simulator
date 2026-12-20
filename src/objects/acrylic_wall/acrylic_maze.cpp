@@ -5,6 +5,8 @@
 #include <map>
 #include <utility>
 
+#include "srf_engine/util/random.hpp"
+
 #include "srf_simulator/objects/acrylic_wall/acrylic_wall.hpp"
 #include "srf_simulator/objects/maze_pillar/maze_pillar.hpp"
 
@@ -16,6 +18,7 @@ AcrylicMaze build_acrylic_maze(const std::vector<MazeSegment>& segments, const A
   std::map<std::pair<long, long>, std::pair<double, double>> nodes;  // 판 끝 → 자리
   std::map<std::pair<long, long>, int> degree;                       // 판 끝에 닿는 판 수
   AcrylicMaze maze;
+  srf_engine::Random random(options.seed);
   for (const auto& s : segments) {
     const double dx = s.x1 - s.x0, dy = s.y1 - s.y0, length = std::hypot(dx, dy);
     if (length < kTol) continue;
@@ -37,7 +40,7 @@ AcrylicMaze build_acrylic_maze(const std::vector<MazeSegment>& segments, const A
         const double t0 = cuts[i] + (cuts[i + 1] - cuts[i]) * k / n, t1 = cuts[i] + (cuts[i + 1] - cuts[i]) * (k + 1) / n;
         const double ax = s.x0 + dx * t0, ay = s.y0 + dy * t0, bx = s.x0 + dx * t1, by = s.y0 + dy * t1;
         const double yaw = std::atan2(dy, dx), panel = span / n;
-        auto wall = std::make_unique<AcrylicWall>(panel, options.wall_height, options.thickness);
+        auto wall = std::make_unique<AcrylicWall>(panel, options.wall_height, options.thickness, random.next_seed());
         wall->pose = {(ax + bx) / 2.0, (ay + by) / 2.0, yaw};
         maze.walls.push_back({(ax + bx) / 2.0, (ay + by) / 2.0, panel / 2.0, options.thickness / 2.0, options.wall_height, true, yaw});
         maze.objects.push_back(std::move(wall));
@@ -51,7 +54,7 @@ AcrylicMaze build_acrylic_maze(const std::vector<MazeSegment>& segments, const A
   const double pillar_height = options.wall_height + 0.005;
   for (const auto& [k, at] : nodes) {
     const auto kind = degree[k] >= 2 ? MazePillar::Kind::Connector : MazePillar::Kind::Profile;
-    auto pillar = std::make_unique<MazePillar>(kind, options.pillar_size, pillar_height);
+    auto pillar = std::make_unique<MazePillar>(kind, options.pillar_size, pillar_height, random.next_seed());
     pillar->pose = {at.first, at.second, 0.0};
     maze.walls.push_back({at.first, at.second, options.pillar_size / 2.0, options.pillar_size / 2.0, pillar_height, true, 0.0});
     maze.objects.push_back(std::move(pillar));

@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/potted_plant/potted_plant.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -8,7 +10,7 @@
 namespace srf_simulator {
 
 
-PottedPlant::PottedPlant(double scale, unsigned seed) : Solid(make_parts(scale, seed), 7.0) {}
+PottedPlant::PottedPlant(double scale, unsigned seed) : Solid(worn(make_parts(scale, seed), seed, Wear::soft()), 7.0) {}
 
 std::vector<SolidPart> PottedPlant::make_parts(double scale, unsigned seed) {
   constexpr double kPi = 3.14159265358979323846;

@@ -1,9 +1,11 @@
 #include "srf_simulator/objects/window_wall/window_wall.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 
 namespace srf_simulator {
 
-WindowWall::WindowWall(double length, double level) : Solid(make_parts(length, level), 0) {
+WindowWall::WindowWall(double length, double level, unsigned seed) : Solid(worn(make_parts(length, level), seed, Wear::architecture()), 0) {
   contact_shadow_ = ContactShadow::Edge;
 }
 

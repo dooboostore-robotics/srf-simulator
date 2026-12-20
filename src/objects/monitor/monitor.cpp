@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/monitor/monitor.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -8,7 +10,7 @@
 namespace srf_simulator {
 
 
-Monitor::Monitor(double desk_height, unsigned seed) : Solid(make_parts(desk_height, seed), 4.0) {}
+Monitor::Monitor(double desk_height, unsigned seed) : Solid(worn(make_parts(desk_height, seed), seed, Wear::plastic()), 4.0) {}
 
 std::vector<SolidPart> Monitor::make_parts(double desk_height, unsigned seed) {
   Variation v(seed);

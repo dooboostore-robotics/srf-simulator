@@ -1,8 +1,10 @@
 #include "srf_simulator/objects/barrel/barrel.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 namespace srf_simulator {
 
-Barrel::Barrel(double barrel_radius, double barrel_height) : Solid(make_parts(barrel_radius, barrel_height), 20.0) {}
+Barrel::Barrel(double barrel_radius, double barrel_height, unsigned seed) : Solid(worn(make_parts(barrel_radius, barrel_height), seed, Wear::metal()), 20.0) {}
 
 std::vector<SolidPart> Barrel::make_parts(double barrel_radius, double barrel_height) {
   const double r = barrel_radius, h = barrel_height;

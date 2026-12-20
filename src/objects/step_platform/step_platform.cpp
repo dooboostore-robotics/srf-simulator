@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/step_platform/step_platform.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -8,7 +10,7 @@
 namespace srf_simulator {
 
 
-StepPlatform::StepPlatform(double width, double depth, double height, unsigned seed) : Solid(make_parts(width, depth, height, seed), 0) {}
+StepPlatform::StepPlatform(double width, double depth, double height, unsigned seed) : Solid(worn(make_parts(width, depth, height, seed), seed, Wear::architecture()), 0) {}
 
 std::vector<SolidPart> StepPlatform::make_parts(double width, double depth, double height, unsigned seed) {
   Variation v(seed);

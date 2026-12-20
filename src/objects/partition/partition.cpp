@@ -1,8 +1,10 @@
 #include "srf_simulator/objects/partition/partition.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 namespace srf_simulator {
 
-Partition::Partition(double length) : Solid(make_parts(length), 0) {
+Partition::Partition(double length, unsigned seed) : Solid(worn(make_parts(length), seed, Wear::architecture()), 0) {
   contact_shadow_ = ContactShadow::Edge;
 }
 

@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/white_column/white_column.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -7,7 +9,7 @@
 
 namespace srf_simulator {
 
-WhiteColumn::WhiteColumn(double level, unsigned seed) : Solid(make_parts(level, seed), 0.0) {}
+WhiteColumn::WhiteColumn(double level, unsigned seed) : Solid(worn(make_parts(level, seed), seed, Wear::architecture()), 0.0) {}
 
 std::vector<SolidPart> WhiteColumn::make_parts(double level, unsigned seed) {
   constexpr double kPi = 3.14159265358979323846, kRadius = 0.13;

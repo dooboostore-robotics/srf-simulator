@@ -1,9 +1,11 @@
 #include "srf_simulator/objects/acoustic_ceiling/acoustic_ceiling.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 
 namespace srf_simulator {
 
-AcousticCeiling::AcousticCeiling(double width, double depth, double level) : Solid(make_parts(width, depth, level), 0) {
+AcousticCeiling::AcousticCeiling(double width, double depth, double level, unsigned seed) : Solid(worn(make_parts(width, depth, level), seed, Wear::architecture()), 0) {
   contact_shadow_ = ContactShadow::None;
 }
 

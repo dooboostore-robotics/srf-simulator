@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/gabion/gabion.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -8,7 +10,7 @@
 namespace srf_simulator {
 
 
-Gabion::Gabion(double length, double depth, double height, unsigned seed) : Solid(make_parts(length, depth, height, seed), 400.0) {}
+Gabion::Gabion(double length, double depth, double height, unsigned seed) : Solid(worn(make_parts(length, depth, height, seed), seed, Wear::metal()), 400.0) {}
 
 std::vector<SolidPart> Gabion::make_parts(double length, double depth, double height, unsigned seed) {
   Variation v(seed);

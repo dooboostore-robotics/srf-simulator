@@ -164,6 +164,37 @@ std::shared_ptr<const srf_simulator::Mesh> image_quad(double w, double h) {
   return mesh;
 }
 
+std::shared_ptr<const srf_simulator::Mesh> image_grid(double w, double h, int nx, int ny) {
+  auto mesh = std::make_shared<srf_simulator::Mesh>();
+  nx = std::max(1, nx), ny = std::max(1, ny);
+  for (int j = 0; j <= ny; ++j)
+    for (int i = 0; i <= nx; ++i) {
+      const float u = static_cast<float>(i) / static_cast<float>(nx), t = static_cast<float>(j) / static_cast<float>(ny);
+      mesh->positions.push_back({0.0F, static_cast<float>((u - 0.5) * w), static_cast<float>((t - 0.5) * h)});
+      mesh->normals.push_back({1.0F, 0.0F, 0.0F});
+      mesh->uvs.push_back({u, 1.0F - t});
+    }
+  const auto at = [nx](int i, int j) { return static_cast<std::uint32_t>(j * (nx + 1) + i); };
+  for (int j = 0; j < ny; ++j)
+    for (int i = 0; i < nx; ++i) mesh->indices.insert(mesh->indices.end(), {at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j), at(i + 1, j + 1), at(i, j + 1)});
+  return mesh;
+}
+
+std::shared_ptr<const srf_simulator::Mesh> image_disc(double radius, double image_radius, int segments) {
+  auto mesh = std::make_shared<srf_simulator::Mesh>();
+  mesh->positions.push_back({0.0F, 0.0F, 0.0F});
+  mesh->normals.push_back({0.0F, 0.0F, 1.0F});
+  mesh->uvs.push_back({0.5F, 0.5F});
+  for (int i = 0; i <= segments; ++i) {
+    const double a = 2.0 * 3.14159265358979323846 * i / segments, c = std::cos(a), s = std::sin(a);
+    mesh->positions.push_back({static_cast<float>(radius * c), static_cast<float>(radius * s), 0.0F});
+    mesh->normals.push_back({0.0F, 0.0F, 1.0F});
+    mesh->uvs.push_back({static_cast<float>(0.5 + image_radius * c), static_cast<float>(0.5 - image_radius * s)});
+  }
+  for (int i = 1; i <= segments; ++i) mesh->indices.insert(mesh->indices.end(), {0U, static_cast<std::uint32_t>(i), static_cast<std::uint32_t>(i + 1)});
+  return mesh;
+}
+
 void Solid::emit_light(double x, double y, double z, Color color, double intensity, double range) {
   srf_simulator::Light light;
   light.position = {x, y, z};

@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/office_chair/office_chair.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -8,7 +10,7 @@
 namespace srf_simulator {
 
 
-OfficeChair::OfficeChair(double seat_height, unsigned seed) : Solid(make_parts(seat_height, seed), 9.0) {}
+OfficeChair::OfficeChair(double seat_height, unsigned seed) : Solid(worn(make_parts(seat_height, seed), seed, Wear::furniture()), 9.0) {}
 
 std::vector<SolidPart> OfficeChair::make_parts(double seat_height, unsigned seed) {
   constexpr double kPi = 3.14159265358979323846;

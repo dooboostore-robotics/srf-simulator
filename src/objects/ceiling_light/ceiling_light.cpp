@@ -1,8 +1,10 @@
 #include "srf_simulator/objects/ceiling_light/ceiling_light.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 namespace srf_simulator {
 
-CeilingLight::CeilingLight(double level) : Solid(make_parts(level), 0) {
+CeilingLight::CeilingLight(double level, unsigned seed) : Solid(worn(make_parts(level), seed, Wear::architecture()), 0) {
   contact_shadow_ = ContactShadow::None;
   emit_light(0, 0, level - 0.25, {1.0, 0.96, 0.88}, 5.0, 8.0);  // 따뜻한 흰빛
 }

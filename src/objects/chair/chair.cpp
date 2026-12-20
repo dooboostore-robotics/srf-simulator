@@ -1,8 +1,10 @@
 #include "srf_simulator/objects/chair/chair.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 namespace srf_simulator {
 
-Chair::Chair(double chair_radius, double seat_height) : Solid(make_parts(chair_radius, seat_height), 5.0) {}
+Chair::Chair(double chair_radius, double seat_height, unsigned seed) : Solid(worn(make_parts(chair_radius, seat_height), seed, Wear::furniture()), 5.0) {}
 
 std::vector<SolidPart> Chair::make_parts(double chair_radius, double seat_height) {
   const double s = chair_radius * 1.15;

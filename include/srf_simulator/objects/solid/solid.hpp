@@ -54,36 +54,41 @@ struct SolidPart {
 // 부품 만들기 도우미 (오브젝트 생성자에서 쓴다)
 inline SolidPart box(double x, double y, double hx, double hy, double z0, double h, Color color, bool collides = true, double yaw = 0.0,
                      bool overhead = false) {
-  return SolidPart{SolidShape::Box, x, y, hx, hy, z0, h, yaw, color, collides, overhead};
+  return SolidPart{SolidShape::Box, x, y, hx, hy, z0, h, yaw, color, collides, overhead, Surface{}, 0.0, nullptr, 0.0, true};
 }
 inline SolidPart cyl(double x, double y, double r, double z0, double h, Color color, bool collides = true, bool overhead = false) {
-  return SolidPart{SolidShape::Cylinder, x, y, r, 0.0, z0, h, 0.0, color, collides, overhead};
+  return SolidPart{SolidShape::Cylinder, x, y, r, 0.0, z0, h, 0.0, color, collides, overhead, Surface{}, 0.0, nullptr, 0.0, true};
 }
 
 // 구: 가운데 높이 zc
 inline SolidPart sphere(double x, double y, double r, double zc, Color color, bool collides = true) {
-  return SolidPart{SolidShape::Sphere, x, y, r, 0.0, zc - r, 2.0 * r, 0.0, color, collides, false};
+  return SolidPart{SolidShape::Sphere, x, y, r, 0.0, zc - r, 2.0 * r, 0.0, color, collides, false, Surface{}, 0.0, nullptr, 0.0, true};
 }
 // 선 캡슐 (축 z): 바닥에서 z0, 끝에서 끝 length
 inline SolidPart capsule(double x, double y, double r, double z0, double length, Color color, bool collides = true) {
-  return SolidPart{SolidShape::Capsule, x, y, r, 0.0, z0, length, 0.0, color, collides, false};
+  return SolidPart{SolidShape::Capsule, x, y, r, 0.0, z0, length, 0.0, color, collides, false, Surface{}, 0.0, nullptr, 0.0, true};
 }
 // 누운 원기둥 · 캡슐: 가운데 (x, y, zc), 길이 length, 방향 yaw (0 = x 축을 따라)
 inline SolidPart lying(SolidShape shape, double x, double y, double zc, double r, double length, double yaw, Color color, bool collides = true) {
-  SolidPart part{shape, x, y, r, 0.0, zc - length / 2.0, length, yaw, color, collides, false};
+  SolidPart part{shape, x, y, r, 0.0, zc - length / 2.0, length, yaw, color, collides, false, Surface{}, 0.0, nullptr, 0.0, true};
   part.pitch = 1.5707963267948966;
   return part;
 }
 
 // 메시 부품 (화면에만): 지역 좌표의 메시를 (x, y, z) 로 옮기고 yaw 만큼 돌려 그린다
 inline SolidPart mesh_part(std::shared_ptr<const srf_simulator::Mesh> mesh, double x, double y, double z, Color color, double yaw = 0.0) {
-  SolidPart part{SolidShape::Mesh, x, y, 0.0, 0.0, z, 0.0, yaw, color, false, false};
+  SolidPart part{SolidShape::Mesh, x, y, 0.0, 0.0, z, 0.0, yaw, color, false, false, Surface{}, 0.0, nullptr, 0.0, true};
   part.mesh = std::move(mesh);
   return part;
 }
 // 그림 한 장을 그대로 붙이는 판 (화면 · 표지 · 자판): 지역 x = 0 평면에서 +x 를 본다, 폭 w (y 방향) · 높이 h (z 방향), 가운데가 원점.
 //   그림 좌표 0..1 (그림 왼쪽 = −y, 그림 위 = +z) — Surface 의 크기를 1 로 주면 그림이 판에 딱 한 장
 std::shared_ptr<const srf_simulator::Mesh> image_quad(double w, double h);
+// 같은 판을 nx × ny 칸으로 나눈 것 (그림 좌표 같음) — 찌그러뜨리거나 (crumple) 눌린 자국을 낼 수 있다 (종이팩 · 골판지 면)
+std::shared_ptr<const srf_simulator::Mesh> image_grid(double w, double h, int nx, int ny);
+// 위 (+z) 를 보는 원판 (지역 z = 0, 가운데가 원점): 위에서 본 사진 한 장을 붙인다 — 그림 가운데가 원판 가운데,
+//   원판 가장자리가 그림 가운데에서 image_radius (그림 폭 비율, 0.5 = 그림 가장자리) 만큼 떨어진 곳 (캔 뚜껑 · 병뚜껑 윗면)
+std::shared_ptr<const srf_simulator::Mesh> image_disc(double radius, double image_radius, int segments = 48);
 
 // 보이지 않는 충돌 모양 (메시 물체의 몸 대신)
 inline SolidPart hidden(SolidPart part) {

@@ -1,8 +1,10 @@
 #include "srf_simulator/objects/cabinet/cabinet.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 namespace srf_simulator {
 
-Cabinet::Cabinet(double width, double depth, double cabinet_height) : Solid(make_parts(width, depth, cabinet_height), 50.0) {}
+Cabinet::Cabinet(double width, double depth, double cabinet_height, unsigned seed) : Solid(worn(make_parts(width, depth, cabinet_height), seed, Wear::furniture()), 50.0) {}
 
 std::vector<SolidPart> Cabinet::make_parts(double width, double depth, double cabinet_height) {
   const double hx = width / 2.0, hy = depth / 2.0;

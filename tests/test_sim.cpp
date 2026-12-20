@@ -291,7 +291,7 @@ SRF_TEST(builtin_objects_are_closed_top_and_bottom) {
   for (const Solid* object : std::initializer_list<const Solid*>{&can, &crushed, &bottle, &bare, &carton, &wall}) {
     const double top = depth_at_center(*object, object->height + 0.3, object->height / 2);
     const double bottom = depth_at_center(*object, -0.3, object->height / 2);
-    CHECK_NEAR(top, 0.3, 0.004);
+    CHECK_NEAR(top, 0.3, 0.007);  // 캔 뚜껑 판은 이음 테보다 약 6 mm 들어갔다 (countersink)
     CHECK(bottom > 0.29 && bottom < 0.31);  // 캔 · PET 바닥은 가운데가 5 mm 까지 들어갔다
   }
 }

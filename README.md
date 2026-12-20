@@ -134,10 +134,19 @@ world.add(std::make_unique<srf_simulator::OfficeChair>(0.45, /*seed*/ 8), {2.0, 
 **Recycling items and maze parts** (same library, measured from the real objects and textured with our own photos):
 `CocaColaCan` (250 ml, crushed variant), `PokemonSodaBottle` (220 ml pentagonal PET, labeled or bare, see-through
 plastic, optional drink level), `EmongCarton` (190 ml milk carton, choco or matcha, crushed variant) and `AcrylicWall`
-(glossy acrylic maze panel), `MazePillar` (blue connector where panels meet, aluminum profile at a free end) and
+(glossy acrylic maze panel), `CardboardBox` (corrugated obstacle box), `RecyclingBin` (white bin, open front, AprilTag inside), `AprilTag`,
+`MazePillar` (blue connector where panels meet, aluminum profile at a free end) and
 `build_acrylic_maze()` (wall centerlines → panels, pillars and their collision boxes, the recycling maze rule). Every surface is closed (can dome and lid, bottle foot and cap, carton bottom and top),
 checked by the `builtin_objects_are_closed_top_and_bottom` test. The carpet floor texture is `carpet_floor`.
 Transparent surfaces use `Surface::opacity` / `RobotVisual::opacity` or a texture with alpha.
+
+**Every object takes a seed** and two instances with different seeds are never the same shape: besides colour and
+layout, `worn()` (`objects/solid/wear.hpp`) adds per-seed use marks — faded patches and grime in the object's own
+texture, chipped or torn edges, dents on curved meshes — tuned per kind (`Wear::furniture()`, `architecture()`,
+`metal()`, `plastic()`, `soft()`, `acrylic()`, `item()`, `cardboard()`). Items deform the way the real ones do: cans fold
+in a diamond (Yoshimura) pattern when crushed and get V-shaped dents, PET bottles flatten with sharp transverse
+creases, cartons and boxes fold along straight crease lines (`mesh::creased`). Seeded randomness comes from
+`srf_engine::Random` (`srf-engine/include/srf_engine/util/random.hpp`); `Variation` adds colour and material picks.
 
 ### 8. Troubleshooting
 

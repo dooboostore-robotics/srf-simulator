@@ -59,6 +59,9 @@ from the source photos in that folder:
 | `pokemon_soda_220ml_wrap.png`, `pokemon_soda_220ml_bare_wrap.png` | `PokemonSodaBottle` | Pokémon Monster Ball soda 220 ml PET, labeled and bare (alpha = see-through plastic) |
 | `choco_emong_190ml_front.jpg`, `choco_emong_190ml_side.jpg` | `EmongCarton` | Namyang Choco Emong 190 ml carton |
 | `matcha_emong_190ml_front.jpg`, `matcha_emong_190ml_side.jpg` | `EmongCarton` | Namyang Matcha Emong 190 ml carton |
+| `cardboard_big.jpg`, `cardboard_side.jpg`, `cardboard_plain.jpg` | `CardboardBox` | corrugated box used as an obstacle |
+
+`apriltag_36h11_30.png` … `_32.png` (`AprilTag`, `RecyclingBin`) are tag36h11 markers from the AprilTag family (BSD-licensed images, used as-is).
 
 The product packaging shown in these photos and its trademarks belong to their owners. They are used only as simulator
 textures so that training images from the simulator look like the real camera images.

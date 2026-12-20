@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/floor_outlet/floor_outlet.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 #include <cmath>
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -7,7 +9,7 @@
 
 namespace srf_simulator {
 
-FloorOutlet::FloorOutlet(double target_x, double target_y, double desk_height, unsigned seed) : Solid(make_parts(target_x, target_y, desk_height, seed), 0.0) {
+FloorOutlet::FloorOutlet(double target_x, double target_y, double desk_height, unsigned seed) : Solid(worn(make_parts(target_x, target_y, desk_height, seed), seed, Wear::metal()), 0.0) {
   contact_shadow_ = ContactShadow::None;
 }
 

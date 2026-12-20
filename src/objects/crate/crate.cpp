@@ -1,8 +1,10 @@
 #include "srf_simulator/objects/crate/crate.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 namespace srf_simulator {
 
-Crate::Crate(double side, double crate_height) : Solid(make_parts(side, crate_height), 8.0) {}
+Crate::Crate(double side, double crate_height, unsigned seed) : Solid(worn(make_parts(side, crate_height), seed, Wear::furniture()), 8.0) {}
 
 std::vector<SolidPart> Crate::make_parts(double side, double crate_height) {
   const double h = side / 2.0;

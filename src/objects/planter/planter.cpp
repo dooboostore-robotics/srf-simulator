@@ -1,8 +1,10 @@
 #include "srf_simulator/objects/planter/planter.hpp"
 
+#include "srf_simulator/objects/solid/wear.hpp"
+
 namespace srf_simulator {
 
-Planter::Planter(double planter_radius, double planter_height) : Solid(make_parts(planter_radius, planter_height), 6.0) {}
+Planter::Planter(double planter_radius, double planter_height, unsigned seed) : Solid(worn(make_parts(planter_radius, planter_height), seed, Wear::soft()), 6.0) {}
 
 std::vector<SolidPart> Planter::make_parts(double planter_radius, double planter_height) {
   const double r = planter_radius, h = planter_height * 0.55;
