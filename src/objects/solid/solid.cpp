@@ -105,7 +105,7 @@ void Solid::attach(Physics& physics) {
     mjs_setString(mjs_addFreeJoint(holder)->name, (body + "_free").c_str());
   }
   for (const auto& part : parts_) {
-    if (part.shape == SolidShape::Mesh) continue;  // 메시는 화면에만
+    if (part.shape == SolidShape::Mesh || !part.sensed) continue;  // 메시 · 겉모양 조각은 화면에만 (MuJoCo 형상이 늘면 물리 · 광선이 느려진다)
     mjsGeom* g = mjs_addGeom(holder, nullptr);
     g->size[0] = part.a;
     switch (part.shape) {

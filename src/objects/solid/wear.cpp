@@ -46,6 +46,7 @@ std::vector<SolidPart> worn(std::vector<SolidPart> parts, unsigned seed, const W
       const auto [x, y] = at(lx, ly);
       SolidPart p = box(x, y, hx, hy, z0, h, color, false, part.yaw + yaw, part.overhead);
       p.surface = surface;
+      p.sensed = false;  // 겉모양만 — 물리 · 센서 광선에는 없다
       added.push_back(p);
     };
     const Surface faded{part.surface.texture, part.surface.size, part.surface.gloss * 0.6, 1.0};

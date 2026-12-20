@@ -42,6 +42,7 @@ struct SolidPart {
   std::shared_ptr<const srf_simulator::Mesh> mesh;  // shape == Mesh: 지역 좌표 그대로 (x, y, z0 만큼 옮겨 그린다)
   double emission = 0.0;        // 스스로 빛남 (조명판 · 화면 · 창)
   bool visible = true;          // false = 충돌 · 광선만 (메시 모양을 대신하는 단순한 충돌 모양)
+  bool sensed = true;           // false = 화면에만 (물리 몸 · 라이다 · 깊이 광선 모두 없음 — 사용감 얼룩 · 긁힘처럼 얇은 겉모양)
 
   // 표면을 입힌 사본: box(...).with({"parquet", 1.2})
   [[nodiscard]] SolidPart with(Surface s) const {
@@ -54,30 +55,30 @@ struct SolidPart {
 // 부품 만들기 도우미 (오브젝트 생성자에서 쓴다)
 inline SolidPart box(double x, double y, double hx, double hy, double z0, double h, Color color, bool collides = true, double yaw = 0.0,
                      bool overhead = false) {
-  return SolidPart{SolidShape::Box, x, y, hx, hy, z0, h, yaw, color, collides, overhead, Surface{}, 0.0, nullptr, 0.0, true};
+  return SolidPart{SolidShape::Box, x, y, hx, hy, z0, h, yaw, color, collides, overhead, Surface{}, 0.0, nullptr, 0.0, true, true};
 }
 inline SolidPart cyl(double x, double y, double r, double z0, double h, Color color, bool collides = true, bool overhead = false) {
-  return SolidPart{SolidShape::Cylinder, x, y, r, 0.0, z0, h, 0.0, color, collides, overhead, Surface{}, 0.0, nullptr, 0.0, true};
+  return SolidPart{SolidShape::Cylinder, x, y, r, 0.0, z0, h, 0.0, color, collides, overhead, Surface{}, 0.0, nullptr, 0.0, true, true};
 }
 
 // 구: 가운데 높이 zc
 inline SolidPart sphere(double x, double y, double r, double zc, Color color, bool collides = true) {
-  return SolidPart{SolidShape::Sphere, x, y, r, 0.0, zc - r, 2.0 * r, 0.0, color, collides, false, Surface{}, 0.0, nullptr, 0.0, true};
+  return SolidPart{SolidShape::Sphere, x, y, r, 0.0, zc - r, 2.0 * r, 0.0, color, collides, false, Surface{}, 0.0, nullptr, 0.0, true, true};
 }
 // 선 캡슐 (축 z): 바닥에서 z0, 끝에서 끝 length
 inline SolidPart capsule(double x, double y, double r, double z0, double length, Color color, bool collides = true) {
-  return SolidPart{SolidShape::Capsule, x, y, r, 0.0, z0, length, 0.0, color, collides, false, Surface{}, 0.0, nullptr, 0.0, true};
+  return SolidPart{SolidShape::Capsule, x, y, r, 0.0, z0, length, 0.0, color, collides, false, Surface{}, 0.0, nullptr, 0.0, true, true};
 }
 // 누운 원기둥 · 캡슐: 가운데 (x, y, zc), 길이 length, 방향 yaw (0 = x 축을 따라)
 inline SolidPart lying(SolidShape shape, double x, double y, double zc, double r, double length, double yaw, Color color, bool collides = true) {
-  SolidPart part{shape, x, y, r, 0.0, zc - length / 2.0, length, yaw, color, collides, false, Surface{}, 0.0, nullptr, 0.0, true};
+  SolidPart part{shape, x, y, r, 0.0, zc - length / 2.0, length, yaw, color, collides, false, Surface{}, 0.0, nullptr, 0.0, true, true};
   part.pitch = 1.5707963267948966;
   return part;
 }
 
 // 메시 부품 (화면에만): 지역 좌표의 메시를 (x, y, z) 로 옮기고 yaw 만큼 돌려 그린다
 inline SolidPart mesh_part(std::shared_ptr<const srf_simulator::Mesh> mesh, double x, double y, double z, Color color, double yaw = 0.0) {
-  SolidPart part{SolidShape::Mesh, x, y, 0.0, 0.0, z, 0.0, yaw, color, false, false, Surface{}, 0.0, nullptr, 0.0, true};
+  SolidPart part{SolidShape::Mesh, x, y, 0.0, 0.0, z, 0.0, yaw, color, false, false, Surface{}, 0.0, nullptr, 0.0, true, true};
   part.mesh = std::move(mesh);
   return part;
 }
