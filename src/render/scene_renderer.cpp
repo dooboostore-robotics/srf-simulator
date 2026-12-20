@@ -1,4 +1,5 @@
 #include "srf_simulator/render/scene_renderer.hpp"
+#include "srf_simulator/robots/robot_descriptions.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -856,26 +857,7 @@ RobotMesh::RobotMesh(const std::string& urdf_text, const std::string& urdf_dir) 
   }
 }
 
-std::string resolve_mesh_path(const std::string& urdf_dir, const std::string& filename) {
-  // package://<패키지>/<경로> → URDF가 <패키지>/urdf/ 안에 있으면 그 위, 아니면 형제 폴더 <패키지>.
-  constexpr std::string_view kPackage = "package://";
-  constexpr std::string_view kFile = "file://";
-  if (filename.rfind(kFile, 0) == 0) {
-    return filename.substr(kFile.size());
-  }
-  if (filename.rfind(kPackage, 0) != 0) {
-    return (std::filesystem::path(urdf_dir) / filename).string();
-  }
-  const std::string rest = filename.substr(kPackage.size());
-  const std::size_t slash = rest.find('/');
-  const std::string package = rest.substr(0, slash);
-  const std::string relative = slash == std::string::npos ? std::string{} : rest.substr(slash + 1);
-  const std::filesystem::path package_root = std::filesystem::path(urdf_dir).parent_path();
-  if (package_root.filename() == package) {
-    return (package_root / relative).string();
-  }
-  return (package_root.parent_path() / package / relative).string();
-}
+std::string resolve_mesh_path(const std::string& urdf_dir, const std::string& filename) { return resolve_package_path(urdf_dir, filename); }
 
 std::map<std::string, Pose> forward_kinematics(const srf_engine::UrdfRobot& robot, const srf_engine::msgs::Pose2D& base,
                                                const std::map<std::string, double>& joints) {

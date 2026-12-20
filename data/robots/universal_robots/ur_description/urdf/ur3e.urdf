@@ -1,0 +1,380 @@
+<?xml version="1.0"?>
+<!-- 시뮬레이터 몸에서 생성 (tests/simulator/tools/generate_mobile_manipulator_urdf). 그 뒤로는 이 파일이 작업 쪽의 로봇 설명이다:
+     진실 (시뮬레이터) 과 따로 고쳐도 된다. 다시 뽑으면 덮어쓴다. -->
+<robot name="ur3e">
+  <link name="base_footprint"/>
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="base_link">
+  </link>
+  <link name="base">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1"/>
+      <inertia ixx="0.0011707" ixy="0" ixz="0" iyy="0.0011707" iyz="0" izz="0.00158203"/>
+    </inertial>
+    <visual name="base_cyl">
+      <origin xyz="0 0 0.03375" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.05625" length="0.0675"/></geometry>
+      <material name="base_cyl"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="base_cyl">
+      <origin xyz="0 0 0.03375" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.05625" length="0.0675"/></geometry>
+    </collision>
+    <visual name="base_band">
+      <origin xyz="0 0 0.06" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.057375" length="0.012"/></geometry>
+      <material name="base_band"><color rgba="0.49 0.678 0.8 1"/></material>
+    </visual>
+  </link>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="base"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="shoulder_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1.98"/>
+      <inertia ixx="0.00233888" ixy="0" ixz="0" iyy="0.00233888" iyz="0" izz="0.00200475"/>
+    </inertial>
+    <visual name="shoulder_housing">
+      <origin xyz="0 0 -0.03" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.045" length="0.09"/></geometry>
+      <material name="shoulder_housing"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="shoulder_housing">
+      <origin xyz="0 0 -0.03" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.045" length="0.09"/></geometry>
+    </collision>
+    <visual name="shoulder_housing">
+      <origin xyz="0 0 0.015" rpy="0 0 0"/>
+      <geometry><sphere radius="0.045"/></geometry>
+      <material name="shoulder_housing"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="shoulder_housing">
+      <origin xyz="0 0 0.015" rpy="0 0 0"/>
+      <geometry><sphere radius="0.045"/></geometry>
+    </collision>
+    <visual name="shoulder_housing">
+      <origin xyz="0 0 -0.075" rpy="0 0 0"/>
+      <geometry><sphere radius="0.045"/></geometry>
+      <material name="shoulder_housing"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="shoulder_housing">
+      <origin xyz="0 0 -0.075" rpy="0 0 0"/>
+      <geometry><sphere radius="0.045"/></geometry>
+    </collision>
+    <visual name="shoulder_housing_band">
+      <origin xyz="0 0 -0.03" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.04635" length="0.024"/></geometry>
+      <material name="shoulder_housing_band"><color rgba="0.49 0.678 0.8 1"/></material>
+    </visual>
+  </link>
+  <joint name="shoulder_pan" type="revolute">
+    <parent link="base"/>
+    <child link="shoulder_link"/>
+    <origin xyz="0 0 0.15185" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-6.28319" upper="6.28319" effort="56" velocity="3.14"/>
+  </joint>
+  <link name="upper_arm_link">
+    <inertial>
+      <origin xyz="0 0 0.121775" rpy="0 0 0"/>
+      <mass value="3.4445"/>
+      <inertia ixx="0.0182052" ixy="0" ixz="0" iyy="0.0182052" iyz="0" izz="0.00235776"/>
+    </inertial>
+    <visual name="lift_housing">
+      <origin xyz="0 -0.03 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.045" length="0.09"/></geometry>
+      <material name="lift_housing"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="lift_housing">
+      <origin xyz="0 -0.03 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.045" length="0.09"/></geometry>
+    </collision>
+    <visual name="lift_housing">
+      <origin xyz="0 -0.075 0" rpy="1.5708 0 0"/>
+      <geometry><sphere radius="0.045"/></geometry>
+      <material name="lift_housing"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="lift_housing">
+      <origin xyz="0 -0.075 0" rpy="1.5708 0 0"/>
+      <geometry><sphere radius="0.045"/></geometry>
+    </collision>
+    <visual name="lift_housing">
+      <origin xyz="0 0.015 0" rpy="1.5708 0 0"/>
+      <geometry><sphere radius="0.045"/></geometry>
+      <material name="lift_housing"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="lift_housing">
+      <origin xyz="0 0.015 0" rpy="1.5708 0 0"/>
+      <geometry><sphere radius="0.045"/></geometry>
+    </collision>
+    <visual name="lift_housing_band">
+      <origin xyz="0 -0.03 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.04635" length="0.024"/></geometry>
+      <material name="lift_housing_band"><color rgba="0.49 0.678 0.8 1"/></material>
+    </visual>
+    <visual name="upper_tube">
+      <origin xyz="0 0 0.121775" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.037" length="0.2248"/></geometry>
+      <material name="upper_tube"><color rgba="0.86 0.87 0.89 1"/></material>
+    </visual>
+    <collision name="upper_tube">
+      <origin xyz="0 0 0.121775" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.037" length="0.2248"/></geometry>
+    </collision>
+    <visual name="upper_tube">
+      <origin xyz="0 0 0.234175" rpy="0 0 0"/>
+      <geometry><sphere radius="0.037"/></geometry>
+      <material name="upper_tube"><color rgba="0.86 0.87 0.89 1"/></material>
+    </visual>
+    <collision name="upper_tube">
+      <origin xyz="0 0 0.234175" rpy="0 0 0"/>
+      <geometry><sphere radius="0.037"/></geometry>
+    </collision>
+    <visual name="upper_tube">
+      <origin xyz="0 0 0.009375" rpy="0 0 0"/>
+      <geometry><sphere radius="0.037"/></geometry>
+      <material name="upper_tube"><color rgba="0.86 0.87 0.89 1"/></material>
+    </visual>
+    <collision name="upper_tube">
+      <origin xyz="0 0 0.009375" rpy="0 0 0"/>
+      <geometry><sphere radius="0.037"/></geometry>
+    </collision>
+  </link>
+  <joint name="shoulder_lift" type="revolute">
+    <parent link="shoulder_link"/>
+    <child link="upper_arm_link"/>
+    <origin xyz="0 0.12 0" rpy="0 1.5708 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-6.28319" upper="6.28319" effort="56" velocity="3.14"/>
+  </joint>
+  <link name="forearm_link">
+    <inertial>
+      <origin xyz="0 0 0.1066" rpy="0 0 0"/>
+      <mass value="1.437"/>
+      <inertia ixx="0.00574527" ixy="0" ixz="0" iyy="0.00574527" iyz="0" izz="0.000604259"/>
+    </inertial>
+    <visual name="elbow_housing">
+      <origin xyz="0 0.06 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.041" length="0.09"/></geometry>
+      <material name="elbow_housing"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="elbow_housing">
+      <origin xyz="0 0.06 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.041" length="0.09"/></geometry>
+    </collision>
+    <visual name="elbow_housing">
+      <origin xyz="0 0.015 0" rpy="1.5708 0 0"/>
+      <geometry><sphere radius="0.041"/></geometry>
+      <material name="elbow_housing"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="elbow_housing">
+      <origin xyz="0 0.015 0" rpy="1.5708 0 0"/>
+      <geometry><sphere radius="0.041"/></geometry>
+    </collision>
+    <visual name="elbow_housing">
+      <origin xyz="0 0.105 0" rpy="1.5708 0 0"/>
+      <geometry><sphere radius="0.041"/></geometry>
+      <material name="elbow_housing"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="elbow_housing">
+      <origin xyz="0 0.105 0" rpy="1.5708 0 0"/>
+      <geometry><sphere radius="0.041"/></geometry>
+    </collision>
+    <visual name="elbow_housing_band">
+      <origin xyz="0 0.06 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.04223" length="0.024"/></geometry>
+      <material name="elbow_housing_band"><color rgba="0.49 0.678 0.8 1"/></material>
+    </visual>
+    <visual name="fore_tube">
+      <origin xyz="0 0 0.1066" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.029" length="0.2042"/></geometry>
+      <material name="fore_tube"><color rgba="0.86 0.87 0.89 1"/></material>
+    </visual>
+    <collision name="fore_tube">
+      <origin xyz="0 0 0.1066" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.029" length="0.2042"/></geometry>
+    </collision>
+    <visual name="fore_tube">
+      <origin xyz="0 0 0.2087" rpy="0 0 0"/>
+      <geometry><sphere radius="0.029"/></geometry>
+      <material name="fore_tube"><color rgba="0.86 0.87 0.89 1"/></material>
+    </visual>
+    <collision name="fore_tube">
+      <origin xyz="0 0 0.2087" rpy="0 0 0"/>
+      <geometry><sphere radius="0.029"/></geometry>
+    </collision>
+    <visual name="fore_tube">
+      <origin xyz="0 0 0.0045" rpy="0 0 0"/>
+      <geometry><sphere radius="0.029"/></geometry>
+      <material name="fore_tube"><color rgba="0.86 0.87 0.89 1"/></material>
+    </visual>
+    <collision name="fore_tube">
+      <origin xyz="0 0 0.0045" rpy="0 0 0"/>
+      <geometry><sphere radius="0.029"/></geometry>
+    </collision>
+  </link>
+  <joint name="elbow" type="revolute">
+    <parent link="upper_arm_link"/>
+    <child link="forearm_link"/>
+    <origin xyz="0 -0.093 0.24355" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.14159" upper="3.14159" effort="56" velocity="3.14"/>
+  </joint>
+  <link name="wrist_1_link">
+    <inertial>
+      <origin xyz="0 0.104 0" rpy="0 0 0"/>
+      <mass value="0.871"/>
+      <inertia ixx="0.000810901" ixy="0" ixz="0" iyy="0.000810901" iyz="0" izz="0.000445952"/>
+    </inertial>
+    <visual name="wrist_1_housing">
+      <origin xyz="0 0.0375 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.032" length="0.105"/></geometry>
+      <material name="wrist_1_housing"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="wrist_1_housing">
+      <origin xyz="0 0.0375 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.032" length="0.105"/></geometry>
+    </collision>
+    <visual name="wrist_1_housing">
+      <origin xyz="0 -0.015 0" rpy="1.5708 0 0"/>
+      <geometry><sphere radius="0.032"/></geometry>
+      <material name="wrist_1_housing"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="wrist_1_housing">
+      <origin xyz="0 -0.015 0" rpy="1.5708 0 0"/>
+      <geometry><sphere radius="0.032"/></geometry>
+    </collision>
+    <visual name="wrist_1_housing">
+      <origin xyz="0 0.09 0" rpy="1.5708 0 0"/>
+      <geometry><sphere radius="0.032"/></geometry>
+      <material name="wrist_1_housing"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="wrist_1_housing">
+      <origin xyz="0 0.09 0" rpy="1.5708 0 0"/>
+      <geometry><sphere radius="0.032"/></geometry>
+    </collision>
+    <visual name="wrist_1_housing_band">
+      <origin xyz="0 0.0375 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.03296" length="0.024"/></geometry>
+      <material name="wrist_1_housing_band"><color rgba="0.49 0.678 0.8 1"/></material>
+    </visual>
+  </link>
+  <joint name="wrist_1" type="revolute">
+    <parent link="forearm_link"/>
+    <child link="wrist_1_link"/>
+    <origin xyz="0 0 0.2132" rpy="0 1.5708 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-6.28319" upper="6.28319" effort="12" velocity="3.14"/>
+  </joint>
+  <link name="wrist_2_link">
+    <inertial>
+      <origin xyz="0 0 0.08535" rpy="0 0 0"/>
+      <mass value="0.805"/>
+      <inertia ixx="0.000749455" ixy="0" ixz="0" iyy="0.000749455" iyz="0" izz="0.00041216"/>
+    </inertial>
+    <visual name="wrist_2_housing">
+      <origin xyz="0 0 0.03" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.032" length="0.09"/></geometry>
+      <material name="wrist_2_housing"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="wrist_2_housing">
+      <origin xyz="0 0 0.03" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.032" length="0.09"/></geometry>
+    </collision>
+    <visual name="wrist_2_housing">
+      <origin xyz="0 0 0.075" rpy="0 0 0"/>
+      <geometry><sphere radius="0.032"/></geometry>
+      <material name="wrist_2_housing"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="wrist_2_housing">
+      <origin xyz="0 0 0.075" rpy="0 0 0"/>
+      <geometry><sphere radius="0.032"/></geometry>
+    </collision>
+    <visual name="wrist_2_housing">
+      <origin xyz="0 0 -0.015" rpy="0 0 0"/>
+      <geometry><sphere radius="0.032"/></geometry>
+      <material name="wrist_2_housing"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="wrist_2_housing">
+      <origin xyz="0 0 -0.015" rpy="0 0 0"/>
+      <geometry><sphere radius="0.032"/></geometry>
+    </collision>
+    <visual name="wrist_2_housing_band">
+      <origin xyz="0 0 0.03" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.03296" length="0.024"/></geometry>
+      <material name="wrist_2_housing_band"><color rgba="0.49 0.678 0.8 1"/></material>
+    </visual>
+    <visual name="wrist_2_side">
+      <origin xyz="0 0.015 0.08535" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.032" length="0.06"/></geometry>
+      <material name="wrist_2_side"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="wrist_2_side">
+      <origin xyz="0 0.015 0.08535" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.032" length="0.06"/></geometry>
+    </collision>
+    <visual name="wrist_2_side">
+      <origin xyz="0 -0.015 0.08535" rpy="1.5708 0 0"/>
+      <geometry><sphere radius="0.032"/></geometry>
+      <material name="wrist_2_side"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="wrist_2_side">
+      <origin xyz="0 -0.015 0.08535" rpy="1.5708 0 0"/>
+      <geometry><sphere radius="0.032"/></geometry>
+    </collision>
+    <visual name="wrist_2_side">
+      <origin xyz="0 0.045 0.08535" rpy="1.5708 0 0"/>
+      <geometry><sphere radius="0.032"/></geometry>
+      <material name="wrist_2_side"><color rgba="0.3 0.3 0.31 1"/></material>
+    </visual>
+    <collision name="wrist_2_side">
+      <origin xyz="0 0.045 0.08535" rpy="1.5708 0 0"/>
+      <geometry><sphere radius="0.032"/></geometry>
+    </collision>
+  </link>
+  <joint name="wrist_2" type="revolute">
+    <parent link="wrist_1_link"/>
+    <child link="wrist_2_link"/>
+    <origin xyz="0 0.104 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-6.28319" upper="6.28319" effort="12" velocity="3.14"/>
+  </joint>
+  <link name="wrist_3_link">
+    <inertial>
+      <origin xyz="0 0.070917 0" rpy="0 0 0"/>
+      <mass value="0.261"/>
+      <inertia ixx="8.6391e-05" ixy="0" ixz="0" iyy="8.6391e-05" iyz="0" izz="0.000133632"/>
+    </inertial>
+    <visual name="flange">
+      <origin xyz="0 0.0771 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.032" length="0.03"/></geometry>
+      <material name="flange"><color rgba="0.86 0.87 0.89 1"/></material>
+    </visual>
+    <collision name="flange">
+      <origin xyz="0 0.0771 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.032" length="0.03"/></geometry>
+    </collision>
+  </link>
+  <joint name="wrist_3" type="revolute">
+    <parent link="wrist_2_link"/>
+    <child link="wrist_3_link"/>
+    <origin xyz="0 0 0.08535" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-6.28319" upper="6.28319" effort="12" velocity="3.14"/>
+  </joint>
+  <link name="tool">
+  </link>
+  <joint name="tool_joint" type="fixed">
+    <parent link="wrist_3_link"/>
+    <child link="tool"/>
+    <origin xyz="0 0.0921 0" rpy="-1.5708 0 0"/>
+  </joint>
+</robot>

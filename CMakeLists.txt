@@ -91,8 +91,10 @@ add_library(srf_simulator_core STATIC
   src/snapshot.cpp
   src/simulator.cpp
   src/physics.cpp
+  src/robots/robot_descriptions.cpp
 )
 add_library(srf_simulator::srf_simulator ALIAS srf_simulator_core)
+target_compile_definitions(srf_simulator_core PRIVATE SRF_SIMULATOR_ROBOTS="${CMAKE_CURRENT_SOURCE_DIR}/data/robots")
 
 target_include_directories(srf_simulator_core
   PUBLIC
@@ -109,9 +111,12 @@ target_compile_options(srf_simulator_core PRIVATE -Wall -Wextra -Wpedantic)
 add_library(srf_simulator_assets STATIC
   src/worlds/maze_world.cpp
   src/worlds/room_world.cpp
-  src/robots/turtlebot/turtlebot.cpp
+  src/robots/robotis/turtlebot3_waffle_pi/turtlebot3_waffle_pi.cpp
   src/robots/drone/drone.cpp
-  src/robots/turtlebot_manipulator/turtlebot_manipulator.cpp
+  src/robots/urdf_robot_visualizer.cpp
+  src/robots/robot_builder.cpp
+  src/robots/urdf_export.cpp
+  src/robots/universal_robots/ur_arm.cpp
 )
 add_library(srf_simulator::assets ALIAS srf_simulator_assets)
 target_include_directories(srf_simulator_assets
@@ -156,6 +161,16 @@ if(Qt6_FOUND)
   target_include_directories(srf_simulator_render PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
   target_link_libraries(srf_simulator_render PUBLIC srf_simulator_core Qt6::Gui)  # 코어: World · 물체 화면 조각 (scene_source)
   target_compile_features(srf_simulator_render PUBLIC cxx_std_20)
+  # 팔 달린 로봇 (srf-simulator 가 주는 로봇 중 자기 충돌 검사가 STL 메시를 읽는 것 — render 의 메시 읽기를 쓴다):
+  #   robotis/open_manipulator_x · robotis/turtlebot3_manipulation
+  add_library(srf_simulator_robots STATIC
+    src/robots/arm_collision.cpp
+    src/robots/robotis/open_manipulator_x/open_manipulator_x.cpp
+    src/robots/robotis/turtlebot3_manipulation/turtlebot3_manipulation.cpp)
+  add_library(srf_simulator::robots ALIAS srf_simulator_robots)
+  target_link_libraries(srf_simulator_robots PUBLIC srf_simulator_assets srf_simulator_render)
+  target_compile_features(srf_simulator_robots PUBLIC cxx_std_20)
+  target_compile_options(srf_simulator_robots PRIVATE -Wall -Wextra -Wpedantic)
   if(APPLE)
     find_library(SRF_SIMULATOR_OPENGL_FRAMEWORK OpenGL)
     if(SRF_SIMULATOR_OPENGL_FRAMEWORK)
@@ -251,7 +266,7 @@ if(Qt6_FOUND)
       srf_localization::srf_localization
     )
     target_compile_definitions(srf_simulator PRIVATE
-      SRF_SIMULATOR_URDF="${CMAKE_CURRENT_SOURCE_DIR}/data/turtlebot.urdf"
+      SRF_SIMULATOR_URDF="${CMAKE_CURRENT_SOURCE_DIR}/data/robots/robotis/turtlebot3_description/urdf/turtlebot3_waffle_pi.urdf"
     )
     target_compile_options(srf_simulator_core PRIVATE -Wall -Wextra -Wpedantic)
   endif()
@@ -267,12 +282,16 @@ if(SRF_SIMULATOR_BUILD_TESTS OR SRF_BUILD_TESTS)
     ${SRF_ENGINE_SOURCE_DIR}/tests/test_main.cpp
   )
   target_include_directories(srf_simulator_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests)
-  target_link_libraries(srf_simulator_tests PRIVATE srf_simulator::assets srf_simulator::render srf_localization::srf_localization)
+  target_link_libraries(srf_simulator_tests PRIVATE srf_simulator::assets srf_simulator::render srf_simulator::robots srf_localization::srf_localization)
   target_compile_definitions(srf_simulator_tests PRIVATE
-    SRF_SIMULATOR_URDF="${CMAKE_CURRENT_SOURCE_DIR}/data/turtlebot.urdf"
+    SRF_SIMULATOR_URDF="${CMAKE_CURRENT_SOURCE_DIR}/data/robots/robotis/turtlebot3_description/urdf/turtlebot3_waffle_pi.urdf"
   )
   target_compile_options(srf_simulator_tests PRIVATE -Wall -Wextra -Wpedantic)
   add_test(NAME srf_simulator_tests COMMAND srf_simulator_tests)
+  # 코드로 쌓은 로봇 몸 (진실) 에서 URDF 를 뽑아 data/robots/ 에 쓰는 도구 (UR5e · UR3e). 서비스로 주는 파일 — 실제 로봇과 다를 수 있다
+  add_executable(srf_simulator_generate_robot_urdfs tools/generate_robot_urdfs.cpp)
+  target_link_libraries(srf_simulator_generate_robot_urdfs PRIVATE srf_simulator::assets)
+  target_compile_definitions(srf_simulator_generate_robot_urdfs PRIVATE SRF_SIMULATOR_ROBOTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/robots")
 endif()
 
 install(TARGETS srf_simulator_core srf_simulator_assets ARCHIVE DESTINATION lib)

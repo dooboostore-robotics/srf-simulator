@@ -170,7 +170,7 @@ flowchart LR
     POST["post()로 넣은 작업<br/>(예: UI에서 puck 옮기기)"] --> STEP["World::step(dt)<br/>① 각 객체 tick()<br/>② 객체끼리 충돌<br/>③ 벽 밖으로 밀어내기"]
     STEP --> LIS["listener<br/>· SimulatedTimeSource.set(world.time)<br/>· SnapshotRecorder.record()"]
   end
-  subgraph ROBOT["TurtleBot (SimulatorRobot)"]
+  subgraph ROBOT["TurtleBot3WafflePi (SimulatorRobot)"]
     TICK["tick(): 차동 구동 적분<br/>lidar 10 Hz · IMU 100 Hz 샘플링<br/>(+ 노이즈)"]
   end
   STEP -.-> TICK
@@ -320,7 +320,7 @@ classDiagram
   }
   World "1" o-- "*" WorldObject
   WorldObject <|-- SimulatorRobot
-  SimulatorRobot <|-- TurtleBot
+  SimulatorRobot <|-- TurtleBot3WafflePi
   WorldObject <|-- Puck
   WorldObject <|-- BoxObstacle
   WorldObject <|-- CylinderObstacle
@@ -343,7 +343,8 @@ classDiagram
 | CMake target | 내용 | 의존 |
 |---|---|---|
 | `srf_simulator::srf_simulator` | World / Runner / Snapshot / Simulator | `srf_engine::srf_engine` (Qt 없음) |
-| `srf_simulator::assets` | MazeWorld, RoomWorld, Puck, Box/CylinderObstacle, TurtleBot, TurtleBotManipulator, Drone | `srf_simulator::srf_simulator` |
+| `srf_simulator::assets` | MazeWorld, RoomWorld, Puck, Box/CylinderObstacle, TurtleBot3WafflePi, UR 팔, Drone | `srf_simulator::srf_simulator` |
+| `srf_simulator::robots` | OpenManipulatorX, TurtleBot3Manipulation | `srf_simulator::assets` + `srf_simulator::render` |
 | `srf_simulator::qt` | SimulatorWindow (truth view) | Qt6 |
 | `srf_simulator` | 데모 앱 | 위 전부 + `srf_viz::qt`, `SRF_BUILD_EXAMPLES=ON` |
 
@@ -411,11 +412,13 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 
 | 클래스 (`kind()`) | 흉내 내는 것 |
 |---|---|
-| `TurtleBot` (`turtlebot3`) | 차동 구동, lidar, IMU, 바퀴 encoder ([센서](#센서) 참고) |
-| `TurtleBotManipulator` (`turtlebot3_manipulator`) | `TurtleBot` + 4 관절 팔과 그리퍼 (`data/turtlebot_manipulator.urdf`). `set_arm_target({joint1..4 rad, gripper m})` 은 한계 안으로 잘리고 1.5 rad/s (그리퍼 0.03 m/s) 로 따라간다. 힘·팔 충돌·집기는 없다. 카메라 영상은 만들지 않는다: `camera_optical_pose()` 의 자리에서 쓰는 쪽이 그린다 |
+| `robotis::TurtleBot3WafflePi` (`turtlebot3_waffle_pi`) | ROBOTIS TurtleBot3 Waffle Pi: 차동 구동, LDS 라이다, IMU, 바퀴 encoder, Pi 카메라 자리 ([센서](#센서) 참고). 물리 월드 (`World::enable_physics`) 에서는 URDF 로 몸을 만들고 바퀴 속도 모터로 굴린다. 아니면 기구학 |
+| `robotis::OpenManipulatorX` | ROBOTIS OpenMANIPULATOR-X — 다른 로봇에 다는 부품: 위치 모터 4 (펌웨어의 사다리꼴 프로파일), 힘 한도 2손가락 그리퍼, 로봇 SRDF 로 자기 충돌 검사 (`ArmCollision`), 쥠 판정 |
+| `robotis::TurtleBot3Manipulation` (`turtlebot3_manipulation`) | `TurtleBot3WafflePi` + `OpenManipulatorX`. RealSense 없음 — 센서를 더 단 로봇은 상속하고 URDF · SRDF 사본을 준다 |
+| `universal_robots::build_ur_arm` (UR5e, UR3e) | 코드로 쌓는 UR 6축 팔 (팔만, 도구 플랜지까지 — 그리퍼 같은 도구는 단 쪽이 붙인다) |
 | `Drone` (`drone`) | 몸 좌표 `Twist` (`linear.x/y/z`, `angular.z`) 를 시정수 0.3 s 로 따라간다. `hover_altitude` (기본 0.3 m) 까지 뜨고 `linear.z` 로 목표 높이를 바꾼다 (0–10 m, 0.5 m/s). 자기보다 낮은 벽·물체는 넘어간다. roll·pitch·추력은 없다. 센서는 자기 odometry 뿐 (`set_odom_callback`, 50 Hz, `noisy` 면 흘러간다) |
 
-데모 앱은 `TurtleBot` 만 쓴다. `World::push_out(x, y, radius, bottom)` 은 높이가 `bottom` 이하인 벽을 건너뛴다. runner 의 한 step 안에서 난 예외는 stderr 에 찍고 시뮬레이션은 계속 돈다.
+데모 앱은 `TurtleBot3WafflePi` 만 쓴다. `World::push_out(x, y, radius, bottom)` 은 높이가 `bottom` 이하인 벽을 건너뛴다. runner 의 한 step 안에서 난 예외는 stderr 에 찍고 시뮬레이션은 계속 돈다.
 
 ## 주의할 점과 한계
 
@@ -437,7 +440,7 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 
 - `include/srf_simulator/` — `world.hpp`, `robot.hpp`, `runner.hpp`, `snapshot.hpp`, `simulator.hpp`, `simulator_window.hpp`
 - `src/` — 구현, `include/srf_simulator/`와 같은 구조(`simulator_window.cpp`가 Qt truth view)
-- `src/worlds/`, `src/objects/`, `src/robots/turtlebot/`, `src/robots/turtlebot_manipulator/`, `src/robots/drone/` — 미리 만들어 둔 asset · `data/turtlebot.urdf`, `data/turtlebot_manipulator.urdf`, `data/drone.urdf` — TurtleBot3 · 팔 달린 TurtleBot3 · 드론 모델
+- `src/worlds/`, `src/objects/`, `src/robots/` (`robotis/`, `universal_robots/`, `drone/`) — 미리 만들어 둔 asset · `data/robots/` — 로봇 몸 설명 (URDF · SRDF · 메시, 서비스로 주는 시작점)
 - `examples/demo/` — `srf_simulator` 데모(`main.cpp`, `robot_bridge.*`, `map_publisher.*`)
 - `tests/test_sim.cpp`
 
@@ -455,7 +458,7 @@ docs/images/             README 이미지
 | CMake target | 내용 | 필요한 것 |
 |---|---|---|
 | `srf_simulator::srf_simulator` | world, 물리(MuJoCo), runner, snapshot | srf_engine::srf_engine |
-| `srf_simulator::assets` | 미로 / 방 world, puck, 장애물, TurtleBot | `srf_simulator::srf_simulator` |
+| `srf_simulator::assets` | 미로 / 방 world, 물건, TurtleBot3WafflePi, UR 팔, 드론 | `srf_simulator::srf_simulator` |
 | `srf_simulator::qt` | Qt truth view (`SimulatorWindow`) | Qt6 Widgets |
 
 ## 라이선스

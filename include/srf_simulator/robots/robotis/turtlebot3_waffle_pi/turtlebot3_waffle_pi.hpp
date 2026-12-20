@@ -15,6 +15,7 @@
 #include "srf_simulator/mounts/camera_mount.hpp"
 #include "srf_simulator/mounts/drive_mount.hpp"
 #include "srf_simulator/mounts/lidar_mount.hpp"
+#include "srf_simulator/physics.hpp"
 #include "srf_simulator/robot.hpp"
 #include "srf_simulator/world.hpp"
 
@@ -36,18 +37,30 @@ struct Noise {
   [[nodiscard]] double variance() const { return sigma * sigma + bias * bias; }
 };
 
-// ROBOTIS TurtleBot3 waffle pi의 시뮬레이션 모델: 차동 구동, LDS-01 라이다, MPU-9250 IMU.
-// srf 토픽과 무관하고 월드의 시계(tick)만 받는다. 다리(RobotBridgeNode)가 이 값을 토픽으로 옮긴다.
-// 하드웨어 시뮬 플러그인이 붙는 자리 (srf_simulator/mounts): 바퀴 · IMU (DriveMount) · 라이다 (LidarMount) · 카메라 (CameraMount)
-class TurtleBot : public SimulatorRobot, public mounts::DriveMount, public mounts::LidarMount, public mounts::CameraMount {
+}  // namespace srf_simulator
+
+namespace srf_simulator::robotis {
+
+// ROBOTIS TurtleBot3 Waffle Pi: 차동 구동, LDS-01 라이다, MPU-9250 IMU, 차체 앞 Pi 카메라.
+//   몸 설명 = data/robots/robotis/turtlebot3_description/urdf/turtlebot3_waffle_pi.urdf (기본, 다른 URDF 를 줄 수 있다).
+//   - 3D 물리 월드 (World::enable_physics): URDF 를 MuJoCo 몸으로 붙이고 바퀴 속도 모터로 굴린다 — 미끄러짐 · 부딪힘은 물리가 정한다
+//   - 물리 없는 월드: 차동 구동 기구학 (noisy 면 바퀴 미끄러짐 · 엔코더 칸 · 자이로 · 라이다 잡음)
+// srf 토픽과 무관하고 월드의 시계(tick)만 받는다. 하드웨어 시뮬 플러그인이 붙는 자리 (srf_simulator/mounts):
+//   바퀴 · IMU (DriveMount) · 라이다 (LidarMount) · 카메라 (CameraMount)
+class TurtleBot3WafflePi : public SimulatorRobot, public mounts::DriveMount, public mounts::LidarMount, public mounts::CameraMount {
  public:
-  explicit TurtleBot(bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt);
+  explicit TurtleBot3WafflePi(bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt, std::string urdf_path = default_urdf());
+  ~TurtleBot3WafflePi() override;
+
+  [[nodiscard]] static std::string default_urdf();  // srf-simulator 가 주는 Waffle Pi URDF 의 경로
+  [[nodiscard]] const std::string& urdf_path() const { return urdf_path_; }
 
   [[nodiscard]] RobotState state() const override;
   void set_command(const srf_engine::msgs::Twist& command) override;
   [[nodiscard]] srf_engine::msgs::Twist command() const;
   void tick(double time, double dt) override;
-  [[nodiscard]] std::string kind() const override { return "turtlebot3"; }
+  void sync(const Physics& physics) override;
+  [[nodiscard]] std::string kind() const override { return "turtlebot3_waffle_pi"; }
 
   [[nodiscard]] std::map<std::string, double> joint_positions() const override;
   [[nodiscard]] double left_position() const override;
@@ -63,7 +76,8 @@ class TurtleBot : public SimulatorRobot, public mounts::DriveMount, public mount
 
   static constexpr double kWheelRadius = 0.033;
   static constexpr double kWheelSeparation = 0.288;
-  static constexpr double kBodyRadius = 0.22;
+  static constexpr double kBodyRadius = 0.22;          // 물리 없는 월드의 2D 몸 (팔을 편 Nav2 footprint 와 같은 어림)
+  static constexpr double kPhysicsBodyRadius = 0.133;  // 물리 월드: 차체 상자 (URDF base 0.266 x 0.266) 의 내접원 — 0.22 면 바닥 물건이 허공에서 밀린다
   static constexpr double kBodyHeight = 0.141;
   static constexpr double kLidarMountX = -0.064;
   static constexpr double kLidarMountHeight = 0.132;
@@ -73,11 +87,29 @@ class TurtleBot : public SimulatorRobot, public mounts::DriveMount, public mount
   static constexpr double kScanRangeMax = 3.5;
   static constexpr double kImuPeriod = 0.01;
   static constexpr int kEncoderTicks = 4096;
+  static constexpr double kWheelStallTorque = 3.0;  // N·m (바퀴 Dynamixel XM430-W210)
+
+ protected:
+  // 물리 몸을 붙일 때 (처음 tick 에서 한 번): 파생 로봇이 제 부품을 손본다.
+  //   prepare_body = URDF 에서 읽은 로봇 spec (월드에 붙이기 전) · add_motors = 월드 spec (붙인 뒤, 모터를 더한다)
+  virtual void prepare_body(mjSpec* /*robot*/) {}
+  virtual void add_motors(mjSpec* /*world*/) {}
+  // 매 tick 바퀴 명령 뒤, 센서 전: 파생 로봇의 부품 (팔 …) 을 움직인다. physics = nullptr 이면 물리 없는 월드
+  virtual void tick_parts(Physics* /*physics*/, double /*time*/, double /*dt*/) {}
+
+  double lidar_mount_x_ = kLidarMountX;  // 물리 없는 월드의 라이다 자리 (물리 월드는 URDF 의 base_scan)
+  double lidar_mount_height_ = kLidarMountHeight;
 
  private:
+  void attach_physics(Physics& physics);  // URDF → MuJoCo 몸 + 바퀴 모터
   void sample_scan(double time);
   void sample_imu(double time, double imu_dt);
+  void move_kinematic(double dt, double left_target, double right_target);
   void apply_motion(double dt, double linear, double angular);
+
+  std::string urdf_path_;
+  bool attached_ = false;
+  mjSpec* robot_spec_ = nullptr;  // URDF 에서 읽은 spec (월드 spec 에 붙인 원본)
 
   mutable std::mutex command_mutex_;
   mutable std::mutex state_mutex_;
@@ -116,4 +148,4 @@ class TurtleBot : public SimulatorRobot, public mounts::DriveMount, public mount
   srf_engine::msgs::Pose2D truth_scan_pose_;
 };
 
-}  // namespace srf_simulator
+}  // namespace srf_simulator::robotis

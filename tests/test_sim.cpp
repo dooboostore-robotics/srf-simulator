@@ -21,8 +21,10 @@
 #include "srf_simulator/worlds/maze_world.hpp"
 #include "srf_simulator/runner.hpp"
 #include "srf_simulator/robots/drone/drone.hpp"
-#include "srf_simulator/robots/turtlebot/turtlebot.hpp"
-#include "srf_simulator/robots/turtlebot_manipulator/turtlebot_manipulator.hpp"
+#include "srf_simulator/robots/robotis/turtlebot3_waffle_pi/turtlebot3_waffle_pi.hpp"
+#include "srf_simulator/robots/robotis/turtlebot3_manipulation/turtlebot3_manipulation.hpp"
+#include "srf_simulator/robots/robot_descriptions.hpp"
+#include "srf_engine/urdf.hpp"
 #include "srf_tf/tf_topics.hpp"
 #include "srf_engine/time/time.hpp"
 
@@ -32,7 +34,7 @@ namespace {
 
 class Bridge final : public srf_engine::Node {
  public:
-  Bridge(srf_engine::Context& context, srf_simulator::TurtleBot& robot)
+  Bridge(srf_engine::Context& context, srf_simulator::robotis::TurtleBot3WafflePi& robot)
       : Node(context, "TestBridge"), robot_(robot) {
     robot_.set_scan_callback([this](const srf_engine::msgs::LaserScan& scan) {
       publish("scan", scan, srf_engine::QOS_SENSOR_DATA);
@@ -53,7 +55,7 @@ class Bridge final : public srf_engine::Node {
   }
 
  private:
-  srf_simulator::TurtleBot& robot_;
+  srf_simulator::robotis::TurtleBot3WafflePi& robot_;
   srf_engine::Timer timer_;
 };
 
@@ -91,9 +93,9 @@ class Recorder final : public srf_engine::Node {
 
 SRF_TEST(world_rays_and_straight_motion) {
   srf_simulator::MazeWorld world(0);
-  auto robot_holder = std::make_unique<srf_simulator::TurtleBot>();
+  auto robot_holder = std::make_unique<srf_simulator::robotis::TurtleBot3WafflePi>();
   // (0.28, 0)의 노란 graspable 퍽을 피해 (0, 0.5)에서 +x로 출발한다.
-  auto* actual = static_cast<srf_simulator::TurtleBot*>(
+  auto* actual = static_cast<srf_simulator::robotis::TurtleBot3WafflePi*>(
       world.add(std::move(robot_holder), srf_engine::msgs::Pose2D{0.0, 0.5, 0.0}));
   const double ahead = world.ray_distance(0.0, 0.5, 0.0);
   CHECK(std::isfinite(ahead));
@@ -115,8 +117,8 @@ SRF_TEST(simulation_publishes_scan_imu_odom_and_filtered) {
   srf_engine::Context context(options);
 
   srf_simulator::MazeWorld world(0, 7);
-  auto robot_holder = std::make_unique<srf_simulator::TurtleBot>(true, 7);
-  auto* robot = static_cast<srf_simulator::TurtleBot*>(world.add(std::move(robot_holder)));
+  auto robot_holder = std::make_unique<srf_simulator::robotis::TurtleBot3WafflePi>(true, 7);
+  auto* robot = static_cast<srf_simulator::robotis::TurtleBot3WafflePi*>(world.add(std::move(robot_holder)));
 
   Bridge bridge(context, *robot);
   srf_localization::DiffDriveOdometryNode odometry(context, "odom_node", {{"publish_tf", false}});
@@ -191,24 +193,66 @@ SRF_TEST(drone_hovers_flies_over_low_walls_and_stops_at_tall_ones) {
   CHECK_NEAR(0.5, drone->z, 1e-3);
 }
 
-SRF_TEST(turtlebot_manipulator_arm_follows_targets_and_carries_the_camera) {
-  srf_simulator::World world;
-  auto* robot = static_cast<srf_simulator::TurtleBotManipulator*>(
-      world.add(std::make_unique<srf_simulator::TurtleBotManipulator>(), srf_engine::msgs::Pose2D{1.0, 2.0, 0.0}));
+SRF_TEST(turtlebot3_manipulation_arm_follows_targets_without_physics) {
+  srf_simulator::World world;  // 물리 없는 월드: 바닥은 기구학, 팔은 명령한 곳에 그대로 (수동은 1.2 rad/s 로 따라간다)
+  auto* robot = static_cast<srf_simulator::robotis::TurtleBot3Manipulation*>(
+      world.add(std::make_unique<srf_simulator::robotis::TurtleBot3Manipulation>(), srf_engine::msgs::Pose2D{1.0, 2.0, 0.0}));
   CHECK(robot->joint_positions().count("joint1") == 1 && robot->joint_positions().count("wheel_left_joint") == 1);
-  robot->set_arm_target({0.0, 0.0, 0.0, 0.0, 0.0});
-  world.step(0.1);  // 관절은 1.5 rad/s 로 따라간다: joint4 는 0.9 → 0.75
-  CHECK_NEAR(0.75, robot->arm_positions()[3], 1e-9);
-  for (int i = 0; i < 200; ++i) world.step(0.01);
-  // 팔을 편 자세 (전부 0): 카메라는 URDF 의 joint origin 을 더한 자리, 광학 z 축은 로봇의 앞 (+x)
-  const auto camera = robot->camera_optical_pose();
-  CHECK_NEAR(1.0 + 0.138, camera.translation.x, 1e-9);
-  CHECK_NEAR(2.0, camera.translation.y, 1e-9);
-  CHECK_NEAR(0.3555, camera.translation.z, 1e-9);
-  const auto forward = srf_engine::math::rotate(camera.rotation, {0.0, 0.0, 1.0});
-  CHECK_NEAR(1.0, forward.x, 1e-6);
-  robot->set_arm_target({9.0, 0.0, 0.0, 0.0, 0.0});  // 한계 (2.83) 로 잘린다
-  CHECK_NEAR(2.83, robot->arm_target()[0], 1e-12);
+  robot->set_arm_target({0.5, 0.0, 0.0, 0.0, 0.0});
+  world.step(0.1);
+  CHECK_NEAR(0.12, robot->joint_positions().at("joint1"), 1e-9);
+  for (int i = 0; i < 100; ++i) world.step(0.01);
+  CHECK_NEAR(0.5, robot->joint_positions().at("joint1"), 1e-9);
+  robot->set_command({{0.1, 0.0, 0.0}, {0.0, 0.0, 0.0}});
+  for (int i = 0; i < 100; ++i) world.step(0.01);
+  CHECK_NEAR(1.1, robot->pose.x, 1e-6);
+}
+
+SRF_TEST(turtlebot3_manipulation_drives_and_moves_its_arm_in_physics) {
+  srf_simulator::World world;
+  world.enable_physics();  // URDF → MuJoCo 몸: 바퀴 속도 모터로 굴러가고 팔은 위치 모터로 따라간다
+  auto* robot = static_cast<srf_simulator::robotis::TurtleBot3Manipulation*>(
+      world.add(std::make_unique<srf_simulator::robotis::TurtleBot3Manipulation>(), srf_engine::msgs::Pose2D{0.0, 0.0, 0.0}));
+  robot->set_arm_target({0.5, -1.0, 0.7, 0.3, 0.0});
+  for (int i = 0; i < 1000; ++i) world.step(0.002);  // 2 s: 바퀴에 내려앉고 팔이 자리에 간다
+  CHECK_NEAR(0.5, robot->joint_positions().at("joint1"), 0.05);
+  CHECK_NEAR(-1.0, robot->joint_positions().at("joint2"), 0.05);
+  CHECK_NEAR(0.0, robot->pose.x, 0.01);
+  robot->set_command({{0.1, 0.0, 0.0}, {0.0, 0.0, 0.0}});
+  for (int i = 0; i < 1000; ++i) world.step(0.002);  // 2 s 를 0.1 m/s
+  CHECK(robot->pose.x > 0.12 && robot->pose.x < 0.25);
+  CHECK_NEAR(0.0, robot->pose.y, 0.02);
+}
+
+// 조합 URDF 의 바닥 · 팔 부분은 두 부품 URDF 와 같아야 한다 (팔을 달 때 바뀌는 것은 LDS 자리 하나)
+SRF_TEST(robot_descriptions_compose_the_parts) {
+  const auto base = srf_engine::parse_urdf(srf_simulator::robot_description("robotis/turtlebot3_description/urdf/turtlebot3_waffle_pi.urdf"));
+  const auto arm = srf_engine::parse_urdf(srf_simulator::robot_description("robotis/open_manipulator_x_description/urdf/open_manipulator_x.urdf"));
+  const auto combo = srf_engine::parse_urdf(srf_simulator::robot_description("robotis/turtlebot3_manipulation_description/urdf/turtlebot3_manipulation.urdf"));
+  const auto find = [&](const std::string& name) -> const srf_engine::UrdfJoint* {
+    for (const auto& joint : combo.joints) {
+      if (joint.name == name) return &joint;
+    }
+    return nullptr;
+  };
+  for (const auto* part : {&base, &arm}) {
+    for (const auto& joint : part->joints) {
+      const auto* same = find(joint.name);
+      CHECK(same != nullptr);
+      if (same == nullptr) continue;
+      CHECK(same->parent == joint.parent && same->child == joint.child && same->type == joint.type);
+      for (int k = 0; k < 3; ++k) {
+        if (joint.name != "scan_joint" || k != 0) CHECK_NEAR(joint.xyz[k], same->xyz[k], 1e-9);
+        CHECK_NEAR(joint.rpy[k], same->rpy[k], 1e-9);
+      }
+      CHECK_NEAR(joint.lower, same->lower, 1e-9);
+      CHECK_NEAR(joint.upper, same->upper, 1e-9);
+    }
+  }
+  CHECK_NEAR(-0.024, find("scan_joint")->xyz[0], 1e-9);
+  const auto* mount = find("base_fixed");
+  CHECK(mount != nullptr && mount->parent == "base_link" && mount->child == "link1");
+  CHECK_EQ(base.joints.size() + arm.joints.size() + 1, combo.joints.size());
 }
 
 SRF_TEST(simulation_runner_steps_world) {
@@ -245,8 +289,8 @@ SRF_TEST(simulation_runner_post_runs_on_step_thread) {
 SRF_TEST(simulator_uses_injected_world_and_robot) {
   srf_engine::Context context;
   srf_simulator::MazeWorld world(0, 42);
-  auto robot_holder = std::make_unique<srf_simulator::TurtleBot>(false, 42);
-  auto* robot = static_cast<srf_simulator::TurtleBot*>(world.add(std::move(robot_holder)));
+  auto robot_holder = std::make_unique<srf_simulator::robotis::TurtleBot3WafflePi>(false, 42);
+  auto* robot = static_cast<srf_simulator::robotis::TurtleBot3WafflePi*>(world.add(std::move(robot_holder)));
   srf_simulator::Simulator simulator(context, world, *robot,
                                         srf_simulator::SimulatorOptions{100.0});
   robot->set_command(srf_engine::msgs::Twist{{0.16, 0.0, 0.0}, {0.0, 0.0, 0.28}});

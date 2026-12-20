@@ -175,7 +175,7 @@ flowchart LR
     POST["Tasks queued with post()<br/>(e.g. moving a puck from the UI)"] --> STEP["World::step(dt)<br/>① tick() each object<br/>② object-object collisions<br/>③ push out of walls"]
     STEP --> LIS["listener<br/>· SimulatedTimeSource.set(world.time)<br/>· SnapshotRecorder.record()"]
   end
-  subgraph ROBOT["TurtleBot (SimulatorRobot)"]
+  subgraph ROBOT["TurtleBot3WafflePi (SimulatorRobot)"]
     TICK["tick(): integrate differential drive<br/>sample lidar 10 Hz · IMU 100 Hz<br/>(+ noise)"]
   end
   STEP -.-> TICK
@@ -325,7 +325,7 @@ classDiagram
   }
   World "1" o-- "*" WorldObject
   WorldObject <|-- SimulatorRobot
-  SimulatorRobot <|-- TurtleBot
+  SimulatorRobot <|-- TurtleBot3WafflePi
   WorldObject <|-- Puck
   WorldObject <|-- BoxObstacle
   WorldObject <|-- CylinderObstacle
@@ -348,7 +348,8 @@ classDiagram
 | CMake target | Contents | Depends on |
 |---|---|---|
 | `srf_simulator::srf_simulator` | World / Runner / Snapshot / Simulator | `srf_engine::srf_engine` (no Qt) |
-| `srf_simulator::assets` | MazeWorld, RoomWorld, Puck, Box/CylinderObstacle, TurtleBot, TurtleBotManipulator, Drone | `srf_simulator::srf_simulator` |
+| `srf_simulator::assets` | MazeWorld, RoomWorld, Puck, Box/CylinderObstacle, TurtleBot3WafflePi, UR arm builder, Drone | `srf_simulator::srf_simulator` |
+| `srf_simulator::robots` | OpenManipulatorX, TurtleBot3Manipulation | `srf_simulator::assets` + `srf_simulator::render` |
 | `srf_simulator::qt` | SimulatorWindow (truth view) | Qt6 |
 | `srf_simulator` | Demo app | the above + `srf_viz::qt`, `SRF_BUILD_EXAMPLES=ON` |
 
@@ -416,11 +417,18 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 
 | Class (`kind()`) | What it simulates |
 |---|---|
-| `TurtleBot` (`turtlebot3`) | Differential drive, lidar, IMU, wheel encoders (see [Sensors](#sensors)) |
-| `TurtleBotManipulator` (`turtlebot3_manipulator`) | A `TurtleBot` plus a 4-joint arm and gripper (`data/turtlebot_manipulator.urdf`). `set_arm_target({joint1..4 rad, gripper m})` is clamped to the limits and followed at 1.5 rad/s (gripper 0.03 m/s). No forces, arm collision or grasping. No camera images: `camera_optical_pose()` gives the pose to render from |
+| `robotis::TurtleBot3WafflePi` (`turtlebot3_waffle_pi`) | ROBOTIS TurtleBot3 Waffle Pi: differential drive, LDS lidar, IMU, wheel encoders, Pi camera mount (see [Sensors](#sensors)). In a physics world (`World::enable_physics`) its body is built from its URDF and driven by wheel velocity motors; otherwise it moves kinematically |
+| `robotis::OpenManipulatorX` | ROBOTIS OpenMANIPULATOR-X, a part mounted on another robot: 4 position motors with the firmware's trapezoid profile, a force-limited two-finger gripper, self-collision checking from the robot's SRDF (`ArmCollision`), grasp detection (both fingers touching) |
+| `robotis::TurtleBot3Manipulation` (`turtlebot3_manipulation`) | `TurtleBot3WafflePi` + `OpenManipulatorX`. No RealSense: a robot with more sensors derives from it and passes its own copy of the URDF / SRDF |
+| `universal_robots::build_ur_arm` (UR5e, UR3e) | A 6-axis UR arm built in code with `RobotBuilder` (arm only, ending at the tool flange; tools such as a gripper are added by the robot that mounts it) |
 | `Drone` (`drone`) | Follows a body-frame `Twist` (`linear.x/y/z`, `angular.z`) with a 0.3 s time constant. Climbs to `hover_altitude` (default 0.3 m); `linear.z` moves the target height (0–10 m, 0.5 m/s). Flies over walls and objects lower than itself. No roll, pitch or thrust. The only sensor is its odometry (`set_odom_callback`, 50 Hz, drifts when `noisy`) |
 
-The demo app uses `TurtleBot` only. `World::push_out(x, y, radius, bottom)` skips walls no higher than `bottom`. An exception thrown inside a runner step is printed to stderr and the simulation keeps running.
+The demo app uses `TurtleBot3WafflePi` only. `World::push_out(x, y, radius, bottom)` skips walls no higher than `bottom`. An exception thrown inside a runner step is printed to stderr and the simulation keeps running.
+
+### Robot descriptions (URDF)
+
+`data/robots/<maker>/<ROS package>/` holds the descriptions of the robots srf-simulator provides: `robotis/turtlebot3_description` (Waffle Pi, meshes), `robotis/open_manipulator_x_description` (arm, meshes), `robotis/turtlebot3_manipulation_description` (the combination of the two, plus an SRDF), `universal_robots/ur_description` (UR5e, UR3e, generated from the code body by `tools/generate_robot_urdfs.cpp`), `drone_description`.
+They are a service, a starting point: the simulator does not claim they match any real robot. An app copies the one it starts from into its own folder and changes it for its robot (sensors, brackets, limits). `package://` meshes of stock parts are still found here (`resolve_package_path`). `robot_description(relative)` and `robots_directory()` give the files.
 
 ## Caveats and limits
 
@@ -442,7 +450,7 @@ The demo app uses `TurtleBot` only. `World::push_out(x, y, radius, bottom)` skip
 
 - `include/srf_simulator/` — `world.hpp`, `robot.hpp`, `runner.hpp`, `snapshot.hpp`, `simulator.hpp`, `simulator_window.hpp`
 - `src/` — implementation, mirroring `include/srf_simulator/` (`simulator_window.cpp` is the Qt truth view)
-- `src/worlds/`, `src/objects/`, `src/robots/turtlebot/`, `src/robots/turtlebot_manipulator/`, `src/robots/drone/` — ready-made assets · `data/turtlebot.urdf`, `data/turtlebot_manipulator.urdf`, `data/drone.urdf` — the TurtleBot3, TurtleBot3 + arm and drone models
+- `src/worlds/`, `src/objects/`, `src/robots/` (`robotis/`, `universal_robots/`, `drone/`) — ready-made assets · `data/robots/` — robot descriptions (URDF, SRDF, meshes)
 - `examples/demo/` — `srf_simulator` demo (`main.cpp`, `robot_bridge.*`, `map_publisher.*`)
 - `tests/test_sim.cpp`
 
@@ -453,14 +461,15 @@ include/srf_simulator/   public headers (namespace srf_simulator)
 src/                     implementation, same tree as include/
 examples/demo/           srf_simulator demo app
 tests/                   unit tests
-data/                    non-code assets (TurtleBot3 URDF)
+data/                    non-code assets (robot descriptions, textures)
 docs/images/             README images
 ```
 
 | CMake target | Contents | Needs |
 |---|---|---|
 | `srf_simulator::srf_simulator` | world, physics (MuJoCo), runner, snapshots | srf_engine::srf_engine |
-| `srf_simulator::assets` | maze / room worlds, puck, obstacle, TurtleBot | `srf_simulator::srf_simulator` |
+| `srf_simulator::assets` | maze / room worlds, objects, TurtleBot3WafflePi, UR arm builder, drone | `srf_simulator::srf_simulator` |
+| `srf_simulator::robots` | OpenManipulatorX, TurtleBot3Manipulation, ArmCollision | `srf_simulator::assets`, `srf_simulator::render` (Qt6 Gui) |
 | `srf_simulator::qt` | Qt truth view (`SimulatorWindow`) | Qt6 Widgets |
 
 ## License
