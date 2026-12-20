@@ -109,10 +109,6 @@ target_compile_options(srf_simulator_core PRIVATE -Wall -Wextra -Wpedantic)
 # 바로 쓸 수 있는 월드/오브젝트/ROS 어댑터. 앱은 필요한 것만 골라 쓰거나
 # 자기 월드/로봇을 만들어 Simulator에 직접 넣으면 된다.
 add_library(srf_simulator_assets STATIC
-  src/worlds/maze_world.cpp
-  src/worlds/room_world.cpp
-  src/worlds/office_world.cpp
-  src/worlds/coworking_world.cpp
   src/robots/robotis/turtlebot3_waffle_pi/turtlebot3_waffle_pi.cpp
   src/robots/drone/drone.cpp
   src/robots/urdf_robot_visualizer.cpp
@@ -130,6 +126,9 @@ target_link_libraries(srf_simulator_assets PUBLIC srf_simulator::srf_simulator)
 # 사무실 물건 (책상 · 의자 · 벽 · 조명 …): 물건마다 폴더 하나 (include/srf_simulator/objects/<이름>/, src/objects/<이름>/).
 #   seed 로 모양 · 색 · 소품이 조금씩 다르고, 겉면 그림은 data/textures (CC0, LICENSE.md) 를 쓴다
 file(GLOB _srf_simulator_object_sources CONFIGURE_DEPENDS src/objects/*/*.cpp)
+# 월드: 월드마다 파일 하나 (include/srf_simulator/worlds/<이름>.hpp, src/worlds/<이름>.cpp) — 목록 없이 GLOB
+file(GLOB _srf_simulator_world_sources CONFIGURE_DEPENDS src/worlds/*.cpp)
+target_sources(srf_simulator_assets PRIVATE ${_srf_simulator_world_sources})
 target_sources(srf_simulator_assets PRIVATE ${_srf_simulator_object_sources})
 target_compile_definitions(srf_simulator_assets PRIVATE SRF_SIMULATOR_TEXTURES="${CMAKE_CURRENT_SOURCE_DIR}/data/textures")
 target_compile_features(srf_simulator_assets PUBLIC cxx_std_20)
