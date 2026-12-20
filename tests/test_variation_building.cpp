@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "srf_simulator/objects/door/door.hpp"
+#include "srf_simulator/objects/wall_segment/wall_segment.hpp"
 #include "srf_simulator/world.hpp"
 #include "test_framework.hpp"
 #include "variation.hpp"
@@ -69,4 +70,11 @@ SRF_TEST(door_held_at_rest_angle_by_physics) {
     CHECK_NEAR(raw->opening(), rest, 0.05);
     break;  // 한 종류면 충분 (세계 한 개에 문 한 개)
   }
+}
+
+SRF_TEST(wall_segment_finish_differs_by_seed) {
+  const auto make = [](unsigned seed) -> std::unique_ptr<srf_simulator::WorldObject> {
+    return std::make_unique<srf_simulator::WallSegment>(3.0, 0.12, 2.6, std::array<double, 3>{0.85, 0.84, 0.8}, seed);
+  };
+  CHECK(variation::distinct_looks(make, 8) >= 5);
 }
