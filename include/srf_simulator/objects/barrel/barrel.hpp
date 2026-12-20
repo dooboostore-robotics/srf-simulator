@@ -10,7 +10,7 @@ class Barrel final : public Solid {
   [[nodiscard]] std::string kind() const override { return "barrel"; }
 
  private:
-  static std::vector<SolidPart> make_parts(double barrel_radius, double barrel_height);
+  static std::vector<SolidPart> make_parts(double barrel_radius, double barrel_height, unsigned seed);
 };
 
 }  // namespace srf_simulator

@@ -10,7 +10,7 @@ class Crate final : public Solid {
   [[nodiscard]] std::string kind() const override { return "crate"; }
 
  private:
-  static std::vector<SolidPart> make_parts(double side, double crate_height);
+  static std::vector<SolidPart> make_parts(double side, double crate_height, unsigned seed);
 };
 
 }  // namespace srf_simulator

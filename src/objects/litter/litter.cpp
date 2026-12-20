@@ -22,7 +22,7 @@ std::vector<SolidPart> Litter::make_parts(double spread, unsigned seed) {
     const double r = spread * std::sqrt(v.uniform(0.0, 1.0)), a = v.uniform(0.0, 2.0 * kPi);
     const double x = r * std::cos(a), y = r * std::sin(a), yaw = v.uniform(0.0, 2.0 * kPi);
     const unsigned piece = seed * 31U + static_cast<unsigned>(i);
-    switch (v.pick(5)) {
+    switch (v.pick(8)) {
       case 0: {  // 구겨진 종이 뭉치
         const double size = v.uniform(0.025, 0.045);
         parts.push_back(mesh_part(srf_simulator::lumpy_sphere(size, 0.35, piece, 8), x, y, kFloor + size * 0.8, v.shade({0.96, 0.96, 0.93}, 0.05), yaw)
@@ -45,7 +45,24 @@ std::vector<SolidPart> Litter::make_parts(double spread, unsigned seed) {
         parts.push_back(mesh_part(wrapper, x, y, kFloor + 0.008, v.shade({0.85, 0.7, 0.15}, 0.5), yaw).with({"metal_2", 0.08, 0.7}));
         break;
       }
-      default: {  // 쓰러진 종이컵
+      case 5: {  // 찌그러진 페트병 (투명한 초록 · 누워 있다)
+      const auto bottle = srf_simulator::lathe({{0.0, -0.1}, {0.032, -0.1}, {0.032, -0.06}, {0.036, -0.03}, {0.036, 0.06}, {0.02, 0.085}, {0.012, 0.095}, {0.0, 0.095}}, 16);
+      SolidPart part = mesh_part(srf_simulator::crumple(*bottle, 0.003, piece), x, y, kFloor + 0.036, v.shade({0.55, 0.78, 0.6}, 0.1), yaw);
+      part.pitch = kPi / 2.0;
+      parts.push_back(part.with({"plastic", 0.1, 0.6}));
+      break;
+    }
+    case 6: {  // 비닐봉지 (구겨진 얇은 막)
+      const auto bag = srf_simulator::crumple(*srf_simulator::rounded_box(0.07, 0.05, 0.001, 0.001, 1), 0.012, piece);
+      parts.push_back(mesh_part(bag, x, y, kFloor + 0.012, v.shade({0.93, 0.93, 0.95}, 0.03), yaw).with({"plastic", 0.1, 0.5}));
+      break;
+    }
+    case 7: {  // 영수증 (가늘고 긴 종이 한 장)
+      const auto receipt = srf_simulator::crumple(*srf_simulator::rounded_box(0.05, 0.012, 0.0006, 0.0003, 1), 0.002, piece);
+      parts.push_back(mesh_part(receipt, x, y, kFloor + 0.001, {0.97, 0.97, 0.95}, yaw).with({"paper", 0.08, 0.05}));
+      break;
+    }
+    default: {  // 쓰러진 종이컵
         SolidPart part = mesh_part(srf_simulator::lathe({{0.0, -0.045}, {0.025, -0.045}, {0.035, 0.045}, {0.033, 0.045}, {0.023, -0.04}, {0.0, -0.04}}, 20), x, y,
                                    kFloor + 0.032, {0.95, 0.94, 0.9}, yaw);
         part.pitch = kPi / 2.0 - 0.15;

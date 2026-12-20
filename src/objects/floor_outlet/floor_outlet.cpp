@@ -17,7 +17,22 @@ std::vector<SolidPart> FloorOutlet::make_parts(double target_x, double target_y,
   constexpr double kFloor = 0.003;
   Variation v(seed);
   const Color steel = v.shade({0.75, 0.76, 0.78}, 0.06);
-  std::vector<SolidPart> parts{mesh_part(srf_simulator::rounded_box(0.1, 0.1, 0.003, 0.004, 2), 0, 0, kFloor + 0.001, steel).with({v.material("metal", {3, 4}), 0.2, 0.6})};
+  // 판: 네모 · 둥근 (바닥에 붙은 원판). 위에 콘센트 구멍 (슬롯 한 쌍 · 한 개) 을 낸다
+  const bool round_plate = v.chance(0.4);
+  std::vector<SolidPart> parts;
+  if (round_plate) {
+    parts.push_back(mesh_part(srf_simulator::lathe({{0.0, 0.0}, {0.055, 0.0}, {0.056, 0.003}, {0.05, 0.004}, {0.0, 0.004}}, 32), 0, 0, kFloor, steel)
+                        .with({v.material("metal", {3, 4}), 0.2, 0.6}));
+  } else {
+    parts.push_back(mesh_part(srf_simulator::rounded_box(0.1, 0.1, 0.003, 0.004, 2), 0, 0, kFloor + 0.001, steel).with({v.material("metal", {3, 4}), 0.2, 0.6}));
+  }
+  const Color slot{0.08, 0.08, 0.09};
+  const int sockets = 1 + v.pick(2);  // 콘센트 구멍: 한 구멍 (접지 구멍만) 또는 두 구멍
+  for (int i = 0; i < sockets; ++i) {
+    const double ox = sockets == 1 ? 0.0 : (i == 0 ? -0.018 : 0.018);
+    parts.push_back(box(ox, 0.0, 0.001, 0.007, kFloor + 0.0035, 0.0006, slot, false));
+    parts.push_back(box(ox, 0.0, 0.0015, 0.0015, kFloor + 0.0035, 0.0006, slot, false));
+  }
   const bool open = v.chance(0.4);
   if (open) {  // 뚜껑이 열려 비스듬히 서 있고 안의 콘센트 · 꽂힌 플러그가 보인다
     SolidPart lid = mesh_part(srf_simulator::rounded_box(0.002, 0.09, 0.07, 0.002, 1), -0.085, 0, kFloor + 0.06, steel);

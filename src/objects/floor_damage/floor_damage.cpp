@@ -21,10 +21,22 @@ std::vector<SolidPart> FloorDamage::make_parts(double size, unsigned seed) {
   std::vector<SolidPart> parts;
   const double angle = v.uniform(0.0, kPi);
   const double w = v.jitter(size * 0.6, 0.3), h = v.jitter(size * 0.35, 0.3);
-  // 마루가 빠진 자리: 드러난 콘크리트 밑바닥 (울퉁불퉁)
-  parts.push_back(mesh_part(srf_simulator::crumple(*srf_simulator::rounded_box(w / 2.0, h / 2.0, 0.0015, 0.001, 2), 0.004, seed), 0, 0, kFloor - 0.0005,
-                            {0.62, 0.6, 0.57}, angle)
-                      .with({v.material("concrete", {1, 2}), 0.5, 0.05}));
+  // 마루가 빠진 자리: 드러난 콘크리트 밑바닥 (울퉁불퉁). 모양 · 크기 seed 마다: 네모 · 둥근 구멍
+  if (v.chance(0.4)) {
+    parts.push_back(mesh_part(srf_simulator::crumple(*srf_simulator::lathe({{0.0, 0.0}, {w * 0.5, 0.0}, {w * 0.5, 0.0015}, {0.0, 0.0015}}, 20), 0.004, seed), 0, 0, kFloor - 0.0005,
+                              {0.62, 0.6, 0.57})
+                        .with({v.material("concrete", {1, 2}), 0.5, 0.05}));
+  } else {
+    parts.push_back(mesh_part(srf_simulator::crumple(*srf_simulator::rounded_box(w / 2.0, h / 2.0, 0.0015, 0.001, 2), 0.004, seed), 0, 0, kFloor - 0.0005,
+                              {0.62, 0.6, 0.57}, angle)
+                        .with({v.material("concrete", {1, 2}), 0.5, 0.05}));
+  }
+  // 갈라진 금: 구멍 가장자리에서 바깥으로 뻗는 가는 줄 (있는 것 · 없는 것)
+  for (int i = 0, n = v.chance(0.5) ? 2 + v.pick(4) : 0; i < n; ++i) {
+    const double a = v.uniform(0.0, 2.0 * kPi), len = v.uniform(0.12, 0.3) * size;
+    const double cx = (w * 0.5 + len * 0.5) * std::cos(a), cy = (w * 0.5 + len * 0.5) * std::sin(a);
+    parts.push_back(box(cx, cy, len * 0.5, 0.0015, kFloor + 0.0002, 0.0004, {0.3, 0.28, 0.26}, false, a));
+  }
   // 들뜨고 틀어진 마루 판 몇 장 (한쪽이 들려 기울었다)
   const int boards = 2 + v.pick(4);
   for (int i = 0; i < boards; ++i) {
