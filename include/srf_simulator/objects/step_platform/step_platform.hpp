@@ -3,7 +3,7 @@
 
 namespace srf_simulator {
 
-// 단상과 계단: 둥근 모서리 단상 + 앞 (−y) 낮은 계단 2단, 낡은 카펫. seed 로 계단 모서리 한두 곳이 깨져 있고 카펫이 닳은 자리가 있다
+// 단상과 계단: 둥근 모서리 단상 + 앞 (−y) 낮은 계단 1 ~ 3 단. seed 로 단 수 · 계단 코 (금속 띠 · 없음) · 뒤 난간 · 바닥 (카펫 · 나무 · 타일) · 깨진 모서리 · 닳은 자리가 다르다
 class StepPlatform final : public Solid {
  public:
   explicit StepPlatform(double width = 8.0, double depth = 3.0, double height = 0.3, unsigned seed = 0);
