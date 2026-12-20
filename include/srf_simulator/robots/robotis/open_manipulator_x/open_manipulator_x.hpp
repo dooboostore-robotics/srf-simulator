@@ -38,6 +38,8 @@ class OpenManipulatorX {
   // 물리 몸을 붙일 때 (단 로봇이 부른다): 로봇 spec 의 손가락 · 그리퍼 한계를 손보고, 월드 spec 에 모터를 더한다
   void prepare_body(mjSpec* robot);
   void add_motors(mjSpec* world);
+  // 이 팔을 단 로봇의 물리 이름 앞머리 (TurtleBot3Manipulation 이 붙인 뒤 부른다 — 몸 · 관절 · 모터 이름을 찾을 때 붙인다)
+  void set_name_prefix(std::string prefix) { name_prefix_ = std::move(prefix); }
   // 매 tick: 명령 → (충돌 검사) → 모터 목표. physics = nullptr 이면 명령한 곳에 그대로
   void tick(Physics* physics, double dt);
   // 물리 한 step 뒤: 잰 관절 · 속도 · 모터 힘 · 쥔 물체 (world 의 graspable 물체, self = 단 로봇 — 상판에 실린 물체 판정)
@@ -72,6 +74,7 @@ class OpenManipulatorX {
   static constexpr double kManualGripperSpeed = 0.03;  // m/s (수동)
 
  private:
+  std::string name_prefix_;  // 물리 이름 앞머리 (단 로봇이 준다, 비면 그대로)
   static void step_towards(Joints& position, const Joints& target, double dt);
   void move(Joints& position, const Joints& next);  // position → next, 새로 닿는 자세는 건너뛴다 (mutex_ 잡은 채로)
 

@@ -90,9 +90,9 @@ void OpenManipulatorX::prepare_body(mjSpec* robot) {
 }
 
 void OpenManipulatorX::add_motors(mjSpec* world) {
-  for (const char* joint : kJoints) add_position_motor(world, joint, joint, kArmKp, kArmKv, kArmStallTorque);
-  add_position_motor(world, "gripper_left", "gripper_left_joint", kGripKp, kGripKv, kGripForce);
-  add_position_motor(world, "gripper_right", "gripper_right_joint", kGripKp, kGripKv, kGripForce);
+  for (const char* joint : kJoints) add_position_motor(world, (name_prefix_ + joint).c_str(), (name_prefix_ + joint).c_str(), kArmKp, kArmKv, kArmStallTorque);
+  add_position_motor(world, (name_prefix_ + "gripper_left").c_str(), (name_prefix_ + "gripper_left_joint").c_str(), kGripKp, kGripKv, kGripForce);
+  add_position_motor(world, (name_prefix_ + "gripper_right").c_str(), (name_prefix_ + "gripper_right_joint").c_str(), kGripKp, kGripKv, kGripForce);
 }
 
 void OpenManipulatorX::tick(Physics* physics, double dt) {
@@ -112,13 +112,13 @@ void OpenManipulatorX::tick(Physics* physics, double dt) {
   }
   if (physics == nullptr || physics->model() == nullptr) return;
   mjData* d = physics->data();
-  const auto set = [&](const char* name, double value) {
+  const auto set = [&](const std::string& name, double value) {
     if (const int id = physics->actuator(name); id >= 0) d->ctrl[id] = value;
   };
   // 실기 XM430 처럼 목표로 바로 뛰지 않고 프로파일 (최대 속도 · 가속) 로 간 목표를 모터에 준다
   for (std::size_t i = 0; i < 4; ++i) {
     if (!profiled_) {
-      const int j = physics->joint(kJoints[i]);
+      const int j = physics->joint(name_prefix_ + kJoints[i]);
       profile_q_[i] = j >= 0 ? d->qpos[physics->model()->jnt_qposadr[j]] : target[i];
       profile_v_[i] = 0.0;
     }
@@ -131,11 +131,11 @@ void OpenManipulatorX::tick(Physics* physics, double dt) {
     } else {
       profile_q_[i] += profile_v_[i] * dt;
     }
-    set(kJoints[i], profile_q_[i]);
+    set(name_prefix_ + kJoints[i], profile_q_[i]);
   }
   profiled_ = true;
-  set("gripper_left", target[4]);
-  set("gripper_right", target[4]);
+  set(name_prefix_ + "gripper_left", target[4]);
+  set(name_prefix_ + "gripper_right", target[4]);
 }
 
 void OpenManipulatorX::sync(const Physics& physics, World* world, const WorldObject* self) {
@@ -144,8 +144,8 @@ void OpenManipulatorX::sync(const Physics& physics, World* world, const WorldObj
   if (m == nullptr) return;
   {
     std::lock_guard<std::mutex> lock(mutex_);
-    const char* names[5] = {"joint1", "joint2", "joint3", "joint4", "gripper_left_joint"};
-    const char* motors[5] = {"joint1", "joint2", "joint3", "joint4", "gripper_left"};
+    const std::string names[5] = {name_prefix_ + "joint1", name_prefix_ + "joint2", name_prefix_ + "joint3", name_prefix_ + "joint4", name_prefix_ + "gripper_left_joint"};
+    const std::string motors[5] = {name_prefix_ + "joint1", name_prefix_ + "joint2", name_prefix_ + "joint3", name_prefix_ + "joint4", name_prefix_ + "gripper_left"};
     for (std::size_t i = 0; i < 5; ++i) {
       const int j = physics.joint(names[i]);
       measured_[i] = j >= 0 ? d->qpos[m->jnt_qposadr[j]] : 0.0;
@@ -155,8 +155,8 @@ void OpenManipulatorX::sync(const Physics& physics, World* world, const WorldObj
     }
   }
   // 쥐었나: 두 손가락이 다 닿은 물체. 상판에 실렸나: 몸통 (base_link) 위 8 cm 넘게 닿은 물체
-  const int left = physics.body("gripper_left_link"), right = physics.body("gripper_right_link");
-  const int base_link = physics.body("base_link");
+  const int left = physics.body(name_prefix_ + "gripper_left_link"), right = physics.body(name_prefix_ + "gripper_right_link");
+  const int base_link = physics.body(name_prefix_ + "base_link");
   std::map<int, std::pair<bool, bool>> fingers;
   std::set<int> on_deck;
   // 접촉한 몸: geom 이면 그 몸, 물품 껍질 (flex, 노드로 움직임) 이면 노드의 부모 = 물품 몸
@@ -190,7 +190,7 @@ void OpenManipulatorX::sync(const Physics& physics, World* world, const WorldObj
 
 std::array<double, 3> OpenManipulatorX::tcp_world(const Physics* physics) const {
   if (physics == nullptr || physics->model() == nullptr) return {0.0, 0.0, 0.0};
-  const auto p = physics->body_pose(physics->body("end_effector_link"));
+  const auto p = physics->body_pose(physics->body(name_prefix_ + "end_effector_link"));
   return {p.x, p.y, p.z};
 }
 

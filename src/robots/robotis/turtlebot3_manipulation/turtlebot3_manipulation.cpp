@@ -11,6 +11,7 @@ namespace srf_simulator::robots::robotis {
 
 TurtleBot3Manipulation::TurtleBot3Manipulation(bool noisy, std::optional<std::uint32_t> seed, std::string urdf_path, std::string srdf_path)
     : TurtleBot3WafflePi(noisy, seed, urdf_path), arm_(urdf_path, srdf_path) {
+  arm_.set_name_prefix(name_prefix());  // 팔의 물리 이름도 이 로봇의 앞머리를 단다
   lidar_mount_x_ = kLidarMountX;
   lidar_mount_height_ = kLidarMountHeight;
   std::ifstream stream(urdf_path);

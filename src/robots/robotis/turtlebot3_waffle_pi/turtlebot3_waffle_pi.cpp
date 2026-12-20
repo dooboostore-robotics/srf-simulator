@@ -1,6 +1,7 @@
 #include "srf_simulator/robots/robotis/turtlebot3_waffle_pi/turtlebot3_waffle_pi.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
@@ -80,6 +81,8 @@ void add_velocity_motor(mjSpec* spec, const char* name, const char* joint, doubl
 
 TurtleBot3WafflePi::TurtleBot3WafflePi(bool noisy, std::optional<std::uint32_t> seed, std::string urdf_path)
     : urdf_path_(std::move(urdf_path)), noisy_(noisy), rng_(seed ? *seed : std::random_device{}()) {
+  static std::atomic<unsigned> robots{0};  // 이 프로세스의 로봇 번호 — 물리 이름이 로봇끼리 겹치지 않게
+  name_prefix_ = "r" + std::to_string(++robots) + "_";
   radius = kBodyRadius;
   height = kBodyHeight;
   mass = 1.8;
@@ -163,15 +166,15 @@ void TurtleBot3WafflePi::attach_physics(Physics& physics) {
   frame->pos[1] = pose.y;
   frame->quat[0] = std::cos(pose.theta / 2.0);
   frame->quat[3] = std::sin(pose.theta / 2.0);
-  if (mjs_attachBody(frame, base, "", "") == nullptr) {
+  if (mjs_attachBody(frame, base, name_prefix_.c_str(), "") == nullptr) {
     std::fprintf(stderr, "[turtlebot3] MuJoCo: 로봇을 붙이지 못했다: %s\n", mjs_getError(physics.spec()));
     return;
   }
-  body = "base_footprint";  // 이 로봇의 뿌리 몸 (WorldObject::sync 가 자세를 읽는다)
+  body = name_prefix_ + "base_footprint";  // 이 로봇의 뿌리 몸 (WorldObject::sync 가 자세를 읽는다)
   radius = kPhysicsBodyRadius;
   mjSpec* spec = physics.spec();
-  add_velocity_motor(spec, "wheel_left", "wheel_left_joint", 2.0, kWheelStallTorque);
-  add_velocity_motor(spec, "wheel_right", "wheel_right_joint", 2.0, kWheelStallTorque);
+  add_velocity_motor(spec, (name_prefix_ + "wheel_left").c_str(), (name_prefix_ + "wheel_left_joint").c_str(), 2.0, kWheelStallTorque);
+  add_velocity_motor(spec, (name_prefix_ + "wheel_right").c_str(), (name_prefix_ + "wheel_right_joint").c_str(), 2.0, kWheelStallTorque);
   add_motors(spec);
   physics.changed();
 }
@@ -183,7 +186,7 @@ void TurtleBot3WafflePi::sync(const Physics& physics) {
   const mjData* d = physics.data();
   if (m == nullptr) return;
   const auto joint = [&](const char* name, bool velocity) {
-    const int j = physics.joint(name);
+    const int j = physics.joint(name_prefix_ + name);
     return j < 0 ? 0.0 : velocity ? d->qvel[m->jnt_dofadr[j]] : d->qpos[m->jnt_qposadr[j]];
   };
   std::lock_guard<std::mutex> lock(state_mutex_);
@@ -192,7 +195,7 @@ void TurtleBot3WafflePi::sync(const Physics& physics) {
   left_velocity_ = joint("wheel_left_joint", true);
   right_velocity_ = joint("wheel_right_joint", true);
   // 자유 관절 속도 — 선속도는 월드, 각속도는 몸 기준
-  const int root = physics.body("base_footprint");
+  const int root = physics.body(name_prefix_ + "base_footprint");
   if (const int j = root >= 0 ? m->body_jntadr[root] : -1; j >= 0) {
     const mjtNum* v = d->qvel + m->jnt_dofadr[j];
     last_linear_velocity_ = v[0] * std::cos(pose.theta) + v[1] * std::sin(pose.theta);
@@ -257,7 +260,7 @@ void TurtleBot3WafflePi::tick(double time, double dt) {
     if (!attached_) attach_physics(*physics);
     if (physics->model() != nullptr) {
       for (const auto& [motor, target] : {std::pair{"wheel_left", left_target}, std::pair{"wheel_right", right_target}}) {
-        if (const int id = physics->actuator(motor); id >= 0) physics->data()->ctrl[id] = target;
+        if (const int id = physics->actuator(name_prefix_ + motor); id >= 0) physics->data()->ctrl[id] = target;
       }
     }
   } else {
@@ -364,7 +367,7 @@ void TurtleBot3WafflePi::sample_scan(double time) {
   double sensor_y = pose.y + lidar_mount_x_ * std::sin(pose.theta);
   double sensor_z = lidar_mount_height_;
   if (const auto* physics = world != nullptr ? world->physics() : nullptr; physics != nullptr && physics->model() != nullptr && attached_) {
-    const auto p = physics->body_pose(physics->body("base_scan"));  // 실제 라이다 자리 (몸이 기울면 같이)
+    const auto p = physics->body_pose(physics->body(name_prefix_ + "base_scan"));  // 실제 라이다 자리 (몸이 기울면 같이)
     sensor_x = p.x;
     sensor_y = p.y;
     sensor_z = p.z;

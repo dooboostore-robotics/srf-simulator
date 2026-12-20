@@ -90,6 +90,8 @@ class TurtleBot3WafflePi : public SimulatorRobot, public mounts::DriveMount, pub
   static constexpr double kWheelStallTorque = 3.0;  // N·m (바퀴 Dynamixel XM430-W210)
 
  protected:
+  // 물리 몸 이름의 앞머리 (로봇마다 다르다): 한 월드에 로봇이 여럿이어도 MuJoCo 의 몸 · 관절 · 모터 이름이 겹치지 않는다. 이름을 찾을 때 이 앞머리를 붙인다
+  [[nodiscard]] const std::string& name_prefix() const { return name_prefix_; }
   // 물리 몸을 붙일 때 (처음 tick 에서 한 번): 파생 로봇이 제 부품을 손본다.
   //   prepare_body = URDF 에서 읽은 로봇 spec (월드에 붙이기 전) · add_motors = 월드 spec (붙인 뒤, 모터를 더한다)
   virtual void prepare_body(mjSpec* /*robot*/) {}
@@ -109,6 +111,7 @@ class TurtleBot3WafflePi : public SimulatorRobot, public mounts::DriveMount, pub
 
   std::string urdf_path_;
   bool attached_ = false;
+  std::string name_prefix_;  // 물리 이름 앞머리 (r<번호>_) — 생성자에서 정한다
   mjSpec* robot_spec_ = nullptr;  // URDF 에서 읽은 spec (월드 spec 에 붙인 원본)
 
   mutable std::mutex command_mutex_;
