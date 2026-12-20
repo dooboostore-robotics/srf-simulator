@@ -5,7 +5,7 @@
 #include "srf_engine/msgs.hpp"
 #include "srf_simulator/world.hpp"
 
-namespace srf_simulator {
+namespace srf_simulator::worlds {
 
 // 가운데가 빈 단순 사각 방. 벽 두께/높이는 월드 좌표 기준이다.
 class RoomWorld final : public World {
@@ -14,4 +14,4 @@ class RoomWorld final : public World {
                      double wall_thickness = 0.05);
 };
 
-}  // namespace srf_simulator
+}  // namespace srf_simulator::worlds

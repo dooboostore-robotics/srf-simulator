@@ -94,7 +94,7 @@ int main(int argc, char** argv) {
     std::printf("[srf] peer listen: 0.0.0.0:%d\n", static_cast<int>(peer->port()));
   }
 
-  auto world = std::make_unique<srf_simulator::MazeWorld>(pucks, seed);
+  auto world = std::make_unique<srf_simulator::worlds::MazeWorld>(pucks, seed);
   auto robot_holder = std::make_unique<srf_simulator::robots::robotis::TurtleBot3WafflePi>(noisy, seed);
   auto* robot = static_cast<srf_simulator::robots::robotis::TurtleBot3WafflePi*>(
       world->add(std::move(robot_holder)));

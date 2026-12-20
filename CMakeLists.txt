@@ -111,6 +111,8 @@ target_compile_options(srf_simulator_core PRIVATE -Wall -Wextra -Wpedantic)
 add_library(srf_simulator_assets STATIC
   src/worlds/maze_world.cpp
   src/worlds/room_world.cpp
+  src/worlds/office_world.cpp
+  src/worlds/coworking_world.cpp
   src/robots/robotis/turtlebot3_waffle_pi/turtlebot3_waffle_pi.cpp
   src/robots/drone/drone.cpp
   src/robots/urdf_robot_visualizer.cpp

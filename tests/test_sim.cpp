@@ -92,7 +92,7 @@ class Recorder final : public srf_engine::Node {
 }  // namespace
 
 SRF_TEST(world_rays_and_straight_motion) {
-  srf_simulator::MazeWorld world(0);
+  srf_simulator::worlds::MazeWorld world(0);
   auto robot_holder = std::make_unique<srf_simulator::robots::robotis::TurtleBot3WafflePi>();
   // (0.28, 0)의 노란 graspable 퍽을 피해 (0, 0.5)에서 +x로 출발한다.
   auto* actual = static_cast<srf_simulator::robots::robotis::TurtleBot3WafflePi*>(
@@ -116,7 +116,7 @@ SRF_TEST(simulation_publishes_scan_imu_odom_and_filtered) {
   options.time_source = time_source;
   srf_engine::Context context(options);
 
-  srf_simulator::MazeWorld world(0, 7);
+  srf_simulator::worlds::MazeWorld world(0, 7);
   auto robot_holder = std::make_unique<srf_simulator::robots::robotis::TurtleBot3WafflePi>(true, 7);
   auto* robot = static_cast<srf_simulator::robots::robotis::TurtleBot3WafflePi*>(world.add(std::move(robot_holder)));
 
@@ -256,7 +256,7 @@ SRF_TEST(robot_descriptions_compose_the_parts) {
 }
 
 SRF_TEST(simulation_runner_steps_world) {
-  srf_simulator::MazeWorld world(0, 3);
+  srf_simulator::worlds::MazeWorld world(0, 3);
   srf_simulator::SimulationRunner runner(world, 120.0);
   std::atomic<int> steps{0};  // runner 스레드가 올리고 여기서 읽는다
   runner.add_listener([&](srf_simulator::World&) { ++steps; });
@@ -288,7 +288,7 @@ SRF_TEST(simulation_runner_post_runs_on_step_thread) {
 
 SRF_TEST(simulator_uses_injected_world_and_robot) {
   srf_engine::Context context;
-  srf_simulator::MazeWorld world(0, 42);
+  srf_simulator::worlds::MazeWorld world(0, 42);
   auto robot_holder = std::make_unique<srf_simulator::robots::robotis::TurtleBot3WafflePi>(false, 42);
   auto* robot = static_cast<srf_simulator::robots::robotis::TurtleBot3WafflePi*>(world.add(std::move(robot_holder)));
   srf_simulator::Simulator simulator(context, world, *robot,

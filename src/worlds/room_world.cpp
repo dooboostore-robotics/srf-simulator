@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace srf_simulator {
+namespace srf_simulator::worlds {
 
 RoomWorld::RoomWorld(double width, double height, double wall_height, double wall_thickness) {
   width = std::max(width, wall_thickness * 2.0 + 0.1);
@@ -17,4 +17,4 @@ RoomWorld::RoomWorld(double width, double height, double wall_height, double wal
   add_wall(Wall{half_x + half_wall, 0.0, half_wall, half_y, wall_height});
 }
 
-}  // namespace srf_simulator
+}  // namespace srf_simulator::worlds

@@ -334,6 +334,8 @@ classDiagram
   WorldObject <|-- CylinderObstacle
   World <|-- MazeWorld
   World <|-- RoomWorld
+  World <|-- OfficeWorld
+  World <|-- CoworkingWorld
   Simulator --> World
   Simulator --> SimulationRunner
   Simulator --> SnapshotStore
@@ -353,7 +355,7 @@ classDiagram
 | CMake target | Contents | Depends on |
 |---|---|---|
 | `srf_simulator::srf_simulator` | World / Runner / Snapshot / Simulator, MuJoCo physics | `srf_engine::srf_engine` (no Qt) |
-| `srf_simulator::assets` | MazeWorld, RoomWorld, office and recycling objects, Puck, Box/CylinderObstacle, TurtleBot3WafflePi, UR arm builder, Drone, RobotBuilder, URDF export | `srf_simulator::srf_simulator` |
+| `srf_simulator::assets` | `worlds::` MazeWorld, RoomWorld, OfficeWorld, CoworkingWorld, office and recycling objects, Puck, Box/CylinderObstacle, TurtleBot3WafflePi, UR arm builder, Drone, RobotBuilder, URDF export | `srf_simulator::srf_simulator` |
 | `srf_simulator::render` | 3D scene renderer (truth view and robot cameras) | `srf_simulator::srf_simulator`, Qt6 Gui |
 | `srf_simulator::robots` | OpenManipulatorX, TurtleBot3Manipulation, ArmCollision | `srf_simulator::assets` + `srf_simulator::render` (Qt6) |
 | `srf_simulator::qt` | SimulatorWindow (truth view) | Qt6 Widgets |
@@ -379,7 +381,7 @@ class MyWorld final : public srf_simulator::World {
 };
 ```
 
-Ready-made worlds: `MazeWorld(puck_count, seed)` (4.48 × 6.37 m maze + pucks), `RoomWorld(width, height, wall_height, wall_thickness)` (empty rectangular room).
+Ready-made worlds (`srf_simulator::worlds::`): `MazeWorld(puck_count, seed)` (4.48 × 6.37 m maze + pucks), `RoomWorld(width, height, wall_height, wall_thickness)` (empty rectangular room), `OfficeWorld()` (30 × 18 m office: corridor, open desk area, two meeting rooms, four rooms to the north), `CoworkingWorld(seed)` (22 × 14 m coworking office, 2.9 m ceiling; the seed changes the shape, colour and props of every object). OfficeWorld and CoworkingWorld are built only from `objects/` and turn physics on.
 
 ### Building a robot
 

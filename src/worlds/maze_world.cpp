@@ -5,7 +5,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace srf_simulator {
+namespace srf_simulator::worlds {
 
 namespace {
 
@@ -100,4 +100,4 @@ srf_engine::msgs::Pose2D MazeWorld::free_spot(std::mt19937& rng, double radius) 
   throw std::runtime_error("퍽을 놓을 빈 곳을 찾지 못했다");
 }
 
-}  // namespace srf_simulator
+}  // namespace srf_simulator::worlds

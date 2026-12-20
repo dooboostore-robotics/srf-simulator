@@ -11,7 +11,7 @@
 #include "srf_simulator/objects/puck/puck.hpp"
 #include "srf_simulator/world.hpp"
 
-namespace srf_simulator {
+namespace srf_simulator::worlds {
 
 // isaac rl_maze 트랙: 바깥 4.48 x 6.37 m 방 + 안쪽 벽. 시작할 때 퍽을 흩뿌린다.
 class MazeWorld final : public World {
@@ -33,4 +33,4 @@ class MazeWorld final : public World {
   Puck* graspable_ = nullptr;
 };
 
-}  // namespace srf_simulator
+}  // namespace srf_simulator::worlds

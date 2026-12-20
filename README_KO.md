@@ -329,6 +329,8 @@ classDiagram
   WorldObject <|-- CylinderObstacle
   World <|-- MazeWorld
   World <|-- RoomWorld
+  World <|-- OfficeWorld
+  World <|-- CoworkingWorld
   Simulator --> World
   Simulator --> SimulationRunner
   Simulator --> SnapshotStore
@@ -348,7 +350,7 @@ classDiagram
 | CMake target | 내용 | 의존 |
 |---|---|---|
 | `srf_simulator::srf_simulator` | World / Runner / Snapshot / Simulator, MuJoCo 물리 | `srf_engine::srf_engine` (Qt 없음) |
-| `srf_simulator::assets` | MazeWorld, RoomWorld, 사무실 · 분리수거 물건, Puck, Box/CylinderObstacle, TurtleBot3WafflePi, UR 팔 빌더, Drone, RobotBuilder, URDF 내보내기 | `srf_simulator::srf_simulator` |
+| `srf_simulator::assets` | `worlds::` MazeWorld, RoomWorld, OfficeWorld, CoworkingWorld, 사무실 · 분리수거 물건, Puck, Box/CylinderObstacle, TurtleBot3WafflePi, UR 팔 빌더, Drone, RobotBuilder, URDF 내보내기 | `srf_simulator::srf_simulator` |
 | `srf_simulator::render` | 3D 장면 렌더러 (진실 화면과 로봇 카메라가 같이 쓴다) | `srf_simulator::srf_simulator`, Qt6 Gui |
 | `srf_simulator::robots` | OpenManipulatorX, TurtleBot3Manipulation, ArmCollision | `srf_simulator::assets` + `srf_simulator::render` (Qt6) |
 | `srf_simulator::qt` | SimulatorWindow (truth view) | Qt6 Widgets |
@@ -374,7 +376,7 @@ class MyWorld final : public srf_simulator::World {
 };
 ```
 
-미리 만들어 둔 world: `MazeWorld(puck_count, seed)`(4.48 × 6.37 m 미로 + puck), `RoomWorld(width, height, wall_height, wall_thickness)`(빈 직사각형 방).
+미리 만들어 둔 world (`srf_simulator::worlds::`): `MazeWorld(puck_count, seed)`(4.48 × 6.37 m 미로 + puck), `RoomWorld(width, height, wall_height, wall_thickness)`(빈 직사각형 방), `OfficeWorld()`(30 × 18 m 사무실: 복도, 열린 사무 공간, 회의실 둘, 북쪽 방 넷), `CoworkingWorld(seed)`(22 × 14 m 코워킹 사무실, 천장 2.9 m — seed 가 물건마다 모양 · 색 · 소품을 바꾼다). OfficeWorld · CoworkingWorld 는 `objects/` 의 물건으로만 만들고 물리를 켠다.
 
 ### 로봇 만들기
 
