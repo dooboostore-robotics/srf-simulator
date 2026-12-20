@@ -57,4 +57,13 @@ constexpr int kMin = 6;
 SRF_TEST(furniture_structure_differs_by_seed) {
   using namespace srf_simulator;
   CHECK(structures([](unsigned s) -> Made { return std::make_unique<Desk>(2.0, 0.8, std::array<double, 3>{0.95, 0.95, 0.94}, s); }) >= kMin);
+  CHECK(structures([](unsigned s) -> Made { return std::make_unique<ArcDesk>(5.0, 25.0, 155.0, 0.8, s); }) >= kMin);
+  CHECK(structures([](unsigned s) -> Made { return std::make_unique<Table>(2.8, 1.2, s); }) >= kMin);
+  CHECK(structures([](unsigned s) -> Made { return std::make_unique<Bench>(1.6, 0.24, s); }) >= kMin);
+  CHECK(structures([](unsigned s) -> Made { return std::make_unique<Chair>(0.18, 0.45, s); }) >= kMin);
+  CHECK(structures([](unsigned s) -> Made { return std::make_unique<OfficeChair>(0.45, s); }) >= kMin);
+  CHECK(structures([](unsigned s) -> Made { return std::make_unique<Cabinet>(0.6, 1.0, 1.0, s); }) >= kMin);
+  CHECK(structures([](unsigned s) -> Made { return std::make_unique<Bookshelf>(0.4, 0.8, 1.8, s); }) >= kMin);
+  CHECK(structures([](unsigned s) -> Made { return std::make_unique<Pedestal>(s); }) >= kMin);
+  CHECK(structures([](unsigned s) -> Made { return std::make_unique<ReceptionCounter>(3.0, 0.6, s); }) >= kMin);
 }

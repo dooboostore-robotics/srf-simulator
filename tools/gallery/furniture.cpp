@@ -17,7 +17,7 @@ namespace gallery {
 void add_furniture(std::vector<Entry>& out) {
   const std::vector<Entry> table = {
       {"desk", OBJ(Desk, 2.0, 0.8, std::array<double, 3>{0.95, 0.95, 0.94}, seed), 3.2, 1.6, 0.4},
-      {"arc_desk", OBJ(ArcDesk, 5.0, 25.0, 155.0, 0.8, seed), 4.0, 2.0, 0.4},
+      {"arc_desk", OBJ(ArcDesk, 5.0, 25.0, 155.0, 0.8, seed), 9.0, 3.5, 0.4},
       {"table", OBJ(Table, 2.8, 1.2, seed), 4.0, 2.0, 0.4},
       {"bench", OBJ(Bench, 1.6, 0.24, seed), 2.8, 1.4, 0.3},
       {"chair", OBJ(Chair, 0.18, 0.45, seed), 1.8, 1.0, 0.4},
