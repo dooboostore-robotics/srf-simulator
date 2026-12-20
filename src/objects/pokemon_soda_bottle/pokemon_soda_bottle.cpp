@@ -52,8 +52,10 @@ std::vector<SolidPart> PokemonSodaBottle::make_parts(bool bare, bool crushed, do
   const Surface clear{"plastic_1", 0.05, 1.3, 0.26};  // 투명 PET (뒤가 비친다)
   const Color plastic{0.70, 0.80, 0.86};
   std::vector<SolidPart> parts;
-  // 바닥: 가운데가 4 mm 들어간 5각 발 → 몸통까지
-  parts.push_back(mesh_part(lathe({{0.0, 0.004}, {0.55 * r, 0.0025}, {0.80 * r, 0.0}, {0.90 * r, 0.0}, {r, kBase}}, 5), 0, 0, 0, plastic, turn).with(clear));
+  // 바닥 (실제 PET 두 가지): 5각 꽃잎 발 (가운데가 4 mm 들어가고 발 다섯이 밖으로) 또는 둥근 바닥 (발 없이 고리로 닫힌 것)
+  const bool petaloid = v.chance(0.6);
+  if (petaloid) parts.push_back(mesh_part(lathe({{0.0, 0.004}, {0.55 * r, 0.0025}, {0.80 * r, 0.0}, {0.90 * r, 0.0}, {r, kBase}}, 5), 0, 0, 0, plastic, turn).with(clear));
+  else parts.push_back(mesh_part(lathe({{0.0, 0.002}, {0.70 * r, 0.0}, {0.92 * r, 0.0}, {r, kBase}}, 40), 0, 0, 0, plastic, turn).with(clear));
   // 몸통: 5각 기둥에 사진 한 바퀴 (알파: 라벨 불투명 · 나머지 투명)
   const double body = kBodyTop - kBase;
   parts.push_back(mesh_part(wrapped_prism(r, r, body, 5, shape), 0, 0, kBase, {1, 1, 1}, turn)

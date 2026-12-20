@@ -71,7 +71,11 @@ std::vector<SolidPart> EmongCarton::make_parts(Flavor flavor, bool crushed, unsi
   // 윗면 그림 (실물 사진 — 사용자가 준 초코에몽 윗면, 원근을 편 것: 붉은 갈색 판 · 날짜 인쇄 · 흰 빨대 구멍 · 위쪽 끝을 따라 눕힌 봉합 핀).
   //   말차에몽은 같은 윗면을 녹색으로 (윗면 사진이 없다). 그림 위 (+x) 쪽 끝을 따라 눕힌 핀은 모양으로도 도드라진다 (폭 5 mm, 두께 1.5 mm)
   parts.push_back(mesh_part(image_flat(D, W, true), 0, 0, H + kTop + 0.0001, {0.78, 0.78, 0.78}).with({name + "_top", 1.0, 0.15}));
-  parts.push_back(box(D / 2.0 - 0.0028, 0, 0.0025, W * 0.48, H + kTop, kFin, scaled_top(0.95), false, v.uniform(-0.02, 0.02)).with(paper));
+  // 봉합 핀 (윗면 끝): 눕혀 접힌 것 · 세워진 것 · 한쪽이 찢겨 짧은 것 (실제 팩마다 다르다)
+  const int fin_state = v.pick(3);
+  if (fin_state == 1) parts.push_back(box(D / 2.0 - 0.0028, 0, 0.0008, W * 0.48, H + kTop, 0.004, scaled_top(0.95), false, v.uniform(-0.02, 0.02)).with(paper));
+  else if (fin_state == 2) parts.push_back(box(D / 2.0 - 0.0028, v.uniform(-W * 0.1, W * 0.1), 0.0025, W * 0.25, H + kTop, kFin, scaled_top(0.95), false, v.uniform(-0.02, 0.02)).with(paper));
+  else parts.push_back(box(D / 2.0 - 0.0028, 0, 0.0025, W * 0.48, H + kTop, kFin, scaled_top(0.95), false, v.uniform(-0.02, 0.02)).with(paper));
   // 밑면 그림 (실물 사진 — 사용자가 준 흰 팩 밑면: 접혀 눕은 봉합 띠 · 귀가 접힌 비스듬한 선 · 인쇄 표시): 밝기만 담긴 그림에 이 팩의 색을 곱한다.
   //   옆면 판 아래 끝과 같은 높이 (바닥 z = 0) 에서 네 옆면 끝까지 덮는다 — 안으로 들어가 있으면 누운 팩에서 속 (몸통 상자) 이 턱처럼 보였다
   const Color bottom_color = scaled_top(1.7);

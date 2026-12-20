@@ -29,7 +29,15 @@ std::vector<SolidPart> RecyclingBin::make_parts(int tag_id, unsigned seed, doubl
     parts.push_back(box(v.uniform(-hx * 0.7, hx * 0.7), v.uniform(-hy * 0.7, hy * 0.7), v.uniform(0.005, 0.02), 0.0006, 0.006, 0.0003,
                         {white[0] * 0.75, white[1] * 0.75, white[2] * 0.74}, false, v.uniform(-1.5, 1.5)));
   }
-  if (tag_id > 0) parts.push_back(AprilTag::plate(tag_id, kTagSize, hx - 0.0005, 0.0, kTagZ, 3.14159265358979323846));  // 안쪽 뒷벽, 입구 쪽을 본다
+  // 손잡이 구멍 (사출 틀에서 남은 짙은 자리): 바깥 옆벽 −y · +y 에 각각 있거나 없다 — 같은 틀이라도 손잡이 자리가 다르다
+  for (const double side : {-1.0, 1.0}) {
+    if (!v.chance(0.5)) continue;
+    SolidPart hole = box(v.uniform(-hx * 0.2, hx * 0.2), side * (hy + wt + 0.0004), 0.035, 0.0003, bin_height * 0.55, 0.02, {white[0] * 0.25, white[1] * 0.25, white[2] * 0.25}, false);
+    hole.sensed = false;  // 겉그림만 (물리 · 광선에는 없다)
+    parts.push_back(hole);
+  }
+  // 안쪽 뒷벽의 표찰 — 붙는 자리가 조금씩 기운다 (떼어 붙인 종이)
+  if (tag_id > 0) parts.push_back(AprilTag::plate(tag_id, kTagSize, hx - 0.0005, v.uniform(-0.006, 0.006), kTagZ, 3.14159265358979323846 + v.uniform(-0.06, 0.06)));  // 안쪽 뒷벽, 입구 쪽을 본다
   return parts;
 }
 
