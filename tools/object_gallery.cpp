@@ -70,7 +70,7 @@ int main(int argc, char** argv) {
     camera.width = size, camera.height = size * 3 / 4;
     camera.set_fov(0.9);
     const double az = 0.6, d = entry->distance;  // 앞 오른쪽 위에서 비스듬히
-    camera.world_from_optical = render::Pose::scale_free_look({d * std::cos(az), d * std::sin(az) * -1.0, entry->eye_z}, {0.0, 0.0, entry->look_z});
+    camera.world_from_optical = render::Pose::scale_free_look({entry->look_x + d * std::cos(az), entry->look_y + d * std::sin(az) * -1.0, entry->eye_z}, {entry->look_x, entry->look_y, entry->look_z});
     render::Frame frame;
     render::RenderOptions options;
     options.threads = 4;

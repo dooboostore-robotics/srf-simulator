@@ -48,9 +48,9 @@ void add_building(std::vector<Entry>& out) {
       {"step_platform", OBJ(StepPlatform, 4.0, 2.4, 0.45, seed), 6.0, 2.6, 0.3},
       {"gabion", OBJ(Gabion, 1.8, 0.5, 0.9, seed), 3.2, 1.2, 0.4},
       {"acoustic_ceiling", OBJ(AcousticCeiling, 4.0, 3.0, 2.9, seed), 2.6, 1.2, 2.9},
-      {"ceiling_grid", OBJ(CeilingGrid, 4.0, 3.0, 2.9, seed), 2.6, 1.2, 2.9},
-      {"ceiling_light", OBJ(CeilingLight, 2.9, seed), 1.8, 1.2, 2.9},
-      {"ceiling_diffuser", OBJ(CeilingDiffuser, 2.9, seed), 1.4, 1.2, 2.9},
+      {"ceiling_grid", OBJ(CeilingGrid, 4.0, 3.0, 2.9, seed), 4.0, 1.4, 2.9, 0.0, 0.0},
+      {"ceiling_light", OBJ(CeilingLight, 2.9, seed), 1.8, 1.4, 2.9},
+      {"ceiling_diffuser", OBJ(CeilingDiffuser, 2.9, seed), 1.4, 1.4, 2.9},
       {"ceiling_speaker", OBJ(CeilingSpeaker, 2.9, seed), 1.4, 1.2, 2.9},
       {"smoke_detector", OBJ(SmokeDetector, 2.9, seed), 1.2, 1.2, 2.9},
       {"sprinkler", OBJ(Sprinkler, 2.9, seed), 1.2, 1.2, 2.9},
@@ -59,7 +59,7 @@ void add_building(std::vector<Entry>& out) {
       {"parquet_floor", OBJ(ParquetFloor, 4.0, 3.0, seed), 4.0, 3.0, 0.0},
       {"carpet_floor", OBJ(CarpetFloor, 3.0, 3.0, seed), 3.6, 3.0, 0.0},
       {"floor_tape", OBJ(FloorTape, 2.4, 2.0, seed), 3.2, 2.8, 0.0},
-      {"wavy_floor", OBJ(WavyFloor, 3.0, 3.0, std::string("parquet"), 1.2, 0.0, 0.0, seed), 4.0, 3.0, 0.0},
+      {"wavy_floor", OBJ(WavyFloor, 3.0, 3.0, std::string("parquet"), 1.2, 0.0, 0.0, seed), 3.2, 2.6, 0.0},
   };
   out.insert(out.end(), table.begin(), table.end());
 }

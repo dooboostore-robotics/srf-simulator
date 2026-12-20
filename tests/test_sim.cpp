@@ -356,11 +356,11 @@ SRF_TEST(builtin_objects_are_closed_top_and_bottom) {
 // 분리수거 시설 월드: 벽 · 수거함은 물리와 진실 지도에, 카펫 · 테이프는 그림에만 들어간다. 박스는 물체로 더하고 뺀다
 SRF_TEST(recycling_facility_world_builds_walls_bins_and_boxes) {
   using namespace srf_simulator;
-  const CarpetFloor floor(4.4, 4.0, 1);
+  const CarpetFloor floor(4.4, 4.0, 1, 0);
   std::vector<RobotVisual> carpet;
   floor.visuals(carpet);
   CHECK(carpet.size() == 1 && carpet[0].type == RobotVisualType::Mesh && carpet[0].texture.find("carpet_floor") != std::string::npos);
-  const FloorTape tape(2.4, 2.0, 1);
+  const FloorTape tape(2.4, 2.0, 1, 0.012, 0);
   std::vector<RobotVisual> strips;
   tape.visuals(strips);
   CHECK(strips.size() == 4);

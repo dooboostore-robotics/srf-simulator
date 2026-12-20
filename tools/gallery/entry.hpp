@@ -16,6 +16,7 @@ struct Entry {
   double distance;  // 카메라 거리 (m)
   double eye_z;     // 카메라 높이
   double look_z;    // 바라보는 높이
+  double look_x = 0.0, look_y = 0.0;  // 바라보는 점의 x · y (물체 가운데가 원점에서 많이 벗어날 때: 호 책상)
 };
 
 // OBJ(Type, 생성자 인자…) — 인자 안에서 `seed` 를 쓴다

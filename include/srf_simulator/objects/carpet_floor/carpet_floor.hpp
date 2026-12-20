@@ -10,11 +10,12 @@ namespace srf_simulator {
 
 class CarpetFloor final : public Solid {
  public:
-  explicit CarpetFloor(double width = 4.4, double depth = 4.0, unsigned seed = 0);
+  // pattern: -1 = seed 가 고른다 (무늬 없음 · 세로 띠 · 격자 · 타일 이음매) · 0 ~ 3 = 그 무늬로 고정 (실기 녹화와 맞춘 월드는 0 으로 고정)
+  explicit CarpetFloor(double width = 4.4, double depth = 4.0, unsigned seed = 0, int pattern = -1);
   [[nodiscard]] std::string kind() const override { return "carpet_floor"; }
 
  private:
-  static std::vector<SolidPart> make_parts(double width, double depth, unsigned seed);
+  static std::vector<SolidPart> make_parts(double width, double depth, unsigned seed, int pattern);
 };
 
 }  // namespace srf_simulator

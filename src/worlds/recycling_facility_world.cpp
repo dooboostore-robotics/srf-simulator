@@ -24,11 +24,11 @@ RecyclingFacilityWorld::RecyclingFacilityWorld(RecyclingFacilityLayout layout) :
 
   // ---- 바닥: 미로 둘레 1 m 까지 카펫 (물리 바닥은 평평하다). 출발 구역은 따로 칠하지 않는다 (도면의 연두색은 구역 표시용) ----
   const double margin = 1.0;
-  CarpetFloor floor(hx + 2 * margin, hy + 2 * margin, kCarpetSeed);
+  CarpetFloor floor(hx + 2 * margin, hy + 2 * margin, kCarpetSeed, 0);  // 무늬 없는 카펫 (실기 녹화와 맞춘 월드)
   floor.pose = {hx / 2, hy / 2, 0.0};
   add_static(floor);
   // ---- 외곽 테이프 ----
-  const FloorTape tape(hx, hy, 0);
+  const FloorTape tape(hx, hy, 0, 0.012, 0);  // 끊이지 않는 띠 (실기 녹화와 맞춘 월드)
   add_static(tape);
 
   // ---- 벽판 · 기둥 (충돌·라이다): srf-simulator 아크릴 미로 (판 + 기둥, 판 둘 이상이 만나면 파란 연결 기둥) ----

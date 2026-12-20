@@ -7,11 +7,12 @@ namespace srf_simulator {
 
 class FloorTape final : public Solid {
  public:
-  explicit FloorTape(double width = 2.4, double depth = 2.0, unsigned seed = 0, double strip = 0.012);
+  // style: -1 = seed 가 고른다 · 0 = 끊이지 않는 띠 · 1 = 토막 띠 · 2 = 빗금 (월드가 한 모양으로 고정할 때 쓴다)
+  explicit FloorTape(double width = 2.4, double depth = 2.0, unsigned seed = 0, double strip = 0.012, int style = -1);
   [[nodiscard]] std::string kind() const override { return "floor_tape"; }
 
  private:
-  static std::vector<SolidPart> make_parts(double width, double depth, unsigned seed, double strip);
+  static std::vector<SolidPart> make_parts(double width, double depth, unsigned seed, double strip, int style);
 };
 
 }  // namespace srf_simulator
