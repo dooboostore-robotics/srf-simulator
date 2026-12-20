@@ -284,8 +284,9 @@ endif()
 # Tests use the engine's test framework (srf-engine/tests).
 if(SRF_SIMULATOR_BUILD_TESTS OR SRF_BUILD_TESTS)
   enable_testing()
+  file(GLOB _srf_simulator_test_sources CONFIGURE_DEPENDS tests/test_*.cpp)  # 시험 파일마다 SRF_TEST (그룹별 변화 시험 test_variation_<그룹>.cpp)
   add_executable(srf_simulator_tests
-    tests/test_sim.cpp
+    ${_srf_simulator_test_sources}
     ${SRF_ENGINE_SOURCE_DIR}/tests/test_main.cpp
   )
   target_include_directories(srf_simulator_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests)
