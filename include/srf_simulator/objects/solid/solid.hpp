@@ -89,6 +89,11 @@ std::shared_ptr<const srf_simulator::Mesh> image_grid(double w, double h, int nx
 // 위 (+z) 를 보는 원판 (지역 z = 0, 가운데가 원점): 위에서 본 사진 한 장을 붙인다 — 그림 가운데가 원판 가운데,
 //   원판 가장자리가 그림 가운데에서 image_radius (그림 폭 비율, 0.5 = 그림 가장자리) 만큼 떨어진 곳 (캔 뚜껑 · 병뚜껑 윗면)
 std::shared_ptr<const srf_simulator::Mesh> image_disc(double radius, double image_radius, int segments = 48);
+// 메시에 위 (z) 에서 내려다본 사진 한 장을 비춘다 (그림 좌표를 x · y 로 다시 매긴다): 가운데 = 그림 가운데, radius = 그림 가장자리 (캔 바닥 돔처럼 굽은 면)
+std::shared_ptr<const srf_simulator::Mesh> planar_uv(const srf_simulator::Mesh& mesh, double radius);
+// 위 (up) 또는 아래를 보는 판 (지역 z = 0, 가운데가 원점): x 길이 along_x · y 길이 along_y, 그림 한 장이 판에 꽉 차게 —
+//   그림 가로 = y (+y 쪽이 오른쪽), 그림 세로 = x (그림 위 = +x). 아래를 보면 아래에서 본 모습 그대로 (종이팩 윗면 · 밑면)
+std::shared_ptr<const srf_simulator::Mesh> image_flat(double along_x, double along_y, bool up);
 
 // 보이지 않는 충돌 모양 (메시 물체의 몸 대신)
 inline SolidPart hidden(SolidPart part) {

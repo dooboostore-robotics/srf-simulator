@@ -61,6 +61,7 @@ std::vector<SolidPart> CocaColaCan::make_parts(bool crushed, unsigned seed) {
   //   서는 테 (바닥에 닿는 고리) 는 닳아 조금 어둡다
   {
     constexpr double kDome = 0.0097, kStand = 0.883;
+    const Surface bottom{"coca_cola_250ml_bottom", 1.0, 1.2};  // 실물 캔 바닥 사진 (사용자가 준 것, 원으로 편 것) 을 위에서 비춘다
     const double inner = 0.80 * r, sag = kDome - 0.0022, sphere_r = (inner * inner + sag * sag) / (2.0 * sag);
     std::vector<Vec2f> dome;
     for (int i = 0; i <= 12; ++i) {
@@ -68,12 +69,12 @@ std::vector<SolidPart> CocaColaCan::make_parts(bool crushed, unsigned seed) {
       dome.push_back({x, kDome - (sphere_r - std::sqrt(sphere_r * sphere_r - x * x))});
     }
     dome.push_back({0.85 * r, 0.0005});
-    parts.push_back(mesh_part(lathe(dome, 48), 0, 0, 0, {alu[0] * 1.25, alu[1] * 1.25, alu[2] * 1.27}).with({"brushed_metal", 0.03, 1.4}));  // 돔: 거울처럼 매끈하게 반짝인다 (실물 사진)
-    parts.push_back(mesh_part(lathe({{0.85 * r, 0.0005}, {kStand * r - 0.0005, 0.0}, {kStand * r + 0.0005, 0.0}, {0.91 * r, 0.0006}}, 48), 0, 0, 0,
-                              {alu[0] * 0.6, alu[1] * 0.6, alu[2] * 0.6})
-                        .with({"brushed_metal", 0.02, 0.4}));  // 서는 테 (닳은 고리)
-    parts.push_back(mesh_part(lathe({{0.91 * r, 0.0006}, {0.96 * r, 0.0020}, {0.99 * r, 0.0034}, {r, rim}}, 48), 0, 0, 0, {alu[0] * 1.2, alu[1] * 1.2, alu[2] * 1.22})
-                        .with({"brushed_metal", 0.03, 1.3}));  // 바깥 비탈 (넓게 밝은 고리)
+    parts.push_back(mesh_part(planar_uv(*lathe(dome, 48), r), 0, 0, 0, {1.0, 1.0, 1.0}).with(bottom));  // 돔: 거울처럼 매끈하게 반짝인다
+    parts.push_back(mesh_part(planar_uv(*lathe({{0.85 * r, 0.0005}, {kStand * r - 0.0005, 0.0}, {kStand * r + 0.0005, 0.0}, {0.91 * r, 0.0006}}, 48), r), 0, 0, 0,
+                              {0.75, 0.75, 0.75})
+                        .with(bottom));  // 서는 테 (닳은 고리)
+    parts.push_back(mesh_part(planar_uv(*lathe({{0.91 * r, 0.0006}, {0.96 * r, 0.0020}, {0.99 * r, 0.0034}, {r, rim}}, 48), r), 0, 0, 0, {1.0, 1.0, 1.0})
+                        .with(bottom));  // 바깥 비탈 (넓게 밝은 고리)
   }
   // 몸통: 사진 한 바퀴 (칠한 알루미늄 — 좁고 밝은 반사). 찌그러진 캔은 가운데가 우그러진다
   parts.push_back(mesh_part(wrapped_prism(r, r, body, 40, shape), 0, 0, rim, {1, 1, 1}, turn).with({"coca_cola_250ml_wrap", 1.0, 1.3}));
@@ -88,33 +89,18 @@ std::vector<SolidPart> CocaColaCan::make_parts(bool crushed, unsigned seed) {
                       .with(metal));
   // 뚜껑 (실물 코카-콜라 캔 뚜껑 사진 기준 — 반짝이는 은색 판):
   //   가운데 리벳 · 그 위를 덮은 따개 (길쭉한 둥근 판에 손가락 구멍 하나와 리벳 둘레 구멍, 길이 약 22 mm · 폭 12 mm),
-  //   따개 코 쪽의 물방울 (콩팥) 모양 따는 금과 그 둘레로 휘어 도드라진 비드 두 줄, 가장자리 쪽 점자 (볼록한 점 여섯).
-  //   모두 모양 (메시) 이다 — 깊이 카메라 · 그리퍼도 같은 굴곡을 본다
+  //   따는 금 · 비드 · 점자는 판 사진에 있다. 리벳과 따개는 모양 (메시) 으로도 떠 있다 — 깊이 카메라 · 그리퍼도 그 굴곡을 본다
   const double lid = top - 0.0058, ux = std::cos(tab), uy = std::sin(tab);
   const auto along = [&](double u, double w, double z) { return Vec3f{ux * u - uy * w, uy * u + ux * w, z}; };
   const Color lid_alu{alu[0] * 1.05, alu[1] * 1.05, alu[2] * 1.07};
   const Surface shiny{"brushed_metal", 0.03, 1.1};
-  parts.push_back(mesh_part(lathe({{0.87 * r, lid}, {0.0, lid}}, 64), 0, 0, 0, lid_alu).with(shiny));  // 판
-  const auto groove = [&](std::vector<Vec3f> path, double half_w, double half_h, Color c, bool closed) {
+  // 판: 실물 뚜껑 사진 (coca_cola_250ml_lid — 사용자가 준 사진을 원으로 편 것: 따는 금 · 비드 · 점자 · 따개가 그림에 있다).
+  //   사진의 따개 방향이 아래 3D 따개 (tab) 와 겹치게 돌린다 (사진에서 리벳 → 손가락 구멍 = 145.7°)
+  parts.push_back(mesh_part(image_disc(0.87 * r, 0.5, 64), 0, 0, lid, {0.95, 0.95, 0.96}, tab + 0.599).with({"coca_cola_250ml_lid", 1.0, 1.0}));
+  const auto groove = [&](std::vector<Vec3f> path, double half_w, double half_h, Color c, bool closed) {  // 단면을 길을 따라 민 띠
     if (closed) path.push_back(path.front());
     parts.push_back(mesh_part(sweep(path, rounded_rect_section(half_w, half_h, std::min(half_w, half_h) * 0.9, 2), {0, 0, 1}, !closed), 0, 0, 0, c).with(shiny));
   };
-  {  // 따는 금: 코 앞 둥근 금 → 리벳 양옆으로 좁아지며 돌아온다 (가는 어두운 홈)
-    std::vector<Vec3f> score;
-    for (int i = 0; i <= 32; ++i) {
-      const double a2 = -2.0 + 4.0 * i / 32.0;
-      score.push_back(along(0.0075 + 0.0072 * std::cos(a2), 0.0068 * std::sin(a2), lid + 0.00008));
-    }
-    groove(score, 0.00018, 0.00006, {alu[0] * 0.5, alu[1] * 0.5, alu[2] * 0.52}, false);
-    for (const double rad : {0.0098, 0.0118}) {  // 둘레 비드 (도드라진 휜 줄 두 개)
-      std::vector<Vec3f> bead;
-      for (int i = 0; i <= 28; ++i) {
-        const double a2 = -1.25 + 2.5 * i / 28.0;
-        bead.push_back(along(0.0060 + rad * std::cos(a2), rad * 0.95 * std::sin(a2), lid + 0.0002));
-      }
-      groove(bead, 0.0005, 0.0002, lid_alu, false);
-    }
-  }
   parts.push_back(sphere(0.0, 0.0, 0.0017, lid + 0.0006, lid_alu, false).with(shiny));  // 리벳
   {  // 따개: 바깥 둘레 (둥근 판) · 손가락 구멍과 리벳 구멍 사이 다리 · 리벳 둘레 고리 · 코 판 — 뚜껑에서 0.5 ~ 0.9 mm 떠 있다
     const double tz = lid + 0.0008, left = -0.0165, right = 0.0060, half = 0.0062;
@@ -127,10 +113,6 @@ std::vector<SolidPart> CocaColaCan::make_parts(bool crushed, unsigned seed) {
     for (int i = 0; i <= 32; ++i) ring.push_back(along(0.0032 * std::cos(6.2832 * i / 32.0), 0.0032 * std::sin(6.2832 * i / 32.0), tz));
     groove(ring, 0.0008, 0.0002, lid_alu, true);
     parts.push_back(mesh_part(rounded_box(0.0012, half - 0.0008, 0.00022, 0.0001, 2), along(0.0042, 0, 0)[0], along(0.0042, 0, 0)[1], tz - 0.0001, lid_alu, tab).with(shiny));  // 코 판
-  }
-  for (int i = 0; i < 6; ++i) {  // 점자 (볼록한 점, 2 × 3)
-    const double a2 = tab + 1.0 + 0.09 * (i / 2), rad = 0.0195 - 0.0016 * (i % 2);
-    parts.push_back(sphere(rad * std::cos(a2), rad * std::sin(a2), 0.00045, lid + 0.0001, lid_alu, false).with(shiny));
   }
   // 충돌: 원기둥 하나 (그리퍼 · 바닥과)
   parts.push_back(hidden(cyl(0, 0, r, 0.0, h, alu)));

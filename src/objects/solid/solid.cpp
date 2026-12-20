@@ -195,6 +195,26 @@ std::shared_ptr<const srf_simulator::Mesh> image_disc(double radius, double imag
   return mesh;
 }
 
+std::shared_ptr<const srf_simulator::Mesh> planar_uv(const srf_simulator::Mesh& source, double radius) {
+  auto mesh = std::make_shared<srf_simulator::Mesh>(source);
+  mesh->uvs.resize(mesh->positions.size());
+  for (std::size_t i = 0; i < mesh->positions.size(); ++i)
+    mesh->uvs[i] = {static_cast<float>(0.5 + mesh->positions[i][0] / (2.0 * radius)), static_cast<float>(0.5 - mesh->positions[i][1] / (2.0 * radius))};
+  return mesh;
+}
+
+std::shared_ptr<const srf_simulator::Mesh> image_flat(double along_x, double along_y, bool up) {
+  auto mesh = std::make_shared<srf_simulator::Mesh>();
+  const float hx = static_cast<float>(along_x / 2.0), hy = static_cast<float>(along_y / 2.0), n = up ? 1.0F : -1.0F;
+  // 그림 (u 가로 = y, v 세로 = 위가 +x). 아래를 보는 판은 y 를 뒤집어 아래에서 본 모습이 그림 그대로
+  const float s = up ? 1.0F : -1.0F;
+  mesh->positions = {{hx, -s * hy, 0.0F}, {hx, s * hy, 0.0F}, {-hx, s * hy, 0.0F}, {-hx, -s * hy, 0.0F}};
+  mesh->normals.assign(4, {0.0F, 0.0F, n});
+  mesh->uvs = {{0.0F, 0.0F}, {1.0F, 0.0F}, {1.0F, 1.0F}, {0.0F, 1.0F}};
+  mesh->indices = up ? std::vector<std::uint32_t>{0, 1, 2, 0, 2, 3} : std::vector<std::uint32_t>{0, 2, 1, 0, 3, 2};
+  return mesh;
+}
+
 void Solid::emit_light(double x, double y, double z, Color color, double intensity, double range) {
   srf_simulator::Light light;
   light.position = {x, y, z};
