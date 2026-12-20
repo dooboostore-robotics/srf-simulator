@@ -3,7 +3,7 @@
 
 namespace srf_simulator {
 
-// 흰 원기둥 (칠한 콘크리트): 아래 걸레받이 띠. seed 로 아래쪽 긁힘 · 벗겨진 칠 · 얼룩이 다르다
+// 흰 기둥 (칠한 콘크리트): seed 로 단면 (둥근 · 여덟모 · 네모) · 아래 받침 (걸레받이 띠 · 받침 덩이 · 없음) · 위 주두 · 긁힘 · 벗겨진 칠이 다르다
 class WhiteColumn final : public Solid {
  public:
   explicit WhiteColumn(double level = 2.9, unsigned seed = 0);
