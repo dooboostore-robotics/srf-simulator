@@ -34,7 +34,7 @@ ArenaWorld::ArenaWorld() { add_arena(*this); }
 void add_arena(World& world) {
   world.enable_physics();
   // 카펫 바닥: 지도 범위 (−0.731 ~ 4.694, −1.082 ~ 3.918) 를 덮는다
-  world.add(std::make_unique<CarpetFloor>(5.425, 5.0), srf_engine::msgs::Pose2D{1.9815, 1.418, 0.0});
+  world.add(std::make_unique<CarpetFloor>(5.425, 5.0, 0, 0), srf_engine::msgs::Pose2D{1.9815, 1.418, 0.0});
   // 벽: 아크릴 판 · 기둥 (분리수거 미로와 같은 것) — 판마다 충돌 · 광선 몸이 있다
   AcrylicMazeOptions options;
   options.wall_height = ArenaWorld::kWallHeight;

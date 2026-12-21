@@ -282,7 +282,7 @@ else()
 endif()
 
 # Tests use the engine's test framework (srf-engine/tests).
-if(SRF_SIMULATOR_BUILD_TESTS OR SRF_BUILD_TESTS)
+if((SRF_SIMULATOR_BUILD_TESTS OR SRF_BUILD_TESTS) AND TARGET srf_simulator::render)  # 시험은 render 가 있어야 (Pi 크로스 빌드엔 Qt · GL 없음)
   enable_testing()
   file(GLOB _srf_simulator_test_sources CONFIGURE_DEPENDS tests/test_*.cpp)  # 시험 파일마다 SRF_TEST (그룹별 변화 시험 test_variation_<그룹>.cpp)
   add_executable(srf_simulator_tests
