@@ -273,6 +273,45 @@ std::shared_ptr<const Mesh> crumple(const Mesh& source, double amount, unsigned 
   return mesh;
 }
 
+std::shared_ptr<const Mesh> grid_box(double hx, double hy, double hz, double cell) {
+  const Vec3f half{hx, hy, hz};
+  auto mesh = std::make_shared<Mesh>();
+  for (int f = 0; f < 3; ++f) {
+    const int u = (f + 1) % 3, v = (f + 2) % 3;
+    const auto nu = static_cast<std::uint32_t>(std::max(1.0, std::ceil(2.0 * half[u] / cell - 1e-9)));
+    const auto nv = static_cast<std::uint32_t>(std::max(1.0, std::ceil(2.0 * half[v] / cell - 1e-9)));
+    for (const double sign : {-1.0, 1.0}) {
+      const auto start = static_cast<std::uint32_t>(mesh->positions.size());
+      Vec3f p{}, n{};
+      p[f] = sign * half[f], n[f] = sign;
+      for (std::uint32_t i = 0; i <= nu; ++i) {
+        for (std::uint32_t j = 0; j <= nv; ++j) {
+          p[u] = half[u] * (2.0 * i / nu - 1.0), p[v] = half[v] * (2.0 * j / nv - 1.0);
+          push(*mesh, p, n, {p[u] + half[u], p[v] + half[v]});
+        }
+      }
+      for (std::uint32_t i = 0; i < nu; ++i) {
+        for (std::uint32_t j = 0; j < nv; ++j) {
+          const std::uint32_t a = start + i * (nv + 1) + j, b = a + nv + 1;
+          if (sign > 0) quad(*mesh, a, b, b + 1, a + 1);
+          else quad(*mesh, a, a + 1, b + 1, b);
+        }
+      }
+    }
+  }
+  return mesh;
+}
+
+std::shared_ptr<const Mesh> warped(const Mesh& source, const std::function<Vec3f(Vec3f)>& map) {
+  auto mesh = std::make_shared<Mesh>(source);
+  for (auto& p : mesh->positions) {
+    const Vec3f q = map({p[0], p[1], p[2]});
+    p = {static_cast<float>(q[0]), static_cast<float>(q[1]), static_cast<float>(q[2])};
+  }
+  recompute_normals(*mesh);
+  return mesh;
+}
+
 std::shared_ptr<const Mesh> creased(const Mesh& source, const std::vector<Crease>& creases, double pin) {
   auto mesh = std::make_shared<Mesh>(source);
   Vec3f lo{1e9, 1e9, 1e9}, hi{-1e9, -1e9, -1e9};

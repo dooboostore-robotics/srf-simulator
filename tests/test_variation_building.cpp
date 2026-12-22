@@ -72,6 +72,21 @@ SRF_TEST(door_held_at_rest_angle_by_physics) {
   }
 }
 
+// 열린 문의 물리 몸 (광선 · 충돌) 도 그림처럼 열려 있다: 개구부 가운데로 광선이 지나가고, 닫힌 문은 막는다
+SRF_TEST(door_body_is_open_where_it_is_drawn_open) {
+  for (const auto style : {Door::Style::SwingLeft, Door::Style::SwingRight}) {
+    for (const double angle : {0.0, 1.4}) {
+      srf_simulator::World world;
+      world.enable_physics();
+      world.add(std::make_unique<Door>(0.95, 2.1, 0.12, 0U, style, angle), srf_engine::msgs::Pose2D{0.0, 0.0, 0.0});
+      world.step(0.01);
+      CHECK(std::isinf(world.ray_distance(0.0, -1.0, M_PI / 2.0, 1.0)) == (angle > 1.0));
+      const double hinge_side = style == Door::Style::SwingLeft ? -0.3 : 0.3;  // 열린 문짝은 +y 로 0.3 m 나온 자리에서 경첩 쪽에 있다
+      CHECK(std::isinf(world.ray_distance(0.0, 0.5, hinge_side < 0.0 ? M_PI : 0.0, 1.0)) == (angle < 1.0));
+    }
+  }
+}
+
 SRF_TEST(wall_segment_finish_differs_by_seed) {
   const auto make = [](unsigned seed) -> std::unique_ptr<srf_simulator::WorldObject> {
     return std::make_unique<srf_simulator::WallSegment>(3.0, 0.12, 2.6, std::array<double, 3>{0.85, 0.84, 0.8}, seed);

@@ -2,6 +2,7 @@
 // 시뮬 하드웨어가 시뮬레이터 로봇에 붙는 자리 — 카메라 (로봇에 달린 RGB · 깊이 카메라).
 //   시뮬 로봇이 구현하고, 카메라 시뮬 (예: realsense-srf 의 시뮬 RealSense) 이 촬영 시점마다 장면 (render::SceneSource) 을 그려
 //   실기 카메라 인터페이스로 내보낸다. 카메라 링크의 자세는 로봇 자세 · 관절값과 URDF 로 카메라 시뮬이 계산한다.
+#include <array>
 #include <cmath>
 #include <mutex>
 #include <functional>
@@ -20,6 +21,7 @@ class CameraMount {
   [[nodiscard]] virtual srf_engine::msgs::Pose2D base_pose() const = 0;               // 로봇 바닥 (base_footprint) 자세
   [[nodiscard]] virtual std::map<std::string, double> joint_positions() const = 0;    // URDF 관절 이름 → 값
   [[nodiscard]] virtual double base_height() const { return 0.0; }                    // 바닥에서 base_footprint 까지 (떠 있는 로봇 — 드론)
+  [[nodiscard]] virtual std::array<double, 2> base_tilt() const { return {0.0, 0.0}; }  // 몸의 roll · pitch (rad) — 손에 든 카메라
 };
 
 // 로봇이 촬영 주기를 세는 도우미: set_camera_callback 을 set() 으로 넘기고, tick 끝 (잠금 밖) 에서 step(time, dt) 를 부른다

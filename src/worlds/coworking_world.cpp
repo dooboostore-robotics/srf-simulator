@@ -43,7 +43,7 @@ constexpr double kPi = 3.14159265358979323846;
 constexpr double kWidth = 22.0, kDepth = 14.0, kCeiling = 2.9;
 }  // namespace
 
-CoworkingWorld::CoworkingWorld(unsigned seed) {
+CoworkingWorld::CoworkingWorld(unsigned seed, double wall_waviness) {
   enable_physics();
   // seed: 물건마다 다른 seed (모양 · 색 · 소품) 와, 의자를 사람이 막 쓰고 간 듯 조금씩 돌려 놓는 각도
   Variation v(seed);
@@ -78,13 +78,13 @@ CoworkingWorld::CoworkingWorld(unsigned seed) {
   // 벽: 남 · 북은 흰 벽 (북쪽에 주황 포인트 벽), 서쪽은 벽화 벽과 유리 칸막이, 동쪽은 통창
   // 남쪽 벽: 문 (x 4.0, 폭 0.95) 자리를 비우고 두 조각
   constexpr double kDoorX = 4.0, kDoorW = 0.95;
-  put(std::make_unique<WallSegment>(kDoorX - kDoorW / 2.0 - 0.06 + 0.05, 0.12, kCeiling, std::array<double, 3>{0.93, 0.93, 0.91}, next++), (kDoorX - kDoorW / 2.0 - 0.06 - 0.05) / 2.0, 0.0);
-  put(std::make_unique<WallSegment>(kWidth + 0.05 - (kDoorX + kDoorW / 2.0 + 0.06), 0.12, kCeiling, std::array<double, 3>{0.93, 0.93, 0.91}, next++),
+  put(std::make_unique<WallSegment>(kDoorX - kDoorW / 2.0 - 0.06 + 0.05, 0.12, kCeiling, std::array<double, 3>{0.93, 0.93, 0.91}, next++, wall_waviness), (kDoorX - kDoorW / 2.0 - 0.06 - 0.05) / 2.0, 0.0);
+  put(std::make_unique<WallSegment>(kWidth + 0.05 - (kDoorX + kDoorW / 2.0 + 0.06), 0.12, kCeiling, std::array<double, 3>{0.93, 0.93, 0.91}, next++, wall_waviness),
       (kDoorX + kDoorW / 2.0 + 0.06 + kWidth + 0.05) / 2.0, 0.0);
-  put(std::make_unique<WallSegment>(kDoorW + 0.12, 0.12, kCeiling - 2.15, std::array<double, 3>{0.93, 0.93, 0.91}, next++), kDoorX, 0.0);  // 문 위 벽 (아래 2.15 m 는 비운다)
+  put(std::make_unique<WallSegment>(kDoorW + 0.12, 0.12, kCeiling - 2.15, std::array<double, 3>{0.93, 0.93, 0.91}, next++, wall_waviness), kDoorX, 0.0);  // 문 위 벽 (아래 2.15 m 는 비운다)
   put(std::make_unique<Door>(kDoorW, 2.1, 0.12, next++), kDoorX, 0.0);
-  put(std::make_unique<WallSegment>(16.0, 0.12, kCeiling, std::array<double, 3>{0.93, 0.93, 0.91}, next++), 14.0, kDepth);
-  put(std::make_unique<WallSegment>(6.1, 0.12, kCeiling, std::array<double, 3>{0.93, 0.45, 0.14}, next++), 3.0, kDepth);
+  put(std::make_unique<WallSegment>(16.0, 0.12, kCeiling, std::array<double, 3>{0.93, 0.93, 0.91}, next++, wall_waviness), 14.0, kDepth);
+  put(std::make_unique<WallSegment>(6.1, 0.12, kCeiling, std::array<double, 3>{0.93, 0.45, 0.14}, next++, wall_waviness), 3.0, kDepth);
   put(std::make_unique<MuralWall>(8.0, kCeiling), 0.0, 10.0, kPi / 2);
   put(std::make_unique<GlassPartition>(6.0, kCeiling), 0.0, 3.0, kPi / 2);
   put(std::make_unique<WindowWall>(kDepth, kCeiling), kWidth, kDepth / 2, -kPi / 2);

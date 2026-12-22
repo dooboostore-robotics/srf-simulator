@@ -123,13 +123,22 @@ std::vector<SolidPart> Door::make_parts(double width, double door_height, double
   return parts;
 }
 
-Door::Door(double width, double door_height, double wall_thickness, unsigned seed)
-    : Solid(worn(make_parts(width, door_height, wall_thickness, plan_for(seed, width)), seed, Wear::architecture()), 0.0),
-      style_(plan_for(seed, width).style),
+Door::Door(double width, double door_height, double wall_thickness, unsigned seed) : Door(width, door_height, wall_thickness, seed, plan_for(seed, width)) {}
+
+Door::Door(double width, double door_height, double wall_thickness, unsigned seed, Style style, double open_angle)
+    : Door(width, door_height, wall_thickness, seed, [&] {
+        Plan plan = plan_for(seed, width);
+        plan.style = style;
+        plan.rest_angle = open_angle;
+        return plan;
+      }()) {}
+
+Door::Door(double width, double door_height, double wall_thickness, unsigned seed, const Plan& plan)
+    : Solid(worn(make_parts(width, door_height, wall_thickness, plan), seed, Wear::architecture()), 0.0),
+      style_(plan.style),
       width_(width),
       height_(door_height),
       thickness_(wall_thickness) {
-  const Plan plan = plan_for(seed, width);
   rest_angle_ = plan.rest_angle;
   if (style_ == Style::Sliding) return;
   // 문짝 한 장 (경첩 축 = 원점, 문짝은 +x 로 뻗는다). 손잡이 · 패널 · 유리 · 발판판 은 면마다
@@ -215,7 +224,7 @@ void Door::attach_leaves(srf_simulator::Physics& physics) {
     leaf_bodies_.push_back(body);
     hinges_.push_back(hinge);
     const double psi = leaf_spec.side > 0 ? 0.0 : kPi;  // 오른쪽 경첩 문짝은 몸을 반 바퀴 돌려 둔다 (+x 로 뻗게)
-    const double yaw = pose.theta + psi;
+    const double yaw = pose.theta + psi + leaf_spec.side * rest_angle_;  // 몸은 쉬는 각만큼 열린 자세로 만든다 (관절 값 ref = rest_angle_ 이 이 자세다 — 닫힌 자세로 만들면 그림만 열리고 몸 · 광선은 닫힌 문이다)
     mjsBody* leaf = mjs_addBody(physics.world_body(), nullptr);
     mjs_setString(leaf->name, body.c_str());
     leaf->pos[0] = pose.x + c * leaf_spec.hinge_x, leaf->pos[1] = pose.y + s * leaf_spec.hinge_x, leaf->pos[2] = kLift;

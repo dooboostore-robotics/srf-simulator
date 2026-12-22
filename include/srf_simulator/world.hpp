@@ -25,6 +25,8 @@ struct Wall {
   double height = 0.25;  // 바닥에서 벽 윗면까지 (시각/충돌 높이)
   bool lidar_visible = true;  // false 면 라이다 레이캐스트가 지나친다 (라이다보다 낮은 턱 등: 충돌·그림에는 쓴다)
   double yaw = 0.0;           // 상자 회전 (rad, z 축)
+  // 있으면 카메라 (scene_source) 와 3D 물리의 광선은 상자 대신 이 모양을 본다 (상자 가운데 기준 x · y, 바닥 z = 0) — 굴곡진 벽. 충돌과 물리 없는 2D 광선은 상자 그대로
+  std::shared_ptr<const Mesh> mesh = nullptr;
 };
 
 // 모양을 가진 물체를 화면에 그리는 3D 조각

@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `Door`: a door resting open had its physics body (collisions, lidar rays) in the closed position while it was drawn open; the body now stands where it is drawn.
 - Builds with CMake 4 and current GCC when MuJoCo is fetched: `CMAKE_POLICY_VERSION_MINIMUM 3.5` for its qhull, and `-Wno-error` on the `mujoco` target (MuJoCo 3.3.0 sets `-Werror`; GCC 15 / C23 headers warn in `engine_print.c`).
 
 ### Changed
@@ -19,6 +20,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `ClassroomWorld(seed, wall_waviness)`: an 11 × 17 m cluttered classroom with one long bare wall, modelled on real hand-held camera recordings.
+- `CameraMount::base_tilt()`: roll and pitch of a hand-held body (level by default), next to `base_pose()` and `base_height()`.
+- `sensors/phone_imu.hpp` (`PhoneImu`): the IMU of a phone fixed to any robot with a `CameraMount` — turn rate, acceleration and orientation from its true motion, MEMS noise, the phone's own clock and the delay to the computer. Used by the simulated phones of iphone-srf and android-srf.
+- Wall waviness (`WallWaviness`, `WallSegment(…, seed, waviness)`, `OfficeWorld` · `CoworkingWorld` · `MazeWorld` `wall_waviness`): seeded bends and bumps in the wall faces, seen by cameras and 3D lidar rays. `OfficeWorld` takes a seed: walls slightly out of square, hinged doors standing open. `Door` constructor with an explicit style and open angle.
 - Simulator split out of the srf repository as its own repository (`include/`, `src/`, `examples/`, `tests/`, `data/`); it builds against srf-engine found next to it or through `-DSRF_ENGINE_DIR`.
 - Simulator core (`srf::simulator`): `World`, `SimulationRunner` at a fixed rate, immutable snapshots for display, simulation speed control and simulated time.
 - 3D rigid-body physics with MuJoCo 3.3 (contacts, friction, joints, motors); downloaded and built when it is not installed.

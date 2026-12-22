@@ -161,6 +161,13 @@ void World::add_wall_body(const Wall& wall) {
   g->contype = kEnvironmentContype;
   g->conaffinity = kEnvironmentConaffinity;
   g->group = wall.lidar_visible ? kEnvironmentGroup : kLowGroup;
+  if (wall.mesh) {
+    mjsGeom* surface = physics_->add_mesh_geom(physics_->world_body(), *wall.mesh);
+    surface->pos[0] = wall.center_x, surface->pos[1] = wall.center_y;
+    surface->quat[0] = g->quat[0], surface->quat[3] = g->quat[3];
+    surface->group = g->group;
+    g->group = kCollisionGroup;
+  }
   physics_->changed();
 }
 

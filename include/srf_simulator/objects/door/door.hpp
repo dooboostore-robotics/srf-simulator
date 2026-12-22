@@ -17,6 +17,8 @@ class Door final : public Solid {
   enum class Style { Sliding, SwingLeft, SwingRight, Double };
 
   explicit Door(double width = 0.95, double door_height = 2.1, double wall_thickness = 0.12, unsigned seed = 0);
+  // 종류 · 쉬는 자리 열린 각 (rad, 0 = 닫힘) 을 직접 정한다 (마감 · 손잡이 … 는 seed): 월드가 길을 막지 않게 문을 놓을 때
+  Door(double width, double door_height, double wall_thickness, unsigned seed, Style style, double open_angle);
   [[nodiscard]] std::string kind() const override { return "door"; }
   [[nodiscard]] Style style() const { return style_; }
 
@@ -27,6 +29,7 @@ class Door final : public Solid {
   struct Plan;  // seed 로 정한 종류 · 마감 · 손잡이 (door.cpp)
 
  private:
+  Door(double width, double door_height, double wall_thickness, unsigned seed, const Plan& plan);
   struct Leaf {
     double hinge_x;  // 경첩 축 자리 (오브젝트 기준 x)
     double side;     // +1 = 왼쪽 경첩 (문짝은 +x 로 뻗는다), −1 = 오른쪽 경첩 (−x 로 뻗는다)

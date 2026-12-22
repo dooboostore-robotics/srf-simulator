@@ -1,5 +1,7 @@
 #include "srf_simulator/objects/wall_segment/wall_segment.hpp"
 
+#include "srf_simulator/objects/wall_segment/wall_waviness.hpp"
+
 #include "srf_simulator/objects/solid/wear.hpp"
 
 #include "srf_simulator/objects/solid/variation.hpp"
@@ -7,9 +9,26 @@
 
 namespace srf_simulator {
 
-WallSegment::WallSegment(double length, double thickness, double wall_height, std::array<double, 3> wall_color, unsigned seed)
-    : Solid(worn(make_parts(length, thickness, wall_height, wall_color, seed), seed, Wear::architecture()), 0.0) {
+WallSegment::WallSegment(double length, double thickness, double wall_height, std::array<double, 3> wall_color, unsigned seed, double waviness)
+    : Solid(bend_parts(worn(make_parts(length, thickness, wall_height, wall_color, seed), seed, Wear::architecture()), length, thickness, waviness, seed), 0.0) {
   contact_shadow_ = ContactShadow::Edge;
+}
+
+// 굴곡: 부품을 모두 면을 따라 휜 메시로 바꾸고, 충돌은 보이지 않는 곧은 상자 (벽 몸) 가 맡는다. 광선은 벽 몸 · 걸레받이 메시에 맞는다
+std::vector<SolidPart> WallSegment::bend_parts(std::vector<SolidPart> parts, double length, double thickness, double waviness, unsigned seed) {
+  if (waviness == 0.0) return parts;
+  const WallWaviness waves(length, thickness, waviness, seed);
+  const SolidPart body = hidden(parts.front());
+  for (std::size_t i = 0; i < parts.size(); ++i) {
+    SolidPart& part = parts[i];
+    const bool is_box = part.shape == SolidShape::Box;
+    const auto mesh = is_box ? grid_box(part.a, part.b, part.height / 2.0, WallWaviness::kCell) : part.mesh;
+    SolidPart bent = mesh_part(waves.bend(*mesh, part.x, part.y, is_box ? part.z0 + part.height / 2.0 : part.z0, part.yaw), 0.0, 0.0, 0.0, part.color).with(part.surface);
+    bent.scan_mesh = i < 2;  // make_parts 의 앞 둘: 벽 몸 · 걸레받이
+    part = std::move(bent);
+  }
+  parts.push_back(body);
+  return parts;
 }
 
 std::vector<SolidPart> WallSegment::make_parts(double length, double thickness, double wall_height, std::array<double, 3> wall_color, unsigned seed) {

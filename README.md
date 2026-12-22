@@ -18,19 +18,19 @@ Copy the blocks in order. Each one was run as written on macOS and on clean Ubun
 
 ### 1. Prerequisites
 
-CMake 3.25 or newer, a C++20 compiler, git and zlib (for srf-engine). Qt 6.4 or newer for the truth view and the demo — without Qt the simulator library and its tests still build, but there is nothing to look at. MuJoCo is downloaded and built for you.
+CMake 3.25 or newer, a C++20 compiler, git, zlib and zstd (for srf-engine). Qt 6.4 or newer for the truth view and the demo — without Qt the simulator library and its tests still build, but there is nothing to look at. MuJoCo is downloaded and built for you.
 
 **macOS** — the Xcode Command Line Tools (compiler, git, zlib) and [Homebrew](https://brew.sh):
 
 ```bash
 xcode-select --install
-brew install cmake qt
+brew install cmake zstd qt
 ```
 
 **Ubuntu 24.04 / 26.04**:
 
 ```bash
-sudo apt update && sudo apt install -y build-essential cmake git zlib1g-dev qt6-base-dev
+sudo apt update && sudo apt install -y build-essential cmake git zlib1g-dev libzstd-dev qt6-base-dev
 ```
 
 Tested with Apple Clang 21 (Xcode 27) + CMake 3.28 on macOS, GCC 13 + CMake 3.28 (Ubuntu 24.04) and GCC 15 + CMake 4.2 (Ubuntu 26.04); Qt 6.9 (Homebrew), 6.4 (Ubuntu 24.04) and 6.10 (Ubuntu 26.04).
@@ -336,6 +336,7 @@ classDiagram
   World <|-- RoomWorld
   World <|-- OfficeWorld
   World <|-- CoworkingWorld
+  World <|-- ClassroomWorld
   Simulator --> World
   Simulator --> SimulationRunner
   Simulator --> SnapshotStore
@@ -355,7 +356,7 @@ classDiagram
 | CMake target | Contents | Depends on |
 |---|---|---|
 | `srf_simulator::srf_simulator` | World / Runner / Snapshot / Simulator, MuJoCo physics | `srf_engine::srf_engine` (no Qt) |
-| `srf_simulator::assets` | `worlds::` MazeWorld, RoomWorld, OfficeWorld, CoworkingWorld, office and recycling objects, Puck, Box/CylinderObstacle, TurtleBot3WafflePi, UR arm builder, Drone, RobotBuilder, URDF export | `srf_simulator::srf_simulator` |
+| `srf_simulator::assets` | `worlds::` MazeWorld, RoomWorld, OfficeWorld, CoworkingWorld, ClassroomWorld, office and recycling objects, Puck, Box/CylinderObstacle, TurtleBot3WafflePi, UR arm builder, Drone, RobotBuilder, URDF export | `srf_simulator::srf_simulator` |
 | `srf_simulator::render` | 3D scene renderer (truth view and robot cameras) | `srf_simulator::srf_simulator`, Qt6 Gui |
 | `srf_simulator::robots` | OpenManipulatorX, TurtleBot3Manipulation, ArmCollision | `srf_simulator::assets` + `srf_simulator::render` (Qt6) |
 | `srf_simulator::qt` | SimulatorWindow (truth view) | Qt6 Widgets |
@@ -381,7 +382,9 @@ class MyWorld final : public srf_simulator::World {
 };
 ```
 
-Ready-made worlds (`srf_simulator::worlds::`): `MazeWorld(puck_count, seed)` (4.48 × 6.37 m maze + pucks), `RoomWorld(width, height, wall_height, wall_thickness)` (empty rectangular room), `OfficeWorld()` (30 × 18 m office: corridor, open desk area, two meeting rooms, four rooms to the north), `CoworkingWorld(seed)` (22 × 14 m coworking office, 2.9 m ceiling; the seed changes the shape, colour and props of every object). OfficeWorld and CoworkingWorld are built only from `objects/` and turn physics on.
+Ready-made worlds (`srf_simulator::worlds::`): `MazeWorld(puck_count, seed, wall_waviness)` (4.48 × 6.37 m maze + pucks), `RoomWorld(width, height, wall_height, wall_thickness)` (empty rectangular room), `OfficeWorld(seed, wall_waviness)` (30 × 18 m office: corridor, open desk area, two meeting rooms, four rooms to the north; the seed changes the finish and waviness of every wall, sets each wall line a few mm out of square and decides which doorways get a hinged door and how far it stands open), `CoworkingWorld(seed, wall_waviness)` (22 × 14 m coworking office, 2.9 m ceiling; the seed changes the shape, colour and props of every object), `ClassroomWorld(seed, wall_waviness)` (11 × 17 m cluttered classroom, 2.9 m ceiling, size and walking path taken from real hand-held camera recordings, with one long bare wall; the seed moves the furniture, picks the door's place and opening and the number of lockers). OfficeWorld, CoworkingWorld and ClassroomWorld are built only from `objects/` and turn physics on.
+
+`wall_waviness` (m, default 0 = flat) bends the wall faces like real plaster: bows 1–4 m long plus small bumps, never more than that far from the ideal plane and zero at the wall ends so joints stay closed (`objects/wall_segment/wall_waviness.hpp`). `WallWaviness::kFinishedWall` (5 mm) is the DIN 18202 table 3 limit for finished walls. Cameras and 3D lidar rays see the bent face; collisions keep the straight box. The 2D rays of a world without physics (`MazeWorld`) still hit the straight box.
 
 ### Building a robot
 

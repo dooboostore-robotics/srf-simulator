@@ -1,11 +1,14 @@
 #pragma once
 
 #include <array>
+#include <vector>
 #include <string>
 
 #include <mujoco/mujoco.h>
 
 namespace srf_simulator {
+
+struct Mesh;
 
 // 3D 자세 (월드): 위치 + 쿼터니언 (w, x, y, z)
 struct Pose3D {
@@ -19,6 +22,7 @@ enum PhysicsGroup : int {
   kEnvironmentGroup = 0,  // 바닥·벽·물체
   kRobotGroup = 1,        // 로봇 몸 (라이다가 자기 몸을 보지 않게)
   kLowGroup = 2,          // 라이다보다 낮아 라이다가 지나치는 것 (회수통 입구 턱 등 lidar_visible=false 벽)
+  kCollisionGroup = 3,    // 부딪히기만 하는 단순한 모양 (굴곡진 벽 속의 곧은 상자): 광선은 대신 메시 형상 (add_mesh_geom) 에 맞는다
 };
 // 충돌 짝: 로봇끼리는 부딪히지 않는다 (자기 충돌은 팔 계획이 피한다). 로봇 ↔ 환경, 환경 ↔ 환경은 부딪힌다.
 constexpr int kRobotContype = 2, kRobotConaffinity = 1;
@@ -36,6 +40,8 @@ class Physics {
 
   [[nodiscard]] mjSpec* spec() { return spec_; }
   [[nodiscard]] mjsBody* world_body();
+  // 광선만 맞는 메시 형상을 몸에 붙인다 (부딪히지 않는다, kEnvironmentGroup). 자리 · 이름은 부른 쪽이 정한다
+  mjsGeom* add_mesh_geom(mjsBody* body, const Mesh& mesh);
   // 이 물리 월드에 붙이는 로봇의 MuJoCo 이름 앞머리: 첫 로봇은 "" (이름 그대로), 둘째부터 "r2_" · "r3_" … — 한 월드에 로봇이 여럿이어도 몸 · 관절 · 모터 이름이 겹치지 않는다
   [[nodiscard]] std::string claim_robot_prefix() { return ++robots_attached_ == 1 ? std::string() : "r" + std::to_string(robots_attached_) + "_"; }
   void changed() { dirty_ = true; }  // spec 을 고쳤다 → 다음 step 전에 다시 컴파일
@@ -61,6 +67,7 @@ class Physics {
 
  private:
   int robots_attached_ = 0;
+  int meshes_added_ = 0;
   mjSpec* spec_ = nullptr;
   mjModel* model_ = nullptr;
   mjData* data_ = nullptr;
@@ -79,6 +86,9 @@ class RaySnapshot {
   RaySnapshot& operator=(const RaySnapshot&) = delete;
 
   [[nodiscard]] double ray(const std::array<double, 3>& from, const std::array<double, 3>& dir, const std::array<unsigned char, 6>& groups) const;
+  // 한 점에서 여러 광선 (mj_multiRay — 형상마다 한 번 거르니 ray 를 되풀이하는 것보다 빠르다): dirs = 광선마다 x · y · z (단위 벡터), out = 거리 (cutoff 너머 · 없음은 +inf).
+  //   사본의 작업 메모리를 쓴다 — 한 사본을 여러 스레드가 동시에 부르면 안 된다 (ray 는 된다)
+  void rays(const std::array<double, 3>& from, const std::vector<double>& dirs, const std::array<unsigned char, 6>& groups, double cutoff, std::vector<double>& out);
 
  private:
   const mjModel* model_ = nullptr;

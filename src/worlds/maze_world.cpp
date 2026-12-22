@@ -1,9 +1,12 @@
 #include "srf_simulator/worlds/maze_world.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <memory>
 #include <stdexcept>
 #include <utility>
+
+#include "srf_simulator/objects/wall_segment/wall_waviness.hpp"
 
 namespace srf_simulator::worlds {
 
@@ -40,14 +43,22 @@ constexpr std::array<std::array<double, 3>, 10> kPuckColors{{
 
 }  // namespace
 
-MazeWorld::MazeWorld(int puck_count, std::optional<std::uint32_t> seed) {
+MazeWorld::MazeWorld(int puck_count, std::optional<std::uint32_t> seed, double wall_waviness) {
+  const std::uint32_t world_seed = seed ? *seed : std::random_device{}();
+  unsigned next = world_seed * 1000U;
   for (const auto& line : kWalls) {
     const double cx = (line[0] + line[2]) / 2.0;
     const double cy = (line[1] + line[3]) / 2.0;
-    add_wall(Wall{cx, cy, (std::abs(line[2] - line[0]) + kWallThickness) / 2.0,
-                  (std::abs(line[3] - line[1]) + kWallThickness) / 2.0});
+    Wall wall{cx, cy, (std::abs(line[2] - line[0]) + kWallThickness) / 2.0,
+              (std::abs(line[3] - line[1]) + kWallThickness) / 2.0};
+    if (wall_waviness != 0.0) {
+      const bool along_x = wall.half_x > wall.half_y;
+      const auto body = WallWaviness(2.0 * std::max(wall.half_x, wall.half_y), kWallThickness, wall_waviness, next++).body(wall.height);
+      wall.mesh = along_x ? body : warped(*body, [](Vec3f p) { return Vec3f{-p[1], p[0], p[2]}; });  // y 를 따라 선 벽: 90° 돌린다
+    }
+    add_wall(wall);
   }
-  std::mt19937 rng(seed ? *seed : std::random_device{}());
+  std::mt19937 rng(world_seed);
   const auto shapes = std::array<PuckShape, 4>{PuckShape::Circle, PuckShape::Triangle, PuckShape::Square,
                                                 PuckShape::Hexagon};
   for (int i = 0; i < puck_count; ++i) {

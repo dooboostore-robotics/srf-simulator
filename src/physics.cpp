@@ -1,5 +1,7 @@
 #include "srf_simulator/physics.hpp"
 
+#include "srf_simulator/mesh/mesh.hpp"
+
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -40,6 +42,22 @@ Physics::~Physics() {
 }
 
 mjsBody* Physics::world_body() { return mjs_findBody(spec_, "world"); }
+
+mjsGeom* Physics::add_mesh_geom(mjsBody* body, const Mesh& mesh) {
+  const std::string name = "scan_mesh_" + std::to_string(meshes_added_++);
+  mjsMesh* asset = mjs_addMesh(spec_, nullptr);
+  mjs_setString(asset->name, name.c_str());
+  mjs_setFloat(asset->uservert, mesh.positions.front().data(), static_cast<int>(3 * mesh.positions.size()));
+  const std::vector<int> faces(mesh.indices.begin(), mesh.indices.end());
+  mjs_setInt(asset->userface, faces.data(), static_cast<int>(faces.size()));
+  asset->inertia = mjMESH_INERTIA_SHELL;  // 얇은 벽도 된다 (부피로 재면 얇은 메시를 거절한다) — 고정 형상이라 값은 안 쓴다
+  mjsGeom* g = mjs_addGeom(body, nullptr);
+  g->type = mjGEOM_MESH;
+  mjs_setString(g->meshname, name.c_str());
+  g->contype = g->conaffinity = 0;
+  g->group = kEnvironmentGroup;
+  return g;
+}
 
 bool Physics::compile(std::string& error) {
   if (!dirty_ && model_ != nullptr) return true;
@@ -128,6 +146,10 @@ void Physics::set_geom_pose(const std::string& name, const std::array<double, 3>
   if (model_ == nullptr) return;
   const int id = mj_name2id(model_, mjOBJ_GEOM, name.c_str());
   if (id < 0) return;
+  if (model_->geom_type[id] == mjGEOM_MESH) {  // 컴파일된 메시 형상의 자리는 메시 무게 중심 기준이라 다르다 → 다시 컴파일한다
+    changed();
+    return;
+  }
   for (int k = 0; k < 3; ++k) model_->geom_pos[3 * id + k] = pos[static_cast<std::size_t>(k)];
   for (int k = 0; k < 4; ++k) model_->geom_quat[4 * id + k] = quat[static_cast<std::size_t>(k)];
   mj_forward(model_, data_);
@@ -160,6 +182,17 @@ double RaySnapshot::ray(const std::array<double, 3>& from, const std::array<doub
   int geom = -1;
   const mjtNum distance = mj_ray(model_, data_, from.data(), dir.data(), groups.data(), 1, -1, &geom);
   return distance < 0.0 ? std::numeric_limits<double>::infinity() : distance;
+}
+
+void RaySnapshot::rays(const std::array<double, 3>& from, const std::vector<double>& dirs, const std::array<unsigned char, 6>& groups, double cutoff, std::vector<double>& out) {
+  const int n = static_cast<int>(dirs.size() / 3);
+  out.assign(static_cast<std::size_t>(n), std::numeric_limits<double>::infinity());
+  if (model_ == nullptr || data_ == nullptr || n == 0) return;
+  std::vector<int> geoms(static_cast<std::size_t>(n));
+  std::vector<mjtNum> distances(static_cast<std::size_t>(n));
+  mj_multiRay(model_, data_, from.data(), dirs.data(), groups.data(), 1, -1, geoms.data(), distances.data(), n, cutoff);
+  for (int i = 0; i < n; ++i)
+    if (distances[static_cast<std::size_t>(i)] >= 0.0) out[static_cast<std::size_t>(i)] = distances[static_cast<std::size_t>(i)];
 }
 
 }  // namespace srf_simulator

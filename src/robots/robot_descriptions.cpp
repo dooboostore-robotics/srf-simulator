@@ -16,6 +16,8 @@ std::string robot_description(const std::string& relative) {
   return text.str();
 }
 
+// shortcut: package:// 를 URDF 폴더 · srf-simulator robots 폴더에서 짐작한다 (App 의 packages 표를 안 쓴다) — RobotMesh · arm_collision · turtlebot3_waffle_pi ·
+//   realsense-srf 시뮬 카메라 (urdf_dir) · 앱 main 들이 urdf_dir 을 넘긴다. 시뮬레이터 App 이 app.yaml 의 packages 를 넘기게 바꿀 때 srf_engine::resolve_package_uri 로 바꾼다
 std::string resolve_package_path(const std::string& urdf_dir, const std::string& filename) {
   constexpr std::string_view kPackage = "package://";
   constexpr std::string_view kFile = "file://";

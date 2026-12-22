@@ -44,6 +44,7 @@ struct SolidPart {
   double emission = 0.0;        // 스스로 빛남 (조명판 · 화면 · 창)
   bool visible = true;          // false = 충돌 · 광선만 (메시 모양을 대신하는 단순한 충돌 모양)
   bool sensed = true;           // false = 화면에만 (물리 몸 · 라이다 · 깊이 광선 모두 없음 — 사용감 얼룩 · 긁힘처럼 얇은 겉모양)
+  bool scan_mesh = false;       // shape == Mesh: 광선 (라이다) 도 이 메시에 맞는다 (부딪히지는 않는다). 이런 부품이 있는 물건의 보이지 않는 충돌 모양은 광선에서 빠진다
 
   // 표면을 입힌 사본: box(...).with({"parquet", 1.2})
   [[nodiscard]] SolidPart with(Surface s) const {

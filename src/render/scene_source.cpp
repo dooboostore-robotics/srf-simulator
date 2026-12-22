@@ -196,6 +196,10 @@ void add_visual_instances(const std::vector<RobotVisual>& visuals, int id, std::
 
 void add_basic_world_instances(const World& world, std::vector<Instance>& out, std::vector<Instance>* overhead) {
   for (const auto& wall : world.walls()) {
+    if (wall.mesh) {
+      out.push_back({shape(wall.mesh), Pose::translation(wall.center_x, wall.center_y, 0.0) * Pose::yaw(wall.yaw), solid({0.85F, 0.84F, 0.80F})});
+      continue;
+    }
     out.push_back({make_box(wall.half_x * 2, wall.half_y * 2, wall.height), Pose::translation(wall.center_x, wall.center_y, wall.height / 2) * Pose::yaw(wall.yaw),
                    solid({0.85F, 0.84F, 0.80F})});
   }

@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     container: ubuntu:26.04
     steps:
-      - run: apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y g++ git cmake ninja-build zlib1g-dev
+      - run: apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y g++ git cmake ninja-build zlib1g-dev libzstd-dev libjpeg-dev
       - uses: actions/checkout@v4
         with:
           path: srf-simulator
@@ -50,7 +50,7 @@ jobs:
           # While the srf repositories are private, the default token cannot read a sibling repository:
           # add a SRF_REPOS_TOKEN secret with read access. Once they are public, github.token is enough.
           token: ${{ secrets.SRF_REPOS_TOKEN || github.token }}
-      - run: brew install ninja
+      - run: brew install ninja zstd jpeg-turbo
       - uses: actions/checkout@v4
         with:
           repository: dooboostore-robotics/srf-tf
@@ -59,6 +59,6 @@ jobs:
         with:
           repository: dooboostore-robotics/srf-localization
           path: srf-localization
-      - run: cmake -S srf-simulator -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSRF_SIMULATOR_BUILD_DEMO=OFF -DSRF_ENGINE_DIR="$GITHUB_WORKSPACE/srf-engine"
+      - run: cmake -S srf-simulator -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSRF_SIMULATOR_BUILD_DEMO=OFF -DSRF_ENGINE_DIR="$GITHUB_WORKSPACE/srf-engine" -DCMAKE_PREFIX_PATH="$(brew --prefix jpeg-turbo)"
       - run: cmake --build build
       - run: ctest --test-dir build --output-on-failure

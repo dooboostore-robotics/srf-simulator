@@ -18,19 +18,19 @@
 
 ### 1. 준비물
 
-CMake 3.25 이상, C++20 컴파일러, git, zlib(srf-engine용). truth view와 데모에는 Qt 6.4 이상이 필요하다 — Qt가 없어도 시뮬레이터 라이브러리와 테스트는 빌드되지만 볼 화면이 없다. MuJoCo는 알아서 내려받아 빌드한다.
+CMake 3.25 이상, C++20 컴파일러, git, zlib · zstd(srf-engine용). truth view와 데모에는 Qt 6.4 이상이 필요하다 — Qt가 없어도 시뮬레이터 라이브러리와 테스트는 빌드되지만 볼 화면이 없다. MuJoCo는 알아서 내려받아 빌드한다.
 
 **macOS** — Xcode Command Line Tools(컴파일러, git, zlib)와 [Homebrew](https://brew.sh):
 
 ```bash
 xcode-select --install
-brew install cmake qt
+brew install cmake zstd qt
 ```
 
 **Ubuntu 24.04 / 26.04**:
 
 ```bash
-sudo apt update && sudo apt install -y build-essential cmake git zlib1g-dev qt6-base-dev
+sudo apt update && sudo apt install -y build-essential cmake git zlib1g-dev libzstd-dev qt6-base-dev
 ```
 
 테스트 환경: macOS에서 Apple Clang 21(Xcode 27) + CMake 3.28, GCC 13 + CMake 3.28(Ubuntu 24.04), GCC 15 + CMake 4.2(Ubuntu 26.04). Qt는 6.9(Homebrew), 6.4(Ubuntu 24.04), 6.10(Ubuntu 26.04).
@@ -331,6 +331,7 @@ classDiagram
   World <|-- RoomWorld
   World <|-- OfficeWorld
   World <|-- CoworkingWorld
+  World <|-- ClassroomWorld
   Simulator --> World
   Simulator --> SimulationRunner
   Simulator --> SnapshotStore
@@ -350,7 +351,7 @@ classDiagram
 | CMake target | 내용 | 의존 |
 |---|---|---|
 | `srf_simulator::srf_simulator` | World / Runner / Snapshot / Simulator, MuJoCo 물리 | `srf_engine::srf_engine` (Qt 없음) |
-| `srf_simulator::assets` | `worlds::` MazeWorld, RoomWorld, OfficeWorld, CoworkingWorld, 사무실 · 분리수거 물건, Puck, Box/CylinderObstacle, TurtleBot3WafflePi, UR 팔 빌더, Drone, RobotBuilder, URDF 내보내기 | `srf_simulator::srf_simulator` |
+| `srf_simulator::assets` | `worlds::` MazeWorld, RoomWorld, OfficeWorld, CoworkingWorld, ClassroomWorld, 사무실 · 분리수거 물건, Puck, Box/CylinderObstacle, TurtleBot3WafflePi, UR 팔 빌더, Drone, RobotBuilder, URDF 내보내기 | `srf_simulator::srf_simulator` |
 | `srf_simulator::render` | 3D 장면 렌더러 (진실 화면과 로봇 카메라가 같이 쓴다) | `srf_simulator::srf_simulator`, Qt6 Gui |
 | `srf_simulator::robots` | OpenManipulatorX, TurtleBot3Manipulation, ArmCollision | `srf_simulator::assets` + `srf_simulator::render` (Qt6) |
 | `srf_simulator::qt` | SimulatorWindow (truth view) | Qt6 Widgets |
@@ -376,7 +377,9 @@ class MyWorld final : public srf_simulator::World {
 };
 ```
 
-미리 만들어 둔 world (`srf_simulator::worlds::`): `MazeWorld(puck_count, seed)`(4.48 × 6.37 m 미로 + puck), `RoomWorld(width, height, wall_height, wall_thickness)`(빈 직사각형 방), `OfficeWorld()`(30 × 18 m 사무실: 복도, 열린 사무 공간, 회의실 둘, 북쪽 방 넷), `CoworkingWorld(seed)`(22 × 14 m 코워킹 사무실, 천장 2.9 m — seed 가 물건마다 모양 · 색 · 소품을 바꾼다). OfficeWorld · CoworkingWorld 는 `objects/` 의 물건으로만 만들고 물리를 켠다.
+미리 만들어 둔 world (`srf_simulator::worlds::`): `MazeWorld(puck_count, seed, wall_waviness)`(4.48 × 6.37 m 미로 + puck), `RoomWorld(width, height, wall_height, wall_thickness)`(빈 직사각형 방), `OfficeWorld(seed, wall_waviness)`(30 × 18 m 사무실: 복도, 열린 사무 공간, 회의실 둘, 북쪽 방 넷 — seed 가 벽마다 마감 · 굴곡을 바꾸고, 벽 한 줄마다 몇 mm 비뚤게 놓고, 어느 문 자리에 여닫이 문이 얼마나 열려 달리는지 정한다), `CoworkingWorld(seed, wall_waviness)`(22 × 14 m 코워킹 사무실, 천장 2.9 m — seed 가 물건마다 모양 · 색 · 소품을 바꾼다), `ClassroomWorld(seed, wall_waviness)`(11 × 17 m 어수선한 교실, 천장 2.9 m — 손에 든 실물 카메라 녹화에서 크기와 길을 옮겼고 긴 벽 하나는 비어 있다. seed 가 가구 자리, 문의 자리와 열린 각, 사물함 수를 바꾼다). OfficeWorld · CoworkingWorld · ClassroomWorld 는 `objects/` 의 물건으로만 만들고 물리를 켠다.
+
+`wall_waviness`(m, 기본 0 = 평면)는 벽 면을 실제 미장 벽처럼 휜다: 1 ~ 4 m 길이의 휨 + 작은 요철, 기준 평면에서 그 값을 넘지 않고 벽 양 끝에서는 0 이라 이음새가 벌어지지 않는다(`objects/wall_segment/wall_waviness.hpp`). `WallWaviness::kFinishedWall`(5 mm)이 DIN 18202 표 3 의 마감 벽 한계다. 카메라와 3D 라이다 광선은 휜 면을 보고, 충돌은 곧은 상자 그대로다. 물리가 없는 월드(`MazeWorld`)의 2D 광선은 곧은 상자에 맞는다.
 
 ### 로봇 만들기
 

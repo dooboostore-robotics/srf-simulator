@@ -9,7 +9,9 @@ namespace srf_simulator::worlds {
 
 class CoworkingWorld final : public World {
  public:
-  explicit CoworkingWorld(unsigned seed = 1);  // seed: 물건마다 모양 · 색 · 소품 · 의자 각도가 달라진다 (같은 seed = 같은 사무실)
+  // seed: 물건마다 모양 · 색 · 소품 · 의자 각도가 달라진다 (같은 seed = 같은 사무실)
+  // wall_waviness (m): 칠한 벽 (WallSegment) 면의 굴곡 크기, 0 = 평면. 벽화 벽 · 유리 칸막이 · 통창은 늘 평면이다
+  explicit CoworkingWorld(unsigned seed = 1, double wall_waviness = 0.0);
 };
 
 }  // namespace srf_simulator::worlds

@@ -104,9 +104,10 @@ void Solid::attach(Physics& physics) {
     holder->quat[0] = c, holder->quat[3] = s;
     mjs_setString(mjs_addFreeJoint(holder)->name, (body + "_free").c_str());
   }
+  const bool scanned = std::any_of(parts_.begin(), parts_.end(), [](const SolidPart& part) { return part.scan_mesh; });
   for (const auto& part : parts_) {
-    if (part.shape == SolidShape::Mesh || !part.sensed) continue;  // 메시 · 겉모양 조각은 화면에만 (MuJoCo 형상이 늘면 물리 · 광선이 느려진다)
-    mjsGeom* g = mjs_addGeom(holder, nullptr);
+    if (part.shape == SolidShape::Mesh ? !part.scan_mesh : !part.sensed) continue;  // 메시 · 겉모양 조각은 화면에만 (MuJoCo 형상이 늘면 물리 · 광선이 느려진다)
+    mjsGeom* g = part.scan_mesh ? physics.add_mesh_geom(holder, *part.mesh) : mjs_addGeom(holder, nullptr);
     g->size[0] = part.a;
     switch (part.shape) {
       case SolidShape::Box: g->type = mjGEOM_BOX, g->size[1] = part.b, g->size[2] = part.height / 2.0; break;
@@ -133,7 +134,7 @@ void Solid::attach(Physics& physics) {
     // collides = false: 부딪히지는 않지만 (contype 0) 같은 group 에 둬서 라이다 · 깊이 카메라 광선은 맞는다 (천장 · 조명 · 모니터도 센서에는 보여야 한다)
     g->contype = part.collides ? kEnvironmentContype : 0;
     g->conaffinity = part.collides ? kEnvironmentConaffinity : 0;
-    g->group = kEnvironmentGroup;
+    g->group = scanned && !part.visible ? kCollisionGroup : kEnvironmentGroup;
   }
   physics.changed();
 }

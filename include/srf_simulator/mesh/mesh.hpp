@@ -52,6 +52,11 @@ std::shared_ptr<const Mesh> creased(const Mesh& mesh, const std::vector<Crease>&
 // 찌그러뜨린 사본: 점마다 seed 로 amount (m) 만큼 흔들고 법선을 다시 구한다 (구겨진 포장지 · 찌그러진 캔 · 깨진 조각)
 std::shared_ptr<const Mesh> crumple(const Mesh& mesh, double amount, unsigned seed, double frequency = 8.0);  // frequency: 1 m 에 물결 수 (작은 물건은 크게)
 
+// 면을 cell (m) 격자로 나눈 상자 (반폭 hx · hy · hz, 가운데가 원점): warped 로 휘게 할 바탕. 모서리는 날카롭다, 그림 좌표는 면의 왼쪽 아래에서 m
+std::shared_ptr<const Mesh> grid_box(double hx, double hy, double hz, double cell);
+// 점마다 map 으로 옮기고 법선을 다시 구한 사본
+std::shared_ptr<const Mesh> warped(const Mesh& mesh, const std::function<Vec3f(Vec3f)>& map);
+
 // 단면 모양 도우미
 std::vector<Vec2f> circle_section(double r, int segments = 16);
 std::vector<Vec2f> rounded_rect_section(double half_w, double half_h, double r, int steps = 4);

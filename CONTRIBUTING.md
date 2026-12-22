@@ -32,7 +32,7 @@ checkout (`../srf-viz`, override with `-DSRF_VIZ_DIR=`) and Qt 6.
 
 ## Building and running the tests
 
-Requirements: CMake ≥ 3.25, a C++20 compiler (GCC 12+ / Clang 15+), Ninja (optional), zlib (for srf-engine), git (MuJoCo 3.3 is downloaded and built with FetchContent if it is not installed). Qt 6.4+ Widgets for the simulator window and the demo app (skipped when Qt is not found).
+Requirements: CMake ≥ 3.25, a C++20 compiler (GCC 12+ / Clang 15+), Ninja (optional), zlib and zstd (for srf-engine), git (MuJoCo 3.3 is downloaded and built with FetchContent if it is not installed). Qt 6.4+ Widgets for the simulator window and the demo app (skipped when Qt is not found).
 
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
