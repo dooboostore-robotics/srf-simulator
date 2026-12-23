@@ -1,6 +1,6 @@
 # Textures
 
-All images in this folder are material maps from [ambientCG](https://ambientcg.com),
+Unless listed below as generated or as our own photos, the images in this folder are material maps from [ambientCG](https://ambientcg.com),
 released under **CC0 1.0 Universal** (public domain): https://docs.ambientcg.com/license/
 
 Each material has three maps, all downscaled to 512 px (JPEG):
@@ -50,6 +50,11 @@ desktop content), `exit_sign.png` (running-man pictogram), `keyboard.png` (lapto
 `brick.png` (running-bond brick), `brick_english.png` (English-bond brick), `brick_flemish.png` (Flemish-style brick: stretcher + two headers per course), `roof_tile.png` (clay roof tile), `poster.png` (room poster), `tile_floor.png` (floor tile),
 `grass.png`, `rug.png`, `stripes_red.png` (striped pillar), `hazard.png` (ramp), `balloon_1.png` … `balloon_3.png` (balloon gores),
 `town_ground.png` (grass, sidewalk, roads and crossings of the town), `window_facade.png` (building window tile).
+
+`make_generated.py --maps` also draws the `_normal` and `_rough` maps of `brick*`, `roof_tile`, `tile_floor`, `grass`, `rug`, `town_ground`,
+`window_facade` and `keyboard` (relief from the same shapes as the colour), of `cardboard_*` (drawn flutes and fibre, nothing from the
+photo) and of `carpet_floor` (loop relief from our own photo). The other images have none: print, screens, signs and
+smooth paint are flat and get one roughness value in the code (`include/srf_simulator/roughness.hpp`).
 
 Our own photos (not CC0), cropped and downscaled by `examples/recycling-ws/simulator/assets/make_textures.py`
 from the source photos in that folder:

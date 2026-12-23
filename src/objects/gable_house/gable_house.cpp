@@ -46,7 +46,7 @@ void add_face(Mesh& mesh, std::vector<Vec3f> pts, const Vec3f& center) {
 void window(std::vector<SolidPart>& parts, double x, double y, double z0, bool horizontal, Variation& v) {
   const double hw = horizontal ? 0.012 : 0.2, hd = horizontal ? 0.2 : 0.012;  // 틀 반폭 (벽에 나란한 쪽 · 벽에 수직 쪽)
   parts.push_back(box(x, y, hw + 0.02, hd + 0.01, z0, 0.44, {0.95, 0.95, 0.93}, false).with({"plastic_4", 0.3, 0.3}));
-  parts.push_back(box(x, y, hw, hd, z0 + 0.04, 0.36, v.shade({0.45, 0.6, 0.72}, 0.05), false).with({"plastic_4", 0.5, 0.8}));
+  parts.push_back(box(x, y, hw, hd, z0 + 0.04, 0.36, v.shade({0.45, 0.6, 0.72}, 0.05), false).with({"plastic_4", 0.5, 0.8}).rough(roughness::kGlass));
 }
 }  // namespace
 
@@ -83,7 +83,7 @@ std::vector<SolidPart> GableHouse::make_parts(double width, double depth, double
   parts.push_back(box(door_x, -hy - 0.005, 0.12, 0.012, 0.0, 0.3, {0.42, 0.26, 0.16}, false).with({"wood_2", 0.5, 0.2}));
   if (porch) {
     parts.push_back(box(door_x, -hy - 0.05, 0.2, 0.08, 0.36, 0.02, {0.85, 0.85, 0.8}, false).with({"plastic_1", 0.2, 0.4}));
-    for (const double s : {-1.0, 1.0}) parts.push_back(cyl(door_x + s * 0.19, -hy - 0.1, 0.015, 0.0, 0.36, {0.85, 0.85, 0.8}, false));
+    for (const double s : {-1.0, 1.0}) parts.push_back(cyl(door_x + s * 0.19, -hy - 0.1, 0.015, 0.0, 0.36, {0.85, 0.85, 0.8}, false).rough(roughness::kPaint));
   }
   if (chimney) {  // 굴뚝: 지붕 안에서 솟는다 (지붕 밑은 가려진다)
     parts.push_back(box(0.5 * hx * -door_side, 0.45 * hy, 0.1, 0.1, wall_height, rise + 0.2, {0.7, 0.4, 0.32}, false).with({"brick.png", 0.4, 0.05}));

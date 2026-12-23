@@ -63,7 +63,7 @@ std::vector<SolidPart> WavyFloor::make_parts(double width, double depth, const s
       const auto a = static_cast<std::uint32_t>(2 * k), b = a + 1, c = a + 2, d = a + 3;
       strip->indices.insert(strip->indices.end(), {a, c, d, a, d, b});
     }
-    SolidPart part = mesh_part(strip, 0, 0, 0, {0.62, 0.6, 0.56});
+    SolidPart part = mesh_part(strip, 0, 0, 0, {0.62, 0.6, 0.56}).rough(roughness::kConcrete);
     part.sensed = false;
     return part;
   };

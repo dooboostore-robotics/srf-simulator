@@ -64,13 +64,13 @@ std::vector<SolidPart> GrassHill::make_parts(double radius, double height_param,
       for (int i = 0, n = 2 + v.pick(3); i < n; ++i) {  // 바위 두 · 세 · 넷 (비탈에)
         const double d = radius * v.uniform(0.35, 0.7), a = v.uniform(0.0, 2.0 * kPi);
         const double r = radius * v.uniform(0.07, 0.11);
-        parts.push_back(mesh_part(lumpy_sphere(r, 0.3, seed + 7u * static_cast<unsigned>(i)), d * std::cos(a), d * std::sin(a), dome_height(d, radius, height) + r * 0.4, rock_color));
+        parts.push_back(mesh_part(lumpy_sphere(r, 0.3, seed + 7u * static_cast<unsigned>(i)), d * std::cos(a), d * std::sin(a), dome_height(d, radius, height) + r * 0.4, rock_color).rough(roughness::kConcrete));
       }
     }
     if (kind == 3) {  // 덤불 둘 (가장자리)
       for (int i = 0, n = 1 + v.pick(3); i < n; ++i) {
         const double d = radius * v.uniform(0.6, 0.85), a = v.uniform(0.0, 2.0 * kPi), r = radius * 0.16;
-        parts.push_back(mesh_part(lumpy_sphere(r, 0.2, seed + 11u * static_cast<unsigned>(i)), d * std::cos(a), d * std::sin(a), dome_height(d, radius, height) + r * 0.5, v.shade({0.3, 0.55, 0.28}, 0.05)));
+        parts.push_back(mesh_part(lumpy_sphere(r, 0.2, seed + 11u * static_cast<unsigned>(i)), d * std::cos(a), d * std::sin(a), dome_height(d, radius, height) + r * 0.5, v.shade({0.3, 0.55, 0.28}, 0.05)).rough(roughness::kLeaf));
       }
     }
   } else if (kind == 1) {  // 두 봉우리: 밑 반지름 0.58 R 짜리 둘 (가운데서 ±0.42 R)

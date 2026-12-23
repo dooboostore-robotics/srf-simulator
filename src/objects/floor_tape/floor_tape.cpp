@@ -28,7 +28,7 @@ std::vector<SolidPart> FloorTape::make_parts(double width, double depth, unsigne
       const double px = along_x ? cx + c : cx, py = along_x ? cy : cy + c;  // c = 변 가운데에서 떨어진 자리
       SolidPart part = box(px, py, sx / 2.0, sy / 2.0, z0, h, shaded, false);
       part.sensed = false;  // 그리기만
-      if (style == 2) part.surface = Surface{"hazard", 0.3, 0.0, 1.0, 1.0};  // 빗금 그림 (데칼처럼 한 번 붙는다)
+      if (style == 2) part.surface = Surface{"hazard.png", 0.3, 0.0, 1.0, 1.0, roughness::kPlastic};  // 빗금 그림 (데칼처럼 한 번 붙는다)
       parts.push_back(part);
     };
     if (style != 1) {

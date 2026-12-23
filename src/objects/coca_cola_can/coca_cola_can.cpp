@@ -61,7 +61,7 @@ std::vector<SolidPart> CocaColaCan::make_parts(bool crushed, unsigned seed) {
   //   서는 테 (바닥에 닿는 고리) 는 닳아 조금 어둡다
   {
     constexpr double kDome = 0.0097, kStand = 0.883;
-    const Surface bottom{"coca_cola_250ml_bottom", 1.0, 1.2};  // 실물 캔 바닥 사진 (사용자가 준 것, 원으로 편 것) 을 위에서 비춘다
+    const Surface bottom{"coca_cola_250ml_bottom", 1.0, 1.2, 1.0, 1.0, roughness::kMetal};  // 실물 캔 바닥 사진 (사용자가 준 것, 원으로 편 것) 을 위에서 비춘다
     const double inner = 0.80 * r, sag = kDome - 0.0022, sphere_r = (inner * inner + sag * sag) / (2.0 * sag);
     std::vector<Vec2f> dome;
     for (int i = 0; i <= 12; ++i) {
@@ -77,7 +77,7 @@ std::vector<SolidPart> CocaColaCan::make_parts(bool crushed, unsigned seed) {
                         .with(bottom));  // 바깥 비탈 (넓게 밝은 고리)
   }
   // 몸통: 사진 한 바퀴 (칠한 알루미늄 — 좁고 밝은 반사). 찌그러진 캔은 가운데가 우그러진다
-  parts.push_back(mesh_part(wrapped_prism(r, r, body, 40, shape), 0, 0, rim, {1, 1, 1}, turn).with({"coca_cola_250ml_wrap", 1.0, 1.3}));
+  parts.push_back(mesh_part(wrapped_prism(r, r, body, 40, shape), 0, 0, rim, {1, 1, 1}, turn).with({"coca_cola_250ml_wrap", 1.0, 1.3}).rough(roughness::kMetal));
   // 목 · 뚜껑 (250 ml 슬림 캔 사양 — NOMOQ · Ardagh · Visy 사양서): 목 높이 8 mm, 목 지름 50.0 mm (200 뚜껑), 이음 테 (double seam) 높이 약 2.4 mm.
   //   몸통 → 목으로 둥글게 좁아지고 → 이음 테가 조금 밖으로 말려 올라간다 → 안쪽 벽 (chuck wall) 을 따라 홈 (countersink, 이음 테 위에서 약 6 mm) → 뚜껑 판
   const double top = h, neck = 0.008, seam = 0.0024, plug = 0.025 / 0.02625;  // 목 지름 50 mm = 반지름 비 0.952
@@ -98,7 +98,7 @@ std::vector<SolidPart> CocaColaCan::make_parts(bool crushed, unsigned seed) {
   const Surface shiny{"brushed_metal", 0.03, 1.1};
   // 판: 실물 뚜껑 사진 (coca_cola_250ml_lid — 사용자가 준 사진을 원으로 편 것: 따는 금 · 비드 · 점자 · 따개가 그림에 있다).
   //   사진의 따개 방향이 아래 3D 따개 (tab) 와 겹치게 돌린다 (사진에서 리벳 → 손가락 구멍 = 145.7°)
-  parts.push_back(mesh_part(image_disc(0.87 * r, 0.5, 64), 0, 0, lid, {0.95, 0.95, 0.96}, tab + 0.599).with({"coca_cola_250ml_lid", 1.0, 1.0}));
+  parts.push_back(mesh_part(image_disc(0.87 * r, 0.5, 64), 0, 0, lid, {0.95, 0.95, 0.96}, tab + 0.599).with({"coca_cola_250ml_lid", 1.0, 1.0}).rough(roughness::kMetal));
   const auto groove = [&](std::vector<Vec3f> path, double half_w, double half_h, Color c, bool closed) {  // 단면을 길을 따라 민 띠
     if (closed) path.push_back(path.front());
     parts.push_back(mesh_part(sweep(path, rounded_rect_section(half_w, half_h, std::min(half_w, half_h) * 0.9, 2), {0, 0, 1}, !closed), 0, 0, 0, c).with(shiny));

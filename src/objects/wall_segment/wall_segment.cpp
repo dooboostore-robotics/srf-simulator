@@ -49,13 +49,13 @@ std::vector<SolidPart> WallSegment::make_parts(double length, double thickness, 
       cap.sensed = false;
       parts.push_back(cap.with({v.material("wood", {1, 2, 3, 4}), 1.2, 0.3}));
     } else if (finish == 2) {  // 색 띠: 1.1 m 자리 얇은 띠
-      SolidPart band = box(0, side * (thickness / 2.0 + 0.002), length / 2.0, 0.002, 1.05, 0.08, {0.55, 0.7, 0.6}, false);
+      SolidPart band = box(0, side * (thickness / 2.0 + 0.002), length / 2.0, 0.002, 1.05, 0.08, {0.55, 0.7, 0.6}, false).rough(roughness::kPaint);
       band.sensed = false;
       parts.push_back(band);
     }
     if (seams) {  // 판 이음 (세로 얇은 홈, 1.2 m 간격)
       for (double x = -length / 2.0 + 1.2; x < length / 2.0 - 0.3; x += 1.2) {
-        SolidPart seam = box(x, side * (thickness / 2.0 + 0.0012), 0.0018, 0.0006, 0.0, wall_height, {0.6, 0.6, 0.58}, false);
+        SolidPart seam = box(x, side * (thickness / 2.0 + 0.0012), 0.0018, 0.0006, 0.0, wall_height, {0.6, 0.6, 0.58}, false).rough(roughness::kPaint);
         seam.sensed = false;
         parts.push_back(seam);
       }

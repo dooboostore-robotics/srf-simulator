@@ -21,6 +21,7 @@
 #include "srf_simulator/objects/pedestal/pedestal.hpp"
 #include "srf_simulator/objects/reception_counter/reception_counter.hpp"
 #include "srf_simulator/objects/table/table.hpp"
+#include "srf_simulator/worlds/coworking_world.hpp"
 #include "test_framework.hpp"
 
 namespace {
@@ -146,5 +147,38 @@ SRF_TEST(furniture_footprint_stays_within_parameters) {
     CHECK(within(footprint(Bookshelf(0.4, 0.8, 1.8, s)), 0.2, 0.4));
     CHECK(within(footprint(Pedestal(s)), 0.2, 0.25));
     CHECK(within(footprint(ReceptionCounter(3.0, 0.6, s)), 1.5, 0.3));
+  }
+}
+
+// 책상은 제 다리 · 서랍 보조대로 서 있다 (한쪽이 떠 있으면 기운다)
+SRF_TEST(desk_stands_level) {
+  using namespace srf_simulator;
+  World world;
+  world.enable_physics();
+  std::vector<WorldObject*> desks;
+  for (unsigned s = 0; s < 9; ++s) desks.push_back(world.add(std::make_unique<Desk>(2.0, 0.8, std::array<double, 3>{0.95, 0.95, 0.94}, s), srf_engine::msgs::Pose2D{3.0 * s, 0.0, 0.0}));
+  for (unsigned s = 0; s < 9; ++s) desks.push_back(world.add(std::make_unique<ArcDesk>(5.0, 25.0, 155.0, 0.8, s), srf_engine::msgs::Pose2D{14.0 * s, 10.0, 0.0}));
+  for (int i = 0; i < 500; ++i) world.step(0.002);
+  for (const auto* desk : desks) {
+    CHECK(std::abs(desk->z) < 0.005);
+    CHECK(std::abs(desk->orientation[0]) > 0.99999);  // 0.5° 안
+  }
+}
+
+// 가구를 놓은 월드에서 물건이 겹쳐 튀지 않는다 (월드 seed 여럿)
+SRF_TEST(coworking_furniture_does_not_jump) {
+  using namespace srf_simulator;
+  for (const unsigned seed : {1U, 2U, 3U, 7U}) {
+    worlds::CoworkingWorld world(seed);
+    world.step(0.002);
+    std::vector<srf_engine::msgs::Pose2D> start;
+    for (const auto& object : world.objects()) start.push_back(object->pose);
+    for (int i = 0; i < 500; ++i) world.step(0.002);
+    for (std::size_t i = 0; i < start.size(); ++i) {
+      const auto& object = *world.objects()[i];
+      const double moved = std::hypot(object.pose.x - start[i].x, object.pose.y - start[i].y);
+      if (moved > 0.02) std::printf("  seed %u: %s #%zu %.3f m\n", seed, object.kind().c_str(), i, moved);
+      CHECK(moved < 0.02);
+    }
   }
 }

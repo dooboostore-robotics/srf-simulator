@@ -44,10 +44,10 @@ std::vector<SolidPart> AcousticCeiling::make_parts(double width, double depth, d
   std::vector<SolidPart> parts{tiles.with({"plaster_ceiling", 1.0})};
   if (v.chance(0.5)) {  // 가장자리 돌림띠: 벽 쪽 둘레에 흰 띠 (타일이 벽에 닿는 자리를 감춘다)
     const double bw = 0.04;
-    parts.push_back(box(0, depth / 2.0 - bw / 2.0, width / 2.0, bw / 2.0, level - 0.03, 0.03, {0.95, 0.95, 0.94}, false, 0.0, true));
-    parts.push_back(box(0, -depth / 2.0 + bw / 2.0, width / 2.0, bw / 2.0, level - 0.03, 0.03, {0.95, 0.95, 0.94}, false, 0.0, true));
-    parts.push_back(box(width / 2.0 - bw / 2.0, 0, bw / 2.0, depth / 2.0, level - 0.03, 0.03, {0.95, 0.95, 0.94}, false, 0.0, true));
-    parts.push_back(box(-width / 2.0 + bw / 2.0, 0, bw / 2.0, depth / 2.0, level - 0.03, 0.03, {0.95, 0.95, 0.94}, false, 0.0, true));
+    parts.push_back(box(0, depth / 2.0 - bw / 2.0, width / 2.0, bw / 2.0, level - 0.03, 0.03, {0.95, 0.95, 0.94}, false, 0.0, true).rough(roughness::kPaint));
+    parts.push_back(box(0, -depth / 2.0 + bw / 2.0, width / 2.0, bw / 2.0, level - 0.03, 0.03, {0.95, 0.95, 0.94}, false, 0.0, true).rough(roughness::kPaint));
+    parts.push_back(box(width / 2.0 - bw / 2.0, 0, bw / 2.0, depth / 2.0, level - 0.03, 0.03, {0.95, 0.95, 0.94}, false, 0.0, true).rough(roughness::kPaint));
+    parts.push_back(box(-width / 2.0 + bw / 2.0, 0, bw / 2.0, depth / 2.0, level - 0.03, 0.03, {0.95, 0.95, 0.94}, false, 0.0, true).rough(roughness::kPaint));
   }
   return parts;
 }

@@ -52,7 +52,7 @@ void Scene::assemble(const SimulatorSnapshot* snapshot, const QVector3D& eye, Ce
       if (ceiling == CeilingMode::Hide || static_cast<double>(eye.z()) > visual.transform.translation.z - half) continue;
     }
     // 실제 물체는 윤곽선이 없다: 면의 밝기 차이 (조명) 로 모서리가 보인다
-    const Look look{to_color(visual.color, 255), QColor(0, 0, 0, 0), visual.texture, static_cast<float>(visual.texture_size), static_cast<float>(visual.gloss),
+    const Look look{to_color(visual.color, 255), QColor(0, 0, 0, 0), visual.texture, static_cast<float>(visual.texture_size), static_cast<float>(visual.gloss * (1.5 - visual.roughness.value_or(0.5))),  // 거칠기: GPU 셰이더의 맵과 같은 식 (맵 없음 = 0.5)
                     static_cast<float>(visual.emission), visual.decal};
     if (visual.decal) {
       add_decal(visual.transform, visual.size[0], visual.size[1], look);

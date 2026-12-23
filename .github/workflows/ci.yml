@@ -6,14 +6,16 @@ on:
   pull_request:
 
 # Linux runs in an Ubuntu 26.04 container (the same base as ROS 2 Lyrical).
-# No Qt in CI: the simulator window and the demo app are skipped. git: MuJoCo via FetchContent.
+# Linux installs Qt (the tests need the renderer, which reads images with Qt); the demo app is skipped. There is no GPU, so the
+# tests draw with the CPU renderer and leave out the GPU half of their comparisons. macOS has no Qt here: it builds the
+# simulator libraries only, without tests. git: MuJoCo via FetchContent.
 jobs:
   linux:
     name: linux (gcc)
     runs-on: ubuntu-latest
     container: ubuntu:26.04
     steps:
-      - run: apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y g++ git cmake ninja-build zlib1g-dev libzstd-dev libjpeg-dev
+      - run: apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y g++ git cmake ninja-build zlib1g-dev libzstd-dev libjpeg-dev qt6-base-dev
       - uses: actions/checkout@v4
         with:
           path: srf-simulator
@@ -34,7 +36,7 @@ jobs:
           path: srf-localization
       - run: cmake -S srf-simulator -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSRF_SIMULATOR_BUILD_DEMO=OFF -DSRF_ENGINE_DIR="$GITHUB_WORKSPACE/srf-engine"
       - run: cmake --build build
-      - run: ctest --test-dir build --output-on-failure
+      - run: ctest --test-dir build --output-on-failure --no-tests=error
 
   macos:
     name: macos (clang)

@@ -32,7 +32,7 @@ inline std::vector<SolidPart> make_pot(Variation& v, double r, double h, double&
     parts.push_back(mesh_part(srf_simulator::rounded_box(half, half, h / 2.0, 0.02, 2), 0, 0, h / 2.0, color).with(surface));
     parts.push_back(hidden(box(0, 0, half, half, 0.0, h, color)));
     soil_z = h;
-    parts.push_back(cyl(0, 0, half * 0.9, h - 0.002, 0.004, {0.22, 0.15, 0.1}, false));  // 흙
+    parts.push_back(cyl(0, 0, half * 0.9, h - 0.002, 0.004, {0.22, 0.15, 0.1}, false).rough(roughness::kSoil));  // 흙
     return parts;
   }
   // 둥근 화분: 옆 모양 (바닥 · 윗 반지름, 높이) 을 돌려 만든다. 그릇은 낮고 넓다
@@ -47,7 +47,7 @@ inline std::vector<SolidPart> make_pot(Variation& v, double r, double h, double&
   parts.push_back(mesh_part(srf_simulator::lathe({{0.0, 0.0}, {bottom, 0.0}, {top, height}, {top * 0.93, height}, {top * 0.93, soil_z}, {0.0, soil_z}}), 0, 0, 0, color)
                       .with(surface));
   parts.push_back(hidden(cyl(0, 0, top, 0.0, height, color)));
-  parts.push_back(cyl(0, 0, top * 0.93, soil_z - 0.002, 0.004, {0.22, 0.15, 0.1}, false));  // 흙
+  parts.push_back(cyl(0, 0, top * 0.93, soil_z - 0.002, 0.004, {0.22, 0.15, 0.1}, false).rough(roughness::kSoil));  // 흙
   if (shape == 0) {  // 항아리: 입구 쪽 얇은 테두리 띠 (이음매)
     parts.push_back(cyl(0, 0, top * 1.02, height * 0.8, 0.02, color, false).with(surface));
   }

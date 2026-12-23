@@ -287,9 +287,10 @@ if((SRF_SIMULATOR_BUILD_TESTS OR SRF_BUILD_TESTS) AND TARGET srf_simulator::rend
   file(GLOB _srf_simulator_test_sources CONFIGURE_DEPENDS tests/test_*.cpp)  # 시험 파일마다 SRF_TEST (그룹별 변화 시험 test_variation_<그룹>.cpp)
   add_executable(srf_simulator_tests
     ${_srf_simulator_test_sources}
+    ${_srf_simulator_gallery_sources}  # 제공하는 물체의 표 (물체 전부를 도는 시험)
     ${SRF_ENGINE_SOURCE_DIR}/tests/test_main.cpp
   )
-  target_include_directories(srf_simulator_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests)
+  target_include_directories(srf_simulator_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests tools)
   target_link_libraries(srf_simulator_tests PRIVATE srf_simulator::assets srf_simulator::render srf_simulator::robots srf_localization::srf_localization)
   target_compile_definitions(srf_simulator_tests PRIVATE
     SRF_SIMULATOR_URDF="${CMAKE_CURRENT_SOURCE_DIR}/data/robots/robotis/turtlebot3_description/urdf/turtlebot3_waffle_pi.urdf"

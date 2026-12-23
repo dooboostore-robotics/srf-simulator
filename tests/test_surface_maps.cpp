@@ -3,11 +3,13 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "gallery/entry.hpp"
 #include "srf_simulator/objects/solid/solid.hpp"
 #include "srf_simulator/render/gpu_renderer.hpp"
 #include "srf_simulator/render/scene_source.hpp"
@@ -222,4 +224,58 @@ SRF_TEST(surface_maps_and_roughness_reach_the_camera_material) {
   surface.roughness = 0.2;
   const auto fixed = material(surface);
   CHECK(fixed.normal_map && !fixed.rough_map && fixed.roughness == 0.2F);
+}
+
+// 제공하는 물체 전부 (갤러리 표 × seed 8): 그림 파일이 있고 (없으면 분홍으로 그려진다), 겉면마다 거칠기 (맵 또는 숫자) 가 있다
+SRF_TEST(every_provided_object_has_its_images_and_a_roughness) {
+  std::vector<gallery::Entry> entries;
+  gallery::add_furniture(entries), gallery::add_devices(entries), gallery::add_building(entries), gallery::add_town(entries), gallery::add_items(entries);
+  CHECK(entries.size() > 50);
+  for (const auto& entry : entries) {
+    bool images = true, rough = true;
+    for (unsigned seed = 0; seed < 8; ++seed) {
+      World world;
+      auto* object = world.add(entry.make(seed), srf_engine::msgs::Pose2D{0.0, 0.0, 0.0});
+      std::vector<RobotVisual> visuals;
+      object->visuals(visuals);
+      for (const auto& v : visuals) images = images && (v.texture.empty() || std::filesystem::exists(v.texture));
+      std::vector<render::Instance> instances;
+      render::add_visual_instances(visuals, -1, instances);
+      for (const auto& i : instances) rough = rough && (i.material.blend == render::Blend::Multiply || i.material.rough_map || i.material.roughness);
+    }
+    if (!images || !rough) std::printf("  %s: %s\n", entry.name, images ? "거칠기 없음" : "그림 없음");
+    CHECK(images && rough);
+  }
+}
+
+// 둥근 면은 점마다 법선이 이어지고 (면마다 하나가 아니다), 꺾인 모서리는 날카롭게 남는다
+SRF_TEST(round_surfaces_have_smooth_normals_and_edges_stay_sharp) {
+  const auto ball = render::make_lumpy_sphere(0.2, 0.0, 0);
+  for (std::size_t t = 0; t < ball->positions.size(); ++t)
+    for (std::size_t k = 0; k < 3; ++k) {
+      const auto &p = ball->positions[t][k], &n = ball->normals[t][k];
+      CHECK(std::hypot(n.x - p.x / 0.2F, n.y - p.y / 0.2F, n.z - p.z / 0.2F) < 1e-3F);
+    }
+  // 삼각형이 따로 떨어진 원기둥 (STL 처럼): 옆면은 매끄럽고 뚜껑은 평평하다
+  const auto can = render::make_cylinder(0.1, 0.3, 24);
+  Mesh soup;
+  for (const auto& tri : can->positions) {
+    const auto &a = tri[0], &b = tri[1], &c = tri[2];
+    const float ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z;
+    std::array<float, 3> n{uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx};
+    const float length = std::hypot(n[0], n[1], n[2]);
+    for (auto& v : n) v /= length;
+    for (const auto& p : tri) {
+      soup.indices.push_back(static_cast<std::uint32_t>(soup.positions.size()));
+      soup.positions.push_back({p.x, p.y, p.z});
+      soup.normals.push_back(n);
+    }
+  }
+  const auto flat = soup.normals;
+  smooth_normals(soup);
+  for (std::size_t i = 0; i < soup.positions.size(); ++i) {
+    const auto &p = soup.positions[i], &n = soup.normals[i];
+    if (std::abs(flat[i][2]) > 0.5F) CHECK(std::abs(n[2]) > 0.999F);
+    else CHECK(std::hypot(n[0] - p[0] / 0.1F, n[1] - p[1] / 0.1F, n[2]) < 0.05F);
+  }
 }

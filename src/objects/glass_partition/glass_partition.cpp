@@ -21,7 +21,7 @@ std::vector<SolidPart> GlassPartition::make_parts(double length, double level, u
   const double z0 = frame == 0 ? 0.02 : 0.05, z1 = frame == 0 ? level - 0.02 : level - 0.05;
   std::vector<SolidPart> parts;
   const auto pane = [&](double x0, double x1) {  // 유리 한 장 (x0 ~ x1)
-    parts.push_back(box((x0 + x1) / 2.0, 0, (x1 - x0) / 2.0, 0.006, z0, z1 - z0, {0.72, 0.84, 0.88}).with({"plastic_1", 0.3, 1.0}));
+    parts.push_back(box((x0 + x1) / 2.0, 0, (x1 - x0) / 2.0, 0.006, z0, z1 - z0, {0.72, 0.84, 0.88}).with({"plastic_1", 0.3, 1.0}).rough(roughness::kGlass));
   };
   if (door) {
     const double dw = 0.9;  // 출입문 칸 (가운데)

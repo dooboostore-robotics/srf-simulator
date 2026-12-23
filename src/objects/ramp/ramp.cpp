@@ -68,14 +68,14 @@ std::vector<SolidPart> Ramp::make_parts(double length, double width, double heig
     add_face(*mesh, {{-hl, -hw, 0}, {hl, -hw, 0}, {hl, -hw, height}}, center);                    // 앞 옆면 (y = -hw)
     add_face(*mesh, {{-hl, hw, 0}, {hl, hw, height}, {hl, hw, 0}}, center);                       // 뒤 옆면 (y = +hw)
   }
-  parts.push_back(mesh_part(mesh, 0, 0, 0, body).with({"hazard.png", 0.1, 0.1}));
+  parts.push_back(mesh_part(mesh, 0, 0, 0, body).with({"hazard.png", 0.1, 0.1}).rough(roughness::kPaint));
   // 바퀴가 부딪히는 몸: 높이 height 짜리 상자 (월드의 턱과 같다 — 경사 위에 올라가는 게 아니라 넘지 못하는 턱)
   parts.push_back(hidden(box(0, 0, hl, hw, 0.0, height, frame)));
   if (kind == 1) {  // 난간: 양옆 기둥 둘 · 난간 (그림만)
     for (const double sy : {-1.0, 1.0}) {
       const double y = sy * (hw + 0.02);
-      parts.push_back(lying(SolidShape::Cylinder, 0, y, height + 0.2, 0.012, len, 0.0, frame, false));
-      for (const double sx : {-1.0, 1.0}) parts.push_back(cyl(sx * (hl - 0.02), y, 0.012, 0.0, height + 0.2, frame, false));
+      parts.push_back(lying(SolidShape::Cylinder, 0, y, height + 0.2, 0.012, len, 0.0, frame, false).rough(roughness::kPaint));
+      for (const double sx : {-1.0, 1.0}) parts.push_back(cyl(sx * (hl - 0.02), y, 0.012, 0.0, height + 0.2, frame, false).rough(roughness::kPaint));
     }
   } else if (kind == 3) {  // 양옆 콘크리트 벽: 쐐기 옆모양 그대로 (바깥으로 8 mm, 그림만)
     auto cheeks = std::make_shared<Mesh>();

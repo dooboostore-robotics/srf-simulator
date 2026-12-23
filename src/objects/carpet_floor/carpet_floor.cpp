@@ -70,8 +70,10 @@ std::vector<SolidPart> CarpetFloor::make_parts(double width, double depth, unsig
         push(a, c, d, uv(i, j), uv(i + 1, j + 1), uv(i, j + 1));
       }
   };
-  Variation v(seed * 2654435761U + 1U);  // seed 를 섞어 쓴다 (작은 seed 끼리 무늬가 몰리지 않게)
-  const int pattern = pattern_choice >= 0 ? pattern_choice : v.pick(4);
+  Variation v(seed * 2654435761U + 1U);  // 띠 색
+  // 무늬 넷 × 폭 (간격) 둘을 seed 로 돌려 이어진 seed 여덟이 고르게 달라지게 한다
+  const int pattern = pattern_choice >= 0 ? pattern_choice : static_cast<int>(seed % 4);
+  const bool narrow = seed / 4 % 2 == 0;
   const Surface carpet{"carpet_floor", kTile, 0.0, 1.0, 0.7};  // 대비 0.7: 실기 손목 D435 영상 (2026-12-14) 의 바닥 무늬 거칠기에 맞춘 값
   auto mesh = std::make_shared<Mesh>();
   emit(*mesh, 0.0, [](int, int) { return true; });
@@ -79,7 +81,7 @@ std::vector<SolidPart> CarpetFloor::make_parts(double width, double depth, unsig
   floor.surface = carpet;
   floor.sensed = false;  // 그리기만: 라이다 · 깊이 광선에 안 맞는다
   std::vector<SolidPart> parts{floor};
-  const double band = v.chance(0.5) ? 0.2 : 0.4;  // 띠 폭 (m)
+  const double band = narrow ? 0.2 : 0.4;  // 띠 폭 (m)
   // 띠 한 줄 = 얇은 상자 (화면에만): 세로 띠 (across_x) 는 x 방향 폭 band, 가로 띠는 y 방향. 홀수 칸만 칠한다
   const auto stripe = [&](bool across_x, const Color& tint, double lift, double band, std::vector<SolidPart>& into) {
     const double s0 = across_x ? x0 : y0, s1 = across_x ? -x0 : -y0;
@@ -99,7 +101,7 @@ std::vector<SolidPart> CarpetFloor::make_parts(double width, double depth, unsig
     stripe(true, {0.6, 0.22, 0.2}, 0.0012, band, parts);
     stripe(false, {0.24, 0.3, 0.55}, 0.0016, band == 0.2 ? 0.3 : 0.6, parts);  // 가로 띠는 세로 띠와 다른 폭
   } else if (pattern == 3) {  // 카펫 타일 이음매: 0.5 m (또는 1 m) 마다 어두운 줄 (가로 · 세로) — 줄 하나가 얇은 상자 (화면에만)
-    const double seam_pitch = v.chance(0.5) ? 0.5 : 1.0;
+    const double seam_pitch = narrow ? 0.5 : 1.0;
     const Color seam_color{0.25, 0.26, 0.26};
     for (double x = x0 + seam_pitch / 2.0; x < -x0; x += seam_pitch) {
       SolidPart part = box(x, 0.0, 0.006, depth / 2.0, 0.0, 0.004, seam_color, false);

@@ -1,4 +1,5 @@
 #include "srf_simulator/robots/drone/drone.hpp"
+#include "srf_simulator/roughness.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -37,6 +38,7 @@ RobotState Drone::state() const {
   const auto visual = [&](RobotVisualType type, double x, double y, double dz) {
     RobotVisual v;
     v.type = type;
+    v.roughness = roughness::kPlastic;
     v.transform = srf_engine::math::compose(base, {{x, y, dz}, {}});
     return v;
   };

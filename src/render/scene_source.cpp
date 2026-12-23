@@ -10,6 +10,7 @@
 #include "srf_simulator/mesh/mesh.hpp"
 #include "srf_simulator/render/textures.hpp"
 #include "srf_simulator/robot.hpp"
+#include "srf_simulator/roughness.hpp"
 
 namespace srf_simulator::render {
 
@@ -113,6 +114,13 @@ std::shared_ptr<const Texture> sibling_map(const std::string& path, const char* 
   return textures::get(sibling);
 }
 
+// 색만 · 거칠기 하나인 재질 (벽 · 바닥 · 원기둥 물체)
+Material matte(Color color, double rough) {
+  Material material = solid(color);
+  material.roughness = static_cast<float>(rough);
+  return material;
+}
+
 Pose to_pose(const srf_engine::msgs::Transform& t) {
   const auto& q = t.rotation;
   const double n = std::sqrt(q.x * q.x + q.y * q.y + q.z * q.z);
@@ -198,13 +206,13 @@ void add_visual_instances(const std::vector<RobotVisual>& visuals, int id, std::
 void add_basic_world_instances(const World& world, std::vector<Instance>& out, std::vector<Instance>* overhead) {
   for (const auto& wall : world.walls()) {
     if (wall.mesh) {
-      out.push_back({shape(wall.mesh), Pose::translation(wall.center_x, wall.center_y, 0.0) * Pose::yaw(wall.yaw), solid({0.85F, 0.84F, 0.80F})});
+      out.push_back({shape(wall.mesh), Pose::translation(wall.center_x, wall.center_y, 0.0) * Pose::yaw(wall.yaw), matte({0.85F, 0.84F, 0.80F}, roughness::kPaint)});
       continue;
     }
     out.push_back({make_box(wall.half_x * 2, wall.half_y * 2, wall.height), Pose::translation(wall.center_x, wall.center_y, wall.height / 2) * Pose::yaw(wall.yaw),
-                   solid({0.85F, 0.84F, 0.80F})});
+                   matte({0.85F, 0.84F, 0.80F}, roughness::kPaint)});
   }
-  out.push_back({shape(0, 40.0, 40.0, 0.01), Pose::translation(0, 0, -0.005), solid({0.66F, 0.66F, 0.68F})});
+  out.push_back({shape(0, 40.0, 40.0, 0.01), Pose::translation(0, 0, -0.005), matte({0.66F, 0.66F, 0.68F}, roughness::kConcrete)});
   std::vector<RobotVisual> visuals;
   const auto& objects = world.objects();
   for (std::size_t i = 0; i < objects.size(); ++i) {
@@ -220,7 +228,7 @@ void add_basic_world_instances(const World& world, std::vector<Instance>& out, s
     if (object->radius <= 0.0 || object->height <= 0.0 || object->sides <= 0) continue;
     Instance instance{make_cylinder(object->radius, object->height, object->sides >= 3 ? object->sides : 32),
                       Pose::translation(object->pose.x, object->pose.y, object->z + object->height / 2) * Pose::yaw(object->pose.theta),
-                      solid({static_cast<float>(object->color[0]), static_cast<float>(object->color[1]), static_cast<float>(object->color[2])})};
+                      matte({static_cast<float>(object->color[0]), static_cast<float>(object->color[1]), static_cast<float>(object->color[2])}, roughness::kPlastic)};
     instance.id = id;
     out.push_back(instance);
   }

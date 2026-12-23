@@ -26,7 +26,7 @@ std::vector<SolidPart> Sprinkler::make_parts(double level, unsigned seed) {
     SolidPart cover = mesh_part(srf_simulator::lathe({{0.0, -0.004}, {0.045, -0.004}, {0.045, 0.0}, {0.0, 0.0}}, 28), 0, 0, level, {0.95, 0.95, 0.94});
     cover.overhead = true;
     parts.push_back(cover.with({"plastic_1", 0.1, 0.3}));
-    parts.push_back(sphere(0, 0, bulb_r, level - 0.012, bulb_color, false));
+    parts.push_back(sphere(0, 0, bulb_r, level - 0.012, bulb_color, false).rough(roughness::kGlass));
     for (auto& p : parts) p.overhead = true;
     return parts;
   }
@@ -43,7 +43,7 @@ std::vector<SolidPart> Sprinkler::make_parts(double level, unsigned seed) {
     head.overhead = deflector.overhead = true;
     parts.push_back(head.with({"metal_3", 0.05, 0.8}));
     parts.push_back(deflector.with({"metal_3", 0.05, 0.8}));
-    parts.push_back(sphere(0, 0, bulb_r, level - 0.025, bulb_color, false));
+    parts.push_back(sphere(0, 0, bulb_r, level - 0.025, bulb_color, false).rough(roughness::kGlass));
   } else {  // 늘어진 헤드: 파이프 (얇은 기둥) 가 천장에서 내려와 아래 디플렉터 · 유리구
     parts.push_back(cyl(0, 0, 0.008, level - drop, drop - 0.008, brass, false, true).with({"metal_3", 0.05, 0.8}));
     SolidPart head = mesh_part(srf_simulator::lathe({{0.0, -0.02}, {0.01, -0.02}, {0.01, -0.005}, {0.0, 0.0}}, 16), 0, 0, level - drop, brass);
@@ -51,7 +51,7 @@ std::vector<SolidPart> Sprinkler::make_parts(double level, unsigned seed) {
     head.overhead = deflector.overhead = true;
     parts.push_back(head.with({"metal_3", 0.05, 0.8}));
     parts.push_back(deflector.with({"metal_3", 0.05, 0.8}));
-    parts.push_back(sphere(0, 0, bulb_r, level - drop + 0.012, bulb_color, false));
+    parts.push_back(sphere(0, 0, bulb_r, level - drop + 0.012, bulb_color, false).rough(roughness::kGlass));
   }
   if (cage && shape != 2) {  // 보호 고리: 디플렉터 둘레를 감싸는 얇은 고리
     const double zc = shape == 0 ? level - 0.05 : level - drop - 0.02;

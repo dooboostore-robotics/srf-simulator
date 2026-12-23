@@ -78,22 +78,22 @@ ClassroomWorld::ClassroomWorld(unsigned seed, double wall_waviness) {
 
   // 동쪽 벽의 화이트보드 셋: 알루미늄 테 · 흰 판 · 펜 받침. 벽에서 3 cm 뿐이라 이 벽은 14 m 가 평면 하나다 (옆을 걸으면 붙잡을 것이 없다 — 실물 172113 이 여기서 밀렸다)
   for (const double y : {4.0, 8.2, 12.4})
-    put(std::make_unique<Solid>(std::vector<SolidPart>{box(0, 0, 1.83, 0.012, 0.87, 1.26, {0.72, 0.73, 0.75}, false), box(0, 0.012, 1.8, 0.004, 0.9, 1.2, {0.97, 0.97, 0.98}, false).with({"", 1.0, 0.5}),
-                                                        box(0, 0.05, 0.9, 0.04, 0.86, 0.02, {0.72, 0.73, 0.75}, false)}, 0.0),
+    put(std::make_unique<Solid>(std::vector<SolidPart>{box(0, 0, 1.83, 0.012, 0.87, 1.26, {0.72, 0.73, 0.75}, false).rough(roughness::kMetal), box(0, 0.012, 1.8, 0.004, 0.9, 1.2, {0.97, 0.97, 0.98}, false).with({"", 1.0, 0.5}),
+                                                        box(0, 0.05, 0.9, 0.04, 0.86, 0.02, {0.72, 0.73, 0.75}, false).rough(roughness::kMetal)}, 0.0),
         kWidth - kThick / 2.0 - 0.015, y + v.uniform(-0.2, 0.2), kPi / 2.0);
 
   // 나머지 벽과 천장을 끊는 것들: 기둥 · 보 · 매단 빔프로젝터 · 벽걸이 냉방기
   for (const double x : {3.0, 7.6}) put(std::make_unique<WhiteColumn>(kCeiling, next++), x, 0.3);
   put(std::make_unique<WhiteColumn>(kCeiling, next++), 6.0, kDepth - 0.35);
   put(std::make_unique<WhiteColumn>(kCeiling, next++), 0.3, 7.3);
-  for (const double y : {5.7, 11.5}) put(std::make_unique<Solid>(std::vector<SolidPart>{box(0, 0, kWidth / 2.0, 0.15, kCeiling - 0.35, 0.35, kWall, false, 0.0, true)}, 0.0), kWidth / 2.0, y);
-  put(std::make_unique<Solid>(std::vector<SolidPart>{box(0, 0, 0.17, 0.14, 2.25, 0.12, {0.9, 0.9, 0.9}, false, 0.0, true), cyl(0, 0, 0.02, 2.37, kCeiling - 2.37, {0.7, 0.7, 0.7}, false, true)}, 0.0), 5.5, 3.6, 0.0, 2.0);
+  for (const double y : {5.7, 11.5}) put(std::make_unique<Solid>(std::vector<SolidPart>{box(0, 0, kWidth / 2.0, 0.15, kCeiling - 0.35, 0.35, kWall, false, 0.0, true).rough(roughness::kPaint)}, 0.0), kWidth / 2.0, y);
+  put(std::make_unique<Solid>(std::vector<SolidPart>{box(0, 0, 0.17, 0.14, 2.25, 0.12, {0.9, 0.9, 0.9}, false, 0.0, true), cyl(0, 0, 0.02, 2.37, kCeiling - 2.37, {0.7, 0.7, 0.7}, false, true).rough(roughness::kPaint)}, 0.0), 5.5, 3.6, 0.0, 2.0);
   put(std::make_unique<Solid>(std::vector<SolidPart>{box(0, 0, 0.45, 0.12, 2.2, 0.3, {0.95, 0.95, 0.95}, false)}, 0.0), 0.19, 4.0 + v.uniform(-1.0, 1.0), kPi / 2.0);
 
   // 남쪽 앞: 스크린 · 바퀴 달린 칠판 (제멋대로 돌려 놓는다)
   const auto stand = [&](double half_width, double from, double tall, Color face, double x, double y) {
-    put(std::make_unique<Solid>(std::vector<SolidPart>{box(0, 0, half_width, 0.025, from, tall, face), box(-half_width + 0.05, 0, 0.02, 0.02, 0.05, from, {0.3, 0.3, 0.32}), box(half_width - 0.05, 0, 0.02, 0.02, 0.05, from, {0.3, 0.3, 0.32}),
-                                                       box(-half_width + 0.05, 0, 0.03, 0.28, 0.0, 0.05, {0.3, 0.3, 0.32}), box(half_width - 0.05, 0, 0.03, 0.28, 0.0, 0.05, {0.3, 0.3, 0.32})}, 18.0),
+    put(std::make_unique<Solid>(std::vector<SolidPart>{box(0, 0, half_width, 0.025, from, tall, face).rough(roughness::kPaint), box(-half_width + 0.05, 0, 0.02, 0.02, 0.05, from, {0.3, 0.3, 0.32}).rough(roughness::kPaint), box(half_width - 0.05, 0, 0.02, 0.02, 0.05, from, {0.3, 0.3, 0.32}).rough(roughness::kPaint),
+                                                       box(-half_width + 0.05, 0, 0.03, 0.28, 0.0, 0.05, {0.3, 0.3, 0.32}).rough(roughness::kPaint), box(half_width - 0.05, 0, 0.03, 0.28, 0.0, 0.05, {0.3, 0.3, 0.32}).rough(roughness::kPaint)}, 18.0),
         x, y, v.uniform(-0.3, 0.3), 1.0);
   };
   const bool swap = v.chance(0.5);

@@ -48,7 +48,7 @@ std::vector<SolidPart> Cabinet::make_parts(double width, double depth, double ca
     for (int i = 0; i < drawers; ++i) {
       const double z = base + 0.02 + i * pitch;
       parts.push_back(box(bx + 0.006, 0, 0.006, hy - 0.03, z + 0.006, pitch - 0.012, {0.84, 0.85, 0.87}, false).with(metal));
-      handle_at(bx + 0.03, 0, z + pitch * 0.72, hy * 0.6, false);
+      handle_at(bx + 0.014, 0, z + pitch * 0.72, hy * 0.6, false);
       if (lock && i == drawers - 1) parts.push_back(sphere(bx + 0.01, hy - 0.08, 0.009, z + pitch * 0.25, brass, false).with({"brushed_metal", 0.1, 0.8}));
     }
   }

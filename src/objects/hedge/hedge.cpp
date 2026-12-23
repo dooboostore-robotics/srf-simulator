@@ -54,7 +54,7 @@ std::vector<SolidPart> Hedge::make_parts(double length, double height, double th
     const Color flower = flower_colors[v.pick(3)];
     const int count = static_cast<int>(length * 12.0);
     for (int i = 0; i < count; ++i) {
-      parts.push_back(sphere(v.uniform(-length / 2.0, length / 2.0), v.uniform(-hy * 0.8, hy * 0.8), 0.012, height + 0.004, flower, false));
+      parts.push_back(sphere(v.uniform(-length / 2.0, length / 2.0), v.uniform(-hy * 0.8, hy * 0.8), 0.012, height + 0.004, flower, false).rough(roughness::kLeaf));
     }
   }
   return parts;

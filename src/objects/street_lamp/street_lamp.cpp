@@ -25,7 +25,7 @@ std::vector<SolidPart> StreetLamp::make_parts(double height, unsigned seed) {
   std::vector<SolidPart> parts{square_foot ? box(0, 0, 0.09, 0.09, 0.0, 0.04, {0.45, 0.45, 0.47}).with({"metal_3", 0.2, 0.5})
                                            : cyl(0, 0, 0.09, 0.0, 0.04, {0.45, 0.45, 0.47}).with({"metal_3", 0.2, 0.5})};
   const double post_top = kind == 2 ? height - 0.12 : height - 0.04;
-  parts.push_back(cyl(0, 0, 0.035, 0.04, post_top - 0.04, {1.0, 1.0, 1.0}).with({"stripes_red.png", 0.2, 0.2}));  // 기둥
+  parts.push_back(cyl(0, 0, 0.035, 0.04, post_top - 0.04, {1.0, 1.0, 1.0}).with({"stripes_red.png", 0.2, 0.2}).rough(roughness::kPaint));  // 기둥
   const auto arm = [&](double sx) {  // 팔 (앞으로 · 뒤로)
     return box(sx * 0.1, 0, 0.1, 0.012, height - 0.12, 0.025, {0.2, 0.2, 0.22}, false).with({"metal_2", 0.3, 0.5});
   };

@@ -47,9 +47,9 @@ std::vector<SolidPart> Laptop::make_parts(double desk_height, unsigned seed) {
   const auto screen_at = at(hinge_x - lift * std::sin(lid) + 0.0045 * std::cos(lid), 0.0);
   const bool on = v.chance(0.7);
   SolidPart screen = on ? mesh_part(image_quad(2.0 * (half_w - bezel), 2.0 * (0.11 - bezel)), screen_at[0], screen_at[1], sz, {0.92, 0.92, 0.92}, yaw)
-                              .with({"screen_" + std::to_string(1 + v.pick(3)) + ".png", 1.0, 0.6})
+                              .with({"screen_" + std::to_string(1 + v.pick(3)) + ".png", 1.0, 0.6}).rough(roughness::kScreen)
                         : mesh_part(srf_simulator::rounded_box(0.0008, half_w - bezel, 0.11 - bezel, 0.0005, 1), screen_at[0], screen_at[1], sz, {0.03, 0.035, 0.04}, yaw)
-                              .with({"plastic_1", 0.3, 0.95});
+                              .with({"plastic_1", 0.3, 0.95}).rough(roughness::kGlass);
   screen.pitch = -lid;
   if (on) screen.emission = 0.85;
   parts.push_back(screen);

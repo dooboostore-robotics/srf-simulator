@@ -67,9 +67,9 @@ std::vector<SolidPart> Monitor::make_parts(double desk_height, unsigned seed) {
     // 화면: 켜져 있으면 바탕화면 (편집기 · 표 · 브라우저 창, make_generated.py) 이 빛나고, 꺼져 있으면 검은 유리 (광택)
     const bool on = v.chance(0.7);
     SolidPart screen = on ? mesh_part(image_quad(2.0 * (p.hw - 0.008), 2.0 * (p.hh - 0.008)), screen_at[0], screen_at[1], cz, {0.92, 0.92, 0.92}, crooked)
-                                .with({"screen_" + std::to_string(1 + v.pick(3)) + ".png", 1.0, 0.6})
+                                .with({"screen_" + std::to_string(1 + v.pick(3)) + ".png", 1.0, 0.6}).rough(roughness::kScreen)
                           : mesh_part(srf_simulator::rounded_box(0.0015, p.hw - 0.008, p.hh - 0.008, 0.001, 1), screen_at[0], screen_at[1], cz, {0.03, 0.035, 0.04}, crooked)
-                                .with({"plastic_1", 0.3, 0.95});
+                                .with({"plastic_1", 0.3, 0.95}).rough(roughness::kGlass);
     if (on) screen.emission = 0.85;
     parts.push_back(screen);
     // 뒤판 통풍구 (가로 홈 몇 줄)

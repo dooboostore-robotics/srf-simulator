@@ -1,5 +1,7 @@
 #include "srf_simulator/render/scene_renderer.hpp"
+#include "srf_simulator/mesh/mesh.hpp"
 #include "srf_simulator/robots/robot_descriptions.hpp"
+#include "srf_simulator/roughness.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -310,11 +312,12 @@ std::shared_ptr<Mesh> make_lumpy_sphere(double radius, double roughness, std::ui
       const auto uv = [&](int ii, int jj) {
         return UV{static_cast<float>(jj) / segments, static_cast<float>(ii) / rings};
       };
-      // 구겨진 종이는 면이 각져 보이도록 면 법선을 쓴다
+      // 매끈한 구는 점마다 법선 (가운데에서 바깥), 구겨진 종이는 면이 각져 보이도록 면 법선을 쓴다
       const F3 n1 = to_f(normalized(cross(b - a, c - a)));
       const F3 n2 = to_f(normalized(cross(c - a, d - a)));
-      mesh->add({to_f(a), to_f(b), to_f(c)}, {n1, n1, n1}, {uv(i, j), uv(i + 1, j), uv(i + 1, j + 1)});
-      mesh->add({to_f(a), to_f(c), to_f(d)}, {n2, n2, n2}, {uv(i, j), uv(i + 1, j + 1), uv(i, j + 1)});
+      const auto at = [&](const Vec3& p, const F3& face) { return roughness == 0.0 ? to_f(normalized(p)) : face; };
+      mesh->add({to_f(a), to_f(b), to_f(c)}, {at(a, n1), at(b, n1), at(c, n1)}, {uv(i, j), uv(i + 1, j), uv(i + 1, j + 1)});
+      mesh->add({to_f(a), to_f(c), to_f(d)}, {at(a, n2), at(c, n2), at(d, n2)}, {uv(i, j), uv(i + 1, j + 1), uv(i, j + 1)});
     }
   }
   mesh->finish();
@@ -337,7 +340,7 @@ std::shared_ptr<Mesh> load_stl(const std::string& path, const std::array<double,
     throw std::runtime_error("STL을 열 수 없다: " + path);
   }
   const std::string data((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-  auto mesh = std::make_shared<Mesh>();  // 위치만 (법선은 면 법선, 메모리 절약)
+  auto mesh = std::make_shared<Mesh>();
   const auto scaled = [&](double x, double y, double z) {
     return F3{static_cast<float>(x * scale[0]), static_cast<float>(y * scale[1]), static_cast<float>(z * scale[2])};
   };
@@ -368,6 +371,21 @@ std::shared_ptr<Mesh> load_stl(const std::string& path, const std::array<double,
         }
       }
     }
+  }
+  // 법선: STL 은 삼각형이 따로 떨어져 있다 — 둥근 면은 잇고 꺾인 모서리는 남긴다 (mesh.hpp smooth_normals)
+  srf_simulator::Mesh soup;
+  for (const auto& tri : mesh->positions) {
+    const Vec3 n = normalized(cross(to_d(tri[1]) - to_d(tri[0]), to_d(tri[2]) - to_d(tri[0])));
+    for (const F3& p : tri) {
+      soup.indices.push_back(static_cast<std::uint32_t>(soup.positions.size()));
+      soup.positions.push_back({p.x, p.y, p.z});
+      soup.normals.push_back({static_cast<float>(n.x), static_cast<float>(n.y), static_cast<float>(n.z)});
+    }
+  }
+  smooth_normals(soup);
+  for (std::size_t i = 0; i < mesh->positions.size(); ++i) {
+    const auto n = [&](std::size_t k) { return F3{soup.normals[i * 3 + k][0], soup.normals[i * 3 + k][1], soup.normals[i * 3 + k][2]}; };
+    mesh->normals.push_back({n(0), n(1), n(2)});
   }
   mesh->finish();
   return mesh;
@@ -879,6 +897,8 @@ RobotMesh::RobotMesh(const std::string& urdf_text, const std::string& urdf_dir) 
         material.color = {0.07F, 0.07F, 0.08F};
         material.specular = 0.15F;
       }
+      // 바퀴 (링크 이름에 wheel) 는 고무, 나머지는 플라스틱
+      material.roughness = static_cast<float>(link.name.find("wheel") != std::string::npos ? roughness::kRubber : roughness::kPlastic);
       visuals_.push_back({link.name, Pose::rpy(visual.xyz, visual.rpy), mesh, material});
     }
   }

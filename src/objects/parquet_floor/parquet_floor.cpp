@@ -78,14 +78,14 @@ std::vector<SolidPart> ParquetFloor::make_parts(double width, double depth, unsi
   }
   const Color tone = v.shade({0.97, 0.94, 0.9}, 0.05);
   SolidPart floor = mesh_part(planks, 0, 0, 0, tone).with({v.material("floor", {1, 2, 4}), 1.0, 0.25});  // 그림 한 장 = 1 타일 (uv 는 kTile 단위)
-  std::vector<SolidPart> parts{floor, mesh_part(grooves, 0, 0, 0, {0.5, 0.38, 0.27})};
+  std::vector<SolidPart> parts{floor, mesh_part(grooves, 0, 0, 0, {0.5, 0.38, 0.27}).rough(roughness::kWood)};
   if (v.chance(0.5)) {  // 문턱 띠: 벽 둘레에 판자 폭만큼 어두운 나무 띠 (상자, 화면에만)
     const Color trim{0.7, 0.55, 0.4};
     const double t = plank_w, hx = width / 2.0, hy = depth / 2.0;
-    parts.push_back(box(0, hy - t / 2.0, hx, t / 2.0, 0.0, kTop + 0.0004, trim, false, 0.0, false));
-    parts.push_back(box(0, -hy + t / 2.0, hx, t / 2.0, 0.0, kTop + 0.0004, trim, false, 0.0, false));
-    parts.push_back(box(hx - t / 2.0, 0, t / 2.0, hy, 0.0, kTop + 0.0004, trim, false, 0.0, false));
-    parts.push_back(box(-hx + t / 2.0, 0, t / 2.0, hy, 0.0, kTop + 0.0004, trim, false, 0.0, false));
+    parts.push_back(box(0, hy - t / 2.0, hx, t / 2.0, 0.0, kTop + 0.0004, trim, false, 0.0, false).rough(roughness::kWood));
+    parts.push_back(box(0, -hy + t / 2.0, hx, t / 2.0, 0.0, kTop + 0.0004, trim, false, 0.0, false).rough(roughness::kWood));
+    parts.push_back(box(hx - t / 2.0, 0, t / 2.0, hy, 0.0, kTop + 0.0004, trim, false, 0.0, false).rough(roughness::kWood));
+    parts.push_back(box(-hx + t / 2.0, 0, t / 2.0, hy, 0.0, kTop + 0.0004, trim, false, 0.0, false).rough(roughness::kWood));
   }
   return parts;
 }

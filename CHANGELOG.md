@@ -9,12 +9,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Desks with a built-in drawer unit tipped by 4 cm: the unit floated 8 cm above the floor; it now stands on a plinth. `ArcDesk` closed by end panels fell forward; it has a middle panel too.
+- `CoworkingWorld`: loose pedestals were placed inside a desk's drawer unit or a curved desk's leg and shot out by up to 1 m; they are now placed clear of both (`Desk::drawer_side`, `ArcDesk::leg_angles`).
+- `Cabinet`: drawer handles floated in front of the drawer and knobs stuck out past the width given. `OfficeChair`: the most reclined backs reached past the footprint.
+- `OfficeChair` and `CarpetFloor` repeated the same shape for neighbouring seeds; the seed now cycles through their variants. The same seed gives another chair or carpet than before.
+- `FloorTape` with warning stripes looked for a missing image (drawn pink).
+- Spheres, capsule ends, dented cans and robot STL meshes were shaded flat, one normal per triangle, in camera images.
+- CI on Linux built no tests at all: they need Qt, which was not installed. It is now, and CTest fails when there is no test.
 - Normal maps in the truth views were lit upside down (green, up in the image, was taken as down): bumps now look raised on every side.
 - `Door`: a door resting open had its physics body (collisions, lidar rays) in the closed position while it was drawn open; the body now stands where it is drawn.
 - Builds with CMake 4 and current GCC when MuJoCo is fetched: `CMAKE_POLICY_VERSION_MINIMUM 3.5` for its qhull, and `-Wno-error` on the `mujoco` target (MuJoCo 3.3.0 sets `-Werror`; GCC 15 / C23 headers warn in `engine_print.c`).
 
 ### Changed
 
+- Colour images of provided objects change: brick, roof and floor tiles, grass, rug, town ground, building facade, keyboard, cardboard and `carpet_floor` have normal and roughness maps, and surfaces without a map have a roughness by material (`roughness.hpp`), robots included. `SimulatorWindow` uses these values as well.
 - Robot camera images draw the normal and roughness maps of a surface, as the truth views do. Colour images of worlds whose textures have maps (office, coworking, classroom, …) change; images of materials without maps, depth, object ids and lidar do not. `RenderOptions::surface_maps = false` gives the earlier images.
 - The demo's nodes end in `Node`: `RobotBridge` → `RobotBridgeNode`, `MapPublisher` → `MapPublisherNode` (`examples/demo/robot_bridge_node.hpp`, `map_publisher_node.hpp`).
 - Headers, namespace and CMake targets renamed to `srf_simulator`: `srf_simulator/...`, `srf_simulator::`, targets `srf_simulator::srf_simulator`, `srf_simulator::assets` and `srf_simulator::qt` (were `srf/simulator/`, `srf::simulator`, `srf::simulator_assets`, `srf::simulator_qt`). Engine types are `srf_engine::` (ROS-style: repo name = include folder = namespace = CMake target). Wire, topic, service and action names are unchanged.
@@ -22,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `smooth_normals(Mesh&, crease)`: vertex normals joined across seams and separate triangles, kept apart at edges sharper than the crease angle. `SolidPart::rough(value)`.
+- `make_generated.py --maps` draws the normal and roughness maps of the generated images and of our cardboard and carpet photos.
 - `roughness` (0 smooth – 1 rough) on `render::Material`, `RobotVisual` and `Surface`: one value for a whole surface where there is no roughness map.
 - Motor torque can be switched off: `ArmMount::set_arm_torque` and `DriveMount::set_wheel_torque` (ignored by default), done by `TurtleBot3WafflePi` and `TurtleBot3Manipulation` with `Physics::enable_actuator`. The limp arm sags and can be moved by hand; switched on again it holds the pose it is in.
 - `ClassroomWorld(seed, wall_waviness)`: an 11 × 17 m cluttered classroom with one long bare wall, modelled on real hand-held camera recordings.

@@ -117,7 +117,7 @@ target_link_libraries(my_sim PRIVATE srf_simulator::assets srf_simulator::qt)   
 **기본 제공 사무실 물건** (`srf_simulator::assets`): 책상, 사무용 의자, 모니터, 노트북, 스탠드, 서랍장, 벽, 기둥, 문, 통창,
 천장 설비, 화분, 쓰레기 등. 물건마다 폴더 하나 (`include/srf_simulator/objects/<이름>/`). seed 를 받아 인스턴스마다 모양 · 색 ·
 소품 · 낡은 정도가 조금씩 다르다. 바탕은 `Solid` (`objects/solid/`): MuJoCo 에서 부딪히는 부품, 곡면 화면 메시, 접촉 그림자,
-`data/textures` 의 겉면 (ambientCG 의 CC0 재질 그림 + 노멀 · 거칠기 맵, 직접 그린 그림 몇 장 — `data/textures/LICENSE.md`). `sensed = false` 인 부품은 화면에만 그린다 (사용감 얼룩 · 긁힘): MuJoCo 형상도, 라이다 · 깊이 광선도 없다.
+`data/textures` 의 겉면 (ambientCG 의 CC0 재질 그림 + 노멀 · 거칠기 맵, `make_generated.py` 로 그린 그림 (벽돌 · 타일 · 잔디 · 러그 · 자판 … 은 맵도 같이 그린다) — `data/textures/LICENSE.md`). `sensed = false` 인 부품은 화면에만 그린다 (사용감 얼룩 · 긁힘): MuJoCo 형상도, 라이다 · 깊이 광선도 없다.
 떠 있는 물건 (가구) 은 진실 화면에서 옮길 수 있고, 질량 0 인 물건 (`is_static`: 벽 · 바닥 · 천장) 은 옮기지 않는다.
 
 ```cpp
@@ -140,10 +140,11 @@ world.add(std::make_unique<srf_simulator::OfficeChair>(0.45, /*seed*/ 8), {2.0, 
 **노멀맵 · 거칠기 맵**은 GPU 진실 화면뿐 아니라 로봇 카메라 영상 (GPU · CPU 렌더러) 에도 그려진다. 색 그림 옆에 같은 확장자로 둔다:
 `photo.jpg`, `photo_normal.jpg` (OpenGL 규약: 초록 = 그림 위쪽), `photo_rough.jpg` (흰색 = 거칠다) — 그리고 텍스처로 `photo.jpg` 를 준다.
 둘 다 sRGB 변환 없이 값 그대로 읽는다. `gloss` 는 반사의 세기, 거칠기는 그 반사가 퍼지는 정도다 (0 = 좁고 밝다, 1 = 넓고 약하다).
-`Surface::roughness` / `RobotVisual::roughness` 는 표면 전체에 값 하나를 주고 `_rough` 맵을 대신한다 (`SimulatorWindow` 는 맵만 읽고 이 값은 안 본다). `render::Material` 을 직접 채우는
+`Surface::roughness` / `RobotVisual::roughness` 는 표면 전체에 값 하나를 주고 `_rough` 맵을 대신한다 (맵이 없는 표면에 쓴다. 재질마다의 값은 실측 맵에서 온 것으로 `roughness.hpp` 에 있다). `render::Material` 을 직접 채우는
 코드는 `normal_map` · `rough_map` · `roughness` 를 넣는다. 셋 다 없으면 카메라 영상은 전과 픽셀까지 같다. 맵은 색 영상만 바꾼다:
-깊이 · 물체 번호 · 라이다는 원래 모양을 본다. `RenderOptions::surface_maps = false` 면 맵을 안 쓴다. URDF 로봇에는 맵이 없다 (URDF 재질은 색뿐이고 STL 메시에는
-그림 좌표가 없다).
+깊이 · 물체 번호 · 라이다는 원래 모양을 본다. `RenderOptions::surface_maps = false` 면 맵을 안 쓴다. URDF 로봇에는 맵이 없고 (URDF 재질은 색뿐이고 STL 메시에는
+그림 좌표가 없다) 거칠기만 있다: `wheel` 링크는 고무, 나머지는 플라스틱. 제공하는 물체는 모든 표면에 맵이나 값이 있다
+(`every_provided_object_has_its_images_and_a_roughness` 시험). 둥근 면은 STL 메시까지 매끄럽게, 40° 넘게 꺾인 모서리는 날카롭게 그린다 (`smooth_normals`).
 
 **모든 물건은 seed 를 받고**, seed 가 다르면 같은 구조라도 모양이 다르다: 색 · 배치에 더해 `worn()` (`objects/solid/wear.hpp`) 이
 seed 마다 사용감을 붙인다 — 물건 자기 그림 위의 바랜 자리 · 때, 이 빠지거나 찢긴 모서리, 굽은 메시의 눌린 자국 (`Wear::furniture()` · `architecture()` ·

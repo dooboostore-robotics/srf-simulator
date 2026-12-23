@@ -52,16 +52,16 @@ std::vector<SolidPart> Rug::make_parts(double length, double width, double cente
   const Color trim = v.shade({0.35, 0.3, 0.45}, 0.15);  // 가장자리 띠 · 술의 색 (짙은 색)
   if (border) {  // 가장자리 띠: 네 줄을 얇은 상자로 (그림 위에 살짝 떠 있다)
     const double t = 0.035, hz = 0.0015;
-    parts.push_back(box(0, width / 2.0 - t / 2.0, length / 2.0, t / 2.0, 0.004, hz, trim, false));
-    parts.push_back(box(0, -(width / 2.0 - t / 2.0), length / 2.0, t / 2.0, 0.004, hz, trim, false));
-    parts.push_back(box(length / 2.0 - t / 2.0, 0, t / 2.0, width / 2.0, 0.004, hz, trim, false));
-    parts.push_back(box(-(length / 2.0 - t / 2.0), 0, t / 2.0, width / 2.0, 0.004, hz, trim, false));
+    parts.push_back(box(0, width / 2.0 - t / 2.0, length / 2.0, t / 2.0, 0.004, hz, trim, false).rough(roughness::kFabric));
+    parts.push_back(box(0, -(width / 2.0 - t / 2.0), length / 2.0, t / 2.0, 0.004, hz, trim, false).rough(roughness::kFabric));
+    parts.push_back(box(length / 2.0 - t / 2.0, 0, t / 2.0, width / 2.0, 0.004, hz, trim, false).rough(roughness::kFabric));
+    parts.push_back(box(-(length / 2.0 - t / 2.0), 0, t / 2.0, width / 2.0, 0.004, hz, trim, false).rough(roughness::kFabric));
   }
   if (fringe) {  // 짧은 쪽 끝의 술 (가는 실 여러 가닥)
     for (int i = 0; i < 14; ++i) {
       const double y = -width * 0.42 + width * 0.84 * i / 13.0;
       for (const double sign : {-1.0, 1.0}) {
-        parts.push_back(box(sign * (length / 2.0 - 0.012), y, 0.012, 0.0015, 0.004, 0.002, trim, false));  // 가장자리 안쪽 (발자국 밖으로 나가지 않게)
+        parts.push_back(box(sign * (length / 2.0 - 0.012), y, 0.012, 0.0015, 0.004, 0.002, trim, false).rough(roughness::kFabric));  // 가장자리 안쪽 (발자국 밖으로 나가지 않게)
       }
     }
   }

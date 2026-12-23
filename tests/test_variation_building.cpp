@@ -4,6 +4,7 @@
 #include <memory>
 #include <vector>
 
+#include "srf_engine/math.hpp"
 #include "srf_simulator/objects/door/door.hpp"
 #include "srf_simulator/objects/wall_segment/wall_segment.hpp"
 #include "srf_simulator/world.hpp"
@@ -24,8 +25,15 @@ Extent extent_of(const Door& door) {
   Extent e;
   for (const auto& v : visuals) {
     if (v.decal) continue;
-    e.x0 = std::min(e.x0, v.transform.translation.x), e.x1 = std::max(e.x1, v.transform.translation.x);
-    e.y0 = std::min(e.y0, v.transform.translation.y), e.y1 = std::max(e.y1, v.transform.translation.y);
+    const auto add = [&](double x, double y, double z) {
+      const auto p = srf_engine::math::apply(v.transform, srf_engine::msgs::Vector3{x, y, z});
+      e.x0 = std::min(e.x0, p.x), e.x1 = std::max(e.x1, p.x), e.y0 = std::min(e.y0, p.y), e.y1 = std::max(e.y1, p.y);
+    };
+    if (v.mesh)
+      for (const auto& p : v.mesh->positions) add(p[0], p[1], p[2]);
+    else  // 문의 나머지 조각은 상자뿐이다
+      for (const double sx : {-0.5, 0.5})
+        for (const double sy : {-0.5, 0.5}) add(sx * v.size[0], sy * v.size[1], 0.0);
   }
   return e;
 }
@@ -49,9 +57,12 @@ SRF_TEST(door_closed_fits_opening_and_open_swings_out) {
       ++closed;
       CHECK(e.x0 >= -width / 2.0 - 0.07 && e.x1 <= width / 2.0 + 0.07);
       CHECK(e.y0 >= -wall / 2.0 - 0.03 && e.y1 <= wall / 2.0 + 0.03);
-    } else if (door.opening() > 0.3) {  // 열린 문: 한쪽 (+y) 으로 벽 밖으로 나온다
+    } else if (door.opening() > 0.3) {  // 열린 문: 문짝 길이 × sin (열린 각) 만큼 한쪽 (+y) 으로 벽 밖에 나온다 (손잡이 · 두께 여유 8 cm). 쌍여닫이는 문짝이 반 폭이다
       ++open;
-      CHECK(e.y1 > wall / 2.0 + 0.2);
+      const double leaf = (door.style() == Door::Style::Double ? width / 2.0 : width) - 0.04, out = leaf * std::sin(door.opening());
+      CHECK(out > wall / 2.0);
+      CHECK(e.y1 > out && e.y1 < out + 0.08);
+      CHECK(e.y0 >= -wall / 2.0 - 0.03);
     }
   }
   CHECK(swing > 0);

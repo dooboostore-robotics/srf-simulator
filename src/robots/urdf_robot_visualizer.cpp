@@ -1,4 +1,5 @@
 #include "srf_simulator/robots/urdf_robot_visualizer.hpp"
+#include "srf_simulator/roughness.hpp"
 
 #include <cmath>
 #include <functional>
@@ -95,6 +96,7 @@ std::vector<RobotVisual> UrdfRobotVisualizer::visuals(
       RobotVisual part;
       part.transform = transform;
       part.color = material_color(robot_, visual.material);
+      part.roughness = link.name.find("wheel") != std::string::npos ? roughness::kRubber : roughness::kPlastic;
       if (visual.geometry.type == srf_engine::UrdfGeometryType::Box) {
         part.type = RobotVisualType::Box;
         part.size = visual.geometry.size;

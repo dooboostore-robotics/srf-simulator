@@ -32,7 +32,7 @@ checkout (`../srf-viz`, override with `-DSRF_VIZ_DIR=`) and Qt 6.
 
 ## Building and running the tests
 
-Requirements: CMake ≥ 3.25, a C++20 compiler (GCC 12+ / Clang 15+), Ninja (optional), zlib and zstd (for srf-engine), git (MuJoCo 3.3 is downloaded and built with FetchContent if it is not installed). Qt 6.4+ Widgets for the simulator window and the demo app (skipped when Qt is not found).
+Requirements: CMake ≥ 3.25, a C++20 compiler (GCC 12+ / Clang 15+), Ninja (optional), zlib and zstd (for srf-engine), git (MuJoCo 3.3 is downloaded and built with FetchContent if it is not installed). Qt 6.4+ Widgets for the tests (they need the renderer), the simulator window and the demo app (all skipped when Qt is not found).
 
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
@@ -40,8 +40,8 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-The tests are `srf_simulator_tests`. Without Qt, or with `-DSRF_SIMULATOR_BUILD_DEMO=OFF`, only the simulator
-libraries and the tests are built. The first configure takes a while because MuJoCo is built from source; install
+The tests are `srf_simulator_tests`. Without Qt only the simulator libraries are built, no tests;
+`-DSRF_SIMULATOR_BUILD_DEMO=OFF` leaves out the demo app. The first configure takes a while because MuJoCo is built from source; install
 MuJoCo 3.3+ (`find_package(mujoco)`) to skip that.
 
 Tests use srf-engine's small test framework (`tests/test_framework.hpp` in srf-engine): write a test with

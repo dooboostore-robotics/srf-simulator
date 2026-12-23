@@ -159,12 +159,12 @@ Door::Door(double width, double door_height, double wall_thickness, unsigned see
     vis.opacity = opacity;
     leaf_visuals_.push_back(vis);
   };
-  const Surface none{};
+  const Surface paint{"", 1.0, 0.0, 1.0, 1.0, roughness::kPaint}, glass{"", 1.0, 0.0, 1.0, 1.0, roughness::kGlass};
   const Color metal{0.8, 0.81, 0.83};
   const Surface metal_s{"brushed_metal", 0.1, 0.85};
   if (plan.glass == 2) {
     // 전면 유리: 얇은 유리 판 + 금속 테두리
-    add(srf_simulator::rounded_box(L / 2.0, 0.006, h / 2.0, 0.002, 1), L / 2.0, 0, h / 2.0, {0.75, 0.87, 0.92}, Surface{}, 0.3);
+    add(srf_simulator::rounded_box(L / 2.0, 0.006, h / 2.0, 0.002, 1), L / 2.0, 0, h / 2.0, {0.75, 0.87, 0.92}, glass, 0.3);
     add(srf_simulator::rounded_box(L / 2.0, kLeaf / 2.0, 0.03, 0.004, 1), L / 2.0, 0, 0.03, metal, metal_s);
     add(srf_simulator::rounded_box(L / 2.0, kLeaf / 2.0, 0.03, 0.004, 1), L / 2.0, 0, h - 0.03, metal, metal_s);
     add(srf_simulator::rounded_box(0.03, kLeaf / 2.0, h / 2.0, 0.004, 1), 0.03, 0, h / 2.0, metal, metal_s);
@@ -176,11 +176,11 @@ Door::Door(double width, double door_height, double wall_thickness, unsigned see
         for (const double x : {L * 0.3, L * 0.7})
           for (const double z : {h * 0.27, h * 0.73})
             add(srf_simulator::rounded_box(L * 0.18, 0.0015, h * 0.17, 0.003, 1), x, side * (kLeaf / 2.0 + 0.0015), z,
-                {plan.leaf_color[0] * 0.9, plan.leaf_color[1] * 0.9, plan.leaf_color[2] * 0.9}, none);
+                {plan.leaf_color[0] * 0.9, plan.leaf_color[1] * 0.9, plan.leaf_color[2] * 0.9}, paint);
     }
     if (plan.glass == 1) {  // 시야창: 작은 유리 (양면)
       for (const double side : {-1.0, 1.0})
-        add(srf_simulator::rounded_box(0.1, 0.0015, 0.26, 0.002, 1), L * 0.5, side * (kLeaf / 2.0 + 0.0025), h * 0.62, {0.75, 0.87, 0.92}, Surface{}, 0.4);
+        add(srf_simulator::rounded_box(0.1, 0.0015, 0.26, 0.002, 1), L * 0.5, side * (kLeaf / 2.0 + 0.0025), h * 0.62, {0.75, 0.87, 0.92}, glass, 0.4);
     }
   }
   // 손잡이 (양면, 자유 끝 쪽 · 1 m 높이)

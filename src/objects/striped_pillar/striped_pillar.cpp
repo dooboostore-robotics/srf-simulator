@@ -29,18 +29,18 @@ std::vector<SolidPart> StripedPillar::make_parts(double radius, double height, u
   }
   const double top = height - 0.02;  // 뚜껑 자리
   if (kind == 0) {  // 둥근 기둥 · 줄무늬 그림
-    parts.push_back(cyl(0, 0, radius, 0.0, height, v.shade({0.9, 0.9, 0.9}, 0.02)).with({"stripes_red.png", 0.25, 0.1}));
+    parts.push_back(cyl(0, 0, radius, 0.0, height, v.shade({0.9, 0.9, 0.9}, 0.02)).with({"stripes_red.png", 0.25, 0.1}).rough(roughness::kPaint));
   } else if (kind == 1) {  // 띠를 따로 쌓는다: 빨강 · 흰 번갈아, 띠 높이는 seed 로
     double z = 0.0;
     for (int i = 0; z < height; ++i) {
       const double band = std::min(height - z, height * v.uniform(0.07, 0.16));
-      parts.push_back(cyl(0, 0, radius, z, band + 0.002, i % 2 == 0 ? kRed : kWhite));
+      parts.push_back(cyl(0, 0, radius, z, band + 0.002, i % 2 == 0 ? kRed : kWhite).rough(roughness::kPaint));
       z += band;
     }
   } else if (kind == 2) {  // 네모 기둥: 그림 (줄무늬) 이 네 면에
-    parts.push_back(box(0, 0, radius, radius, 0.0, height, v.shade({0.9, 0.9, 0.9}, 0.02)).with({"stripes_red.png", 0.25, 0.1}));
+    parts.push_back(box(0, 0, radius, radius, 0.0, height, v.shade({0.9, 0.9, 0.9}, 0.02)).with({"stripes_red.png", 0.25, 0.1}).rough(roughness::kPaint));
   } else {  // 둥근 기둥 + 돔 지붕 (아래는 줄무늬)
-    parts.push_back(cyl(0, 0, radius, 0.0, height, v.shade({0.9, 0.9, 0.9}, 0.02)).with({"stripes_red.png", 0.25, 0.1}));
+    parts.push_back(cyl(0, 0, radius, 0.0, height, v.shade({0.9, 0.9, 0.9}, 0.02)).with({"stripes_red.png", 0.25, 0.1}).rough(roughness::kPaint));
     std::vector<Vec2f> dome{{radius + 0.004, top}, {radius + 0.004, height}};
     for (int i = 1; i <= 6; ++i) {
       const double a = 1.5707963267948966 * i / 6.0;

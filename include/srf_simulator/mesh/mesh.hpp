@@ -57,6 +57,10 @@ std::shared_ptr<const Mesh> grid_box(double hx, double hy, double hz, double cel
 // 점마다 map 으로 옮기고 법선을 다시 구한 사본
 std::shared_ptr<const Mesh> warped(const Mesh& mesh, const std::function<Vec3f(Vec3f)>& map);
 
+// 꼭짓점 법선을 면 법선의 평균으로 다시 구한다: 같은 자리의 꼭짓점 (이음매 · 조각난 삼각형) 은 지금 법선이 crease (rad) 안으로 비슷할 때만 이어
+//   둥근 면은 매끄럽고 그보다 꺾인 모서리는 날카롭다. 자리 · 삼각형은 그대로 (깊이 · 광선이 안 바뀐다)
+void smooth_normals(Mesh& mesh, double crease = 0.7);
+
 // 단면 모양 도우미
 std::vector<Vec2f> circle_section(double r, int segments = 16);
 std::vector<Vec2f> rounded_rect_section(double half_w, double half_h, double r, int steps = 4);

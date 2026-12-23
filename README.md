@@ -18,7 +18,7 @@ Copy the blocks in order. Each one was run as written on macOS and on clean Ubun
 
 ### 1. Prerequisites
 
-CMake 3.25 or newer, a C++20 compiler, git, zlib and zstd (for srf-engine). Qt 6.4 or newer for the truth view and the demo — without Qt the simulator library and its tests still build, but there is nothing to look at. MuJoCo is downloaded and built for you.
+CMake 3.25 or newer, a C++20 compiler, git, zlib and zstd (for srf-engine). Qt 6.4 or newer for the truth view and the demo — without Qt only the simulator library builds: no tests, nothing to look at. MuJoCo is downloaded and built for you.
 
 **macOS** — the Xcode Command Line Tools (compiler, git, zlib) and [Homebrew](https://brew.sh):
 
@@ -119,7 +119,7 @@ walls, columns, doors, window walls, ceiling fixtures, plants, litter and more, 
 `include/srf_simulator/objects/<name>/`. Each takes a seed, so every instance differs a little (shape, colour,
 small items, wear). They are built on `Solid` (`objects/solid/`): parts that collide in MuJoCo, curved display meshes,
 contact shadows, and surfaces from `data/textures` (CC0 material maps from ambientCG with normal and roughness maps,
-plus a few generated images; see `data/textures/LICENSE.md`). Free objects (furniture) can be moved in the truth
+plus images drawn by `make_generated.py`, which also draws the maps of brick, tiles, grass, rug, keyboard …; see `data/textures/LICENSE.md`). Free objects (furniture) can be moved in the truth
 view; objects with mass 0 (`is_static`: walls, floor, ceiling) cannot. Parts with `sensed = false` are drawn only (wear marks, scratches): no MuJoCo geom, no lidar or depth hits.
 
 ```cpp
@@ -145,10 +145,12 @@ Put them next to the colour image with the same extension: `photo.jpg`, `photo_n
 the image) and `photo_rough.jpg` (white = rough), and give `photo.jpg` as the texture. Both are read as plain values, without sRGB
 conversion. `gloss` is how strongly a surface reflects, roughness is how far that reflection spreads (0 = narrow and bright,
 1 = wide and faint). `Surface::roughness` / `RobotVisual::roughness` gives one value for the whole surface and replaces the
-`_rough` map (`SimulatorWindow` reads only the maps, not this value). Code that fills a `render::Material` itself sets `normal_map`, `rough_map` or `roughness`. Without any of
+`_rough` map (use it for surfaces without a map; values per material, taken from the measured maps, are in `roughness.hpp`). Code that fills a `render::Material` itself sets `normal_map`, `rough_map` or `roughness`. Without any of
 them a camera image is the same as before, pixel for pixel. The maps change only the colour image: depth, object ids and
 lidar see the plain shape. `RenderOptions::surface_maps = false` leaves them out. URDF robots have no maps (URDF materials carry a colour, STL
-meshes have no texture coordinates).
+meshes have no texture coordinates) but a roughness: rubber for `wheel` links, plastic for the rest. Every provided object has a map or
+a value on every surface (`every_provided_object_has_its_images_and_a_roughness` test). Round surfaces, STL meshes included, are shaded
+smoothly and edges sharper than 40° stay sharp (`smooth_normals`).
 
 **Every object takes a seed** and two instances with different seeds are never the same shape: besides colour and
 layout, `worn()` (`objects/solid/wear.hpp`) adds per-seed use marks — faded patches and grime in the object's own

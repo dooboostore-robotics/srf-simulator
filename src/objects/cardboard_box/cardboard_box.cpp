@@ -110,7 +110,7 @@ std::vector<SolidPart> CardboardBox::make_parts(unsigned seed, bool crushed, dou
   for (int i = 0, n = v.pick(3); i < n; ++i) {
     const double side = v.chance(0.5) ? 1.0 : -1.0;
     parts.push_back(box(v.uniform(-w * 0.8, w * 0.8), side * (t + 2 * e), v.uniform(0.01, 0.03), 0.0003, h - v.uniform(0.005, 0.03), v.uniform(0.002, 0.006),
-                        {0.35, 0.26, 0.17}, false));
+                        {0.35, 0.26, 0.17}, false).rough(roughness::kPaper));
   }
   return parts;
 }

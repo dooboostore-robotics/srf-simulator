@@ -15,11 +15,13 @@ OfficeChair::OfficeChair(double seat_height, unsigned seed) : Solid(worn(make_pa
 std::vector<SolidPart> OfficeChair::make_parts(double seat_height, unsigned seed) {
   constexpr double kPi = 3.14159265358979323846;
   Variation v(seed);
-  const double sh = v.jitter(seat_height, 0.05), recline = v.uniform(-0.03, 0.04), spin = v.uniform(0.0, 2.0 * kPi / 5.0);
+  const double sh = v.jitter(seat_height, 0.05), recline = v.uniform(-0.03, 0.02), spin = v.uniform(0.0, 2.0 * kPi / 5.0);
   const Color fabric = v.shade({0.34, 0.34, 0.36}, 0.08), accent = v.shade({1.0, 0.5, 0.12}, 0.06), black{0.13, 0.13, 0.14}, chrome{0.78, 0.79, 0.81};
   // 천: 의자 천갈이 짜임 (그림 한 장 30 cm → 짜임 한 칸 ≈ 3 mm, 2 m 밖에서도 결이 보인다) · 등받이 아래 = 그물 메시
   // 구조 (seed): 받침 = 다섯 발 · 네 발 · back = 0 메시 + 주황 윗판 · 1 천 등받이 (메시 · 주황 없음) · 2 낮은 등받이 (윗판 없음)
-  const int nlegs = v.chance(0.5) ? 5 : 4, back_style = v.pick(3);
+  //   받침 둘 × 등받이 셋을 seed 로 돌려 (Desk 처럼) 이어진 seed 여섯이 모두 다른 실루엣이 되게 한다. 버린 난수 둘은 나머지 고르기가 그대로이게
+  v.chance(0.5), v.pick(3);
+  const int nlegs = seed % 2 == 0 ? 5 : 4, back_style = static_cast<int>(seed % 3);
   const Surface upholstery{v.chance(0.1) ? "fabric_2" : "fabric_3", 0.3, 0.0}, net{"mesh_fabric", 0.08, 0.05};
   const Surface mesh_cloth = upholstery, plastic{v.material("plastic", {2, 3}), 0.2, 0.45},
       metal{v.material("metal", {3, 4}), 0.15, 0.85};
@@ -60,21 +62,11 @@ std::vector<SolidPart> OfficeChair::make_parts(double seat_height, unsigned seed
   // 등받이: 요추 곡선을 따라 둥근 판을 민다. 구조에 따라 아래 검정 메시 · 위 주황 (0) · 천 한 장 (1) · 낮은 메시 (2)
   const auto back_section = srf_simulator::rounded_rect_section(0.22, 0.022, 0.02, 4);
   const double back_top = back_style == 2 ? 0.33 : 0.57;
-  parts.push_back(mesh_part(srf_simulator::sweep(srf_simulator::bezier({-0.245, 0, sh + 0.05}, {-0.235, 0, sh + 0.14}, {-0.25 - recline * 0.5, 0, sh + 0.24}, {-0.265 - recline, 0, sh + 0.33}, 14),
-                                                 back_section, {1, 0, 0}),
-                            0, 0, 0, fabric)
-                      .with(back_style == 1 ? mesh_cloth : net));
-  if (back_style == 0) {
-    parts.push_back(mesh_part(srf_simulator::sweep(srf_simulator::bezier({-0.265 - recline, 0, sh + 0.335}, {-0.28 - recline * 1.3, 0, sh + 0.42}, {-0.29 - recline * 1.6, 0, sh + 0.5}, {-0.29 - recline * 1.8, 0, sh + 0.57}, 12),
-                                                   back_section, {1, 0, 0}),
-                              0, 0, 0, accent)
-                        .with(mesh_cloth));
-  } else if (back_style == 1) {
-    parts.push_back(mesh_part(srf_simulator::sweep(srf_simulator::bezier({-0.265 - recline, 0, sh + 0.335}, {-0.28 - recline * 1.3, 0, sh + 0.42}, {-0.29 - recline * 1.6, 0, sh + 0.5}, {-0.29 - recline * 1.8, 0, sh + 0.57}, 12),
-                                                   back_section, {1, 0, 0}),
-                              0, 0, 0, fabric)
-                        .with(mesh_cloth));
-  }
+  auto back = srf_simulator::bezier({-0.245, 0, sh + 0.05}, {-0.235, 0, sh + 0.14}, {-0.25 - recline * 0.5, 0, sh + 0.24}, {-0.265 - recline, 0, sh + 0.33}, 14);
+  const auto upper = srf_simulator::bezier({-0.265 - recline, 0, sh + 0.335}, {-0.28 - recline * 1.3, 0, sh + 0.42}, {-0.29 - recline * 1.6, 0, sh + 0.5}, {-0.29 - recline * 1.8, 0, sh + 0.57}, 12);
+  if (back_style == 1) back.insert(back.end(), upper.begin(), upper.end());
+  parts.push_back(mesh_part(srf_simulator::sweep(back, back_section, {1, 0, 0}), 0, 0, 0, fabric).with(back_style == 1 ? mesh_cloth : net));
+  if (back_style == 0) parts.push_back(mesh_part(srf_simulator::sweep(upper, back_section, {1, 0, 0}), 0, 0, 0, accent).with(mesh_cloth));
   // 팔걸이 (대부분 있다): 옆 기둥 + 패드
   if (v.chance(0.8)) {
     for (const double side : {-1.0, 1.0}) {

@@ -22,11 +22,11 @@ std::vector<SolidPart> ShopBlock::make_parts(double width, double depth, double 
     parts.push_back(box(0, hy + 0.004, hx - 0.12, 0.008, 0.02, ground, v.shade({0.6, 0.62, 0.66}, 0.05), false).with({"metal_1", 0.5, 0.6}));
   } else {
     // 진열창: 앞 (+y) 아래쪽의 유리 (짙은 파랑 · 광택)
-    parts.push_back(box(0, hy + 0.004, hx - 0.12, 0.01, 0.06, ground - 0.1, v.shade({0.25, 0.35, 0.45}, 0.05), false).with({"plastic_4", 0.5, 0.9}));
+    parts.push_back(box(0, hy + 0.004, hx - 0.12, 0.01, 0.06, ground - 0.1, v.shade({0.25, 0.35, 0.45}, 0.05), false).with({"plastic_4", 0.5, 0.9}).rough(roughness::kGlass));
   }
   if (two_storey) {  // 위층 창 셋
     for (const double x : {-0.5 * hx, 0.0, 0.5 * hx}) {
-      parts.push_back(box(x, hy + 0.004, 0.12, 0.01, height * 0.6, height * 0.25, v.shade({0.25, 0.35, 0.45}, 0.05), false).with({"plastic_4", 0.5, 0.9}));
+      parts.push_back(box(x, hy + 0.004, 0.12, 0.01, height * 0.6, height * 0.25, v.shade({0.25, 0.35, 0.45}, 0.05), false).with({"plastic_4", 0.5, 0.9}).rough(roughness::kGlass));
     }
   }
   // 차양: 줄무늬 (빨강 · 흰) 또는 무늬 없는 한 색 — 진열창 위로 나온다
@@ -34,7 +34,7 @@ std::vector<SolidPart> ShopBlock::make_parts(double width, double depth, double 
     if (plain_awning) {
       parts.push_back(box(0, hy + 0.12, hx, 0.12, ground, 0.02, v.shade({0.2, 0.45, 0.4}, 0.05), false).with({"plastic_1", 0.2, 0.2}));
     } else {
-      parts.push_back(box(0, hy + 0.12, hx, 0.12, ground, 0.02, {1.0, 1.0, 1.0}, false).with({"stripes_red.png", 0.1, 0.05}));
+      parts.push_back(box(0, hy + 0.12, hx, 0.12, ground, 0.02, {1.0, 1.0, 1.0}, false).with({"stripes_red.png", 0.1, 0.05}).rough(roughness::kFabric));
     }
   }
   // 간판: 옥상 쪽 판 (색 · 모양은 seed 로: 판 · 글자 덩이 셋 · 발광 상자)

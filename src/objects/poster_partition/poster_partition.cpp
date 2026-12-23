@@ -31,7 +31,7 @@ std::vector<SolidPart> PosterPartition::make_parts(double length, double wall_he
     parts.push_back(box(0, face, length / 2.0, 0.002, 0.0, 0.10, skirt, false).with({navy ? "plastic_4" : "plastic_1", 0.4, 0.2}));  // 걸레받이
     for (int i = 0; i < count; ++i) {
       const double px = count == 1 ? length / 2.0 - 0.45 : (i == 0 ? -(length / 2.0 - 0.45) : length / 2.0 - 0.45);  // 긴 끝에서 45 cm 안쪽
-      parts.push_back(mesh_part(image_quad(pw, ph), px, face, zc, {1.0, 1.0, 1.0}, side > 0 ? 1.5707963267948966 : -1.5707963267948966).with({"poster.png", 1.0, 0.1}));
+      parts.push_back(mesh_part(image_quad(pw, ph), px, face, zc, {1.0, 1.0, 1.0}, side > 0 ? 1.5707963267948966 : -1.5707963267948966).with({"poster.png", 1.0, 0.1}).rough(roughness::kPaper));
       if (frame != 0) {  // 틀 4 쪽 (그리기만)
         const double ffw = fw;
         parts.push_back(box(px, face, pw / 2.0 + ffw, 0.002, zc + ph / 2.0, ffw, frame_color, false).with({"plastic_1", 0.4, 0.4}));

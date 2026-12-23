@@ -13,6 +13,8 @@ namespace srf_simulator {
 
 Desk::Desk(double width, double depth, std::array<double, 3> top_color, unsigned seed) : Solid(worn(make_parts(width, depth, top_color, seed), seed, Wear::furniture()), 35.0) {}
 
+int Desk::drawer_side(unsigned seed) { return std::array<int, 3>{0, -1, 1}[seed % 9 / 3]; }
+
 // seed 마다 고르는 구조: 다리 (A자 · 사각 기둥 · 패널 측판) · 서랍 보조대 (없음 · 왼쪽 · 오른쪽) · 상판 두께 · 모서리 반경 · 케이블 트레이
 std::vector<SolidPart> Desk::make_parts(double width, double depth, std::array<double, 3> top_color, unsigned seed) {
   Variation v(seed);
@@ -21,7 +23,7 @@ std::vector<SolidPart> Desk::make_parts(double width, double depth, std::array<d
   // 다리 · 서랍 보조대 조합을 seed % 9 로 돌려 8 seed 가 모두 다른 실루엣이 되게 한다
   const int combo = static_cast<int>(seed % 9);
   const int base = combo % 3;      // 0 = A자 다리 · 1 = 사각 기둥 · 2 = 패널 측판
-  const int pedestal = combo / 3;  // 0 = 없음 · 1 = 왼쪽 (−x) 서랍 보조대 · 2 = 오른쪽 (+x)
+  const int pedestal = drawer_side(seed) == 0 ? 0 : drawer_side(seed) < 0 ? 1 : 2;  // 0 = 없음 · 1 = 왼쪽 (−x) 서랍 보조대 · 2 = 오른쪽 (+x)
   const bool tray = v.chance(0.5);
   const double kHeight = kTopHeight, top_base = kHeight - top_t;
   const double hx = width / 2.0, hy = depth / 2.0;
@@ -41,6 +43,7 @@ std::vector<SolidPart> Desk::make_parts(double width, double depth, std::array<d
     const Color drawer_color = v.shade({0.9, 0.9, 0.91}, 0.04);
     parts.push_back(mesh_part(srf_simulator::rounded_box(0.19, ped_hy, ped_h / 2.0, 0.01, 2), ped_x, 0, 0.08 + ped_h / 2.0, frame).with(plastic));
     parts.push_back(hidden(box(ped_x, 0, 0.19, ped_hy, 0.08, ped_h, frame)));
+    parts.push_back(box(ped_x, 0, 0.17, ped_hy - 0.02, 0.0, 0.08, {0.12, 0.12, 0.13}).with({"plastic_1", 0.3, 0.4}));  // 걸레받이: 바닥까지 닿아 책상 이쪽을 받친다 (없으면 책상이 기운다)
     const int drawers = 3;
     const double dh = ped_h / drawers;
     for (int i = 0; i < drawers; ++i) {
@@ -68,7 +71,7 @@ std::vector<SolidPart> Desk::make_parts(double width, double depth, std::array<d
   // 흠집: 커피 자국 (얇은 고리) · 깨진 모서리 (모서리가 떨어져 나가 속이 보이는 자리)
   if (v.chance(0.5)) {
     const double x = v.uniform(-hx + 0.2, hx - 0.2), y = v.uniform(-hy + 0.15, hy - 0.15), r = v.uniform(0.03, 0.045);
-    parts.push_back(mesh_part(srf_simulator::lathe({{r - 0.004, 0.0}, {r, 0.0}, {r, 0.0004}, {r - 0.004, 0.0004}}, 32), x, y, kHeight + 0.0002, {0.55, 0.42, 0.3}));
+    parts.push_back(mesh_part(srf_simulator::lathe({{r - 0.004, 0.0}, {r, 0.0}, {r, 0.0004}, {r - 0.004, 0.0004}}, 32), x, y, kHeight + 0.0002, {0.55, 0.42, 0.3}).rough(roughness::kPaper));
   }
   if (v.chance(0.35)) {
     const double sx = v.chance(0.5) ? 1.0 : -1.0, sy = v.chance(0.5) ? 1.0 : -1.0;

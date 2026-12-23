@@ -96,13 +96,17 @@ CoworkingWorld::CoworkingWorld(unsigned seed, double wall_waviness) {
 
   // 앞쪽 곡선 벤치 책상: 호의 원점 (11, -0.5), 반지름 5 — 의자는 호 안쪽에서 바깥 (책상) 을 본다
   constexpr double kCx = 11.0, kCy = -0.5, kR = 5.0;
+  const std::vector<double> legs = ArcDesk::leg_angles(kR, 25.0, 155.0, next);
   put(std::make_unique<ArcDesk>(kR, 25.0, 155.0, 0.8, next++), kCx, kCy, 0.0, 0.5);
   for (int i = 0; i < 7; ++i) {
     const double t = (40.0 + 15.0 * i) * kPi / 180.0;
     put(std::make_unique<OfficeChair>(0.45, next++), kCx + (kR - 0.8) * std::cos(t) + v.uniform(-0.1, 0.1), kCy + (kR - 0.8) * std::sin(t) + v.uniform(-0.1, 0.1),
         jitter(t, 0.5));
-    // 서랍장: 책상 아래 다리 판 (9 개, 같은 간격) 사이 가운데 · 책상 폭 안 (의자 쪽으로 튀어나오면 의자와 겹친다)
-    const double a0 = 25.0 * kPi / 180.0 + 0.04, gap = (130.0 * kPi / 180.0 - 0.08) / 8.0, tp = a0 + gap * (i + 0.5);
+    // 서랍장: 같은 간격으로, 책상 폭 안 (의자 쪽으로 튀어나오면 의자와 겹친다). 다리 (수가 seed 마다 다르다) 에서 46 cm (서랍장 반폭 25 + 책상이 돌아간 만큼 13 + 자리 흔들림) 는 비켜 놓는다
+    const double a0 = 25.0 * kPi / 180.0 + 0.04, gap = (130.0 * kPi / 180.0 - 0.08) / 8.0;
+    double tp = a0 + gap * (i + 0.5);
+    for (const double leg : legs)
+      if (std::abs(tp - leg) < 0.46 / kR) tp = leg + std::copysign(0.46 / kR, tp - leg);
     put(std::make_unique<Pedestal>(next++), kCx + (kR - 0.05) * std::cos(tp), kCy + (kR - 0.05) * std::sin(tp), tp + kPi, 0.5);
     if (i % 2 == 0) {
       put(std::make_unique<Monitor>(Desk::kTopHeight, next++), kCx + (kR - 0.15) * std::cos(t), kCy + (kR - 0.15) * std::sin(t), t + kPi, 1.0);
@@ -114,10 +118,11 @@ CoworkingWorld::CoworkingWorld(unsigned seed, double wall_waviness) {
 
   // 뒤쪽 직선 책상 줄 (흰 상판): 의자는 책상을 마주 본다
   for (const double x : {3.5, 7.5, 14.5, 18.5}) {
+    const double free_side = Desk::drawer_side(next) > 0 ? -1.0 : 1.0;  // 책상에 붙은 서랍 보조대의 반대쪽
     put(std::make_unique<Desk>(2.0, 0.8, std::array<double, 3>{0.95, 0.95, 0.94}, next++), x, 7.2, 0.0, 1.0);
     put(std::make_unique<OfficeChair>(0.45, next++), x - 0.4 + v.uniform(-0.08, 0.08), 6.3 + v.uniform(-0.1, 0.05), jitter(kPi / 2, 0.45));
     put(std::make_unique<OfficeChair>(0.45, next++), x + 0.4 + v.uniform(-0.08, 0.08), 6.3 + v.uniform(-0.1, 0.05), jitter(kPi / 2, 0.45));
-    put(std::make_unique<Pedestal>(next++), x + 0.55, 7.2, -kPi / 2, 0.8);  // 책상 오른쪽 아래: 다리 판 (x ±0.92) 안쪽 — 겹쳐 놓으면 물리가 둘을 튕겨 낸다
+    put(std::make_unique<Pedestal>(next++), x + free_side * 0.55, 7.2, -kPi / 2, 0.8);  // 책상 아래 빈 쪽: 다리 판 (x ±0.92) 안쪽 — 겹쳐 놓으면 물리가 둘을 튕겨 낸다
     put(std::make_unique<Monitor>(Desk::kTopHeight, next++), x - 0.5, 7.35, -kPi / 2, 1.0);
     put(std::make_unique<Monitor>(Desk::kTopHeight, next++), x + 0.5, 7.35, -kPi / 2, 1.0);
     put(std::make_unique<DeskLamp>(Desk::kTopHeight, next++), x, 7.5, -kPi / 2, 1.0);  // 모니터 (-π/2) 와 같은 쪽으로 뻗는다

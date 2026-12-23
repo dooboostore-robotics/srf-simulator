@@ -1,4 +1,5 @@
 #include "srf_simulator/robots/robotis/turtlebot3_waffle_pi/turtlebot3_waffle_pi.hpp"
+#include "srf_simulator/roughness.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -45,11 +46,12 @@ RobotVisual box_visual(const srf_engine::msgs::Transform& transform, std::array<
   visual.transform = transform;
   visual.size = size;
   visual.color = color;
+  visual.roughness = roughness::kPlastic;
   return visual;
 }
 
 RobotVisual cylinder_visual(const srf_engine::msgs::Transform& transform, double radius, double length,
-                            int sides, std::array<double, 3> color) {
+                            int sides, std::array<double, 3> color, double rough = roughness::kPlastic) {
   RobotVisual visual;
   visual.type = RobotVisualType::Cylinder;
   visual.transform = transform;
@@ -57,6 +59,7 @@ RobotVisual cylinder_visual(const srf_engine::msgs::Transform& transform, double
   visual.length = length;
   visual.sides = sides;
   visual.color = color;
+  visual.roughness = rough;
   return visual;
 }
 
@@ -235,7 +238,7 @@ RobotState TurtleBot3WafflePi::state() const {
   const srf_engine::msgs::Quaternion wheel_rotation = srf_engine::math::from_rpy(kPi / 2.0, 0.0, 0.0);
   for (double side : {-1.0, 1.0}) {
     result.visuals.push_back(cylinder_visual(local(0.0, side * 0.144, 0.023, wheel_rotation),
-                                             0.033, 0.018, 16, {0.176, 0.184, 0.212}));
+                                             0.033, 0.018, 16, {0.176, 0.184, 0.212}, roughness::kRubber));
     result.visuals.push_back(box_visual(local(-0.177, side * 0.064, 0.01),
                                         {0.03, 0.009, 0.02}, {0.353, 0.369, 0.408}));
   }

@@ -5,6 +5,7 @@
 
 #include "srf_simulator/mesh/mesh.hpp"
 #include "srf_simulator/objects/solid/texture_path.hpp"
+#include "srf_simulator/roughness.hpp"
 #include "srf_simulator/objects/solid/variation.hpp"
 
 namespace srf_simulator {
@@ -69,6 +70,7 @@ void HotAirBalloon::visuals(std::vector<RobotVisual>& out) const {
   envelope.texture = texture_path(envelope_texture_);
   envelope.texture_size = 1.0;  // 메시 uv 가 이미 0..1 (그림 한 장 = 풍선 한 바퀴 · 세로 전체)
   envelope.gloss = 0.3;
+  envelope.roughness = roughness::kFabric;
   envelope.transform = identity;
   envelope.transform.translation = {cx, cy, cz};
   out.push_back(envelope);
@@ -103,6 +105,7 @@ void HotAirBalloon::visuals(std::vector<RobotVisual>& out) const {
     rope.radius = 0.004;
     rope.length = rope_len;
     rope.color = {0.35, 0.28, 0.2};
+    rope.roughness = roughness::kFabric;
     rope.transform = identity;
     rope.transform.translation = {cx + ring * std::cos(a), cy + ring * std::sin(a), rope_mid};
     out.push_back(rope);

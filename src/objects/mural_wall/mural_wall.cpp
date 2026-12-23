@@ -45,7 +45,7 @@ std::vector<SolidPart> MuralWall::make_parts(double length, double level, unsign
     }
     if (seams && finish != 3) {  // 판 이음 (세로 얇은 홈, 1.2 m 간격)
       for (double x = -length / 2.0 + 1.2; x < length / 2.0 - 0.3; x += 1.2) {
-        SolidPart seam = box(x, face, 0.0018, 0.0006, 0.0, level, {0.6, 0.6, 0.58}, false);
+        SolidPart seam = box(x, face, 0.0018, 0.0006, 0.0, level, {0.6, 0.6, 0.58}, false).rough(roughness::kPaint);
         seam.sensed = false;
         parts.push_back(seam);
       }

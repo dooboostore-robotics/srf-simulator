@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "srf_simulator/roughness.hpp"
 #include "srf_simulator/world.hpp"
 #include "srf_simulator/objects/solid/texture_path.hpp"
 
@@ -28,7 +29,7 @@ struct Surface {
   double gloss = 0.0;
   double opacity = 1.0;  // 1 미만 또는 그림의 알파 → 뒤가 비친다
   double contrast = 1.0;  // 그림 대비 (1 = 원본, 0.7 = 평균 둘레로 0.7 배 — 실기 카메라 영상에 맞춘 흐림). 같은 (그림, 대비) 는 한 벌만 만든다
-  std::optional<double> roughness = std::nullopt;  // 거칠기 0 ~ 1 (RobotVisual::roughness): 비우면 그림 옆의 _rough 맵
+  std::optional<double> roughness = std::nullopt;  // 거칠기 0 ~ 1 (RobotVisual::roughness): 비우면 그림 옆의 _rough 맵. 맵이 없는 표면은 roughness.hpp 의 재질 값을 준다
 };
 
 struct SolidPart {
@@ -52,6 +53,12 @@ struct SolidPart {
   [[nodiscard]] SolidPart with(Surface s) const {
     SolidPart copy = *this;
     copy.surface = std::move(s);
+    return copy;
+  }
+  // 거칠기를 준 사본 (_rough 맵이 없는 표면): cyl(...).rough(roughness::kSoil)
+  [[nodiscard]] SolidPart rough(double value) const {
+    SolidPart copy = *this;
+    copy.surface.roughness = value;
     return copy;
   }
 };
