@@ -28,9 +28,9 @@ std::vector<SolidPart> GlassPartition::make_parts(double length, double level, u
     pane(-length / 2.0, -dw / 2.0);
     pane(dw / 2.0, length / 2.0);
     // 문짝 가장자리 (얇은 알루미늄 세로대) · 손잡이 (바깥쪽 세로 막대)
-    parts.push_back(box(-dw / 2.0, 0, 0.012, 0.012, z0, z1 - z0, alu).with(metal));
-    parts.push_back(box(dw / 2.0, 0, 0.012, 0.012, z0, z1 - z0, alu).with(metal));
-    parts.push_back(cyl(dw / 2.0 - 0.06, -0.03, 0.012, level * 0.4, 0.7, alu, false).with(metal));
+    parts.push_back(box(-dw / 2.0, 0, 0.012, 0.012, z0, z1 - z0, alu).with(metal).metal());
+    parts.push_back(box(dw / 2.0, 0, 0.012, 0.012, z0, z1 - z0, alu).with(metal).metal());
+    parts.push_back(cyl(dw / 2.0 - 0.06, -0.03, 0.012, level * 0.4, 0.7, alu, false).with(metal).metal());
   } else {
     pane(-length / 2.0, length / 2.0);
   }
@@ -39,14 +39,14 @@ std::vector<SolidPart> GlassPartition::make_parts(double length, double level, u
   }
   for (double x = -length / 2.0; x <= length / 2.0 + 1e-6; x += pitch) {
     if (frame == 0) {  // 유리 죔쇠 (살짝 튀어나온 알루미늄 덩이 한 쌍)
-      parts.push_back(box(x, 0, 0.03, 0.02, level * 0.5 - 0.03, 0.06, alu).with(metal));
+      parts.push_back(box(x, 0, 0.03, 0.02, level * 0.5 - 0.03, 0.06, alu).with(metal).metal());
     } else {
-      parts.push_back(cyl(x, 0, 0.02, 0.05, level - 0.05, alu).with(metal));
+      parts.push_back(cyl(x, 0, 0.02, 0.05, level - 0.05, alu).with(metal).metal());
     }
   }
   if (frame != 0) {
-    parts.push_back(box(0, 0, length / 2.0, 0.03, level, 0.04, alu).with(metal));
-    if (frame == 1) parts.push_back(box(0, 0, length / 2.0, 0.03, 0.0, 0.05, alu).with(metal));
+    parts.push_back(box(0, 0, length / 2.0, 0.03, level, 0.04, alu).with(metal).metal());
+    if (frame == 1) parts.push_back(box(0, 0, length / 2.0, 0.03, 0.0, 0.05, alu).with(metal).metal());
   }
   return parts;
 }

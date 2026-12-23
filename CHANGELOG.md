@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Colour images of provided objects with bare metal parts change (door handles and metal doors, window and partition frames, silver laptops, monitor stands, chair columns, can lids, …): they are drawn as metal and look darker than before from most angles. Depth, object ids and lidar do not change.
 - Colour images of provided objects change: brick, roof and floor tiles, grass, rug, town ground, building facade, keyboard, cardboard and `carpet_floor` have normal and roughness maps, and surfaces without a map have a roughness by material (`roughness.hpp`), robots included. `SimulatorWindow` uses these values as well.
 - Robot camera images draw the normal and roughness maps of a surface, as the truth views do. Colour images of worlds whose textures have maps (office, coworking, classroom, …) change; images of materials without maps, depth, object ids and lidar do not. `RenderOptions::surface_maps = false` gives the earlier images.
 - The demo's nodes end in `Node`: `RobotBridge` → `RobotBridgeNode`, `MapPublisher` → `MapPublisherNode` (`examples/demo/robot_bridge_node.hpp`, `map_publisher_node.hpp`).
@@ -30,6 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `metallic` (0 – 1, default 0) on `render::Material`, `RobotVisual` and `Surface`, and `SolidPart::metal()`: no diffuse light, reflection in the colour of the metal, of the lamps and of the sky and ground light. Drawn by camera images (GPU and CPU), the truth views and `SimulatorWindow`.
 - `smooth_normals(Mesh&, crease)`: vertex normals joined across seams and separate triangles, kept apart at edges sharper than the crease angle. `SolidPart::rough(value)`.
 - `make_generated.py --maps` draws the normal and roughness maps of the generated images and of our cardboard and carpet photos.
 - `roughness` (0 smooth – 1 rough) on `render::Material`, `RobotVisual` and `Surface`: one value for a whole surface where there is no roughness map.

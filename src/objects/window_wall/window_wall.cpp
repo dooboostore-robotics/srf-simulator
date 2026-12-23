@@ -24,15 +24,15 @@ std::vector<SolidPart> WindowWall::make_parts(double length, double level, unsig
   std::vector<SolidPart> parts;
   parts.push_back(box(0, 0, length / 2.0, 0.015, 0.0, level, {0.72, 0.85, 0.97}).with({"plastic_1", 0.3, 1.0}).rough(roughness::kGlass));  // 유리 (강한 광택) — 바깥 낮 하늘빛으로 빛난다
   parts.back().emission = 0.7;
-  for (double x = -length / 2.0; x <= length / 2.0 + 1e-6; x += pitch) parts.push_back(box(x, 0, 0.04, 0.05, 0.0, level, alu).with(brushed));  // 멀리언
-  parts.push_back(box(0, 0, length / 2.0, 0.05, 0.0, 0.08, alu).with(brushed));
-  parts.push_back(box(0, 0, length / 2.0, 0.05, level - 0.08, 0.08, alu, true, 0.0, true).with(brushed));
+  for (double x = -length / 2.0; x <= length / 2.0 + 1e-6; x += pitch) parts.push_back(box(x, 0, 0.04, 0.05, 0.0, level, alu).with(brushed).metal());  // 멀리언
+  parts.push_back(box(0, 0, length / 2.0, 0.05, 0.0, 0.08, alu).with(brushed).metal());
+  parts.push_back(box(0, 0, length / 2.0, 0.05, level - 0.08, 0.08, alu, true, 0.0, true).with(brushed).metal());
   if (transom) {  // 가로 띠: 위 · 아래 여닫이 칸을 나눈다 (위쪽 칸은 조금 열린 듯 틈 테두리)
     const double z = level * 0.7;
-    parts.push_back(box(0, 0, length / 2.0, 0.045, z, 0.05, alu).with(brushed));
+    parts.push_back(box(0, 0, length / 2.0, 0.045, z, 0.05, alu).with(brushed).metal());
     SolidPart sash = box(0, 0.0, length / 2.0 - 0.02, 0.012, z + 0.05, 0.012, alu, false);
     sash.sensed = false;
-    parts.push_back(sash.with(brushed));
+    parts.push_back(sash.with(brushed).metal());
   }
   if (sill) {  // 바깥 창턱 (밖으로 나온 돌 · 콘크리트 띠)
     parts.push_back(box(0, 0.08, length / 2.0, 0.08, -0.02, 0.04, {0.85, 0.84, 0.82}).with({"concrete_1", 1.5, 0.1}));  // 바깥으로 0.16 m
@@ -44,7 +44,7 @@ std::vector<SolidPart> WindowWall::make_parts(double length, double level, unsig
       const double half = std::min(pitch / 2.0 - 0.07, length / 2.0 - std::abs(x));  // 끝 칸은 벽 끝을 넘지 않는다
       parts.push_back(box(x, -0.06, half, 0.025, level - 0.155, 0.05, {0.9, 0.9, 0.9}, false).with({"plastic_3", 0.2, 0.4}));  // 롤 통 (가로 막대)
       parts.push_back(box(x, -0.06, half, 0.003, level - 0.15 - drop, drop, {0.95, 0.5, 0.18}, false).with({"fabric_light", 0.25, 0.0}));
-      parts.push_back(box(x, -0.06, half, 0.008, level - 0.17 - drop, 0.02, alu, false).with({"brushed_metal", 0.2, 0.6}));
+      parts.push_back(box(x, -0.06, half, 0.008, level - 0.17 - drop, 0.02, alu, false).with({"brushed_metal", 0.2, 0.6}).metal());
     }
   } else if (blind == 2) {  // 베네치안: 칸마다 얇은 살 (위쪽 절반이 내려와 있다)
     for (double x = -length / 2.0 + pitch / 2.0; x < length / 2.0; x += pitch) {

@@ -86,7 +86,7 @@ std::vector<SolidPart> CocaColaCan::make_parts(bool crushed, unsigned seed) {
                                    {0.915 * r, top - 0.0012}, {0.895 * r, top - 0.0055}, {0.885 * r, top - 0.0062}, {0.87 * r, top - 0.0058}},
                                   48),
                             0, 0, 0, alu)
-                      .with(metal));
+                      .with(metal).metal());
   // 뚜껑 (실물 코카-콜라 캔 뚜껑 사진 기준 — 반짝이는 은색 판):
   //   가운데 리벳 · 그 위를 덮은 따개 (길쭉한 둥근 판에 손가락 구멍 하나와 리벳 둘레 구멍, 길이 약 22 mm · 폭 12 mm),
   //   따는 금 · 비드 · 점자는 판 사진에 있다. 리벳과 따개는 모양 (메시) 으로도 떠 있다 — 깊이 카메라 · 그리퍼도 그 굴곡을 본다
@@ -101,20 +101,20 @@ std::vector<SolidPart> CocaColaCan::make_parts(bool crushed, unsigned seed) {
   parts.push_back(mesh_part(image_disc(0.87 * r, 0.5, 64), 0, 0, lid, {0.95, 0.95, 0.96}, tab + 0.599).with({"coca_cola_250ml_lid", 1.0, 1.0}).rough(roughness::kMetal));
   const auto groove = [&](std::vector<Vec3f> path, double half_w, double half_h, Color c, bool closed) {  // 단면을 길을 따라 민 띠
     if (closed) path.push_back(path.front());
-    parts.push_back(mesh_part(sweep(path, rounded_rect_section(half_w, half_h, std::min(half_w, half_h) * 0.9, 2), {0, 0, 1}, !closed), 0, 0, 0, c).with(shiny));
+    parts.push_back(mesh_part(sweep(path, rounded_rect_section(half_w, half_h, std::min(half_w, half_h) * 0.9, 2), {0, 0, 1}, !closed), 0, 0, 0, c).with(shiny).metal());
   };
-  parts.push_back(sphere(0.0, 0.0, 0.0017, lid + 0.0006, lid_alu, false).with(shiny));  // 리벳
+  parts.push_back(sphere(0.0, 0.0, 0.0017, lid + 0.0006, lid_alu, false).with(shiny).metal());  // 리벳
   if (tab_state != 3) {  // 따개: 바깥 둘레 (둥근 판) · 손가락 구멍과 리벳 구멍 사이 다리 · 리벳 둘레 고리 · 코 판 — 뚜껑에서 0.5 ~ 0.9 mm 떠 있다
     const double tz = lid + (tab_state == 2 ? 0.0002 : 0.0008), left = -0.0165, right = 0.0060, half = 0.0062;
     std::vector<Vec3f> outline;
     for (int i = 0; i <= 24; ++i) outline.push_back(along(right - half + half * std::cos(-1.5708 + 3.1416 * i / 24.0), half * std::sin(-1.5708 + 3.1416 * i / 24.0), tz));
     for (int i = 0; i <= 24; ++i) outline.push_back(along(left + half + half * std::cos(1.5708 + 3.1416 * i / 24.0), half * std::sin(1.5708 + 3.1416 * i / 24.0), tz + 0.0003));
     groove(outline, 0.0009, 0.00022, lid_alu, true);
-    parts.push_back(mesh_part(rounded_box(0.0009, half - 0.0006, 0.00022, 0.0001, 2), along(-0.0062, 0, 0)[0], along(-0.0062, 0, 0)[1], tz + 0.0001, lid_alu, tab).with(shiny));  // 다리
+    parts.push_back(mesh_part(rounded_box(0.0009, half - 0.0006, 0.00022, 0.0001, 2), along(-0.0062, 0, 0)[0], along(-0.0062, 0, 0)[1], tz + 0.0001, lid_alu, tab).with(shiny).metal());  // 다리
     std::vector<Vec3f> ring;
     for (int i = 0; i <= 32; ++i) ring.push_back(along(0.0032 * std::cos(6.2832 * i / 32.0), 0.0032 * std::sin(6.2832 * i / 32.0), tz));
     groove(ring, 0.0008, 0.0002, lid_alu, true);
-    parts.push_back(mesh_part(rounded_box(0.0012, half - 0.0008, 0.00022, 0.0001, 2), along(0.0042, 0, 0)[0], along(0.0042, 0, 0)[1], tz - 0.0001, lid_alu, tab).with(shiny));  // 코 판
+    parts.push_back(mesh_part(rounded_box(0.0012, half - 0.0008, 0.00022, 0.0001, 2), along(0.0042, 0, 0)[0], along(0.0042, 0, 0)[1], tz - 0.0001, lid_alu, tab).with(shiny).metal());  // 코 판
   }
   // 충돌: 원기둥 하나 (그리퍼 · 바닥과)
   parts.push_back(hidden(cyl(0, 0, r, 0.0, h, alu)));

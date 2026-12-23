@@ -154,6 +154,7 @@ void add_visual_instances(const std::vector<RobotVisual>& visuals, int id, std::
       if (!v.roughness) material.rough_map = sibling_map(v.texture, "_rough");
     }
     if (v.roughness) material.roughness = static_cast<float>(*v.roughness);
+    material.metallic = static_cast<float>(v.metallic);
     material.specular = static_cast<float>(0.04 + 0.5 * v.gloss);
     material.shininess = static_cast<float>(16.0 + 80.0 * v.gloss);
     material.emissive = static_cast<float>(std::clamp(v.emission, 0.0, 1.0));

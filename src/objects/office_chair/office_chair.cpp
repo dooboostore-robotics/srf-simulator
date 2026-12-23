@@ -39,7 +39,7 @@ std::vector<SolidPart> OfficeChair::make_parts(double seat_height, unsigned seed
   parts.push_back(mesh_part(std::make_shared<Mesh>(legs), 0, 0, 0, black).with(plastic));
   // 가스 실린더 (아래 검은 주름 덮개 + 위 크롬 기둥)
   parts.push_back(mesh_part(srf_simulator::lathe({{0.033, 0.115}, {0.036, 0.14}, {0.033, 0.165}, {0.036, 0.19}, {0.033, 0.215}, {0.03, 0.23}}), 0, 0, 0, black).with(plastic));
-  parts.push_back(mesh_part(srf_simulator::lathe({{0.024, 0.22}, {0.024, sh - 0.1}, {0.02, sh - 0.09}}), 0, 0, 0, chrome).with(metal));
+  parts.push_back(mesh_part(srf_simulator::lathe({{0.024, 0.22}, {0.024, sh - 0.1}, {0.02, sh - 0.09}}), 0, 0, 0, chrome).with(metal).metal());
   // 앉는 판 아래 기구 · 쿠션
   parts.push_back(mesh_part(srf_simulator::rounded_box(0.1, 0.09, 0.022, 0.01), -0.01, 0, sh - 0.09, black).with(plastic));
   // 쿠션: 앉은 자국처럼 살짝 주름진 둥근 방석 + 윗면 가장자리를 두르는 파이핑 (천을 꿰맨 솔기)

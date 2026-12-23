@@ -22,9 +22,9 @@ std::vector<SolidPart> FloorOutlet::make_parts(double target_x, double target_y,
   std::vector<SolidPart> parts;
   if (round_plate) {
     parts.push_back(mesh_part(srf_simulator::lathe({{0.0, 0.0}, {0.055, 0.0}, {0.056, 0.003}, {0.05, 0.004}, {0.0, 0.004}}, 32), 0, 0, kFloor, steel)
-                        .with({v.material("metal", {3, 4}), 0.2, 0.6}));
+                        .with({v.material("metal", {3, 4}), 0.2, 0.6}).metal());
   } else {
-    parts.push_back(mesh_part(srf_simulator::rounded_box(0.1, 0.1, 0.003, 0.004, 2), 0, 0, kFloor + 0.001, steel).with({v.material("metal", {3, 4}), 0.2, 0.6}));
+    parts.push_back(mesh_part(srf_simulator::rounded_box(0.1, 0.1, 0.003, 0.004, 2), 0, 0, kFloor + 0.001, steel).with({v.material("metal", {3, 4}), 0.2, 0.6}).metal());
   }
   const Color slot{0.08, 0.08, 0.09};
   const int sockets = 1 + v.pick(2);  // 콘센트 구멍: 한 구멍 (접지 구멍만) 또는 두 구멍
@@ -37,7 +37,7 @@ std::vector<SolidPart> FloorOutlet::make_parts(double target_x, double target_y,
   if (open) {  // 뚜껑이 열려 비스듬히 서 있고 안의 콘센트 · 꽂힌 플러그가 보인다
     SolidPart lid = mesh_part(srf_simulator::rounded_box(0.002, 0.09, 0.07, 0.002, 1), -0.085, 0, kFloor + 0.06, steel);
     lid.pitch = -0.4;
-    parts.push_back(lid.with({v.material("metal", {3, 4}), 0.2, 0.6}));
+    parts.push_back(lid.with({v.material("metal", {3, 4}), 0.2, 0.6}).metal());
     parts.push_back(box(0, 0, 0.07, 0.07, kFloor - 0.001, 0.0025, {0.12, 0.12, 0.13}, false));
   }
   // 전선: 콘센트에서 바닥을 따라 구불구불 → 책상 다리 밑 → 다리를 타고 위로

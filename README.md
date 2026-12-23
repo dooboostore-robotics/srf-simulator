@@ -152,6 +152,14 @@ meshes have no texture coordinates) but a roughness: rubber for `wheel` links, p
 a value on every surface (`every_provided_object_has_its_images_and_a_roughness` test). Round surfaces, STL meshes included, are shaded
 smoothly and edges sharper than 40° stay sharp (`smooth_normals`).
 
+**Metal**: `Surface::metallic` / `RobotVisual::metallic` / `render::Material::metallic` (0 – 1, default 0; `SolidPart::metal()` sets 1).
+Metal has no diffuse light: its colour is its reflectance (F0), and it mirrors the lamps and the sky and ground light of the scene in the
+mirror direction, spread by `gloss` and roughness. Other objects do not appear in it: there is no environment image or ray tracing. Use it
+for bare aluminium, steel, chrome and brass; painted metal, rust and printed cans have a non-metal surface and stay 0. It is drawn in camera
+images (GPU and CPU) and in the 3D windows, not by the CPU (QPainter) window, which has no lighting. At 0 an image is the same as before, pixel
+for pixel; depth, ids and lidar never change, and `surface_maps = false` leaves it out too. A real depth camera often loses depth on shiny metal; the
+simulator does not model that. `only_bare_metal_objects_are_metallic` lists the provided objects that have metal parts.
+
 **Every object takes a seed** and two instances with different seeds are never the same shape: besides colour and
 layout, `worn()` (`objects/solid/wear.hpp`) adds per-seed use marks — faded patches and grime in the object's own
 texture, chipped or torn edges, dents on curved meshes — tuned per kind (`Wear::furniture()`, `architecture()`,

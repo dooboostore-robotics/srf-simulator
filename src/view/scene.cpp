@@ -53,7 +53,7 @@ void Scene::assemble(const SimulatorSnapshot* snapshot, const QVector3D& eye, Ce
     }
     // 실제 물체는 윤곽선이 없다: 면의 밝기 차이 (조명) 로 모서리가 보인다
     const Look look{to_color(visual.color, 255), QColor(0, 0, 0, 0), visual.texture, static_cast<float>(visual.texture_size), static_cast<float>(visual.gloss * (1.5 - visual.roughness.value_or(0.5))),  // 거칠기: GPU 셰이더의 맵과 같은 식 (맵 없음 = 0.5)
-                    static_cast<float>(visual.emission), visual.decal};
+                    static_cast<float>(visual.emission), static_cast<float>(visual.metallic), visual.decal};
     if (visual.decal) {
       add_decal(visual.transform, visual.size[0], visual.size[1], look);
       continue;
@@ -64,7 +64,7 @@ void Scene::assemble(const SimulatorSnapshot* snapshot, const QVector3D& eye, Ce
       case RobotVisualType::Sphere: add_sphere(visual.transform, visual.radius, visual.sides, look); break;
       case RobotVisualType::Capsule: add_capsule(visual.transform, visual.radius, visual.length, visual.sides, look); break;
       case RobotVisualType::Mesh:
-        if (visual.mesh) meshes_.push_back(MeshDraw{visual.mesh, visual.transform, look.fill, look.texture, look.texture_size, look.gloss, look.emission});
+        if (visual.mesh) meshes_.push_back(MeshDraw{visual.mesh, visual.transform, look.fill, look.texture, look.texture_size, look.gloss, look.emission, look.metallic});
         break;
     }
   }
@@ -78,6 +78,7 @@ Face& Scene::add_face(const std::vector<QVector3D>& points, const Look& look) {
   face.texture = look.texture;
   face.gloss = look.gloss;
   face.emission = look.emission;
+  face.metallic = look.metallic;
   face.decal = look.decal;
   faces_.push_back(std::move(face));
   return faces_.back();
@@ -186,7 +187,7 @@ std::vector<Face> Scene::mesh_faces() const {
   Scene expanded(std::vector<Wall>{});
   expanded.eye_ = eye_;
   for (const auto& draw : meshes_) {
-    expanded.add_mesh(draw.transform, *draw.mesh, Look{draw.fill, QColor(0, 0, 0, 0), draw.texture, draw.texture_size, draw.gloss, draw.emission});
+    expanded.add_mesh(draw.transform, *draw.mesh, Look{draw.fill, QColor(0, 0, 0, 0), draw.texture, draw.texture_size, draw.gloss, draw.emission, draw.metallic});
   }
   return std::move(expanded.faces_);
 }

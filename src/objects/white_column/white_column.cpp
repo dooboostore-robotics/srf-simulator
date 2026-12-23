@@ -41,7 +41,7 @@ std::vector<SolidPart> WhiteColumn::make_parts(double level, unsigned seed) {
                                                     {e - 0.011, 0.085}},
                                                    sides),
                               0, 0, 0, v.shade({0.82, 0.83, 0.85}, 0.03), yaw)
-                        .with({v.material("metal", {2, 3}), 0.2, 0.55}));
+                        .with({v.material("metal", {2, 3}), 0.2, 0.55}).metal());
   } else if (base == 1) {  // 네모 받침 덩이 (콘크리트 받침)
     const double h = 0.09, hw = (shape == 2 ? kSquare : kRadius) + 0.01;
     parts.push_back(box(0, 0, hw, hw, 0.0, h, v.shade({0.88, 0.88, 0.86}, 0.03)).with({"concrete_1", 1.0, 0.1}));

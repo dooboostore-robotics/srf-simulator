@@ -154,7 +154,9 @@ if(Qt6_FOUND)
     src/render/gpu_renderer.cpp
     src/render/textures.cpp
     src/render/scene_source.cpp
+    src/render/surface_instance.cpp
     include/srf_simulator/render/scene_source.hpp
+    include/srf_simulator/render/surface_instance.hpp
     include/srf_simulator/render/scene_renderer.hpp
     include/srf_simulator/render/gpu_renderer.hpp
     include/srf_simulator/render/textures.hpp)

@@ -18,6 +18,7 @@ struct GpuVertex {
   float u, v;       // 그림 좌표 (되풀이: 1 이 그림 한 장)
   float gloss;      // 반사광 0 ~ 1
   float emission;   // 스스로 빛남 0 ~ 1
+  float metallic;   // 금속성 0 ~ 1
 };
 
 // 점광원 하나 (셰이더로 넘긴다): 자리 · 닿는 거리 · 색 × 밝기

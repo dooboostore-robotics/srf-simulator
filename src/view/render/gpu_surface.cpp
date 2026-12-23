@@ -19,7 +19,7 @@ namespace srf_simulator {
 
 namespace {
 
-// 정점 하나: 위치 · 법선 · 색 · 그림 좌표 · 광택 · 스스로 빛남. 법선이 0 이면 조명 없이 색 그대로 (바닥 · 선 · 점)
+// 정점 하나: 위치 · 법선 · 색 · 그림 좌표 · 광택 · 스스로 빛남 · 금속성. 법선이 0 이면 조명 없이 색 그대로 (바닥 · 선 · 점)
 constexpr const char* kVertexShader = R"(#version 440
 layout(location = 0) in vec3 position;
 layout(location = 1) in vec3 normal;
@@ -27,12 +27,14 @@ layout(location = 2) in vec4 color;
 layout(location = 3) in vec2 uv;
 layout(location = 4) in float gloss;
 layout(location = 5) in float emission;
+layout(location = 6) in float metallic;
 layout(location = 0) out vec3 v_world;
 layout(location = 1) out vec3 v_normal;
 layout(location = 2) out vec4 v_color;
 layout(location = 3) out vec2 v_uv;
 layout(location = 4) out float v_gloss;
 layout(location = 5) out float v_emission;
+layout(location = 6) out float v_metallic;
 layout(std140, binding = 0) uniform Ubuf { mat4 mvp; vec4 eye; vec4 sun_dir; vec4 sun_color; vec4 sky; vec4 ground; vec4 light_pos[32]; vec4 light_col[32]; };
 out gl_PerVertex { vec4 gl_Position; float gl_PointSize; };
 void main() {
@@ -42,6 +44,7 @@ void main() {
   v_uv = uv;
   v_gloss = gloss;
   v_emission = emission;
+  v_metallic = metallic;
   gl_Position = mvp * vec4(position, 1.0);
   gl_PointSize = 4.0;
 }
@@ -56,6 +59,7 @@ layout(location = 2) in vec4 v_color;
 layout(location = 3) in vec2 v_uv;
 layout(location = 4) in float v_gloss;
 layout(location = 5) in float v_emission;
+layout(location = 6) in float v_metallic;
 layout(location = 0) out vec4 frag_color;
 layout(std140, binding = 0) uniform Ubuf { mat4 mvp; vec4 eye; vec4 sun_dir; vec4 sun_color; vec4 sky; vec4 ground; vec4 light_pos[32]; vec4 light_col[32]; };
 layout(binding = 1) uniform sampler2D tex;
@@ -81,6 +85,7 @@ void main() {
   vec3 spec = vec3(0.0);
   vec3 to_sun = normalize(-sun_dir.xyz);
   vec3 sun = sun_color.rgb * sun_dir.w;
+  vec3 reflected = metal_ambient(base, n, view, vec3(0.0, 0.0, 1.0), sky.rgb * sky.w, ground.rgb * sky.w, shininess) + sun * metal_light(base, n, view, to_sun, shininess);
   light += sun * max(dot(n, to_sun), 0.0);
   spec += sun * pow(max(dot(n, normalize(to_sun + view)), 0.0), shininess);
   int count = int(eye.w);
@@ -92,9 +97,10 @@ void main() {
     float fall = clamp(1.0 - pow(dist / light_pos[i].w, 4.0), 0.0, 1.0);
     vec3 c = light_col[i].rgb * (fall * fall / (dist * dist + 1.0));
     light += c * max(dot(n, l), 0.0);
+    reflected += c * metal_light(base, n, view, l, shininess);
     spec += c * pow(max(dot(n, normalize(l + view)), 0.0), shininess);
   }
-  vec3 color = base * light + spec * gloss * 0.8 + base * v_emission * 3.0;
+  vec3 color = mix(base * light + spec * gloss * 0.8, reflected, v_metallic) + base * v_emission * 3.0;
   color = aces(color * 1.1);
   frag_color = vec4(pow(color, vec3(1.0 / 2.2)), v_color.a);
 }
@@ -226,7 +232,8 @@ void GpuSurface::initialize(QRhiCommandBuffer*) {
                           {0, 2, QRhiVertexInputAttribute::Float4, offsetof(GpuVertex, r)},
                           {0, 3, QRhiVertexInputAttribute::Float2, offsetof(GpuVertex, u)},
                           {0, 4, QRhiVertexInputAttribute::Float, offsetof(GpuVertex, gloss)},
-                          {0, 5, QRhiVertexInputAttribute::Float, offsetof(GpuVertex, emission)}});
+                          {0, 5, QRhiVertexInputAttribute::Float, offsetof(GpuVertex, emission)},
+                          {0, 6, QRhiVertexInputAttribute::Float, offsetof(GpuVertex, metallic)}});
     pipeline->setVertexInputLayout(layout);
     pipeline->setShaderResourceBindings(layout_bindings);
     pipeline->setRenderPassDescriptor(renderTarget()->renderPassDescriptor());

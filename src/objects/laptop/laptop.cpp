@@ -21,8 +21,10 @@ std::vector<SolidPart> Laptop::make_parts(double desk_height, unsigned seed) {
   const double thick = std::array<double, 3>{0.007, 0.009, 0.011}[static_cast<std::size_t>(v.pick(3))];  // 몸체 반두께: 얇은 · 보통 · 두꺼운 노트북
   const double lid = v.uniform(0.15, 0.55), yaw = v.uniform(-0.35, 0.35);  // 덮개를 뒤로 젖힌 각 · 놓인 방향
   const double c = std::cos(yaw), s = std::sin(yaw);
-  const Color body = v.chance(0.5) ? v.shade({0.8, 0.81, 0.83}, 0.06)     // 은색 알루미늄
-                                   : v.shade({0.3, 0.31, 0.33}, 0.08);   // 짙은 회색 · 검정 계열
+  const bool silver = v.chance(0.5);  // 맨 알루미늄 (짙은 것은 칠 · 착색이라 비금속으로 둔다)
+  const Color body = silver ? v.shade({0.8, 0.81, 0.83}, 0.06)    // 은색 알루미늄
+                            : v.shade({0.3, 0.31, 0.33}, 0.08);  // 짙은 회색 · 검정 계열
+  const Surface shell{.texture = "brushed_metal", .size = 0.3, .gloss = 0.7, .metallic = silver ? 1.0 : 0.0};
   const auto at = [&](double lx, double ly) { return std::array<double, 2>{lx * c - ly * s, lx * s + ly * c}; };
   const double hinge_x = -half_d, lift = 0.11;  // 덮개 가운데: 경첩에서 덮개 반 높이
   const double base_top = desk_height + 2.0 * thick;
@@ -54,7 +56,7 @@ std::vector<SolidPart> Laptop::make_parts(double desk_height, unsigned seed) {
   if (on) screen.emission = 0.85;
   parts.push_back(screen);
   // 덮개 (몸체 색 · 스티커 뒤에 놓인다)
-  parts.insert(parts.begin(), cover.with({"brushed_metal", 0.3, 0.7}));
+  parts.insert(parts.begin(), cover.with(shell));
   // 자판: 위를 보는 그림 판 (그림 위쪽 = 경첩 쪽). 자판 색이 seed 마다 (검정 · 흰 · 은색 키)
   const auto keys_at = at(-0.035 * k, 0.0);
   SolidPart keyboard = mesh_part(image_quad(0.28 * k, 0.14 * k), keys_at[0], keys_at[1], base_top + 0.0008, v.shade({0.9, 0.9, 0.92}, 0.12), yaw).with({"keyboard.png", 1.0, 0.3});
@@ -64,10 +66,10 @@ std::vector<SolidPart> Laptop::make_parts(double desk_height, unsigned seed) {
   if (v.chance(0.8)) {
     const auto pad_at = at(0.077 * k, 0.0);
     parts.push_back(mesh_part(srf_simulator::rounded_box(0.03 * k, 0.055 * k, 0.0004, 0.0003, 1), pad_at[0], pad_at[1], base_top + 0.0004, v.shade({0.72, 0.73, 0.75}, 0.04), yaw)
-                        .with({"brushed_metal", 0.3, 0.4}));
+                        .with({.texture = "brushed_metal", .size = 0.3, .gloss = 0.4, .metallic = shell.metallic}));
   }
   // 몸체: 두께 2·thick · 폭 · 깊이 (k 로 함께) — 덮개 (폭) · 경첩 (뒤 가장자리) 과 같은 치수
-  parts.insert(parts.begin(), mesh_part(srf_simulator::rounded_box(half_d, half_w, thick, 0.006, 3), 0, 0, desk_height + thick, body, yaw).with({"brushed_metal", 0.3, 0.7}));
+  parts.insert(parts.begin(), mesh_part(srf_simulator::rounded_box(half_d, half_w, thick, 0.006, 3), 0, 0, desk_height + thick, body, yaw).with(shell));
   // 옆면 통풍구 (몇 줄 · 없는 것도 있다)
   for (int i = 0, n = v.pick(4); i < n; ++i) {
     const double vx = (-0.07 + 0.018 * i) * k;

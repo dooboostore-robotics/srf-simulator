@@ -53,7 +53,7 @@ std::vector<SolidPart> Barrel::make_parts(double barrel_radius, double barrel_he
     parts.push_back(cyl(0, 0, radius(1.0) * 1.015, h - 0.03, 0.03, rim, false).with({"plastic_1", 0.3, 0.5}));
   }
   if (lid == 2) {  // 마개 (뚜껑 가운데 작은 쇠 마개)
-    parts.push_back(cyl(r * 0.55, 0.0, 0.03, h - 0.005, 0.015, {0.6, 0.6, 0.62}, false).with({"brushed_metal", 0.1, 0.7}));
+    parts.push_back(cyl(r * 0.55, 0.0, 0.03, h - 0.005, 0.015, {0.6, 0.6, 0.62}, false).with({"brushed_metal", 0.1, 0.7}).metal());
   }
   // 충돌: 옆면을 세 토막의 원기둥으로 근사 (아래 · 가운데 · 위의 반지름을 따른다) — 몸통이 보이는 모양과 맞는다
   for (int i = 0; i < 3; ++i) {

@@ -32,7 +32,7 @@ std::vector<SolidPart> Stool::make_parts(double radius, double height, unsigned 
   for (int i = 0; i < legs; ++i) {  // 세 다리 · 네 다리 (금속 막대)
     const double angle = turn + 2.0 * kPi * i / legs + v.uniform(-0.08, 0.08);
     foot.push_back({leg_r * std::cos(angle), leg_r * std::sin(angle)});
-    parts.push_back(cyl(foot.back()[0], foot.back()[1], 0.008, 0.0, height - 0.03, metal, false).with({"metal_3", 0.2, 0.5}));
+    parts.push_back(cyl(foot.back()[0], foot.back()[1], 0.008, 0.0, height - 0.03, metal, false).with({"metal_3", 0.2, 0.5}).metal());
   }
   if (stretcher) {  // 다리 사이를 잇는 가로대 (가운데 높이)
     for (int i = 0; i < legs; ++i) {
@@ -40,7 +40,7 @@ std::vector<SolidPart> Stool::make_parts(double radius, double height, unsigned 
       const auto& b = foot[static_cast<std::size_t>((i + 1) % legs)];
       const double dx = b[0] - a[0], dy = b[1] - a[1], len = std::hypot(dx, dy);
       const double z = height * 0.3;
-      parts.push_back(box((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0, len * 0.45, 0.006, z - 0.006, 0.012, metal, false, std::atan2(dy, dx)).with({"metal_3", 0.2, 0.5}));
+      parts.push_back(box((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0, len * 0.45, 0.006, z - 0.006, 0.012, metal, false, std::atan2(dy, dx)).with({"metal_3", 0.2, 0.5}).metal());
     }
   }
   for (auto& part : parts) part.sensed = false;  // 화면에만

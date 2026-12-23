@@ -26,7 +26,7 @@ std::vector<SolidPart> CeilingLight::make_parts(double level, unsigned seed) {
   };
   if (shape == 0 || shape == 1) {  // 사각 (정사각 · 긴 직사각) 판
     const double hy = shape == 0 ? 0.33 : 0.12;
-    parts.push_back(box(0, 0, 0.33, hy, level - 0.02, 0.02, aluminum, false, 0.0, true).with(brushed));
+    parts.push_back(box(0, 0, 0.33, hy, level - 0.02, 0.02, aluminum, false, 0.0, true).with(brushed).metal());
     parts.push_back(panel(box(0, 0, 0.30, hy - 0.03, level - 0.025, 0.006, glow, false, 0.0, true)));
     if (shape == 0) {  // 프리즘 렌즈: 살 (가로 세로 격자) 3 또는 5 줄
       const int bars = v.chance(0.5) ? 3 : 5;
@@ -37,7 +37,7 @@ std::vector<SolidPart> CeilingLight::make_parts(double level, unsigned seed) {
       }
     }
   } else if (shape == 2) {  // 둥근 판: 금속 테 + 빛나는 원판
-    parts.push_back(cyl(0, 0, 0.33, level - 0.02, 0.02, aluminum, false, true).with(brushed));
+    parts.push_back(cyl(0, 0, 0.33, level - 0.02, 0.02, aluminum, false, true).with(brushed).metal());
     parts.push_back(panel(cyl(0, 0, 0.30, level - 0.025, 0.006, glow, false, true)));
   } else {  // 둥근 다운라이트: 흰 테 + 작은 빛나는 구멍, 그 위로 어두운 속통
     parts.push_back(cyl(0, 0, 0.12, level - 0.02, 0.02, {0.95, 0.95, 0.95}, false, true));

@@ -36,7 +36,7 @@ std::vector<SolidPart> Cabinet::make_parts(double width, double depth, double ca
     } else if (handle == 1) {  // 움푹 파인 손잡이: 어두운 홈
       parts.push_back(box(x - 0.002, y, 0.002, vertical ? 0.012 : len / 2.0, z, vertical ? len : 0.012, dark, false));
     } else {  // 노브
-      parts.push_back(sphere(x + 0.008, y, 0.012, z, brass, false).with({"brushed_metal", 0.1, 0.8}));
+      parts.push_back(sphere(x + 0.008, y, 0.012, z, brass, false).with({"brushed_metal", 0.1, 0.8}).metal());
     }
   };
   if (doors) {  // 문 두 짝 (가운데 이음매)
@@ -49,7 +49,7 @@ std::vector<SolidPart> Cabinet::make_parts(double width, double depth, double ca
       const double z = base + 0.02 + i * pitch;
       parts.push_back(box(bx + 0.006, 0, 0.006, hy - 0.03, z + 0.006, pitch - 0.012, {0.84, 0.85, 0.87}, false).with(metal));
       handle_at(bx + 0.014, 0, z + pitch * 0.72, hy * 0.6, false);
-      if (lock && i == drawers - 1) parts.push_back(sphere(bx + 0.01, hy - 0.08, 0.009, z + pitch * 0.25, brass, false).with({"brushed_metal", 0.1, 0.8}));
+      if (lock && i == drawers - 1) parts.push_back(sphere(bx + 0.01, hy - 0.08, 0.009, z + pitch * 0.25, brass, false).with({"brushed_metal", 0.1, 0.8}).metal());
     }
   }
   return parts;

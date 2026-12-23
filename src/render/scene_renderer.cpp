@@ -442,6 +442,23 @@ Vec3 bump(const Vec3& n, const ScreenTriangle& tri, const Material& m, const std
   return normalized(along_u * ((texel[0] * 2.0 - 1.0) * k) - along_v * ((texel[1] * 2.0 - 1.0) * k) + n * (texel[2] * 2.0 - 1.0));
 }
 
+// 금속 — surface_glsl.hpp metal_ambient() · metal_light() 와 같은 식
+std::array<double, 3> metal(const std::array<float, 4>& base, const Vec3& n, const Vec3& view, double shininess, const ShadeContext& ctx) {
+  const Lighting& l = *ctx.lighting;
+  const auto fresnel = [](double f0, double facing) { return f0 + (1.0 - f0) * std::pow(std::clamp(1.0 - facing, 0.0, 1.0), 5.0); };
+  const Vec3 mirrored = n * (2.0 * dot(n, view)) - view;
+  const double spread = std::min(2.0 * std::sqrt(2.0 / (shininess + 2.0)), 1.0);
+  const double above = std::clamp(0.5 + 0.5 * dot(mirrored, ctx.up) / spread, 0.0, 1.0);
+  std::array<double, 3> out{};
+  for (std::size_t i = 0; i < 3; ++i) out[i] = fresnel(base[i], dot(n, view)) * std::lerp(l.ground[i], l.sky[i], above);
+  for (const auto& [to_light, strength] : {std::pair{ctx.key, l.key}, std::pair{ctx.fill, l.fill}}) {
+    const Vec3 h = normalized(to_light + view);
+    const double lobe = (shininess + 6.0) / 8.0 * std::pow(std::max(0.0, dot(n, h)), shininess) * std::max(0.0, dot(n, to_light)) * strength;
+    for (std::size_t i = 0; i < 3; ++i) out[i] += fresnel(base[i], dot(h, view)) * lobe;
+  }
+  return out;
+}
+
 std::array<float, 4> shade(const ScreenTriangle& tri, float w0, float w1, float w2, const ShadeContext& ctx) {
   const ScreenVertex& a = tri.v[0];
   const ScreenVertex& b = tri.v[1];
@@ -483,10 +500,13 @@ std::array<float, 4> shade(const ScreenTriangle& tri, float w0, float w1, float 
   const double kd = l.key * std::max(0.0, dot(n, ctx.key)) + l.fill * std::max(0.0, dot(n, ctx.fill));
   const Vec3 h = normalized(ctx.key + view);
   const double spec = specular * std::pow(std::max(0.0, dot(n, h)), shininess) * l.key * 1.6;
+  const double metallic = ctx.surface_maps ? std::clamp(m.metallic, 0.0F, 1.0F) : 0.0;
+  const auto reflected = metallic > 0.0 ? metal(albedo, n, view, shininess, ctx) : std::array<double, 3>{};
   std::array<float, 4> out{};
   for (int i = 0; i < 3; ++i) {
     const double ambient = l.ground[static_cast<std::size_t>(i)] * (1 - up) + l.sky[static_cast<std::size_t>(i)] * up;
-    const double lit = albedo[static_cast<std::size_t>(i)] * (ambient + kd) + spec;
+    double lit = albedo[static_cast<std::size_t>(i)] * (ambient + kd) + spec;
+    if (metallic > 0.0) lit = std::lerp(lit, reflected[static_cast<std::size_t>(i)], metallic);
     out[static_cast<std::size_t>(i)] =
         static_cast<float>(lit * (1 - m.emissive) + albedo[static_cast<std::size_t>(i)] * m.emissive);
   }

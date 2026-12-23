@@ -91,6 +91,7 @@ class Recorder final : public srf_engine::Node {
       imu = message;
     });
   }
+  ~Recorder() override { shutdown(); }
 
   std::optional<srf_engine::msgs::Odometry> odom;
   std::optional<srf_engine::msgs::Odometry> filtered;

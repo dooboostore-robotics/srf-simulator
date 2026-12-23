@@ -1,16 +1,19 @@
-// 노멀맵 · 거칠기 (render/surface_glsl.hpp, scene_renderer.cpp bump()): 굴곡의 방향, 하이라이트 너비, GPU = CPU, 깊이 · 번호는 그대로, 재질이 들어오는 길
+// 노멀맵 · 거칠기 · 금속 (render/surface_glsl.hpp, scene_renderer.cpp bump() · metal()): 굴곡의 방향, 하이라이트 너비, GPU = CPU, 깊이 · 번호는 그대로, 재질이 들어오는 길
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <memory>
+#include <numbers>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "gallery/entry.hpp"
 #include "srf_simulator/objects/solid/solid.hpp"
+#include "srf_simulator/objects/solid/wear.hpp"
 #include "srf_simulator/render/gpu_renderer.hpp"
 #include "srf_simulator/render/scene_source.hpp"
 #include "test_framework.hpp"
@@ -224,6 +227,159 @@ SRF_TEST(surface_maps_and_roughness_reach_the_camera_material) {
   surface.roughness = 0.2;
   const auto fixed = material(surface);
   CHECK(fixed.normal_map && !fixed.rough_map && fixed.roughness == 0.2F);
+  CHECK(fixed.metallic == 0.0F);
+  surface.metallic = 1.0;
+  CHECK(material(surface).metallic == 1.0F);
+  // 바랜 자리 (물체 자기 그림) 도 같은 금속
+  const auto used = worn({box(0, 0, 0.5, 0.5, 0, 1.0, {1, 1, 1}).with(surface)}, 3, Wear::furniture());
+  int own = 0;
+  for (const auto& part : used)
+    if (part.surface.texture == surface.texture) ++own, CHECK(part.surface.metallic == 1.0);
+  CHECK(own > 1);
+}
+
+// 금속은 확산이 없다: 옆에서 비춘 등은 안 보이고 (비금속은 보인다), 거울 방향의 등은 바탕색 (F0) 을 띤다. 금속성 1/2 은 둘의 가운데
+SRF_TEST(metal_has_no_diffuse_light_and_tints_its_reflection) {
+  render::Material material = render::solid({0.8F, 0.4F, 0.2F}, 0.04F, 200.0F);
+  render::Lighting light;
+  light.sky = light.ground = light.background = {0, 0, 0}, light.fill = 0.0F;
+  const auto center = [&](float metallic, const Vec3& direction, auto check) {
+    material.metallic = metallic;
+    light.key_direction = direction;
+    on_both(camera_at({0, -1, 0}), {instance(plate(), {}, material)}, light, plain_options(), [&](const render::Frame& f) {
+      const auto at = static_cast<std::size_t>((120 * f.width + 120) * 3);
+      check(f.rgb[at], f.rgb[at + 1], f.rgb[at + 2]);
+    });
+  };
+  light.key = 0.8F;
+  center(0.0F, {1, 1, 0}, [](int r, int, int) { CHECK(r > 80); });
+  center(1.0F, {1, 1, 0}, [](int r, int g, int b) { CHECK(r + g + b == 0); });
+  center(0.5F, {1, 1, 0}, [](int r, int, int) { CHECK(r > 40 && r < 80); });
+  light.key = 0.03F;
+  center(1.0F, {0, 1, 0}, [](int r, int g, int b) { CHECK(r > 100 && std::abs(r - 2 * g) <= 2 && std::abs(g - 2 * b) <= 2); });
+}
+
+// 금속은 거울 방향의 둘레를 비춘다: 위를 보는 비탈은 하늘, 아래를 보는 비탈은 바닥
+SRF_TEST(metal_mirrors_the_sky_above_and_the_ground_below) {
+  render::Material material = render::solid({0.9F, 0.9F, 0.9F}, 0.04F, 90.0F);
+  material.metallic = 1.0F;
+  for (const bool bright_sky : {true, false}) {
+    render::Lighting light;
+    light.key = light.fill = 0.0F;
+    light.sky = light.ground = {0.1F, 0.1F, 0.1F};
+    (bright_sky ? light.sky : light.ground) = {0.9F, 0.9F, 0.9F};
+    on_both(camera_at({0, -1, 0}), {instance(render::make_lumpy_sphere(0.3, 0.0, 0), {}, material)}, light, plain_options(), [&](const render::Frame& f) {
+      const int upper = red(f, 120, 80), lower = red(f, 120, 160);
+      CHECK((bright_sky ? upper - lower : lower - upper) > 100);
+    });
+  }
+}
+
+// 받은 빛보다 많이 내보내지 않는다 (흰 금속, F0 = 1)
+SRF_TEST(metal_never_gives_back_more_light_than_it_gets) {
+  // 어디나 밝기 0.5 인 방: 흰 면은 금속이든 아니든 0.5 (127 · 128) 로 보이고 그보다 밝은 곳이 없다 (가장자리는 검은 배경과 섞인다)
+  render::Lighting room;
+  room.sky = room.ground = {0.5F, 0.5F, 0.5F}, room.background = {0, 0, 0}, room.key = room.fill = 0.0F;
+  for (const float metallic : {0.0F, 0.5F, 1.0F})
+    for (const float rough : {0.0F, 0.5F, 1.0F}) {
+      render::Material material = render::solid({1, 1, 1}, 0.04F, 60.0F);
+      material.metallic = metallic, material.roughness = rough;
+      const std::vector scene{instance(render::make_lumpy_sphere(0.2, 0.0, 0), render::Pose::rpy({-0.22, 0, 0}, {}), material),
+                              instance(render::make_box(0.3, 0.3, 0.3), render::Pose::rpy({0.22, 0, 0}, {0.5, 0.3, 0.8}), material)};
+      on_both(camera_at({0, -1.2, 0.2}), scene, room, plain_options(), [](const render::Frame& f) {
+        const auto seen = std::count_if(f.depth_mm.begin(), f.depth_mm.end(), [](auto mm) { return mm > 0; });
+        const auto even = std::count_if(f.rgb.begin(), f.rgb.end(), [](int v) { return v >= 126; }) / 3;
+        CHECK(*std::max_element(f.rgb.begin(), f.rgb.end()) <= 128);
+        CHECK(seen > 5000 && even > seen * 9 / 10);
+      });
+    }
+  // 등: 반구의 모든 방향에서 비춘 몫의 합 (흰 확산판 = 1) 이 1 을 넘지 않는다
+  for (const float shininess : {2.0F, 20.0F, 100.0F})
+    for (const Vec3 eye : {Vec3{0, -1, 0}, Vec3{0.9, -0.5, 0}})
+      for (const float metallic : {0.0F, 1.0F}) {
+        render::Material material = render::solid({1, 1, 1}, 0.0F, shininess);
+        material.metallic = metallic;
+        render::Lighting light;
+        light.sky = light.ground = {0, 0, 0}, light.fill = 0.0F, light.key = 0.07F;
+        auto camera = camera_at(eye);
+        camera.width = camera.height = 16;
+        camera.set_fov(0.2);
+        std::array<double, 2> sum{};
+        constexpr int kRings = 24, kAround = 48;
+        for (int i = 0; i < kRings; ++i)
+          for (int j = 0; j < kAround; ++j) {
+            const double nz = (i + 0.5) / kRings, s = std::sqrt(1.0 - nz * nz), a = 2.0 * std::numbers::pi * (j + 0.5) / kAround;  // 같은 넓이의 칸
+            light.key_direction = {-s * std::cos(a), nz, -s * std::sin(a)};
+            std::size_t k = 0;
+            on_both(camera, {instance(plate(), {}, material)}, light, plain_options(),
+                    [&](const render::Frame& f) { sum[k++] += red(f, 8, 8) / 255.0 / 0.07 * 2.0 / (kRings * kAround); });
+          }
+        for (const double total : sum) {
+          if (total == 0.0) continue;  // GPU 가 없는 기계
+          CHECK(total < 1.03);
+          if (metallic == 0.0F) CHECK(total > 0.97);  // 재는 법이 맞는지: 흰 확산판은 1
+        }
+      }
+}
+
+SRF_TEST(metal_matches_between_cpu_and_gpu_and_changes_only_the_colour) {
+  render::Material material = render::solid({0.8F, 0.7F, 0.5F}, 0.4F, 60.0F);
+  material.normal_map = dome(), material.roughness = 0.3F, material.uv_scale = {2.0F, 2.0F};
+  const auto scene = [&](float metallic) {  // 금속 상자 옆의 원기둥은 늘 비금속 (앞 물체의 값이 남지 않는다)
+    auto plain = material;
+    material.metallic = metallic, plain.metallic = 0.0F;
+    return std::vector{instance(render::make_box(0.4, 0.3, 0.25), render::Pose::rpy({0.1, 0, 0.05}, {0.5, 0.3, 0.8}), material, 1),
+                       instance(render::make_cylinder(0.12, 0.4), render::Pose::rpy({-0.35, 0, 0}, {0.4, 0.2, 0}), plain, 2)};
+  };
+  const auto camera = camera_at({0.2, -1.1, 0.5});
+  auto options = plain_options();
+  std::vector<render::Frame> bare, metal, off;
+  on_both(camera, scene(0.0F), {}, options, [&](const render::Frame& f) { bare.push_back(f); });
+  on_both(camera, scene(1.0F), {}, options, [&](const render::Frame& f) { metal.push_back(f); });
+  options.surface_maps = false;
+  on_both(camera, scene(1.0F), {}, options, [&](const render::Frame& f) { off.push_back(f); });
+  std::vector<render::Frame> plain;
+  on_both(camera, scene(0.0F), {}, options, [&](const render::Frame& f) { plain.push_back(f); });
+  for (std::size_t i = 0; i < metal.size(); ++i) {
+    CHECK(metal[i].rgb != bare[i].rgb);
+    CHECK(metal[i].depth_mm == bare[i].depth_mm && metal[i].ids == bare[i].ids);
+    CHECK(off[i].rgb == plain[i].rgb);  // surface_maps = false 면 금속성도 없다 (깊이 카메라의 잡음이 이 그림을 쓴다)
+  }
+  if (metal.size() < 2) return;  // GPU 가 없는 기계
+  double sum = 0;
+  std::size_t far = 0;
+  for (std::size_t i = 0; i < metal[0].rgb.size(); ++i) {
+    const int d = std::abs(metal[0].rgb[i] - metal[1].rgb[i]);
+    sum += d, far += d > 3;
+  }
+  const auto n = static_cast<double>(metal[0].rgb.size());
+  std::printf("  GPU - CPU: mean %.3f, > 3: %.3f %%\n", sum / n, 100.0 * static_cast<double>(far) / n);
+  CHECK(sum / n < 0.5 && static_cast<double>(far) / n < 0.01);
+}
+
+// 제공하는 물체 가운데 맨 금속 면이 있는 것 — 나머지는 어느 seed 에서도 금속이 없다 (칠한 쇠 · 녹 · 인쇄한 캔은 비금속)
+SRF_TEST(only_bare_metal_objects_are_metallic) {
+  const std::set<std::string> expected{"desk", "table", "office_chair", "cabinet", "pedestal", "laptop", "monitor", "barrel", "stool", "litter", "floor_outlet", "door", "window_wall", "glass_partition", "white_column", "partition", "gabion", "ceiling_light", "sprinkler", "exit_sign", "water_tank", "striped_pillar", "coca_cola_can", "coca_cola_can_crushed", "maze_pillar_connector", "maze_pillar_profile"};
+  std::vector<gallery::Entry> entries;
+  gallery::add_furniture(entries), gallery::add_devices(entries), gallery::add_building(entries), gallery::add_town(entries), gallery::add_items(entries);
+  for (const auto& entry : entries) {
+    std::size_t metal = 0, faces = 0, on_leaf = 0;
+    bool rusty = false;
+    int seeds = 0;
+    for (unsigned seed = 0; seed < 8; ++seed) {
+      World world;
+      std::vector<RobotVisual> visuals;
+      world.add(entry.make(seed), srf_engine::msgs::Pose2D{0.0, 0.0, 0.0})->visuals(visuals);
+      const auto count = static_cast<std::size_t>(std::count_if(visuals.begin(), visuals.end(), [](const RobotVisual& v) { return v.metallic > 0.0; }));
+      for (const auto& v : visuals) rusty = rusty || (v.metallic > 0.0 && v.texture.find("metal_1") != std::string::npos);
+      for (const auto& v : visuals) on_leaf += v.type == RobotVisualType::Mesh && v.metallic > 0.0;  // 문짝에 붙은 것 (손잡이 · 발판판) 은 메시
+      metal += count, faces += visuals.size(), seeds += count > 0;
+    }
+    if (metal > 0) std::printf("  %s: %zu / %zu (seed %d / 8)\n", entry.name, metal, faces, seeds);
+    CHECK((metal > 0) == expected.contains(entry.name));
+    CHECK(!rusty);  // metal_1 = 녹슨 그림
+    if (entry.name == std::string("door")) CHECK(on_leaf > 0);
+  }
 }
 
 // 제공하는 물체 전부 (갤러리 표 × seed 8): 그림 파일이 있고 (없으면 분홍으로 그려진다), 겉면마다 거칠기 (맵 또는 숫자) 가 있다

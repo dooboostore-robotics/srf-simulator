@@ -55,7 +55,7 @@ void main() {
 }
 )";
 
-// scene_renderer.cpp shade() 와 같은 식 (양면 · 반구 주변광 · 두 방향광 · Blinn 광택 · 발광)
+// scene_renderer.cpp shade() 와 같은 식 (양면 · 반구 주변광 · 두 방향광 · Blinn 광택 · 금속 · 발광)
 const std::string kFragment = std::string("#version 330 core\n") + kSurfaceGlsl + R"(
 in vec3 v_p;
 in vec3 v_n;
@@ -73,6 +73,7 @@ uniform sampler2D u_normal_map;
 uniform int u_has_rough;
 uniform sampler2D u_rough_map;
 uniform float u_rough;  // 거칠기 맵이 없을 때 (음수 = 정하지 않음: u_spec · u_shin 그대로)
+uniform float u_metallic;
 uniform float u_emissive;
 uniform vec3 u_key;
 uniform vec3 u_fill;
@@ -103,6 +104,11 @@ void main() {
   vec3 h = normalize(u_key + view);
   float spec = specular * pow(max(0.0, dot(n, h)), shininess) * u_key_k * 1.6;
   vec3 lit = albedo.rgb * (mix(u_ground, u_sky, up) + kd) + spec;
+  if (u_metallic > 0.0) {
+    vec3 reflected = metal_ambient(albedo.rgb, n, view, u_up, u_sky, u_ground, shininess) + metal_light(albedo.rgb, n, view, u_key, shininess) * u_key_k +
+                 metal_light(albedo.rgb, n, view, u_fill, shininess) * u_fill_k;
+    lit = mix(lit, reflected, u_metallic);
+  }
   vec3 c = u_emissive >= 1.0 ? albedo.rgb : lit * (1.0 - u_emissive) + albedo.rgb * u_emissive;
   o_color = vec4(c, u_pass == 0 ? 1.0 : albedo.a);
   o_z = v_p.z;
@@ -322,6 +328,7 @@ class GpuRenderer {
     bind("u_has_tex", GL_TEXTURE0, mat.texture);
     glActiveTexture(GL_TEXTURE0);
     glUniform1f(loc("u_rough"), surface_maps_ && mat.roughness ? std::clamp(*mat.roughness, 0.0F, 1.0F) : -1.0F);
+    glUniform1f(loc("u_metallic"), surface_maps_ ? std::clamp(mat.metallic, 0.0F, 1.0F) : 0.0F);
     glBindBuffer(GL_ARRAY_BUFFER, mesh.vbo);
     glEnableVertexAttribArray(0);
     glEnableVertexAttribArray(1);

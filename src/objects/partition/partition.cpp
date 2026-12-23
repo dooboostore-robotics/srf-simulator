@@ -34,12 +34,12 @@ std::vector<SolidPart> Partition::make_parts(double length, unsigned seed) {
     parts.push_back(box((a + b) / 2.0, 0, (b - a) / 2.0, 0.025, 0.05, kHeight - 0.07, face_color).with(face));
   }
   if (top == 0) {
-    parts.push_back(lying(SolidShape::Capsule, 0, 0, kHeight - 0.02, 0.022, length, 0.0, frame).with(metal));
+    parts.push_back(lying(SolidShape::Capsule, 0, 0, kHeight - 0.02, 0.022, length, 0.0, frame).with(metal).metal());
   } else if (top == 1) {
     parts.push_back(box(0, 0, length / 2.0, 0.03, kHeight - 0.03, 0.03, {0.85, 0.84, 0.82}).with({"plastic_1", 0.4, 0.3}));
   }
-  parts.push_back(cyl(-length / 2.0 + 0.02, 0, 0.022, 0.0, kHeight - 0.02, frame).with(metal));
-  parts.push_back(cyl(length / 2.0 - 0.02, 0, 0.022, 0.0, kHeight - 0.02, frame).with(metal));
+  parts.push_back(cyl(-length / 2.0 + 0.02, 0, 0.022, 0.0, kHeight - 0.02, frame).with(metal).metal());
+  parts.push_back(cyl(length / 2.0 - 0.02, 0, 0.022, 0.0, kHeight - 0.02, frame).with(metal).metal());
   if (feet == 0) {
     parts.push_back(box(-length / 2.0 + 0.02, 0, 0.03, 0.18, 0.0, 0.03, {0.3, 0.3, 0.32}).with({"plastic_1", 0.3, 0.4}));
     parts.push_back(box(length / 2.0 - 0.02, 0, 0.03, 0.18, 0.0, 0.03, {0.3, 0.3, 0.32}).with({"plastic_1", 0.3, 0.4}));

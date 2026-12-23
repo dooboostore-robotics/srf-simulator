@@ -65,7 +65,8 @@ Door::Plan plan_for(unsigned seed, double width) {
   } else {
     p.leaf_surface = {v.material("metal", {1, 2, 3, 4}), 0.6, 0.85};
     p.leaf_color = v.shade({0.74, 0.76, 0.78}, 0.04);
-    p.frame_surface = {"brushed_metal", 0.4, 0.7};
+    p.leaf_surface.metallic = p.leaf_surface.texture == "metal_1" ? 0.0 : 1.0;  // metal_1 은 녹슨 그림 (녹은 비금속)
+    p.frame_surface = {.texture = "brushed_metal", .size = 0.4, .gloss = 0.7, .metallic = 1.0};
     p.frame_color = {0.78, 0.8, 0.82};
   }
   p.panels = v.chance(0.5);
@@ -108,7 +109,7 @@ std::vector<SolidPart> Door::make_parts(double width, double door_height, double
       for (const double x : {-width / 2.0 - 0.03, width / 2.0 + 0.03}) {
         SolidPart strip = box(x, face, 0.012, 0.004, 0.02, door_height + 0.02, plan.frame == 1 ? plan.frame_color : Color{0.5, 0.5, 0.5}, false);
         strip.sensed = false;
-        parts.push_back(strip.with(plan.frame == 1 ? plan.frame_surface : Surface{"brushed_metal", 0.4, 0.7}));
+        parts.push_back(strip.with(plan.frame == 1 ? plan.frame_surface : Surface{.texture = "brushed_metal", .size = 0.4, .gloss = 0.7, .metallic = 1.0}));
       }
     }
   }
@@ -118,7 +119,7 @@ std::vector<SolidPart> Door::make_parts(double width, double door_height, double
     parts.push_back(box(0, 0, width / 2.0 - 0.01, 0.018, kLift, h, plan.leaf_color).with(plan.leaf_surface));
     SolidPart rail = box(0, 0, width / 2.0 + 0.02, 0.012, door_height - 0.04, 0.03, {0.78, 0.8, 0.82}, false);
     rail.sensed = false;
-    parts.push_back(rail.with({"brushed_metal", 0.4, 0.7}));
+    parts.push_back(rail.with({"brushed_metal", 0.4, 0.7}).metal());
   }
   return parts;
 }
@@ -156,12 +157,14 @@ Door::Door(double width, double door_height, double wall_thickness, unsigned see
     vis.texture_size = s.size;
     vis.gloss = s.gloss;
     vis.roughness = s.roughness;
+    vis.metallic = s.metallic;
     vis.opacity = opacity;
     leaf_visuals_.push_back(vis);
   };
   const Surface paint{"", 1.0, 0.0, 1.0, 1.0, roughness::kPaint}, glass{"", 1.0, 0.0, 1.0, 1.0, roughness::kGlass};
+  const Surface& panel = plan.leaf_surface.metallic > 0.0 ? plan.leaf_surface : paint;  // 금속 문의 패널은 같은 철판을 누른 것
   const Color metal{0.8, 0.81, 0.83};
-  const Surface metal_s{"brushed_metal", 0.1, 0.85};
+  const Surface metal_s{.texture = "brushed_metal", .size = 0.1, .gloss = 0.85, .metallic = 1.0};
   if (plan.glass == 2) {
     // 전면 유리: 얇은 유리 판 + 금속 테두리
     add(srf_simulator::rounded_box(L / 2.0, 0.006, h / 2.0, 0.002, 1), L / 2.0, 0, h / 2.0, {0.75, 0.87, 0.92}, glass, 0.3);
@@ -176,7 +179,7 @@ Door::Door(double width, double door_height, double wall_thickness, unsigned see
         for (const double x : {L * 0.3, L * 0.7})
           for (const double z : {h * 0.27, h * 0.73})
             add(srf_simulator::rounded_box(L * 0.18, 0.0015, h * 0.17, 0.003, 1), x, side * (kLeaf / 2.0 + 0.0015), z,
-                {plan.leaf_color[0] * 0.9, plan.leaf_color[1] * 0.9, plan.leaf_color[2] * 0.9}, paint);
+                {plan.leaf_color[0] * 0.9, plan.leaf_color[1] * 0.9, plan.leaf_color[2] * 0.9}, panel);
     }
     if (plan.glass == 1) {  // 시야창: 작은 유리 (양면)
       for (const double side : {-1.0, 1.0})

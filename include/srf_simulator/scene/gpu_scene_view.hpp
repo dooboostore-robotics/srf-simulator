@@ -123,6 +123,7 @@ class GpuSceneView final : public QOpenGLWidget, protected QOpenGLFunctions {
   int u_opacity_ = -1;
   int u_specular_ = -1;
   int u_shininess_ = -1;
+  int u_metallic_ = -1;
   int u_emissive_ = -1;
   int u_has_texture_ = -1;
   int u_texture_ = -1;

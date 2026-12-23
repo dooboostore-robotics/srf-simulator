@@ -41,22 +41,22 @@ std::vector<SolidPart> Sprinkler::make_parts(double level, unsigned seed) {
     SolidPart head = mesh_part(srf_simulator::lathe({{0.008, -0.04}, {0.012, -0.035}, {0.01, -0.012}, {0.014, -0.008}, {0.0, -0.008}}, 16), 0, 0, level, brass);
     SolidPart deflector = mesh_part(srf_simulator::lathe({{0.0, -0.048}, {0.018, -0.046}, {0.018, -0.044}, {0.0, -0.042}}, 20), 0, 0, level, brass);
     head.overhead = deflector.overhead = true;
-    parts.push_back(head.with({"metal_3", 0.05, 0.8}));
-    parts.push_back(deflector.with({"metal_3", 0.05, 0.8}));
+    parts.push_back(head.with({"metal_3", 0.05, 0.8}).metal());
+    parts.push_back(deflector.with({"metal_3", 0.05, 0.8}).metal());
     parts.push_back(sphere(0, 0, bulb_r, level - 0.025, bulb_color, false).rough(roughness::kGlass));
   } else {  // 늘어진 헤드: 파이프 (얇은 기둥) 가 천장에서 내려와 아래 디플렉터 · 유리구
-    parts.push_back(cyl(0, 0, 0.008, level - drop, drop - 0.008, brass, false, true).with({"metal_3", 0.05, 0.8}));
+    parts.push_back(cyl(0, 0, 0.008, level - drop, drop - 0.008, brass, false, true).with({"metal_3", 0.05, 0.8}).metal());
     SolidPart head = mesh_part(srf_simulator::lathe({{0.0, -0.02}, {0.01, -0.02}, {0.01, -0.005}, {0.0, 0.0}}, 16), 0, 0, level - drop, brass);
     SolidPart deflector = mesh_part(srf_simulator::lathe({{0.0, -0.005}, {0.022, -0.012}, {0.022, -0.009}, {0.0, -0.001}}, 20), 0, 0, level - drop - 0.012, brass);
     head.overhead = deflector.overhead = true;
-    parts.push_back(head.with({"metal_3", 0.05, 0.8}));
-    parts.push_back(deflector.with({"metal_3", 0.05, 0.8}));
+    parts.push_back(head.with({"metal_3", 0.05, 0.8}).metal());
+    parts.push_back(deflector.with({"metal_3", 0.05, 0.8}).metal());
     parts.push_back(sphere(0, 0, bulb_r, level - drop + 0.012, bulb_color, false).rough(roughness::kGlass));
   }
   if (cage && shape != 2) {  // 보호 고리: 디플렉터 둘레를 감싸는 얇은 고리
     const double zc = shape == 0 ? level - 0.05 : level - drop - 0.02;
     SolidPart ring = mesh_part(srf_simulator::lathe({{0.024, -0.02}, {0.026, -0.02}, {0.026, 0.0}, {0.024, 0.0}}, 20), 0, 0, zc, {0.75, 0.75, 0.76});
-    parts.push_back(ring.with({"metal_3", 0.05, 0.8}));
+    parts.push_back(ring.with({"metal_3", 0.05, 0.8}).metal());
   }
   for (auto& p : parts) p.overhead = true;
   return parts;

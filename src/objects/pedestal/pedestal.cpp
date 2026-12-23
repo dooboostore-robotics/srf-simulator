@@ -29,7 +29,7 @@ std::vector<SolidPart> Pedestal::make_parts(unsigned seed) {
       parts.push_back(mesh_part(srf_simulator::sweep({{bx + 0.012, -0.06, z + pitch / 2.0}, {bx + 0.018, -0.05, z + pitch / 2.0}, {bx + 0.018, 0.05, z + pitch / 2.0}, {bx + 0.012, 0.06, z + pitch / 2.0}},
                                                      srf_simulator::circle_section(0.006, 10), {0, 0, 1}),
                                 0, 0, 0, {0.55, 0.56, 0.58})
-                          .with({"brushed_metal", 0.1, 0.8}));
+                          .with({"brushed_metal", 0.1, 0.8}).metal());
     } else if (handle == 1) {  // 움푹 파인 손잡이
       parts.push_back(box(bx, 0, 0.002, 0.05, z + pitch / 2.0 - 0.006, 0.012, dark, false));
     } else {  // 노브

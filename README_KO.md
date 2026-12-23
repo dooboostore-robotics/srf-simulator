@@ -146,6 +146,12 @@ world.add(std::make_unique<srf_simulator::OfficeChair>(0.45, /*seed*/ 8), {2.0, 
 그림 좌표가 없다) 거칠기만 있다: `wheel` 링크는 고무, 나머지는 플라스틱. 제공하는 물체는 모든 표면에 맵이나 값이 있다
 (`every_provided_object_has_its_images_and_a_roughness` 시험). 둥근 면은 STL 메시까지 매끄럽게, 40° 넘게 꺾인 모서리는 날카롭게 그린다 (`smooth_normals`).
 
+**금속**: `Surface::metallic` / `RobotVisual::metallic` / `render::Material::metallic` (0 ~ 1, 기본 0. `SolidPart::metal()` 은 1).
+금속은 확산이 없다: 색이 곧 반사율 (F0) 이고, 등과 하늘 · 바닥 빛을 거울 방향으로 비춘다. 퍼지는 정도는 `gloss` 와 거칠기가 정한다. 다른 물체는 비치지 않는다
+(환경 그림도 광선 추적도 없다). 맨 알루미늄 · 강철 · 크롬 · 황동에 쓴다. 칠한 쇠 · 녹 · 인쇄한 캔은 겉이 비금속이라 0 이다. 카메라 영상 (GPU · CPU) 과
+3D 창에 그려지고, 조명이 없는 CPU (QPainter) 창에는 없다. 0 이면 영상이 전과 픽셀까지 같다. 깊이 · 번호 · 라이다는 바뀌지 않고, `surface_maps = false` 면 금속성도 안 쓴다.
+실물 깊이 카메라는 번들거리는 금속에서 깊이가 자주 비는데 시뮬레이터에는 아직 없다. 금속 면이 있는 물체 목록은 `only_bare_metal_objects_are_metallic` 시험에 있다.
+
 **모든 물건은 seed 를 받고**, seed 가 다르면 같은 구조라도 모양이 다르다: 색 · 배치에 더해 `worn()` (`objects/solid/wear.hpp`) 이
 seed 마다 사용감을 붙인다 — 물건 자기 그림 위의 바랜 자리 · 때, 이 빠지거나 찢긴 모서리, 굽은 메시의 눌린 자국 (`Wear::furniture()` · `architecture()` ·
 `metal()` · `plastic()` · `soft()` · `acrylic()` · `item()` · `cardboard()`). 물품은 실제처럼 찌그러진다: 캔은 밟히면 마름모 (Yoshimura) 로 접히고

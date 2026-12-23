@@ -46,10 +46,10 @@ std::vector<SolidPart> StripedPillar::make_parts(double radius, double height, u
       const double a = 1.5707963267948966 * i / 6.0;
       dome.push_back({(radius + 0.004) * std::cos(a), height + 0.04 * std::sin(a) + 0.0});
     }
-    parts.push_back(mesh_part(lathe(dome, 32), 0, 0, 0, {0.5, 0.5, 0.5}).with({v.material("metal", {2, 3, 4}), 0.3, 0.5}));
+    parts.push_back(mesh_part(lathe(dome, 32), 0, 0, 0, {0.5, 0.5, 0.5}).with({v.material("metal", {2, 3, 4}), 0.3, 0.5}).metal());
   }
   if (kind != 3) {  // 뚜껑 (금속 판): 꼭대기 위에 얇게
-    parts.push_back(cyl(0, 0, radius + 0.004, top, 0.02, {0.6, 0.6, 0.6}, false).with({v.material("metal", {2, 3, 4}), 0.3, 0.5}));
+    parts.push_back(cyl(0, 0, radius + 0.004, top, 0.02, {0.6, 0.6, 0.6}, false).with({v.material("metal", {2, 3, 4}), 0.3, 0.5}).metal());
   }
   return parts;
 }

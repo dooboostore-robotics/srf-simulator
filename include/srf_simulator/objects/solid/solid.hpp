@@ -30,6 +30,7 @@ struct Surface {
   double opacity = 1.0;  // 1 미만 또는 그림의 알파 → 뒤가 비친다
   double contrast = 1.0;  // 그림 대비 (1 = 원본, 0.7 = 평균 둘레로 0.7 배 — 실기 카메라 영상에 맞춘 흐림). 같은 (그림, 대비) 는 한 벌만 만든다
   std::optional<double> roughness = std::nullopt;  // 거칠기 0 ~ 1 (RobotVisual::roughness): 비우면 그림 옆의 _rough 맵. 맵이 없는 표면은 roughness.hpp 의 재질 값을 준다
+  double metallic = 0.0;  // 금속성 (RobotVisual::metallic): 맨 금속 (알루미늄 · 스테인리스 · 크롬 · 황동) 만 1. 칠한 쇠 · 녹 · 인쇄한 캔은 겉이 비금속이라 0
 };
 
 struct SolidPart {
@@ -59,6 +60,12 @@ struct SolidPart {
   [[nodiscard]] SolidPart rough(double value) const {
     SolidPart copy = *this;
     copy.surface.roughness = value;
+    return copy;
+  }
+  // 맨 금속인 사본: box(...).with({"brushed_metal", 0.4, 0.7}).metal()
+  [[nodiscard]] SolidPart metal() const {
+    SolidPart copy = *this;
+    copy.surface.metallic = 1.0;
     return copy;
   }
 };

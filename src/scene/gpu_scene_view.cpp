@@ -63,6 +63,7 @@ uniform vec3 u_color;
 uniform float u_opacity;
 uniform float u_specular;
 uniform float u_shininess;
+uniform float u_metallic;
 uniform float u_emissive;
 uniform bool u_has_texture;
 uniform sampler2D u_texture;
@@ -99,6 +100,11 @@ void main() {
   float spec = pow(max(dot(n, normalize(key_dir + view)), 0.0), shine) * spec_k;
   spec += pow(max(dot(n, normalize(fill_dir + view)), 0.0), shine) * spec_k * 0.35;
   vec3 rgb = base * (ambient + u_key * key + u_fill * fill) + vec3(spec);
+  if (u_metallic > 0.0) {
+    vec3 reflected = metal_ambient(base, n, view, vec3(0.0, 0.0, 1.0), u_sky, u_ground, shine) + metal_light(base, n, view, key_dir, shine) * u_key +
+                 metal_light(base, n, view, fill_dir, shine) * u_fill;
+    rgb = mix(rgb, reflected, u_metallic);
+  }
   rgb = mix(rgb, base, clamp(u_emissive, 0.0, 1.0));
   gl_FragColor = vec4(clamp(rgb, 0.0, 1.0), clamp(u_opacity * texel.a, 0.0, 1.0));
 }
@@ -216,6 +222,7 @@ void GpuSceneView::initializeGL() {
   u_opacity_ = program_->uniformLocation("u_opacity");
   u_specular_ = program_->uniformLocation("u_specular");
   u_shininess_ = program_->uniformLocation("u_shininess");
+  u_metallic_ = program_->uniformLocation("u_metallic");
   u_emissive_ = program_->uniformLocation("u_emissive");
   u_has_texture_ = program_->uniformLocation("u_has_texture");
   u_texture_ = program_->uniformLocation("u_texture");
@@ -425,6 +432,7 @@ void GpuSceneView::draw_instance(const render::Instance& instance) {
   glUniform1f(u_opacity_, material.opacity);
   glUniform1f(u_specular_, decal ? 0.0F : material.specular);
   glUniform1f(u_shininess_, material.shininess);
+  glUniform1f(u_metallic_, std::clamp(material.metallic, 0.0F, 1.0F));
   glUniform1f(u_emissive_, decal ? 1.0F : material.emissive);
   glUniform2f(u_uv_scale_, material.uv_scale[0], material.uv_scale[1]);
   glUniform2f(u_uv_offset_, material.uv_offset[0], material.uv_offset[1]);

@@ -47,7 +47,7 @@ std::vector<SolidPart> WaterTank::make_parts(double radius, double height, unsig
   } else if (kind == 1) {  // 높은 통 (사각 받침 · 바깥 사다리 · 꼭대기 뚜껑)
     const double lift = 0.25 * height;
     const std::vector<Vec2f> profile{{0.0, lift}, {radius, lift}, {radius, height * 0.96}, {radius * 0.9, height}, {0.0, height}};
-    parts.push_back(mesh_part(lathe(profile, 40), 0, 0, 0, v.shade({0.75, 0.77, 0.8}, 0.05)).with({"brushed_metal", 0.5, 0.6}));
+    parts.push_back(mesh_part(lathe(profile, 40), 0, 0, 0, v.shade({0.75, 0.77, 0.8}, 0.05)).with({"brushed_metal", 0.5, 0.6}).metal());
     parts.push_back(hidden(cyl(0, 0, radius, 0.0, height, {0.75, 0.77, 0.8})));
     for (const double sx : {-1.0, 1.0}) {  // 사각 받침 기둥 넷 (모서리)
       for (const double sy : {-1.0, 1.0}) parts.push_back(leg(sx * 0.7 * radius, sy * 0.7 * radius, lift));

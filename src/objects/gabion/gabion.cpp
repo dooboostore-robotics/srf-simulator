@@ -30,11 +30,11 @@ std::vector<SolidPart> Gabion::make_parts(double length, double depth, double he
       for (int r = 0; r <= rows; ++r) {  // 가로 철사
         const double z = z0 + (z1 - z0) * r / rows;
         parts.push_back(mesh_part(srf_simulator::sweep({{-hx, yc + side * hy, z}, {hx, yc + side * hy, z}}, srf_simulator::circle_section(0.004, 6), {0, 0, 1}), 0, 0, 0, wire)
-                            .with({"brushed_metal", 0.1, 0.6}));
+                            .with({"brushed_metal", 0.1, 0.6}).metal());
       }
       for (double x = -hx; x <= hx + 1e-6; x += 0.15) {  // 세로 철사
         parts.push_back(mesh_part(srf_simulator::sweep({{x, yc + side * hy, z0}, {x, yc + side * hy, z1}}, srf_simulator::circle_section(0.004, 6), {1, 0, 0}), 0, 0, 0, wire)
-                            .with({"brushed_metal", 0.1, 0.6}));
+                            .with({"brushed_metal", 0.1, 0.6}).metal());
       }
       for (double z = z0 + 0.06; z < z1 - 0.04; z += 0.09 * stone_scale) {
         for (double x = -hx + 0.06; x < hx - 0.04; x += v.uniform(0.08, 0.12) * stone_scale) {
@@ -52,7 +52,7 @@ std::vector<SolidPart> Gabion::make_parts(double length, double depth, double he
   if (tiers == 2) cage(top_hx, top_yc, top_hy, low, height);
   if (posts) {  // 모서리 철 기둥 (아래 단 모서리, 망과 같은 철)
     for (const double x : {-length / 2.0, length / 2.0}) {
-      for (const double y : {-depth / 2.0, depth / 2.0}) parts.push_back(cyl(x - (x > 0 ? 0.01 : -0.01), y, 0.008, 0.0, low, wire, false).with({"brushed_metal", 0.1, 0.6}));
+      for (const double y : {-depth / 2.0, depth / 2.0}) parts.push_back(cyl(x - (x > 0 ? 0.01 : -0.01), y, 0.008, 0.0, low, wire, false).with({"brushed_metal", 0.1, 0.6}).metal());
     }
   }
   // 윗면

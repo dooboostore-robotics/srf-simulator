@@ -44,16 +44,16 @@ std::vector<SolidPart> Monitor::make_parts(double desk_height, unsigned seed) {
   std::vector<SolidPart> parts;
   // 받침과 목
   if (tfoot) {
-    parts.push_back(mesh_part(srf_simulator::rounded_box(0.09, 0.14, 0.006, 0.004, 2), 0, 0, desk_height + 0.006, silver).with(metal));
+    parts.push_back(mesh_part(srf_simulator::rounded_box(0.09, 0.14, 0.006, 0.004, 2), 0, 0, desk_height + 0.006, silver).with(metal).metal());
     parts.push_back(mesh_part(srf_simulator::sweep({{-0.01, 0, desk_height + 0.012}, {-0.012, 0, top}}, srf_simulator::rounded_rect_section(0.02, 0.008, 0.004, 2), {0, 1, 0}),
                               0, 0, 0, silver)
-                        .with(metal));
+                        .with(metal).metal());
   } else {
-    parts.push_back(mesh_part(srf_simulator::lathe({{0.0, 0.0}, {0.11, 0.0}, {0.105, 0.008}, {0.03, 0.014}, {0.0, 0.014}}), 0, 0, desk_height, silver).with(metal));
+    parts.push_back(mesh_part(srf_simulator::lathe({{0.0, 0.0}, {0.11, 0.0}, {0.105, 0.008}, {0.03, 0.014}, {0.0, 0.014}}), 0, 0, desk_height, silver).with(metal).metal());
     parts.push_back(mesh_part(srf_simulator::sweep(srf_simulator::bezier({-0.02, 0, desk_height + 0.012}, {-0.04, 0, desk_height + 0.06}, {-0.03, 0, top - 0.04}, {-0.01, 0, top}, 12),
                                                    srf_simulator::rounded_rect_section(0.03, 0.008, 0.006, 3), {1, 0, 0}),
                               0, 0, 0, silver)
-                        .with(metal));
+                        .with(metal).metal());
   }
   if (panels.size() == 2) {  // 듀얼: 목 끝에서 두 장 뒤로 가로지르는 가로대 (두 장 사이 틈에서도 보인다)
     const double reach = panels[1].oy + panels[1].hw - 0.02;

@@ -49,7 +49,7 @@ std::vector<SolidPart> worn(std::vector<SolidPart> parts, unsigned seed, const W
       p.sensed = false;  // 겉모양만 — 물리 · 센서 광선에는 없다
       added.push_back(p);
     };
-    const Surface faded{part.surface.texture, part.surface.size, part.surface.gloss * 0.6, 1.0, 1.0, part.surface.roughness};
+    const Surface faded{part.surface.texture, part.surface.size, part.surface.gloss * 0.6, 1.0, 1.0, part.surface.roughness, part.surface.metallic};
     // 옆면 넷 (±x · ±y): 아래쪽 (발 · 손 닿는 높이) 에 더 많다
     for (int f = 0; f < 4; ++f) {
       const bool on_x = f < 2;

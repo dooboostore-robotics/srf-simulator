@@ -38,11 +38,11 @@ std::vector<SolidPart> Litter::make_parts(double spread, unsigned seed) {
       }
       case 2:  // 병뚜껑
         parts.push_back(mesh_part(srf_simulator::lathe({{0.0, 0.0}, {0.015, 0.0}, {0.015, 0.008}, {0.0, 0.008}}, 16), x, y, kFloor, v.shade({0.9, 0.9, 0.92}, 0.4))
-                            .with({"metal_3", 0.05, 0.6}));
+                            .with({"metal_3", 0.05, 0.6}).metal());
         break;
       case 3: {  // 구겨진 포장지
         const auto wrapper = srf_simulator::crumple(*srf_simulator::rounded_box(0.06, 0.04, 0.002, 0.001, 2), 0.008, piece);
-        parts.push_back(mesh_part(wrapper, x, y, kFloor + 0.008, v.shade({0.85, 0.7, 0.15}, 0.5), yaw).with({"metal_2", 0.08, 0.7}));
+        parts.push_back(mesh_part(wrapper, x, y, kFloor + 0.008, v.shade({0.85, 0.7, 0.15}, 0.5), yaw).with({"metal_2", 0.08, 0.7}).metal());
         break;
       }
       case 5: {  // 찌그러진 페트병 (투명한 초록 · 누워 있다)

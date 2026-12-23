@@ -57,9 +57,9 @@ void GpuRenderer::build(const OrbitCamera& camera, const Scene& scene_in, const 
   scene.points.clear();
   scene.matrix = camera.matrix();
   scene.eye = camera.eye();
-  const auto vertex = [](const QVector3D& p, const QVector3D& n, const QColor& c, QVector2D uv = {}, float gloss = 0.0F, float emission = 0.0F) {
+  const auto vertex = [](const QVector3D& p, const QVector3D& n, const QColor& c, QVector2D uv = {}, float gloss = 0.0F, float emission = 0.0F, float metallic = 0.0F) {
     return GpuVertex{p.x(), p.y(), p.z(), n.x(), n.y(), n.z(), static_cast<float>(c.redF()), static_cast<float>(c.greenF()),
-                     static_cast<float>(c.blueF()), 1.0F, uv.x(), uv.y(), gloss, emission};
+                     static_cast<float>(c.blueF()), 1.0F, uv.x(), uv.y(), gloss, emission, metallic};
   };
   // 빛: 눈에서 가까운 것부터 kMaxGpuLights 개
   scene.lights.clear();
@@ -120,7 +120,7 @@ void GpuRenderer::build(const OrbitCamera& camera, const Scene& scene_in, const 
     const bool unlit = face.decal;  // 곱하는 판은 조명 없이 그림 그대로 (법선 0)
     const auto at = [&](std::size_t i) {
       if (unlit) return vertex(pts[i], {}, face.fill, textured ? face.uvs[i] : QVector2D(), 0.0F, 0.0F);
-      return vertex(pts[i], smooth ? face.normals[i] : flat, face.fill, textured ? face.uvs[i] : QVector2D(), face.gloss, face.emission);
+      return vertex(pts[i], smooth ? face.normals[i] : flat, face.fill, textured ? face.uvs[i] : QVector2D(), face.gloss, face.emission, face.metallic);
     };
     for (std::size_t i = 1; i + 1 < pts.size(); ++i) {
       out.push_back(at(0));
@@ -160,6 +160,7 @@ void GpuRenderer::build(const OrbitCamera& camera, const Scene& scene_in, const 
       if (textured) vtx.u = mesh.uvs[i][0] / tile, vtx.v = mesh.uvs[i][1] / tile;
       vtx.gloss = draw.gloss;
       vtx.emission = draw.emission;
+      vtx.metallic = draw.metallic;
       out.push_back(vtx);
     }
   }

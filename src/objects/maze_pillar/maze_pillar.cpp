@@ -21,11 +21,11 @@ std::vector<SolidPart> MazePillar::make_parts(Kind kind, double size, double pil
     for (const auto& f : faces) {
       if (!v.chance(0.6)) continue;
       for (const double z : {v.uniform(0.03, 0.06), pillar_height - v.uniform(0.03, 0.06)})
-        parts.push_back(lying(SolidShape::Cylinder, f[0], f[1], z, 0.0025, 0.0012, f[2], {0.62, 0.63, 0.65}, false).with({"brushed_metal", 0.02, 1.0}));
+        parts.push_back(lying(SolidShape::Cylinder, f[0], f[1], z, 0.0025, 0.0012, f[2], {0.62, 0.63, 0.65}, false).with({"brushed_metal", 0.02, 1.0}).metal());
     }
     return parts;
   }
-  std::vector<SolidPart> parts{box(0, 0, h, h, 0.0, pillar_height, v.shade({0.78, 0.80, 0.83}, 0.03)).with({"brushed_metal", 0.1, 1.2})};
+  std::vector<SolidPart> parts{box(0, 0, h, h, 0.0, pillar_height, v.shade({0.78, 0.80, 0.83}, 0.03)).with({"brushed_metal", 0.1, 1.2}).metal()};
   const double groove = size * 0.2, inset = h + 0.0005;  // 홈: 폭 = 한 변의 1/5, 면에서 살짝 밖에 어두운 띠로
   const Color slot{0.30, 0.31, 0.33};
   // 홈 (압출 알루미늄 프로파일): 면마다 있거나 없다 — 한 면은 막혀 매끈하고, 다른 면은 홈이 뚫려 있다 (절단 · 재고 프로파일이 섞여 있다)

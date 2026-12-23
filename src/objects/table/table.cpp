@@ -35,9 +35,9 @@ std::vector<SolidPart> Table::make_parts(double width, double depth, unsigned se
   for (const double sx : {-1.0, 1.0}) {
     const double x = sx * (hx - 0.35);
     if (legs == 0) {  // 철제 받침: 발판 · 기둥 · 가로대
-      parts.push_back(box(x, 0, 0.04, hy * 0.7, 0.0, 0.03, steel).with({"brushed_metal", 0.4, 0.7}));
-      parts.push_back(box(x, 0, 0.03, 0.05, 0.03, 0.68, steel).with({"brushed_metal", 0.4, 0.7}));
-      parts.push_back(box(x, 0, 0.03, hy * 0.6, 0.68, 0.03, steel).with({"brushed_metal", 0.4, 0.7}));
+      parts.push_back(box(x, 0, 0.04, hy * 0.7, 0.0, 0.03, steel).with({"brushed_metal", 0.4, 0.7}).metal());
+      parts.push_back(box(x, 0, 0.03, 0.05, 0.03, 0.68, steel).with({"brushed_metal", 0.4, 0.7}).metal());
+      parts.push_back(box(x, 0, 0.03, hy * 0.6, 0.68, 0.03, steel).with({"brushed_metal", 0.4, 0.7}).metal());
     } else if (legs == 1) {  // 사각 기둥 넷 (모서리)
       for (const double sy : {-1.0, 1.0}) parts.push_back(box(sx * (hx - 0.06), sy * (hy - 0.06), 0.03, 0.03, 0.0, 0.71, walnut).with({"wood", 1.2, 0.45}));
     } else {  // 측판: 양옆을 막은 나무 판

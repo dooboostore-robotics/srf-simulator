@@ -26,6 +26,7 @@ struct Face {
   std::string texture;             // 표면 그림 파일 경로 (비면 단색)
   float gloss = 0.0F;              // 반사광 0 ~ 1
   float emission = 0.0F;           // 스스로 빛남 0 ~ 1
+  float metallic = 0.0F;           // 금속성 0 ~ 1
   bool decal = false;              // 곱해 그리기 (접촉 그림자)
 };
 
@@ -46,17 +47,17 @@ class Scene {
     srf_engine::msgs::Transform transform;
     QColor fill;
     std::string texture;
-    float texture_size = 1.0F, gloss = 0.0F, emission = 0.0F;
+    float texture_size = 1.0F, gloss = 0.0F, emission = 0.0F, metallic = 0.0F;
   };
   [[nodiscard]] const std::vector<MeshDraw>& meshes() const { return meshes_; }
   [[nodiscard]] std::vector<Face> mesh_faces() const;  // CPU 렌더러용 (느리다)
 
  private:
-  // 면의 겉모습: 색 · 윤곽 · 그림 · 광택
+  // 면의 겉모습: 색 · 윤곽 · 그림 · 광택 · 금속성
   struct Look {
     QColor fill, outline;
     std::string texture;
-    float texture_size = 1.0F, gloss = 0.0F, emission = 0.0F;
+    float texture_size = 1.0F, gloss = 0.0F, emission = 0.0F, metallic = 0.0F;
     bool decal = false;  // 곱해 그리기 (접촉 그림자)
   };
   Face& add_face(const std::vector<QVector3D>& points, const Look& look);

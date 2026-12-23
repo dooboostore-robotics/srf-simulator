@@ -49,7 +49,7 @@ std::vector<SolidPart> Desk::make_parts(double width, double depth, std::array<d
     for (int i = 0; i < drawers; ++i) {
       const double z = 0.08 + i * dh;
       parts.push_back(box(ped_x, -ped_hy - 0.004, 0.185, 0.004, z + 0.01, dh - 0.02, drawer_color, false).with({"plastic", 0.5, 0.45}));
-      parts.push_back(box(ped_x, -ped_hy - 0.012, 0.05, 0.006, z + dh * 0.7, 0.012, {0.55, 0.56, 0.58}, false).with({"brushed_metal", 0.1, 0.8}));
+      parts.push_back(box(ped_x, -ped_hy - 0.012, 0.05, 0.006, z + dh * 0.7, 0.012, {0.55, 0.56, 0.58}, false).with({"brushed_metal", 0.1, 0.8}).metal());
     }
   }
   // 다리: 한쪽이 서랍장이면 그 쪽은 빼고 다른 쪽만 세운다
