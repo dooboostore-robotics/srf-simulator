@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -67,8 +68,9 @@ enum class Blend { Opaque, Alpha, Multiply };
 struct Material {
   Color color{1.0F, 1.0F, 1.0F};             // 텍스처에 곱한다
   std::shared_ptr<const Texture> texture;    // 없으면 color만
-  std::shared_ptr<const Texture> normal_map;  // 표면 미세 굴곡 (접선 공간 노멀, OpenGL 규약 — 천 짜임 · 나뭇결 · 회벽). 같은 uv 로 읽는다
+  std::shared_ptr<const Texture> normal_map;  // 표면 미세 굴곡 (접선 공간 노멀, OpenGL 규약: 초록 = 그림 위 — 천 짜임 · 나뭇결 · 회벽). 같은 uv 로, sRGB 변환 없이 읽는다
   std::shared_ptr<const Texture> rough_map;   // 거칠기 (흰색 = 거칠어 반사가 퍼진다 · 검정 = 매끈). specular · shininess 에 곱한다
+  std::optional<float> roughness;            // rough_map 이 없을 때 표면 전체의 거칠기 0..1 (한 값짜리 rough_map 과 같다). 비우면 specular · shininess 그대로
   float opacity = 1.0F;                      // Alpha: 텍스처 알파와 곱한다
   bool see_through = false;                  // true 면 불투명 전용 뷰(truth·센서)에서도 알파로 섞어 뒤가 비친다 (투명 PET 병)
   Blend blend = Blend::Opaque;               // Multiply: 아래를 (1 - 알파×opacity)만큼 어둡게 (그림자 데칼)
@@ -175,6 +177,7 @@ struct RenderOptions {
   float blur = 0.0F;        // 렌즈 흐림 가우스 σ (출력 화소). 실기 D435 640x360 ≈ 0.7
   std::uint32_t seed = 1;
   bool ids = false;      // 물체 번호 버퍼 (학습 데이터: 보이는 상자·가림 비율)
+  bool surface_maps = true;  // false면 노멀맵 · 거칠기를 안 쓴다 (영상 무늬로 잡음을 정하는 깊이 카메라 시뮬, 맵 없던 때의 영상과 견줄 때)
   bool opaque = false;   // true면 알파 텍스처도 불투명(truth 디버그 뷰: 뒤가 비치지 않게)
 };
 

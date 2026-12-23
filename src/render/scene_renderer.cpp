@@ -406,7 +406,23 @@ struct ShadeContext {
   Vec3 fill;
   Vec3 up;    // 카메라 좌표 월드 +z
   const Lighting* lighting;
+  bool surface_maps;
 };
+
+// 노멀맵으로 법선을 기울인다 — surface_glsl.hpp bump() 와 같은 식 (화면 미분 대신 삼각형의 두 변: 같은 평면이라 방향이 같다)
+Vec3 bump(const Vec3& n, const ScreenTriangle& tri, const Material& m, const std::array<float, 4>& texel) {
+  const auto at = [](const ScreenVertex& v) { return Vec3{v.px_z, v.py_z, v.pz_z} * (1.0 / v.inv_z); };
+  const auto du = [&](const ScreenVertex& v) { return (v.u_z / v.inv_z - tri.v[0].u_z / tri.v[0].inv_z) * m.uv_scale[0]; };
+  const auto dv = [&](const ScreenVertex& v) { return (v.v_z / v.inv_z - tri.v[0].v_z / tri.v[0].inv_z) * m.uv_scale[1]; };
+  const Vec3 dp1 = at(tri.v[1]) - at(tri.v[0]), dp2 = at(tri.v[2]) - at(tri.v[0]);
+  const Vec3 a = cross(dp2, n), b = cross(n, dp1);
+  const Vec3 along_u = a * du(tri.v[1]) + b * du(tri.v[2]);
+  const Vec3 along_v = a * dv(tri.v[1]) + b * dv(tri.v[2]);
+  const double size = std::max(dot(along_u, along_u), dot(along_v, along_v));
+  if (size <= 0.0) return n;  // 그림 좌표가 없는 면
+  const double k = (dot(dp1, a) < 0.0 ? -1.0 : 1.0) / std::sqrt(size);
+  return normalized(along_u * ((texel[0] * 2.0 - 1.0) * k) - along_v * ((texel[1] * 2.0 - 1.0) * k) + n * (texel[2] * 2.0 - 1.0));
+}
 
 std::array<float, 4> shade(const ScreenTriangle& tri, float w0, float w1, float w2, const ShadeContext& ctx) {
   const ScreenVertex& a = tri.v[0];
@@ -419,10 +435,11 @@ std::array<float, 4> shade(const ScreenTriangle& tri, float w0, float w1, float 
   };
   const Material& m = *tri.material;
   std::array<float, 4> albedo{m.color[0], m.color[1], m.color[2], m.opacity};
+  const auto sample = [&](const Texture& texture) {
+    return texture.sample(attr(&ScreenVertex::u_z) * m.uv_scale[0] + m.uv_offset[0], attr(&ScreenVertex::v_z) * m.uv_scale[1] + m.uv_offset[1]);
+  };
   if (m.texture) {
-    const float u = attr(&ScreenVertex::u_z) * m.uv_scale[0] + m.uv_offset[0];
-    const float v = attr(&ScreenVertex::v_z) * m.uv_scale[1] + m.uv_offset[1];
-    const auto t = m.texture->sample(u, v);
+    const auto t = sample(*m.texture);
     albedo = {albedo[0] * t[0], albedo[1] * t[1], albedo[2] * t[2], albedo[3] * t[3]};
   }
   if (m.blend == Blend::Multiply || m.emissive >= 1.0F) {
@@ -434,11 +451,20 @@ std::array<float, 4> shade(const ScreenTriangle& tri, float w0, float w1, float 
   if (dot(n, view) < 0) {
     n = n * -1.0;  // 양면
   }
+  double specular = m.specular, shininess = m.shininess;
+  if (ctx.surface_maps) {
+    if (m.normal_map) n = bump(n, tri, m, sample(*m.normal_map));
+    if (m.rough_map || m.roughness) {  // surface_glsl.hpp roughen() 과 같은 식
+      const double rough = m.rough_map ? sample(*m.rough_map)[0] : std::clamp(*m.roughness, 0.0F, 1.0F);
+      shininess = std::max(shininess * std::lerp(1.6, 0.15, rough), 1.0);
+      specular *= std::lerp(1.4, 0.15, rough);
+    }
+  }
   const Lighting& l = *ctx.lighting;
   const double up = dot(n, ctx.up) * 0.5 + 0.5;
   const double kd = l.key * std::max(0.0, dot(n, ctx.key)) + l.fill * std::max(0.0, dot(n, ctx.fill));
   const Vec3 h = normalized(ctx.key + view);
-  const double spec = m.specular * std::pow(std::max(0.0, dot(n, h)), static_cast<double>(m.shininess)) * l.key * 1.6;
+  const double spec = specular * std::pow(std::max(0.0, dot(n, h)), shininess) * l.key * 1.6;
   std::array<float, 4> out{};
   for (int i = 0; i < 3; ++i) {
     const double ambient = l.ground[static_cast<std::size_t>(i)] * (1 - up) + l.sky[static_cast<std::size_t>(i)] * up;
@@ -634,6 +660,7 @@ void render(const Camera& base_camera, const std::vector<Instance>& instances, c
   ctx.fill = normalized(optical_from_world.rotate(lighting.fill_direction) * -1.0);
   ctx.up = optical_from_world.rotate({0, 0, 1});
   ctx.lighting = &lighting;
+  ctx.surface_maps = options.surface_maps;
   const double tan_x = (width / 2.0) / camera.fx;
   const double tan_y = (height / 2.0) / camera.fy;
 

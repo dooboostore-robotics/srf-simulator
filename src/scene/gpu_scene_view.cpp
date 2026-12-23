@@ -17,6 +17,7 @@
 #include <initializer_list>
 #include <utility>
 
+#include "../render/surface_glsl.hpp"
 #include "srf_simulator/scene/scene_view.hpp"
 
 #include "srf_engine/msgs.hpp"
@@ -53,8 +54,7 @@ void main() {
 }
 )GLSL";
 
-const char* kFragmentShader = R"GLSL(
-#version 120
+const std::string kFragmentShader = std::string("#version 120\n") + render::kSurfaceGlsl + R"GLSL(
 varying vec3 v_world;
 varying vec3 v_normal;
 varying vec2 v_uv;
@@ -70,6 +70,7 @@ uniform bool u_has_normal;
 uniform sampler2D u_normal_map;
 uniform bool u_has_rough;
 uniform sampler2D u_rough_map;
+uniform float u_rough;  // 거칠기 맵이 없을 때
 uniform vec3 u_sky;
 uniform vec3 u_ground;
 uniform vec3 u_key_direction;
@@ -83,17 +84,9 @@ void main() {
   if (!gl_FrontFacing) {
     n = -n;
   }
-  if (u_has_normal) {  // 접선 없이 화면 미분으로 접선 틀을 만든다 (cotangent frame)
-    vec3 dp1 = dFdx(v_world), dp2 = dFdy(v_world);
-    vec2 duv1 = dFdx(v_uv), duv2 = dFdy(v_uv);
-    vec3 dp2perp = cross(dp2, n), dp1perp = cross(n, dp1);
-    vec3 t = dp2perp * duv1.x + dp1perp * duv2.x;
-    vec3 b = dp2perp * duv1.y + dp1perp * duv2.y;
-    float invmax = inversesqrt(max(dot(t, t), dot(b, b)) + 1e-20);
-    vec3 m = texture2D(u_normal_map, v_uv).xyz * 2.0 - 1.0;
-    n = normalize(mat3(t * invmax, b * invmax, n) * m);
+  if (u_has_normal) {
+    n = bump(n, v_world, v_uv, texture2D(u_normal_map, v_uv).xyz);
   }
-  float rough = u_has_rough ? texture2D(u_rough_map, v_uv).r : 0.5;
   vec3 view = normalize(u_eye - v_world);
   vec3 key_dir = normalize(-u_key_direction);
   vec3 fill_dir = normalize(-u_fill_direction);
@@ -101,9 +94,8 @@ void main() {
   float fill = max(dot(n, fill_dir), 0.0);
   float up = clamp(n.z * 0.5 + 0.5, 0.0, 1.0);
   vec3 ambient = mix(u_ground, u_sky, up);
-  // 거칠기: 거친 면 (천 · 회벽) 은 반사가 넓고 약하게, 매끈한 면은 좁고 밝게
-  float shine = max(u_shininess * mix(1.6, 0.15, rough), 1.0);
-  float spec_k = u_specular * mix(1.4, 0.15, rough);
+  float shine = u_shininess, spec_k = u_specular;
+  roughen(u_has_rough ? texture2D(u_rough_map, v_uv).r : u_rough, spec_k, shine);
   float spec = pow(max(dot(n, normalize(key_dir + view)), 0.0), shine) * spec_k;
   spec += pow(max(dot(n, normalize(fill_dir + view)), 0.0), shine) * spec_k * 0.35;
   vec3 rgb = base * (ambient + u_key * key + u_fill * fill) + vec3(spec);
@@ -208,7 +200,7 @@ void GpuSceneView::initializeGL() {
 
   program_ = std::make_unique<QOpenGLShaderProgram>();
   program_->addShaderFromSourceCode(QOpenGLShader::Vertex, kVertexShader);
-  program_->addShaderFromSourceCode(QOpenGLShader::Fragment, kFragmentShader);
+  program_->addShaderFromSourceCode(QOpenGLShader::Fragment, kFragmentShader.c_str());
   program_->bindAttributeLocation("a_position", 0);
   program_->bindAttributeLocation("a_normal", 1);
   program_->bindAttributeLocation("a_uv", 2);
@@ -231,6 +223,7 @@ void GpuSceneView::initializeGL() {
   u_normal_map_ = program_->uniformLocation("u_normal_map");
   u_has_rough_ = program_->uniformLocation("u_has_rough");
   u_rough_map_ = program_->uniformLocation("u_rough_map");
+  u_rough_ = program_->uniformLocation("u_rough");
   u_uv_scale_ = program_->uniformLocation("u_uv_scale");
   u_uv_offset_ = program_->uniformLocation("u_uv_offset");
   u_depth_bias_ = program_->uniformLocation("u_depth_bias");
@@ -455,6 +448,7 @@ void GpuSceneView::draw_instance(const render::Instance& instance) {
   glBindTexture(GL_TEXTURE_2D, rough);
   glUniform1i(u_rough_map_, 2);
   glUniform1i(u_has_rough_, rough != 0 ? 1 : 0);
+  glUniform1f(u_rough_, std::clamp(material.roughness.value_or(0.5F), 0.0F, 1.0F));  // 창은 전부터 맵 없는 재질을 0.5 로 그린다
   glActiveTexture(GL_TEXTURE0);
 
   glBindBuffer(GL_ARRAY_BUFFER, found->second.vbo);

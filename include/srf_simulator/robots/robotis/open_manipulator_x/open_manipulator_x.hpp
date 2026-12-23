@@ -50,6 +50,7 @@ class OpenManipulatorX {
   void set_target(const Joints& target);             // 수동
   [[nodiscard]] Joints target() const;               // 지금 쥔 쪽 (수동 · 컨트롤러) 의 목표
   void set_controller_target(const Joints& target);  // 컨트롤러 (NaN = 그 관절 명령 없음)
+  void set_torque(bool enabled);                     // 끄면 관절이 힘을 내지 않고 명령도 듣지 않는다. 켜면 그때 자세를 목표로 삼는다 (실기 펌웨어 AT 와 같다)
   [[nodiscard]] mounts::ArmState state() const;
   void add_joint_positions(std::map<std::string, double>& joints) const;  // joint1 ~ 4 · gripper_left_joint · gripper_right_joint (잰 값)
   [[nodiscard]] bool holding() const { return gripping_.load(); }
@@ -82,6 +83,7 @@ class OpenManipulatorX {
   mutable std::mutex mutex_;
   std::string blocked_by_;
   bool manual_ = true;
+  bool torque_ = true;
   Joints manual_position_{}, manual_target_{};
   Joints controller_position_{}, controller_target_{};
   Joints measured_{};                                // 물리에서 잰 관절 (명령 아님)

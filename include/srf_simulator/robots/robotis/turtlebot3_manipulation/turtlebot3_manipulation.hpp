@@ -41,6 +41,7 @@ class TurtleBot3Manipulation : public TurtleBot3WafflePi, public mounts::ArmMoun
   [[nodiscard]] const OpenManipulatorX& arm() const { return arm_; }
   // ArmMount: 관절 넷 + 그리퍼 (모자라면 0)
   void set_arm_command(const std::vector<double>& target) override;
+  void set_arm_torque(bool enabled) override { arm_.set_torque(enabled); }
   [[nodiscard]] mounts::ArmState arm_state() const override { return arm_.state(); }
   // 조종 패널 · 시험이 자주 쓰는 팔 기능 (arm() 의 같은 이름)
   void set_manual_arm(bool manual) { arm_.set_manual(manual); }

@@ -126,7 +126,7 @@ class GpuSceneView final : public QOpenGLWidget, protected QOpenGLFunctions {
   int u_emissive_ = -1;
   int u_has_texture_ = -1;
   int u_texture_ = -1;
-  int u_has_normal_ = -1, u_normal_map_ = -1, u_has_rough_ = -1, u_rough_map_ = -1;
+  int u_has_normal_ = -1, u_normal_map_ = -1, u_has_rough_ = -1, u_rough_map_ = -1, u_rough_ = -1;
   int u_uv_scale_ = -1;
   int u_uv_offset_ = -1;
   int u_depth_bias_ = -1;

@@ -23,6 +23,8 @@
 #define SRF_GPU 1
 #endif
 
+#include "surface_glsl.hpp"
+
 namespace srf_simulator::render {
 
 namespace {
@@ -54,7 +56,7 @@ void main() {
 )";
 
 // scene_renderer.cpp shade() 와 같은 식 (양면 · 반구 주변광 · 두 방향광 · Blinn 광택 · 발광)
-constexpr const char* kFragment = R"(#version 330 core
+const std::string kFragment = std::string("#version 330 core\n") + kSurfaceGlsl + R"(
 in vec3 v_p;
 in vec3 v_n;
 in vec2 v_uv;
@@ -66,6 +68,11 @@ uniform vec2 u_uv_scale;
 uniform vec2 u_uv_offset;
 uniform float u_spec;
 uniform float u_shin;
+uniform int u_has_normal;
+uniform sampler2D u_normal_map;
+uniform int u_has_rough;
+uniform sampler2D u_rough_map;
+uniform float u_rough;  // 거칠기 맵이 없을 때 (음수 = 정하지 않음: u_spec · u_shin 그대로)
 uniform float u_emissive;
 uniform vec3 u_key;
 uniform vec3 u_fill;
@@ -81,15 +88,20 @@ layout(location = 1) out float o_z;
 layout(location = 2) out int o_id;
 void main() {
   vec4 albedo = vec4(u_color, u_opacity);
-  if (u_has_tex != 0) albedo *= texture(u_tex, v_uv * u_uv_scale + u_uv_offset);
+  vec2 uv = v_uv * u_uv_scale + u_uv_offset;
+  if (u_has_tex != 0) albedo *= texture(u_tex, uv);
   if (u_pass == 2 && albedo.a < 0.6) discard;
   vec3 n = normalize(v_n);
   vec3 view = normalize(-v_p);
   if (dot(n, view) < 0.0) n = -n;
+  if (u_has_normal != 0) n = bump(n, v_p, uv, texture(u_normal_map, uv).xyz);
+  float specular = u_spec, shininess = u_shin;
+  float rough = u_has_rough != 0 ? texture(u_rough_map, uv).r : u_rough;
+  if (rough >= 0.0) roughen(rough, specular, shininess);
   float up = dot(n, u_up) * 0.5 + 0.5;
   float kd = u_key_k * max(0.0, dot(n, u_key)) + u_fill_k * max(0.0, dot(n, u_fill));
   vec3 h = normalize(u_key + view);
-  float spec = u_spec * pow(max(0.0, dot(n, h)), u_shin) * u_key_k * 1.6;
+  float spec = specular * pow(max(0.0, dot(n, h)), shininess) * u_key_k * 1.6;
   vec3 lit = albedo.rgb * (mix(u_ground, u_sky, up) + kd) + spec;
   vec3 c = u_emissive >= 1.0 ? albedo.rgb : lit * (1.0 - u_emissive) + albedo.rgb * u_emissive;
   o_color = vec4(c, u_pass == 0 ? 1.0 : albedo.a);
@@ -121,7 +133,7 @@ class GpuRenderer {
  public:
   bool init(std::string& name) {
     if (!create_context(name)) return false;
-    program_ = link(kVertex, kFragment);
+    program_ = link(kVertex, kFragment.c_str());
     back_program_ = link(kBackVertex, kBackFragment);
     if (program_ == 0 || back_program_ == 0) return false;
     glGenVertexArrays(1, &vao_);
@@ -132,6 +144,7 @@ class GpuRenderer {
   bool render(const Camera& base_camera, const std::vector<Instance>& instances, const Lighting& lighting, Frame& frame,
               const RenderOptions& options) {
     ++frame_no_;
+    surface_maps_ = options.surface_maps;
     const int ss = std::max(1, options.supersample);
     Camera camera = base_camera;
     camera.width *= ss;
@@ -182,6 +195,8 @@ class GpuRenderer {
     glUniform3f(loc("u_sky"), lighting.sky[0], lighting.sky[1], lighting.sky[2]);
     glUniform3f(loc("u_ground"), lighting.ground[0], lighting.ground[1], lighting.ground[2]);
     glUniform1i(loc("u_tex"), 0);
+    glUniform1i(loc("u_normal_map"), 1);
+    glUniform1i(loc("u_rough_map"), 2);
     // 핀홀 (fx, fy, cx, cy) → 클립. 화면 행 0 (광학 +y 아래 쪽 위) 이 NDC -1 (framebuffer 아래) — 읽을 때 뒤집지 않는다
     const float n = static_cast<float>(camera.near), f = static_cast<float>(camera.far);
     const float proj[16] = {float(2.0 * camera.fx / width), 0, 0, 0,
@@ -295,12 +310,18 @@ class GpuRenderer {
     glUniform1f(loc("u_shin"), mat.shininess);
     glUniform1f(loc("u_emissive"), mat.emissive);
     glUniform1i(loc("u_id"), instance->id);
-    const bool textured = mat.texture && mat.texture->width > 0;
-    glUniform1i(loc("u_has_tex"), textured ? 1 : 0);
-    if (textured) {
-      glActiveTexture(GL_TEXTURE0);
-      glBindTexture(GL_TEXTURE_2D, texture(mat.texture));
-    }
+    const auto bind = [&](const char* has, GLenum unit, const std::shared_ptr<const Texture>& image) {
+      const bool used = image && image->width > 0;
+      glUniform1i(loc(has), used ? 1 : 0);
+      if (!used) return;
+      glActiveTexture(unit);
+      glBindTexture(GL_TEXTURE_2D, texture(image));
+    };
+    bind("u_has_normal", GL_TEXTURE1, surface_maps_ ? mat.normal_map : nullptr);
+    bind("u_has_rough", GL_TEXTURE2, surface_maps_ ? mat.rough_map : nullptr);
+    bind("u_has_tex", GL_TEXTURE0, mat.texture);
+    glActiveTexture(GL_TEXTURE0);
+    glUniform1f(loc("u_rough"), surface_maps_ && mat.roughness ? std::clamp(*mat.roughness, 0.0F, 1.0F) : -1.0F);
     glBindBuffer(GL_ARRAY_BUFFER, mesh.vbo);
     glEnableVertexAttribArray(0);
     glEnableVertexAttribArray(1);
@@ -505,6 +526,7 @@ class GpuRenderer {
   GLuint program_ = 0, back_program_ = 0, vao_ = 0, empty_vao_ = 0;
   GLuint fbo_ = 0, targets_[3] = {0, 0, 0}, depth_ = 0;
   int width_ = 0, height_ = 0;
+  bool surface_maps_ = true;
   unsigned long long frame_no_ = 0;
   std::unordered_map<const Mesh*, GpuMesh> meshes_;
   std::unordered_map<const Texture*, GpuTexture> textures_;

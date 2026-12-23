@@ -259,11 +259,12 @@ void TurtleBot3WafflePi::tick(double time, double dt) {
     if (!attached_) attach_physics(*physics);
     if (physics->model() != nullptr) {
       for (const auto& [motor, target] : {std::pair{"wheel_left", left_target}, std::pair{"wheel_right", right_target}}) {
+        physics->enable_actuator(name_prefix_ + motor, wheel_torque_.load());
         if (const int id = physics->actuator(name_prefix_ + motor); id >= 0) physics->data()->ctrl[id] = target;
       }
     }
   } else {
-    move_kinematic(dt, left_target, right_target);
+    move_kinematic(dt, wheel_torque_.load() ? left_target : 0.0, wheel_torque_.load() ? right_target : 0.0);
   }
   tick_parts(physics, time, dt);
 

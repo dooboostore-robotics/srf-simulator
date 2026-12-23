@@ -9,17 +9,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Normal maps in the truth views were lit upside down (green, up in the image, was taken as down): bumps now look raised on every side.
 - `Door`: a door resting open had its physics body (collisions, lidar rays) in the closed position while it was drawn open; the body now stands where it is drawn.
 - Builds with CMake 4 and current GCC when MuJoCo is fetched: `CMAKE_POLICY_VERSION_MINIMUM 3.5` for its qhull, and `-Wno-error` on the `mujoco` target (MuJoCo 3.3.0 sets `-Werror`; GCC 15 / C23 headers warn in `engine_print.c`).
 
 ### Changed
 
+- Robot camera images draw the normal and roughness maps of a surface, as the truth views do. Colour images of worlds whose textures have maps (office, coworking, classroom, …) change; images of materials without maps, depth, object ids and lidar do not. `RenderOptions::surface_maps = false` gives the earlier images.
 - The demo's nodes end in `Node`: `RobotBridge` → `RobotBridgeNode`, `MapPublisher` → `MapPublisherNode` (`examples/demo/robot_bridge_node.hpp`, `map_publisher_node.hpp`).
 - Headers, namespace and CMake targets renamed to `srf_simulator`: `srf_simulator/...`, `srf_simulator::`, targets `srf_simulator::srf_simulator`, `srf_simulator::assets` and `srf_simulator::qt` (were `srf/simulator/`, `srf::simulator`, `srf::simulator_assets`, `srf::simulator_qt`). Engine types are `srf_engine::` (ROS-style: repo name = include folder = namespace = CMake target). Wire, topic, service and action names are unchanged.
 - One-step build: srf-engine is fetched from GitHub when it is not next to the repo (`SRF_ENGINE_GIT_TAG`, default `main`); README quick start in one command line.
 
 ### Added
 
+- `roughness` (0 smooth – 1 rough) on `render::Material`, `RobotVisual` and `Surface`: one value for a whole surface where there is no roughness map.
+- Motor torque can be switched off: `ArmMount::set_arm_torque` and `DriveMount::set_wheel_torque` (ignored by default), done by `TurtleBot3WafflePi` and `TurtleBot3Manipulation` with `Physics::enable_actuator`. The limp arm sags and can be moved by hand; switched on again it holds the pose it is in.
 - `ClassroomWorld(seed, wall_waviness)`: an 11 × 17 m cluttered classroom with one long bare wall, modelled on real hand-held camera recordings.
 - `CameraMount::base_tilt()`: roll and pitch of a hand-held body (level by default), next to `base_pose()` and `base_height()`.
 - `sensors/phone_imu.hpp` (`PhoneImu`): the IMU of a phone fixed to any robot with a `CameraMount` — turn rate, acceleration and orientation from its true motion, MEMS noise, the phone's own clock and the delay to the computer. Used by the simulated phones of iphone-srf and android-srf.

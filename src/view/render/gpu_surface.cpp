@@ -12,6 +12,7 @@
 #include <array>
 #include <cstring>
 
+#include "../../render/surface_glsl.hpp"
 #include "gpu_scene.hpp"
 
 namespace srf_simulator {
@@ -48,7 +49,7 @@ void main() {
 
 // 빛 계산은 선형 공간에서 (색 · 그림은 sRGB → 선형으로 바꿔 쓴다): 하늘 · 바닥 반사 (위가 밝은 주변광) + 창으로 드는 해 + 점광원들
 //   (거리 제곱으로 약해지고 range 에서 0) · Blinn-Phong 반사광 + 스스로 빛남. 끝에 ACES 톤 매핑과 감마 (사진처럼 밝은 곳이 하얗게 날지 않게)
-constexpr const char* kFragmentShader = R"(#version 440
+const std::string kFragmentShader = std::string("#version 440\n") + render::kSurfaceGlsl + R"(
 layout(location = 0) in vec3 v_world;
 layout(location = 1) in vec3 v_normal;
 layout(location = 2) in vec4 v_color;
@@ -60,19 +61,6 @@ layout(std140, binding = 0) uniform Ubuf { mat4 mvp; vec4 eye; vec4 sun_dir; vec
 layout(binding = 1) uniform sampler2D tex;
 layout(binding = 2) uniform sampler2D normal_tex;  // 미세 굴곡 (OpenGL 규약 노멀 맵, 없으면 평평)
 layout(binding = 3) uniform sampler2D rough_tex;   // 거칠기 (없으면 0.5)
-// 노멀 맵: 탄젠트를 따로 두지 않고 화면 미분으로 표면의 (u, v) 방향을 구해 법선을 기울인다 (cotangent frame)
-vec3 perturb(vec3 n, vec3 p, vec2 uv) {
-  vec3 dp1 = dFdx(p), dp2 = dFdy(p);
-  vec2 duv1 = dFdx(uv), duv2 = dFdy(uv);
-  vec3 dp2perp = cross(dp2, n), dp1perp = cross(n, dp1);
-  vec3 t = dp2perp * duv1.x + dp1perp * duv2.x;
-  vec3 b = dp2perp * duv1.y + dp1perp * duv2.y;
-  float scale = max(dot(t, t), dot(b, b));
-  if (scale < 1e-20) return n;  // 그림 좌표가 없는 면
-  float inv = inversesqrt(scale);
-  vec3 m = texture(normal_tex, uv).xyz * 2.0 - 1.0;
-  return normalize(mat3(t * inv, b * inv, n) * m);
-}
 vec3 to_linear(vec3 c) { return pow(max(c, vec3(0.0)), vec3(2.2)); }
 vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 void main() {
@@ -85,7 +73,7 @@ void main() {
   vec3 n = v_normal / len;
   vec3 view = normalize(eye.xyz - v_world);
   if (dot(n, view) < 0.0) n = -n;  // 두 면 다 보이게: 보는 쪽으로 뒤집는다
-  n = perturb(n, v_world, v_uv);
+  n = bump(n, v_world, v_uv, texture(normal_tex, v_uv).xyz);
   float rough = texture(rough_tex, v_uv).r;
   float gloss = clamp(v_gloss * (1.5 - rough), 0.0, 1.0);  // 거칠기 맵이 부위마다 광택을 바꾼다 (결 · 긁힘 · 마모)
   float shininess = 8.0 + 160.0 * gloss;
@@ -219,7 +207,7 @@ void GpuSurface::initialize(QRhiCommandBuffer*) {
     res_ = std::make_unique<Resources>();
     res_->rhi = rhi();
     res_->vertex = bake(kVertexShader, QShader::VertexStage);
-    res_->fragment = bake(kFragmentShader, QShader::FragmentStage);
+    res_->fragment = bake(kFragmentShader.c_str(), QShader::FragmentStage);
     res_->uniform.reset(rhi()->newBuffer(QRhiBuffer::Dynamic, QRhiBuffer::UniformBuffer, kUniformBytes));
     res_->uniform->create();
     // 되풀이 (Repeat) + 밉맵: 넓은 바닥 · 벽에 그림이 반복되고, 멀리서 보면 자글거리지 않는다

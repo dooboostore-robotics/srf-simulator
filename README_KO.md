@@ -137,6 +137,14 @@ world.add(std::make_unique<srf_simulator::OfficeChair>(0.45, /*seed*/ 8), {2.0, 
 `builtin_objects_are_closed_top_and_bottom` 시험이 확인한다. 카펫 바닥 그림은 `carpet_floor`.
 투명한 면은 `Surface::opacity` / `RobotVisual::opacity` 또는 알파가 있는 그림으로.
 
+**노멀맵 · 거칠기 맵**은 GPU 진실 화면뿐 아니라 로봇 카메라 영상 (GPU · CPU 렌더러) 에도 그려진다. 색 그림 옆에 같은 확장자로 둔다:
+`photo.jpg`, `photo_normal.jpg` (OpenGL 규약: 초록 = 그림 위쪽), `photo_rough.jpg` (흰색 = 거칠다) — 그리고 텍스처로 `photo.jpg` 를 준다.
+둘 다 sRGB 변환 없이 값 그대로 읽는다. `gloss` 는 반사의 세기, 거칠기는 그 반사가 퍼지는 정도다 (0 = 좁고 밝다, 1 = 넓고 약하다).
+`Surface::roughness` / `RobotVisual::roughness` 는 표면 전체에 값 하나를 주고 `_rough` 맵을 대신한다 (`SimulatorWindow` 는 맵만 읽고 이 값은 안 본다). `render::Material` 을 직접 채우는
+코드는 `normal_map` · `rough_map` · `roughness` 를 넣는다. 셋 다 없으면 카메라 영상은 전과 픽셀까지 같다. 맵은 색 영상만 바꾼다:
+깊이 · 물체 번호 · 라이다는 원래 모양을 본다. `RenderOptions::surface_maps = false` 면 맵을 안 쓴다. URDF 로봇에는 맵이 없다 (URDF 재질은 색뿐이고 STL 메시에는
+그림 좌표가 없다).
+
 **모든 물건은 seed 를 받고**, seed 가 다르면 같은 구조라도 모양이 다르다: 색 · 배치에 더해 `worn()` (`objects/solid/wear.hpp`) 이
 seed 마다 사용감을 붙인다 — 물건 자기 그림 위의 바랜 자리 · 때, 이 빠지거나 찢긴 모서리, 굽은 메시의 눌린 자국 (`Wear::furniture()` · `architecture()` ·
 `metal()` · `plastic()` · `soft()` · `acrylic()` · `item()` · `cardboard()`). 물품은 실제처럼 찌그러진다: 캔은 밟히면 마름모 (Yoshimura) 로 접히고

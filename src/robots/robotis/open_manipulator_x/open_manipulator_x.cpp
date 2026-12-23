@@ -97,8 +97,14 @@ void OpenManipulatorX::add_motors(mjSpec* world) {
 
 void OpenManipulatorX::tick(Physics* physics, double dt) {
   Joints target{};
+  bool torque = true;
   {
     std::lock_guard<std::mutex> lock(mutex_);
+    torque = torque_;
+    if (!torque) {  // 꺼진 동안 목표가 잰 자세를 따라다닌다 → 켜면 그 자리를 지킨다 (튀지 않는다)
+      manual_position_ = manual_target_ = controller_position_ = controller_target_ = measured_;
+      profiled_ = false;
+    }
     auto& position = manual_ ? manual_position_ : controller_position_;
     auto next = position;
     if (manual_) {
@@ -113,6 +119,7 @@ void OpenManipulatorX::tick(Physics* physics, double dt) {
   if (physics == nullptr || physics->model() == nullptr) return;
   mjData* d = physics->data();
   const auto set = [&](const std::string& name, double value) {
+    physics->enable_actuator(name, torque);
     if (const int id = physics->actuator(name); id >= 0) d->ctrl[id] = value;
   };
   // 실기 XM430 처럼 목표로 바로 뛰지 않고 프로파일 (최대 속도 · 가속) 로 간 목표를 모터에 준다
@@ -133,7 +140,7 @@ void OpenManipulatorX::tick(Physics* physics, double dt) {
     }
     set(name_prefix_ + kJoints[i], profile_q_[i]);
   }
-  profiled_ = true;
+  profiled_ = torque;
   set(name_prefix_ + "gripper_left", target[4]);
   set(name_prefix_ + "gripper_right", target[4]);
 }
@@ -234,6 +241,11 @@ void OpenManipulatorX::set_controller_target(const Joints& target) {
   for (std::size_t i = 0; i < 5; ++i) {
     if (std::isfinite(target[i])) controller_target_[i] = target[i];  // NaN = 이 관절 명령 없음 (실기 OpenCR 과 같이 그대로)
   }
+}
+
+void OpenManipulatorX::set_torque(bool enabled) {
+  std::lock_guard<std::mutex> lock(mutex_);
+  torque_ = enabled;
 }
 
 mounts::ArmState OpenManipulatorX::state() const {

@@ -155,6 +155,7 @@ Door::Door(double width, double door_height, double wall_thickness, unsigned see
     vis.texture = s.texture.empty() ? std::string() : texture_path(s.texture);
     vis.texture_size = s.size;
     vis.gloss = s.gloss;
+    vis.roughness = s.roughness;
     vis.opacity = opacity;
     leaf_visuals_.push_back(vis);
   };

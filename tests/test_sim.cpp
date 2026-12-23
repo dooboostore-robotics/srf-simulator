@@ -452,3 +452,37 @@ SRF_TEST(texture_contrast_keeps_mean_and_shrinks_spread) {
   CHECK_NEAR(mean1, mean0, 1.0);
   CHECK(var1 < var0 * 0.6);
 }
+
+// 토크를 끈 팔은 처지고 명령을 듣지 않는다. 다시 켜면 그때 자세를 지킨다. 토크를 끈 바퀴는 속도 명령에 구르지 않는다
+SRF_TEST(turtlebot3_manipulation_torque_off_and_on) {
+  srf_simulator::World world;
+  world.enable_physics();
+  auto* robot = static_cast<srf_simulator::robots::robotis::TurtleBot3Manipulation*>(
+      world.add(std::make_unique<srf_simulator::robots::robotis::TurtleBot3Manipulation>(), srf_engine::msgs::Pose2D{0.0, 0.0, 0.0}));
+  robot->set_manual_arm(false);
+  const auto run = [&](double seconds) { for (int i = 0; i < static_cast<int>(seconds * 100.0); ++i) world.step(0.01); };
+  const std::vector<double> up{0.0, -0.5, 0.3, 0.2, 0.0};
+  robot->set_arm_command(up);
+  run(2.0);
+  CHECK_NEAR(-0.5, robot->arm_state().position[1], 0.05);
+  robot->set_arm_torque(false);
+  robot->set_arm_command(up);
+  run(1.0);
+  const auto limp = robot->arm_state().position;
+  CHECK(std::abs(limp[1] + 0.5) > 0.3);
+  robot->set_arm_torque(true);
+  run(1.0);
+  CHECK_NEAR(limp[1], robot->arm_state().position[1], 0.1);
+  robot->set_arm_command(up);
+  run(3.0);
+  CHECK_NEAR(-0.5, robot->arm_state().position[1], 0.05);
+
+  robot->set_wheel_torque(false);
+  const double wheel = robot->left_position();
+  robot->set_command(srf_engine::msgs::Twist{{0.1, 0.0, 0.0}, {}});
+  run(1.0);
+  CHECK_NEAR(wheel, robot->left_position(), 0.05);
+  robot->set_wheel_torque(true);
+  run(1.0);
+  CHECK(robot->left_position() - wheel > 1.0);
+}

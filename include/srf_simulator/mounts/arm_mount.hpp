@@ -18,6 +18,8 @@ class ArmMount {
   virtual ~ArmMount() = default;
   // 제어기 (모터 보드) 가 주는 관절 명령 (목표 각 · 그리퍼 벌림). 로봇이 한계 안으로 자른다
   virtual void set_arm_command(const std::vector<double>& target) = 0;
+  // 모터 토크: 끄면 팔이 힘을 내지 않는다 (손으로 움직이고 중력에 처진다), 켜면 그때 자세를 지킨다. 힘이 없는 (운동학) 로봇은 무시한다
+  virtual void set_arm_torque(bool enabled) { (void)enabled; }
   [[nodiscard]] virtual ArmState arm_state() const = 0;
 };
 

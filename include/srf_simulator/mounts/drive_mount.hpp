@@ -11,6 +11,7 @@ class DriveMount {
  public:
   virtual ~DriveMount() = default;
   virtual void set_command(const srf_engine::msgs::Twist& command) = 0;  // 선속도 x · 각속도 z
+  virtual void set_wheel_torque(bool enabled) { (void)enabled; }          // 끄면 바퀴가 손으로 굴러간다 (명령은 듣지 않는다). 힘이 없는 (운동학) 로봇은 무시한다
   [[nodiscard]] virtual double left_position() const = 0;    // 바퀴 각 (rad, 누적)
   [[nodiscard]] virtual double right_position() const = 0;
   [[nodiscard]] virtual double left_velocity() const = 0;    // rad/s

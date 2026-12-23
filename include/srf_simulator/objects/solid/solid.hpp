@@ -6,6 +6,7 @@
 //   부품 하나가 collides = false 이면 부딪히지는 않지만 광선 (라이다 · 깊이 카메라) 에는 맞는다 (장식 · 천장 · 조명).
 #include <array>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -27,6 +28,7 @@ struct Surface {
   double gloss = 0.0;
   double opacity = 1.0;  // 1 미만 또는 그림의 알파 → 뒤가 비친다
   double contrast = 1.0;  // 그림 대비 (1 = 원본, 0.7 = 평균 둘레로 0.7 배 — 실기 카메라 영상에 맞춘 흐림). 같은 (그림, 대비) 는 한 벌만 만든다
+  std::optional<double> roughness = std::nullopt;  // 거칠기 0 ~ 1 (RobotVisual::roughness): 비우면 그림 옆의 _rough 맵
 };
 
 struct SolidPart {

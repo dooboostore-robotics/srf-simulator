@@ -143,8 +143,9 @@ void add_visual_instances(const std::vector<RobotVisual>& visuals, int id, std::
     if (!v.texture.empty()) {
       material.texture = v.contrast == 1.0 ? textures::get(v.texture) : textures::contrast(v.texture, static_cast<float>(v.contrast));
       material.normal_map = sibling_map(v.texture, "_normal");
-      material.rough_map = sibling_map(v.texture, "_rough");
+      if (!v.roughness) material.rough_map = sibling_map(v.texture, "_rough");
     }
+    if (v.roughness) material.roughness = static_cast<float>(*v.roughness);
     material.specular = static_cast<float>(0.04 + 0.5 * v.gloss);
     material.shininess = static_cast<float>(16.0 + 80.0 * v.gloss);
     material.emissive = static_cast<float>(std::clamp(v.emission, 0.0, 1.0));

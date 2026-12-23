@@ -155,6 +155,15 @@ void Physics::set_geom_pose(const std::string& name, const std::array<double, 3>
   mj_forward(model_, data_);
 }
 
+void Physics::enable_actuator(const std::string& name, bool enabled) {
+  const int id = actuator(name);
+  const mjsElement* element = mjs_findElement(spec_, mjOBJ_ACTUATOR, name.c_str());
+  if (id < 0 || element == nullptr) return;
+  const mjsActuator* spec = mjs_asActuator(const_cast<mjsElement*>(element));
+  model_->actuator_gainprm[mjNGAIN * id] = enabled ? spec->gainprm[0] : 0.0;
+  for (int k = 0; k < 3; ++k) model_->actuator_biasprm[mjNBIAS * id + k] = enabled ? spec->biasprm[k] : 0.0;
+}
+
 double Physics::ray(const std::array<double, 3>& from, const std::array<double, 3>& dir,
                     const std::array<unsigned char, 6>& groups) const {
   if (model_ == nullptr) return std::numeric_limits<double>::infinity();

@@ -140,6 +140,16 @@ plastic, optional drink level), `EmongCarton` (190 ml milk carton, choco or matc
 checked by the `builtin_objects_are_closed_top_and_bottom` test. The carpet floor texture is `carpet_floor`.
 Transparent surfaces use `Surface::opacity` / `RobotVisual::opacity` or a texture with alpha.
 
+**Normal and roughness maps** are drawn in the robot camera images (GPU and CPU renderer) as well as in the GPU truth views.
+Put them next to the colour image with the same extension: `photo.jpg`, `photo_normal.jpg` (OpenGL convention: green = up in
+the image) and `photo_rough.jpg` (white = rough), and give `photo.jpg` as the texture. Both are read as plain values, without sRGB
+conversion. `gloss` is how strongly a surface reflects, roughness is how far that reflection spreads (0 = narrow and bright,
+1 = wide and faint). `Surface::roughness` / `RobotVisual::roughness` gives one value for the whole surface and replaces the
+`_rough` map (`SimulatorWindow` reads only the maps, not this value). Code that fills a `render::Material` itself sets `normal_map`, `rough_map` or `roughness`. Without any of
+them a camera image is the same as before, pixel for pixel. The maps change only the colour image: depth, object ids and
+lidar see the plain shape. `RenderOptions::surface_maps = false` leaves them out. URDF robots have no maps (URDF materials carry a colour, STL
+meshes have no texture coordinates).
+
 **Every object takes a seed** and two instances with different seeds are never the same shape: besides colour and
 layout, `worn()` (`objects/solid/wear.hpp`) adds per-seed use marks — faded patches and grime in the object's own
 texture, chipped or torn edges, dents on curved meshes — tuned per kind (`Wear::furniture()`, `architecture()`,

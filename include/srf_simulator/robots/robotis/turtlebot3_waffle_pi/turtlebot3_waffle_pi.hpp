@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <functional>
@@ -57,6 +58,7 @@ class TurtleBot3WafflePi : public SimulatorRobot, public mounts::DriveMount, pub
 
   [[nodiscard]] RobotState state() const override;
   void set_command(const srf_engine::msgs::Twist& command) override;
+  void set_wheel_torque(bool enabled) override { wheel_torque_.store(enabled); }
   [[nodiscard]] srf_engine::msgs::Twist command() const;
   void tick(double time, double dt) override;
   void sync(const Physics& physics) override;
@@ -117,6 +119,7 @@ class TurtleBot3WafflePi : public SimulatorRobot, public mounts::DriveMount, pub
   mutable std::mutex command_mutex_;
   mutable std::mutex state_mutex_;
   srf_engine::msgs::Twist command_;
+  std::atomic<bool> wheel_torque_{true};
 
   bool noisy_ = false;
   std::mt19937 rng_;

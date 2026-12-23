@@ -51,6 +51,7 @@ struct RobotVisual {
   std::shared_ptr<const Mesh> mesh;  // type == Mesh 일 때 (지역 좌표)
   bool overhead = false;          // 천장처럼 머리 위에 있는 것: 카메라가 그보다 높이 올라가 내려다보면 숨긴다
   double contrast = 1.0;          // 그림 대비 (1 = 원본): 그림의 평균 둘레로 이 배율 (textures::contrast)
+  std::optional<double> roughness;  // 표면 전체의 거칠기 0 (매끈) ~ 1 (거칠다): 주면 그림 옆의 _rough 맵 대신 이 값. gloss = 반사의 세기, 이것 = 그 반사가 퍼지는 정도
 };
 
 // 점광원 (천장 조명 · 스탠드 …): 그리는 쪽 (GPU) 이 이 빛으로 면을 비춘다. 물리 · 센서와는 상관없다
