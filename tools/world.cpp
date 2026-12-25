@@ -14,6 +14,7 @@
 
 #include <QImage>
 
+#include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/config/world_config.hpp"
 #include "srf_simulator/render/scene_renderer.hpp"
 #include "srf_simulator/render/scene_source.hpp"
@@ -125,10 +126,11 @@ int run(int argc, char** argv) {
 }  // namespace
 
 int main(int argc, char** argv) {
+  srf_engine::i18n::set_language(srf_engine::i18n::choose_language());
   try {
     return run(argc, argv);
   } catch (const std::exception& error) {
-    std::fprintf(stderr, "%s\n", error.what());
+    std::fprintf(stderr, "%s\n", srf_engine::i18n::local_message(error).c_str());
     return 1;
   }
 }
