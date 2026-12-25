@@ -139,7 +139,7 @@ You should see `100% tests passed, 0 tests failed out of 1` (`srf_simulator_test
 ./build/srf_simulator --duration 20
 ```
 
-It logs the map (`지도: 101x139 (5.1 x 7.0 m …)`), the robot model and `Simulator: noisy=true, pucks=11, nodes=6`, and two windows open: the truth view (the world as it really is) and the Qt viewer (only what the robot publishes: map, noisy scan, EKF pose, URDF). The TurtleBot drives in a circle through the maze and the demo exits after 20 s. Without `--duration` it runs until you close it and you drive with W/A/S/D. Add `--server 9000` to let the [web viewer](https://github.com/dooboostore-robotics/srf-viz#getting-started) or the [srf command](https://github.com/dooboostore-robotics/srf#getting-started) attach (all options: `--help` and [Running the demo](#running-the-demo--srf_simulator)).
+It logs the map (`지도: 101x139 (5.1 x 7.0 m …)`), the robot model and `Simulator: noisy=true, pucks=11, nodes=6`, and two windows open: the truth view (the world as it really is) and the Qt viewer (only what the robot publishes: map, noisy scan, EKF pose, URDF). The TurtleBot drives in a circle through the maze and the demo exits after 20 s. Without `--duration` it runs until you close it and you drive with W/A/S/D. Add `--port 9000` to let the [web viewer](https://github.com/dooboostore-robotics/srf-viz#getting-started) or the [srf command](https://github.com/dooboostore-robotics/srf#getting-started) attach (all options: `--help` and [Running the demo](#running-the-demo--srf_simulator)).
 
 On a machine without a display (SSH, a container) Qt can draw off screen:
 
@@ -302,14 +302,14 @@ Build it as in [Getting started](#getting-started) (needs Qt6; srf-engine and sr
 
 ```bash
 ./build/srf_simulator                       # two windows + keyboard driving
-./build/srf_simulator --server 9000         # let other devices (web viewer, srf command) connect
+./build/srf_simulator --port 9000         # let other devices (web viewer, srf command) connect
 ```
 
 Inside an srf workspace, srf's own build picks this repo up automatically when it sits next to srf (`../srf-simulator`, override with `-DSRF_SIMULATOR_DIR=`); the binary is then `build/simulator/srf_simulator`.
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--server PORT` | off | Listen on `0.0.0.0:PORT` via PeerNetwork. The [web viewer](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/web.md), [srf command](https://github.com/dooboostore-robotics/srf/blob/main/docs/srf-cli.md) and [TUI](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/tui.md) connect here |
+| `--port PORT` | off | Listen on `0.0.0.0:PORT` via PeerNetwork. The [web viewer](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/web.md), [srf command](https://github.com/dooboostore-robotics/srf/blob/main/docs/srf-cli.md) and [TUI](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/tui.md) connect here |
 | `--pucks N` | 10 | Number of pucks to scatter (plus one separate thin graspable cylinder) |
 | `--seed N` | 42 | Random seed for puck placement and noise |
 | `--no-noise` | (noise on) | Turn off sensor noise |
@@ -560,7 +560,7 @@ They are a service, a starting point: the simulator does not claim they match an
 - [Viewers (viz)](https://github.com/dooboostore-robotics/srf-viz/blob/main/README.md) — Qt / web / TUI viewers to attach to the simulator
 - [srf command](https://github.com/dooboostore-robotics/srf/blob/main/docs/srf-cli.md), [recording and playback](https://github.com/dooboostore-robotics/srf/blob/main/docs/bag.md) — record simulation data for regression tests
 - [Engine concepts](https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/README.md) — Context, time sources, nodes
-- [Peer network](https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/peer-network.md) — connect to other devices with `--server`
+- [Peer network](https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/peer-network.md) — connect to other devices with `--port`
 
 ## Source locations
 

@@ -139,7 +139,7 @@ ctest --test-dir build --output-on-failure
 ./build/srf_simulator --duration 20
 ```
 
-지도(`지도: 101x139 (5.1 x 7.0 m …)`), 로봇 모델, `Simulator: noisy=true, pucks=11, nodes=6`이 로그에 찍히고 창 두 개가 열린다: truth view(실제 world 그대로)와 Qt 뷰어(로봇이 publish 하는 것만: 지도, 노이즈 섞인 scan, EKF pose, URDF). TurtleBot이 미로 안을 원을 그리며 돌고, 20초 뒤 데모가 끝난다. `--duration` 없이 실행하면 창을 닫을 때까지 돌고, W/A/S/D로 직접 운전한다. `--server 9000`을 붙이면 [웹 뷰어](https://github.com/dooboostore-robotics/srf-viz/blob/main/README_KO.md#시작하기)나 [srf 명령](https://github.com/dooboostore-robotics/srf/blob/main/README_KO.md#시작하기)이 붙을 수 있다(전체 옵션: `--help`와 [데모 실행](#데모-실행--srf_simulator)).
+지도(`지도: 101x139 (5.1 x 7.0 m …)`), 로봇 모델, `Simulator: noisy=true, pucks=11, nodes=6`이 로그에 찍히고 창 두 개가 열린다: truth view(실제 world 그대로)와 Qt 뷰어(로봇이 publish 하는 것만: 지도, 노이즈 섞인 scan, EKF pose, URDF). TurtleBot이 미로 안을 원을 그리며 돌고, 20초 뒤 데모가 끝난다. `--duration` 없이 실행하면 창을 닫을 때까지 돌고, W/A/S/D로 직접 운전한다. `--port 9000`을 붙이면 [웹 뷰어](https://github.com/dooboostore-robotics/srf-viz/blob/main/README_KO.md#시작하기)나 [srf 명령](https://github.com/dooboostore-robotics/srf/blob/main/README_KO.md#시작하기)이 붙을 수 있다(전체 옵션: `--help`와 [데모 실행](#데모-실행--srf_simulator)).
 
 디스플레이가 없는 머신(SSH, 컨테이너)에서는 Qt가 화면 밖에 그리게 할 수 있다:
 
@@ -292,14 +292,14 @@ TurtleBot3 Waffle Pi를 미로 world에 놓고 실제 로봇과 같은 node(odom
 
 ```bash
 ./build/srf_simulator                       # 창 두 개 + 키보드 운전
-./build/srf_simulator --server 9000         # 다른 장치(웹 뷰어, srf 명령)가 접속하게 함
+./build/srf_simulator --port 9000         # 다른 장치(웹 뷰어, srf 명령)가 접속하게 함
 ```
 
 srf workspace 안에서는 이 repo가 srf 옆(`../srf-simulator`, `-DSRF_SIMULATOR_DIR=`로 바꿀 수 있음)에 있으면 srf 자체 빌드가 자동으로 가져간다. 이때 바이너리는 `build/simulator/srf_simulator`다.
 
 | 옵션 | 기본값 | 의미 |
 |---|---|---|
-| `--server PORT` | 꺼짐 | PeerNetwork로 `0.0.0.0:PORT`에서 대기. [웹 뷰어](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/web_KO.md), [srf 명령](https://github.com/dooboostore-robotics/srf/blob/main/docs/srf-cli_KO.md), [TUI](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/tui_KO.md)가 여기에 접속한다 |
+| `--port PORT` | 꺼짐 | PeerNetwork로 `0.0.0.0:PORT`에서 대기. [웹 뷰어](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/web_KO.md), [srf 명령](https://github.com/dooboostore-robotics/srf/blob/main/docs/srf-cli_KO.md), [TUI](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/tui_KO.md)가 여기에 접속한다 |
 | `--pucks N` | 10 | 흩뿌릴 puck 개수(잡을 수 있는 얇은 원기둥 하나는 별도) |
 | `--seed N` | 42 | puck 배치와 노이즈의 random seed |
 | `--no-noise` | (노이즈 켜짐) | 센서 노이즈 끄기 |
@@ -550,7 +550,7 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 - [뷰어 (viz)](https://github.com/dooboostore-robotics/srf-viz/blob/main/README_KO.md) — 시뮬레이터에 붙일 Qt / web / TUI 뷰어
 - [srf 명령](https://github.com/dooboostore-robotics/srf/blob/main/docs/srf-cli_KO.md), [녹화와 재생](https://github.com/dooboostore-robotics/srf/blob/main/docs/bag_KO.md) — 회귀 테스트용으로 시뮬레이션 데이터 녹화
 - [Engine 개념](https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/README_KO.md) — Context, 시간 소스, node
-- [Peer network](https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/peer-network_KO.md) — `--server`로 다른 장치와 연결
+- [Peer network](https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/peer-network_KO.md) — `--port`로 다른 장치와 연결
 
 ## 소스 위치
 

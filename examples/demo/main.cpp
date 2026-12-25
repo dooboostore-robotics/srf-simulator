@@ -64,7 +64,7 @@ int main(int argc, char** argv) {
   if (args.help()) {
     std::cout << "usage: srf_simulator [--screenshot PATH] [--screenshot-sim PATH]\n"
                  "                       [--duration SEC] [--headless] [--no-noise]\n"
-                 "                       [--pucks N] [--seed N] [--zoom DIST] [--server PORT]\n";
+                 "                       [--pucks N] [--seed N] [--zoom DIST] [--port PORT]\n";
     return 0;
   }
   const bool headless = args.flag("--headless");
@@ -73,7 +73,7 @@ int main(int argc, char** argv) {
   const std::uint32_t seed = args.get("--seed", std::uint32_t{42});
   double duration = args.get("--duration", 0.0);
   const double zoom = args.get("--zoom", 0.0);
-  const int peer_port = args.get("--server", 0);
+  const int peer_port = args.get("--port", 0);
   const std::string screenshot = args.get("--screenshot", "");
   const std::string screenshot_sim = args.get("--screenshot-sim", "");
   if (duration <= 0.0) {
