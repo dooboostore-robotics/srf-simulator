@@ -170,11 +170,11 @@ void Solid::set_shape(const ObjectConfig& config) {
   code_mass_ = mass;
   shell_.reset(), bent_.clear();
   if (config.soft) {
-    if (!config.soft->stiffness || !config.soft->core || !config.soft->yield) throw i18n::Error("%s: soft: write stiffness, core and yield", config.name.c_str());
+    if (!config.soft->stiffness || !config.soft->core || !config.soft->yield) throw i18n::Error("srf-simulator.solid.soft_write_stiffness_core_and", config.name.c_str());
     shell_ = std::make_unique<SoftShell>(*config.soft, parts_);
   }
   graspable = !is_static;  // 집히는지는 크기와 물리가 정한다
-  if (!is_static && std::none_of(parts_.begin(), parts_.end(), [](const SolidPart& part) { return part.collides; })) throw i18n::Error("%s: dynamic needs at least one part that collides", name.c_str());
+  if (!is_static && std::none_of(parts_.begin(), parts_.end(), [](const SolidPart& part) { return part.collides; })) throw i18n::Error("srf-simulator.solid.dynamic_needs_at_least_one", name.c_str());
 }
 
 void Solid::place(const ObjectPose& at) {
@@ -213,7 +213,7 @@ void Solid::detach(Physics& physics) {
 
 bool Solid::apply(const ObjectConfig& next) {
   check(next.physics, next.name);
-  if (next.body_type == BodyType::Dynamic && !next.physics.mass) throw i18n::Error("%s: dynamic needs mass", next.name.c_str());
+  if (next.body_type == BodyType::Dynamic && !next.physics.mass) throw i18n::Error("srf-simulator.solid.dynamic_needs_mass", next.name.c_str());
   const ObjectConfig before = config_ ? *config_ : config();
   const auto fixed_part = [](std::optional<JointConfig> joint) {  // 도는 모델에 바로 쓸 수 있는 칸은 뺀다
     if (joint) joint->damping = joint->friction = joint->position = joint->stiffness = 0.0, joint->walk.reset(), joint->idle.reset();
@@ -343,7 +343,7 @@ void Solid::move_to(const srf_engine::msgs::Pose2D& new_pose, double new_z) {
 
 void Solid::set_object_physics(const ObjectPhysics& object) {
   check(object, kind());
-  if (is_static && (object.mass || object.grip_friction)) throw i18n::ErrorOf<std::invalid_argument>("%s: a fixed object takes no mass or grip_friction", kind().c_str());
+  if (is_static && (object.mass || object.grip_friction)) throw i18n::ErrorOf<std::invalid_argument>("srf-simulator.solid.a_fixed_object_takes_no", kind().c_str());
   object_physics_ = object;
   if (object.mass && !code_mass_) code_mass_ = mass;
   if (const double next = object.mass.value_or(code_mass_.value_or(mass)); next != mass) {

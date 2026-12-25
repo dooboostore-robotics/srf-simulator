@@ -188,7 +188,7 @@ RobotPhysics read_robot_physics(const ConfigNode& node) {
   for (const auto& entry : kRobot) {
     const ConfigNode at = holder(node, entry.path);
     const auto value = at.number(entry.path.back());
-    if (value && (*value < 0.0 || (entry.positive && *value == 0.0))) at.fail(entry.path.back(), entry.positive ? "takes a number above 0" : "takes a number from 0 up");
+    if (value && (*value < 0.0 || (entry.positive && *value == 0.0))) at.fail(entry.path.back(), entry.positive ? "srf-simulator.config.takes_a_number_above_0_2" : "srf-simulator.config.takes_a_number_from_0_4");
     out.*entry.field = value;
   }
   return out;
@@ -212,11 +212,11 @@ LinkConfigs read_links(const ConfigNode& node, const std::string& urdf) {
     if (!urdf.empty() && known.count(name) == 0) {
       std::string names;
       for (const auto& link : known) names += " " + link;
-      node.fail(name, "the urdf has no such link (known:%s)", names.c_str());
+      node.fail(name, "srf-simulator.config.the_urdf_has_no_such", names.c_str());
     }
-    if (value.is_null()) node.fail(name, "removing a link of the urdf is not supported yet");
+    if (value.is_null()) node.fail(name, "srf-simulator.config.removing_a_link_of_the");
     const ConfigNode link = node.map(name), joint = link.map("joint");
-    if (!urdf.empty() && link.has("joint") && movable.count(name) == 0) link.fail("joint", "the link has no moving joint");
+    if (!urdf.empty() && link.has("joint") && movable.count(name) == 0) link.fail("joint", "srf-simulator.config.the_link_has_no_moving");
     link.only({"mass", "friction", "radius", "shape", "pose", "joint"}), link.map("pose").only({"x", "y", "z"}), joint.only({"damping", "friction", "position", "encoder", "motor"});
     joint.map("encoder").only({"offset"}), joint.map("motor").only({"gain", "max_force"});
     LinkConfig one;
@@ -224,10 +224,10 @@ LinkConfigs read_links(const ConfigNode& node, const std::string& urdf) {
       const ConfigNode at = holder(link, entry.path);
       one.*entry.field = at.number(entry.path.back());
       const auto& read = one.*entry.field;
-      if (read && entry.range != LinkEntry::Any && (*read < 0.0 || (entry.range == LinkEntry::Positive && *read == 0.0))) at.fail(entry.path.back(), entry.range == LinkEntry::Positive ? "takes a number above 0" : "takes a number from 0 up");
+      if (read && entry.range != LinkEntry::Any && (*read < 0.0 || (entry.range == LinkEntry::Positive && *read == 0.0))) at.fail(entry.path.back(), entry.range == LinkEntry::Positive ? "srf-simulator.config.takes_a_number_above_0_2" : "srf-simulator.config.takes_a_number_from_0_4");
     }
     one.shape = link.text("shape");
-    if (one.shape && *one.shape != "ellipsoid") link.fail("shape", "only ellipsoid is known (left out: the shape of the urdf)");
+    if (one.shape && *one.shape != "ellipsoid") link.fail("shape", "srf-simulator.config.only_ellipsoid_is_known_left");
     out[name] = one;
   }
   return out;
@@ -259,10 +259,10 @@ SoftConfig read_soft(const ConfigNode& node) {
   node.only({"stiffness", "core", "yield", "residue"});
   SoftConfig out;
   for (const auto& [name, field] : kSoft) out.*field = node.number(name);
-  if (out.stiffness && !(*out.stiffness > 0.0)) node.fail("stiffness", "takes a number above 0 (N/m)");
-  if (out.core && !(*out.core > 0.0 && *out.core < 1.0)) node.fail("core", "takes a number between 0 and 1 (thickness left when pressed all the way)");
-  if (out.yield && !(*out.yield >= 0.0)) node.fail("yield", "takes a number from 0 up (m)");
-  if (out.residue && !(*out.residue >= 0.0 && *out.residue <= 1.0)) node.fail("residue", "takes a number from 0 to 1");
+  if (out.stiffness && !(*out.stiffness > 0.0)) node.fail("stiffness", "srf-simulator.config.takes_a_number_above_0");
+  if (out.core && !(*out.core > 0.0 && *out.core < 1.0)) node.fail("core", "srf-simulator.config.takes_a_number_between_0");
+  if (out.yield && !(*out.yield >= 0.0)) node.fail("yield", "srf-simulator.config.takes_a_number_from_0");
+  if (out.residue && !(*out.residue >= 0.0 && *out.residue <= 1.0)) node.fail("residue", "srf-simulator.config.takes_a_number_from_0_2");
   return out;
 }
 Json write_soft(const SoftConfig& soft) {
@@ -279,25 +279,25 @@ SolidPart read_part(const ConfigNode& node) {
   SolidPart part;
   const std::string shape = node.text("shape").value_or("");
   const auto found = std::find_if(kShapes.begin(), kShapes.end(), [&](const auto& entry) { return entry.first == shape; });
-  if (found == kShapes.end()) node.fail("shape", "takes one of box, cylinder, sphere, capsule, mesh");
+  if (found == kShapes.end()) node.fail("shape", "srf-simulator.config.takes_one_of_box_cylinder");
   part.shape = found->second;
   const auto need = [&](const char* key) {
     const auto value = node.number(key);
-    if (!value || !(*value > 0.0)) node.fail(key, "%s needs %s above 0", shape.c_str(), std::string(key).c_str());
+    if (!value || !(*value > 0.0)) node.fail(key, "srf-simulator.config.needs_above_0", shape.c_str(), std::string(key).c_str());
     return *value;
   };
   const auto unused = [&](std::initializer_list<const char*> keys) {
-    for (const char* key : keys) if (node.has(key)) node.fail(key, "%s does not use this field", shape.c_str());
+    for (const char* key : keys) if (node.has(key)) node.fail(key, "srf-simulator.config.does_not_use_this_field", shape.c_str());
   };
   if (part.shape == SolidShape::Box) {
     unused({"radius", "height", "mesh", "scale"});
     const auto size = node.numbers("size", 3);
-    if (!size || !std::all_of(size->begin(), size->end(), [](double v) { return v > 0.0; })) node.fail("size", "box needs [x length, y depth, z height] (m)");
+    if (!size || !std::all_of(size->begin(), size->end(), [](double v) { return v > 0.0; })) node.fail("size", "srf-simulator.config.box_needs_x_length_y");
     part.a = (*size)[0] / 2.0, part.b = (*size)[1] / 2.0, part.height = (*size)[2];
   } else if (part.shape == SolidShape::Mesh) {
     unused({"size", "radius", "height"});
     const auto mesh = node.text("mesh");
-    if (!mesh) node.fail("mesh", "shape: mesh needs a mesh file");
+    if (!mesh) node.fail("mesh", "srf-simulator.config.shape_mesh_needs_a_mesh");
     part.mesh_file = *mesh, part.mesh_scale = node.has("scale") ? need("scale") : 1.0;
     try {
       part.mesh = load_mesh(part.mesh_file, part.mesh_scale);
@@ -312,16 +312,16 @@ SolidPart read_part(const ConfigNode& node) {
     else part.height = need("height");
   }
   if (const auto color = node.numbers("color", 3)) {
-    if (std::any_of(color->begin(), color->end(), [](double v) { return v < 0.0 || v > 2.0; })) node.fail("color", "takes red, green, blue from 0 to 1, like [0.8, 0.1, 0.1] (up to 2 brightens a texture)");
+    if (std::any_of(color->begin(), color->end(), [](double v) { return v < 0.0 || v > 2.0; })) node.fail("color", "srf-simulator.config.takes_red_green_blue_from");
     part.color = three(*color);
   }
   if (const auto texture = node.text("texture")) {
-    if (!fs::exists(*texture)) node.fail("texture", "no such image file: %s", texture->c_str());
+    if (!fs::exists(*texture)) node.fail("texture", "srf-simulator.config.no_such_image_file", texture->c_str());
     part.surface.texture = *texture;
   }
   const auto unit = [&](const char* key, double usual, double most = 1.0) {
     const double value = node.number(key).value_or(usual);
-    if (value < 0.0 || value > most) node.fail(key, "takes a number from 0 to %g", static_cast<double>(most));
+    if (value < 0.0 || value > most) node.fail(key, "srf-simulator.config.takes_a_number_from_0_3", static_cast<double>(most));
     return value;
   };
   if (node.has("texture_size")) part.surface.size = need("texture_size");
@@ -329,10 +329,10 @@ SolidPart read_part(const ConfigNode& node) {
   if (node.has("roughness")) part.surface.roughness = unit("roughness", 1.0);
   part.surface.metallic = unit("metallic", 0.0), part.emission = unit("emission", 0.0, 100.0);
   part.collides = node.flag("collides").value_or(part.shape != SolidShape::Mesh);
-  if (part.shape == SolidShape::Mesh && part.collides) node.fail("collides", "a mesh is only drawn: write what collides as box or cylinder parts (visible: false)");
+  if (part.shape == SolidShape::Mesh && part.collides) node.fail("collides", "srf-simulator.config.a_mesh_is_only_drawn");
   part.visible = node.flag("visible").value_or(true), part.sensed = node.flag("sensed").value_or(true);
   if (node.has("density")) {
-    if (!part.collides) node.fail("density", "only a part that collides takes it");
+    if (!part.collides) node.fail("density", "srf-simulator.config.only_a_part_that_collides");
     part.density = need("density");
   }
   part.scan_mesh = node.flag("scanned").value_or(false), part.overhead = node.flag("overhead").value_or(false);
@@ -374,8 +374,8 @@ Json inherit(const Json& now, const std::string& source, const Json& base, const
 }
 
 void refuse_overwrite(const std::string& path, const std::string& base) {
-  if (base.empty()) throw i18n::Error("saving only the changes needs the file it was read from (made in code: use save)");
-  if (fs::weakly_canonical(fs::absolute(path)) == fs::weakly_canonical(fs::absolute(base))) throw i18n::Error("the changes cannot be written over the file they were read from: %s (use another name)", path.c_str());
+  if (base.empty()) throw i18n::Error("srf-simulator.config.saving_only_the_changes_needs");
+  if (fs::weakly_canonical(fs::absolute(path)) == fs::weakly_canonical(fs::absolute(base))) throw i18n::Error("srf-simulator.config.the_changes_cannot_be_written", path.c_str());
 }
 
 }  // namespace
@@ -391,7 +391,7 @@ LinkConfigs merged(LinkConfigs base, const LinkConfigs& over) {
 Packages with_simulator_package(Packages packages) {
   const std::string data = fs::path(texture_path("x")).parent_path().parent_path().string();
   if (const auto found = packages.find("srf_simulator"); found != packages.end())
-    throw i18n::Error("the package name srf_simulator belongs to the library (the App gave the folder: %s)", found->second.c_str());
+    throw i18n::Error("srf-simulator.config.the_package_name_srf_simulator", found->second.c_str());
   packages["srf_simulator"] = data;
   return packages;
 }
@@ -406,40 +406,40 @@ std::optional<JointConfig> read_joint(const ConfigNode& node) {
   const std::string type = node.text("type").value_or("");
   if (type == "floating") return std::nullopt;  // 안 적은 것과 같다: 자리만 부모 기준이고 안 붙었다
   const auto found = std::find_if(kJoints.begin(), kJoints.end(), [&](const auto& entry) { return entry.first == type; });
-  if (found == kJoints.end()) node.fail("type", "takes one of fixed, revolute, continuous, prismatic, floating");
+  if (found == kJoints.end()) node.fail("type", "srf-simulator.config.takes_one_of_fixed_revolute");
   JointConfig out;
   out.type = found->second;
   if (out.type == JointType::Fixed) {
-    for (const char* key : {"axis", "limit", "damping", "friction", "position", "stiffness", "walk", "idle"}) if (node.has(key)) node.fail(key, "fixed does not use this field");
+    for (const char* key : {"axis", "limit", "damping", "friction", "position", "stiffness", "walk", "idle"}) if (node.has(key)) node.fail(key, "srf-simulator.config.fixed_does_not_use_this");
     return out;
   }
   if (const auto axis = node.numbers("axis", 3)) out.axis = three(*axis);
-  if (std::hypot(out.axis[0], out.axis[1], out.axis[2]) < 1e-6) node.fail("axis", "needs a direction");
+  if (std::hypot(out.axis[0], out.axis[1], out.axis[2]) < 1e-6) node.fail("axis", "srf-simulator.config.needs_a_direction");
   const ConfigNode limit = node.map("limit");
   limit.only({"lower", "upper"});
   out.lower = limit.number("lower"), out.upper = limit.number("upper");
   if (out.type == JointType::Continuous) {
-    if (out.lower || out.upper) node.fail("limit", "continuous turns without end (with an end: revolute)");
+    if (out.lower || out.upper) node.fail("limit", "srf-simulator.config.continuous_turns_without_end_with");
   } else if (!out.lower || !out.upper || !(*out.lower < *out.upper)) {
-    node.fail("limit", "%s needs {lower, upper} (lower < upper)", type.c_str());
+    node.fail("limit", "srf-simulator.config.needs_lower_upper_lower_upper", type.c_str());
   }
   const auto positive = [&](const char* key) {
     const double value = node.number(key).value_or(0.0);
-    if (value < 0.0) node.fail(key, "takes a number from 0 up");
+    if (value < 0.0) node.fail(key, "srf-simulator.config.takes_a_number_from_0_4");
     return value;
   };
   out.damping = positive("damping"), out.friction = positive("friction"), out.position = node.number("position").value_or(0.0);
-  if (out.lower && (out.position < *out.lower || out.position > *out.upper)) node.fail("position", "outside the limit");
+  if (out.lower && (out.position < *out.lower || out.position > *out.upper)) node.fail("position", "srf-simulator.config.outside_the_limit");
   out.stiffness = positive("stiffness");
   const auto cycle = [&](const char* key, const char* length) -> std::optional<CycleConfig> {
     if (!node.has(key)) return std::nullopt;
     const ConfigNode one = node.map(key);
     one.only({length, "positions"});
     CycleConfig value{one.number(length).value_or(1.0), {}};
-    if (!(value.length > 0.0)) one.fail(length, "must be above 0");
+    if (!(value.length > 0.0)) one.fail(length, "srf-simulator.config.must_be_above_0");
     const Json positions = one.value()["positions"];
     if (positions.is_array()) for (const auto& at : positions.as_array()) if (at.is_number()) value.positions.push_back(at.as_double());
-    if (value.positions.empty() || value.positions.size() != positions.as_array().size()) one.fail("positions", "takes a list of numbers like [0.0, 0.3, 0.0]");
+    if (value.positions.empty() || value.positions.size() != positions.as_array().size()) one.fail("positions", "srf-simulator.config.takes_a_list_of_numbers");
     return value;
   };
   out.walk = cycle("walk", "distance"), out.idle = cycle("idle", "time");
@@ -469,21 +469,21 @@ PathConfig read_path(const ConfigNode& node) {
   PathConfig out;
   const auto at_least = [&](const char* key, double usual, bool zero) {
     const double value = node.number(key).value_or(usual);
-    if (value < 0.0 || (value == 0.0 && !zero)) node.fail(key, zero ? "takes a number from 0 up" : "takes a number above 0");
+    if (value < 0.0 || (value == 0.0 && !zero)) node.fail(key, zero ? "srf-simulator.config.takes_a_number_from_0_4" : "srf-simulator.config.takes_a_number_above_0_2");
     return value;
   };
   out.speed = at_least("speed", out.speed, false), out.turn_speed = at_least("turn_speed", out.turn_speed, false), out.stop_distance = at_least("stop_distance", out.stop_distance, true);
   out.loop = node.flag("loop").value_or(true), out.on = node.flag("on").value_or(true);
   if (!node.has("points")) return out;
   const Json& points = node.value()["points"];
-  if (!points.is_array()) node.fail("points", "takes [{x: 1.0, y: 2.0, wait: 3.0}, …]");
+  if (!points.is_array()) node.fail("points", "srf-simulator.config.takes_x_1_0_y");
   for (const auto& one : points.as_array()) {
-    if (!one.is_object()) node.fail("points", "takes [{x: 1.0, y: 2.0, wait: 3.0}, …]");
+    if (!one.is_object()) node.fail("points", "srf-simulator.config.takes_x_1_0_y");
     const ConfigNode point(one, Json(), "path.points");
     point.only({"x", "y", "wait", "reverse"});
-    if (!point.has("x") || !point.has("y")) node.fail("points", "every point needs x and y");
+    if (!point.has("x") || !point.has("y")) node.fail("points", "srf-simulator.config.every_point_needs_x_and");
     out.points.push_back({*point.number("x"), *point.number("y"), point.number("wait").value_or(0.0), point.flag("reverse").value_or(false)});
-    if (out.points.back().wait < 0.0) node.fail("points", "wait takes a number from 0 up");
+    if (out.points.back().wait < 0.0) node.fail("points", "srf-simulator.config.wait_takes_a_number_from");
   }
   return out;
 }
@@ -509,16 +509,16 @@ Json write_path(const PathConfig& path) {
 void check_joint(const ConfigNode& node, const ObjectConfig& child, const ObjectConfig* parent) {
   const bool moves = child.body_type == BodyType::Dynamic;
   if (parent == nullptr) {
-    if (child.joint) node.fail("joint", "an object right under the world has no parent to join (leave joint out)");
+    if (child.joint) node.fail("joint", "srf-simulator.config.an_object_right_under_the");
     return;
   }
   const bool parent_moves = parent->body_type == BodyType::Dynamic;
   if (!child.joint) {
-    if (!moves && parent_moves) node.fail("body_type", "%s moves: join what is inside with joint: {type: fixed}, and write dynamic and mass", parent->name.c_str());
+    if (!moves && parent_moves) node.fail("body_type", "srf-simulator.config.moves_join_what_is_inside", parent->name.c_str());
   } else if (child.joint->type == JointType::Fixed) {
-    if (moves != parent_moves) node.fail("body_type", parent_moves ? "%s moves, and what is joined to it moves along: write dynamic and mass" : "%s is fixed, and so is what is joined to it: write static (mass: null)", parent->name.c_str());
+    if (moves != parent_moves) node.fail("body_type", parent_moves ? "srf-simulator.config.moves_and_what_is_joined" : "srf-simulator.config.is_fixed_and_so_is", parent->name.c_str());
   } else if (!moves) {
-    node.fail("body_type", "what a joint moves is dynamic (write mass too)");
+    node.fail("body_type", "srf-simulator.config.what_a_joint_moves_is");
   }
 }
 
@@ -537,7 +537,7 @@ const std::vector<std::string> kShapeFields = [] {
 // 모양의 칸만 (kShapeFields)
 void read_shape(const ConfigNode& node, ObjectConfig& out) {
   if (node.has("shape")) out.parts.emplace_back("", read_part(node));
-  else for (const auto& field : kPartFields) if (node.has(field)) node.fail(field, "needs a shape next to it");
+  else for (const auto& field : kPartFields) if (node.has(field)) node.fail(field, "srf-simulator.config.needs_a_shape_next_to");
   for (const auto& [part_name, part_node] : node.map("parts").maps()) {
     std::vector<std::string> fields = kPartFields;
     fields.push_back("pose");
@@ -557,12 +557,12 @@ void read_shape(const ConfigNode& node, ObjectConfig& out) {
     out.lights.push_back(value);
   }
   const std::string shadow = node.text("contact_shadow").value_or("footprint");
-  if (shadow != "footprint" && shadow != "edge" && shadow != "none") node.fail("contact_shadow", "takes one of footprint, edge, none");
+  if (shadow != "footprint" && shadow != "edge" && shadow != "none") node.fail("contact_shadow", "srf-simulator.config.takes_one_of_footprint_edge");
   out.contact_shadow = shadow == "edge" ? ContactShadow::Edge : shadow == "none" ? ContactShadow::None : ContactShadow::Footprint;
 }
 
 ObjectConfig read_object(const ConfigNode& node, const std::string& name, const ObjectConfig* parent) {
-  if (node.has("sensor")) node.fail("sensor", "this field is not supported yet");
+  if (node.has("sensor")) node.fail("sensor", "srf-simulator.config.this_field_is_not_supported");
   std::vector<std::string> known{"urdf", "body_type", "pose", "joint", "objects", "one_of", "seed", "soft", "path", "belt", "articulated", "about"};
   for (const auto& field : names(true)) known.push_back(field);
   known.insert(known.end(), kShapeFields.begin(), kShapeFields.end());
@@ -570,17 +570,17 @@ ObjectConfig read_object(const ConfigNode& node, const std::string& name, const 
 
   ObjectConfig out;
   out.name = name;
-  if (name.empty() || name.find('/') != std::string::npos) node.fail("", "the name of an object cannot hold /");
+  if (name.empty() || name.find('/') != std::string::npos) node.fail("", "srf-simulator.config.the_name_of_an_object");
   for (const auto& file : node.inherited()) out.files.push_back(stem(file)), out.source = file;
   const ConfigNode about = node.map("about");
   about.only({"source", "license"});
   out.about = {about.text("source").value_or(""), about.text("license").value_or("")};
   if (const auto urdf = node.text("urdf")) {
-    for (const auto& field : known) if (field != "urdf" && field != "pose" && field != "body_type" && field != "objects" && field != "about" && node.has(field)) node.fail(field, "cannot stand next to urdf yet (only pose, body_type, objects, about)");
-    if (parent != nullptr) node.fail("urdf", "a urdf inside another object is not supported yet");
-    if (!fs::exists(*urdf)) node.fail("urdf", "no such file: %s", urdf->c_str());
+    for (const auto& field : known) if (field != "urdf" && field != "pose" && field != "body_type" && field != "objects" && field != "about" && node.has(field)) node.fail(field, "srf-simulator.config.cannot_stand_next_to_urdf");
+    if (parent != nullptr) node.fail("urdf", "srf-simulator.config.a_urdf_inside_another_object");
+    if (!fs::exists(*urdf)) node.fail("urdf", "srf-simulator.config.no_such_file", urdf->c_str());
     const std::string body = node.text("body_type").value_or("dynamic");  // static = 뿌리 link 를 세상에 고정 (서랍장)
-    if (body != "static" && body != "dynamic") node.fail("body_type", "takes static or dynamic");
+    if (body != "static" && body != "dynamic") node.fail("body_type", "srf-simulator.config.takes_static_or_dynamic");
     out.urdf = *urdf, out.body_type = body == "static" ? BodyType::Static : BodyType::Dynamic;
     out.links = read_links(node.map("objects"), out.urdf);
     out.pose = read_pose(node.map("pose"), {"x", "y", "yaw"});
@@ -589,23 +589,23 @@ ObjectConfig read_object(const ConfigNode& node, const std::string& name, const 
   const ConfigNode inside = node.map("objects");
   const bool group = !node.has("one_of") && !node.has("shape") && !node.has("parts") && !inside.maps().empty();  // 모양 없이 안의 물건들만
   const std::string body = node.text("body_type").value_or(group ? "static" : "");
-  if (body == "kinematic") node.fail("body_type", "kinematic is not supported yet");
-  if (body != "static" && body != "dynamic") node.fail("body_type", "takes static (fixed) or dynamic (can be pushed and picked up)");
+  if (body == "kinematic") node.fail("body_type", "srf-simulator.config.kinematic_is_not_supported_yet");
+  if (body != "static" && body != "dynamic") node.fail("body_type", "srf-simulator.config.takes_static_fixed_or_dynamic");
   out.body_type = body == "static" ? BodyType::Static : BodyType::Dynamic;
   out.physics = read_physics(node, name);
-  if (out.body_type == BodyType::Dynamic && !out.physics.mass) node.fail("mass", "dynamic needs mass (kg)");
+  if (out.body_type == BodyType::Dynamic && !out.physics.mass) node.fail("mass", "srf-simulator.config.dynamic_needs_mass_kg");
   if (out.body_type == BodyType::Static)
-    for (const char* key : {"mass", "grip_friction"}) if (node.has(key)) node.fail(key, "static does not use this field");
+    for (const char* key : {"mass", "grip_friction"}) if (node.has(key)) node.fail(key, "srf-simulator.config.static_does_not_use_this");
   for (const auto& field : names(true))
     if (node.has(field)) out.from_file[field] = file_name(node.file(field));
   out.pose = read_pose(node.map("pose"));
-  if (out.body_type == BodyType::Static && (out.pose.roll != 0.0 || out.pose.pitch != 0.0)) node.fail("pose", "static turns only by yaw (tilted shapes: pitch of the parts)");
+  if (out.body_type == BodyType::Static && (out.pose.roll != 0.0 || out.pose.pitch != 0.0)) node.fail("pose", "srf-simulator.config.static_turns_only_by_yaw");
   out.seed = read_seed(node);
   if (out.seed && !node.has("one_of")) {
-    node.fail("seed", "works only on an object with one_of");
+    node.fail("seed", "srf-simulator.config.works_only_on_an_object");
   }
   read_shape(node, out);
-  if (out.parts.empty() && !group) node.fail("", "no shape: inherit an object file with extends, or write shape or parts");
+  if (out.parts.empty() && !group) node.fail("", "srf-simulator.config.no_shape_inherit_an_object");
   if (node.has("one_of")) {
     Json base = Json::object();
     for (const auto& field : kShapeFields) if (node.has(field)) base[field] = node.value()[field];
@@ -614,25 +614,25 @@ ObjectConfig read_object(const ConfigNode& node, const std::string& name, const 
       ObjectConfig shape;
       shape.name = choice_name;
       read_shape(ConfigNode(srf_engine::yaml::merge(base, choice.value()), Json(), node.file("one_of") + ": " + name + ".one_of." + choice_name), shape);
-      if (shape.parts.empty()) choice.fail("", "no shape: every part is removed");
+      if (shape.parts.empty()) choice.fail("", "srf-simulator.config.no_shape_every_part_is");
       out.one_of.push_back(std::move(shape));
     }
   }
   const auto solid = [](const ObjectConfig& shape) { return std::any_of(shape.parts.begin(), shape.parts.end(), [](const auto& part) { return part.second.collides; }); };
   if (out.body_type == BodyType::Dynamic && (!solid(out) || !std::all_of(out.one_of.begin(), out.one_of.end(), solid)))
-    node.fail("parts", "dynamic needs at least one part that collides");
+    node.fail("parts", "srf-simulator.config.dynamic_needs_at_least_one");
   if (node.has("joint")) out.joint = read_joint(node.map("joint"));
   if (node.has("soft")) {
-    if (out.body_type == BodyType::Static || out.joint) node.fail("soft", "only for a dynamic object without a joint");
+    if (out.body_type == BodyType::Static || out.joint) node.fail("soft", "srf-simulator.config.only_for_a_dynamic_object");
     out.soft = read_soft(node.map("soft"));
   }
   out.articulated = node.flag("articulated").value_or(true);
   if (node.has("path")) {
-    if (out.body_type == BodyType::Static || parent != nullptr || out.soft) node.fail("path", "only for a dynamic object right under the world (not together with soft)");
+    if (out.body_type == BodyType::Static || parent != nullptr || out.soft) node.fail("path", "srf-simulator.config.only_for_a_dynamic_object_2");
     out.path = read_path(node.map("path"));
   }
   if (node.has("belt")) {
-    if (!out.joint || out.joint->type != JointType::Prismatic || out.joint->axis != std::array<double, 3>{1.0, 0.0, 0.0}) node.fail("belt", "only an object with joint: {type: prismatic, axis: [1, 0, 0]} takes it");
+    if (!out.joint || out.joint->type != JointType::Prismatic || out.joint->axis != std::array<double, 3>{1.0, 0.0, 0.0}) node.fail("belt", "srf-simulator.config.only_an_object_with_joint");
     const ConfigNode belt = node.map("belt");
     belt.only({"speed", "recycle"});
     out.belt = BeltConfig{belt.number("speed").value_or(BeltConfig{}.speed), belt.flag("recycle").value_or(false)};
@@ -902,9 +902,9 @@ void read_entries(const ConfigNode& node, const Entries<T>& entries, T& out) {
   using Kind = typename Entry<T>::Kind;
   for (const auto& entry : entries) {
     const auto value = node.number(entry.name);
-    if (!value && (entry.kind == Kind::Positive || entry.kind == Kind::Zero)) node.fail(entry.name, "is missing (for a provided robot, write extends: package://srf_simulator/robots/<name>_robot.yaml)");
+    if (!value && (entry.kind == Kind::Positive || entry.kind == Kind::Zero)) node.fail(entry.name, "srf-simulator.config.is_missing_for_a_provided");
     if (!value) continue;
-    if (entry.kind != Kind::Any && (*value < 0.0 || (entry.kind == Kind::Positive && *value == 0.0))) node.fail(entry.name, entry.kind == Kind::Positive ? "must be above 0" : "must be 0 or more");
+    if (entry.kind != Kind::Any && (*value < 0.0 || (entry.kind == Kind::Positive && *value == 0.0))) node.fail(entry.name, entry.kind == Kind::Positive ? "srf-simulator.config.must_be_above_0" : "srf-simulator.config.must_be_0_or_more");
     out.*entry.field = *value;
   }
 }
@@ -934,8 +934,8 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
   };
   const auto link_of = [&](const ConfigNode& at, const char* key) {
     const auto name = at.text(key);
-    if (!name) at.fail(key, "takes the name of a link");
-    known(at, key, *name, links, "the urdf has no such link: %s (it has:%s)");
+    if (!name) at.fail(key, "srf-simulator.config.takes_the_name_of_a");
+    known(at, key, *name, links, "srf-simulator.config.the_urdf_has_no_such_link_known");
     return *name;
   };
   RobotConfig out;
@@ -947,7 +947,7 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
     read_entries(body, kBody, out.body);
     if (body.has("link")) out.body.link = link_of(body, "link");
     if (const auto at = body.numbers("center_of_mass", 3)) out.body.center_of_mass = three(*at);
-    if (out.body.center_of_mass && out.body.link.empty()) body.fail("link", "center_of_mass needs the link it belongs to");
+    if (out.body.center_of_mass && out.body.link.empty()) body.fail("link", "srf-simulator.config.center_of_mass_needs_the");
   }
   if (node.has("drive")) {
     const ConfigNode drive = node.map("drive");
@@ -960,7 +960,7 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
       link[*to]["joint"] = Json::object();
       if (!urdf.empty()) (void)read_links(ConfigNode(link, Json(), node.file() + ": drive." + side), urdf);  // 관절로 움직이는 link 인가
     }
-    if (out.left == out.right) drive.fail("right", "both wheels are the same link: %s", out.left.c_str());
+    if (out.left == out.right) drive.fail("right", "srf-simulator.config.both_wheels_are_the_same", out.left.c_str());
     out.drive.emplace();
     read_entries(drive, kDrive, *out.drive);
     drive.map("motor").only(names_of(kWheelMotor));
@@ -992,15 +992,15 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
     read_entries(arm, kArm, *out.arm);
     out.arm->tool = link_of(arm, "tool");
     out.arm->srdf = arm.text("srdf").value_or("");
-    if (!out.arm->srdf.empty() && !fs::exists(out.arm->srdf)) arm.fail("srdf", "no such file: %s", out.arm->srdf.c_str());
+    if (!out.arm->srdf.empty() && !fs::exists(out.arm->srdf)) arm.fail("srdf", "srf-simulator.config.no_such_file", out.arm->srdf.c_str());
     for (const auto& [name, joint] : arm.map("joints").maps()) {
-      known(arm, "joints", name, joints, "the urdf has no such moving joint: %s (it has:%s)");
+      known(arm, "joints", name, joints, "srf-simulator.config.the_urdf_has_no_such_joint_known");
       joint.only(names_of(kMotor, {"armature"}));
       auto& motor = out.arm->joints.emplace_back(name, MotorConfig{}).second;
       read_entries(joint, kMotor, motor);
       motor.armature = joint.number("armature");
     }
-    if (out.arm->joints.empty()) arm.fail("joints", "takes at least one joint: {joint1: {gain: 40, speed_gain: 2, max_force: 3}}");
+    if (out.arm->joints.empty()) arm.fail("joints", "srf-simulator.config.takes_at_least_one_joint");
     if (arm.has("gripper")) {
       const ConfigNode gripper = arm.map("gripper"), pad = gripper.map("pad");
       gripper.only(names_of(kGripper, {"left", "right", "motor", "pad"}));
@@ -1011,13 +1011,13 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
       read_entries(gripper.map("motor"), kMotor, hand.motor);
       pad.only(names_of(kPad, {"size"}));
       const auto size = pad.numbers("size", 3);
-      if (!size) pad.fail("size", "takes [length, thickness, height] in m");
+      if (!size) pad.fail("size", "srf-simulator.config.takes_length_thickness_height_in");
       hand.pad_size = three(*size);
       read_entries(pad, kPad, hand);
     }
   }
   if (node.has("fly")) {
-    if (out.drive || out.arm) node.fail("fly", "cannot stand next to drive or arm");
+    if (out.drive || out.arm) node.fail("fly", "srf-simulator.config.cannot_stand_next_to_drive");
     const ConfigNode fly = node.map("fly");
     fly.only(names_of(kFly));
     out.fly.emplace();
@@ -1032,12 +1032,12 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
 RobotConfig read_robot(const ConfigNode& node, const std::string& name, const std::vector<ObjectConfig>& objects) {
   std::string names;
   for (const auto& object : objects) if (!object.urdf.empty()) names += " " + object.name;
-  if (!node.has("object")) node.fail("object", "takes the name of the object that is the body of this robot (objects with a urdf:%s)", names.c_str());
+  if (!node.has("object")) node.fail("object", "srf-simulator.config.takes_the_name_of_the", names.c_str());
   const std::string object = *node.text("object");
   const ObjectConfig* body = find_object(objects, object);
-  if (body == nullptr || body->urdf.empty()) node.fail("object", body == nullptr ? "objects has no such name: %s (objects with a urdf:%s)" : "not an object with a urdf: %s (objects with a urdf:%s)", object.c_str(), names.c_str());
+  if (body == nullptr || body->urdf.empty()) node.fail("object", body == nullptr ? "srf-simulator.config.objects_has_no_such_name" : "srf-simulator.config.not_an_object_with_a", object.c_str(), names.c_str());
   RobotConfig out = read_robot_values(node, body->urdf);
-  if (!out.drive && !out.arm && !out.fly) node.fail("", "needs drive, arm or fly (for a provided robot, write extends: package://srf_simulator/robots/<name>_robot.yaml)");
+  if (!out.drive && !out.arm && !out.fly) node.fail("", "srf-simulator.config.needs_drive_arm_or_fly");
   out.name = name;
   return out;
 }
@@ -1104,7 +1104,7 @@ WorldConfig WorldConfig::load(const std::string& name, const Packages& packages,
   WorldConfig out;
   out.path = path;
   out.gravity = root.number("gravity").value_or(out.gravity);
-  if (out.gravity < 0.0 || out.gravity > 100.0) root.fail("gravity", "takes 0 to 100 m/s² (how hard it pulls down)");
+  if (out.gravity < 0.0 || out.gravity > 100.0) root.fail("gravity", "srf-simulator.config.takes_0_to_100_m");
   out.seed = read_seed(root);
   const ConfigNode ground = root.map("ground"), lighting = root.map("lighting");
   ground.only(names(false));
@@ -1117,7 +1117,7 @@ WorldConfig WorldConfig::load(const std::string& name, const Packages& packages,
   std::map<std::string, std::string> bodies;
   for (const auto& [name, node] : root.map("robots").maps()) {
     out.robots.push_back(read_robot(node, name, out.objects));
-    if (const auto [other, added] = bodies.emplace(out.robots.back().object, name); !added) node.fail("object", "%s is already the body of %s", out.robots.back().object.c_str(), other->second.c_str());
+    if (const auto [other, added] = bodies.emplace(out.robots.back().object, name); !added) node.fail("object", "srf-simulator.config.is_already_the_body_of", out.robots.back().object.c_str(), other->second.c_str());
   }
   return out;
 }
@@ -1132,7 +1132,7 @@ std::vector<std::string> WorldConfig::apply(const PhysicsConfig& physics) {
       if (now.*field && *(now.*field) != *value) {
         const auto number = [](double v) { std::string t = srf_engine::Json(v).dump(); return t; };
         const std::string before = files != nullptr && files->count(name) > 0 ? " (" + files->at(name) + ")" : "";
-        notes.push_back(i18n::tr("changed: ") + where + "." + name + " " + number(*(now.*field)) + before + " → " + number(*value) + (from.empty() ? "" : " (" + from + ")"));
+        notes.push_back(i18n::tr("srf-simulator.config.changed") + where + "." + name + " " + number(*(now.*field)) + before + " → " + number(*value) + (from.empty() ? "" : " (" + from + ")"));
       }
       now.*field = value;
       if (files != nullptr) (*files)[name] = from;
@@ -1151,7 +1151,7 @@ std::vector<std::string> WorldConfig::apply(const PhysicsConfig& physics) {
         for (const auto& entry : kLink) {
           const std::optional<double> now = object.links.count(link) > 0 ? object.links.at(link).*entry.field : std::nullopt;
           if (!(value.*entry.field) || now == value.*entry.field) continue;
-          notes.push_back(i18n::tr("changed: ") + full + "/" + link + dotted(entry.path) + " " + (now ? Json(*now).dump() : std::string("(urdf)")) + " → " + Json(*(value.*entry.field)).dump() + (from.empty() ? "" : " (" + from + ")"));
+          notes.push_back(i18n::tr("srf-simulator.config.changed") + full + "/" + link + dotted(entry.path) + " " + (now ? Json(*now).dump() : std::string("(urdf)")) + " → " + Json(*(value.*entry.field)).dump() + (from.empty() ? "" : " (" + from + ")"));
         }
       }
       object.links = merged(object.links, over);
@@ -1163,7 +1163,7 @@ std::vector<std::string> WorldConfig::apply(const PhysicsConfig& physics) {
     ObjectPhysics over;
     for (const auto& key : keys)
       if (const auto found = physics.objects.find(key); found != physics.objects.end()) over = merged(over, found->second), used.insert(key);
-    if (object.body_type == BodyType::Static && (over.mass || over.grip_friction)) throw i18n::Error("%s: %s is fixed: it takes no mass or grip_friction", from.c_str(), full.c_str());
+    if (object.body_type == BodyType::Static && (over.mass || over.grip_friction)) throw i18n::Error("srf-simulator.config.is_fixed_it_takes_no", from.c_str(), full.c_str());
     cover(static_cast<SurfacePhysics&>(object.physics), static_cast<const SurfacePhysics&>(over), kSurface, full, &object.from_file);
     cover(object.physics, over, kObject, full, &object.from_file);
     for (auto& child : object.objects) visit(child, full + "/");
@@ -1180,18 +1180,18 @@ std::vector<std::string> WorldConfig::apply(const PhysicsConfig& physics) {
       for (const auto& entry : kRobot) {
         const std::optional<double> value = found->second.*entry.field, now = robot.physics.*entry.field;
         if (!value || now == value) continue;
-        notes.push_back(i18n::tr("changed: ") + ("robots." + robot.name) + dotted(entry.path) + " " + (now ? Json(*now).dump() : std::string(i18n::tr("(none)"))) + " → " + Json(*value).dump() + (from.empty() ? "" : " (" + from + ")"));
+        notes.push_back(i18n::tr("srf-simulator.config.changed") + ("robots." + robot.name) + dotted(entry.path) + " " + (now ? Json(*now).dump() : std::string(i18n::tr("srf-simulator.config.none"))) + " → " + Json(*value).dump() + (from.empty() ? "" : " (" + from + ")"));
         robot.physics.*entry.field = value;
       }
     }
   }
   for (const auto& [name, values] : physics.robots)
-    if (used_robots.count(name) == 0) notes.push_back(i18n::text("not used: %s: no robot of this world inherits robots.%s", from.c_str(), name.c_str()));
+    if (used_robots.count(name) == 0) notes.push_back(i18n::text("srf-simulator.config.not_used_no_robot_of", from.c_str(), name.c_str()));
   std::set<std::string> given;
   for (const auto& [name, values] : physics.objects) given.insert(name);
   for (const auto& [name, values] : physics.links) given.insert(name);
   for (const auto& name : given)
-    if (used.count(name) == 0) notes.push_back(i18n::text("not used: %s: no object of this world inherits objects.%s", from.c_str(), name.c_str()));
+    if (used.count(name) == 0) notes.push_back(i18n::text("srf-simulator.config.not_used_no_object_of", from.c_str(), name.c_str()));
   return notes;
 }
 

@@ -340,7 +340,7 @@ std::shared_ptr<Mesh> make_quad(double sx, double sy) {
 std::shared_ptr<Mesh> load_stl(const std::string& path, const std::array<double, 3>& scale) {
   std::ifstream file(path, std::ios::binary);
   if (!file) {
-    throw i18n::Error("cannot open the STL: %s", path.c_str());
+    throw i18n::Error("srf-simulator.scene_renderer.cannot_open_the_stl", path.c_str());
   }
   const std::string data((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
   auto mesh = std::make_shared<Mesh>();
@@ -872,7 +872,7 @@ namespace {
 std::string read_urdf(const std::string& urdf_path) {
   std::ifstream file(urdf_path);
   if (!file) {
-    throw i18n::Error("cannot open the URDF: %s", urdf_path.c_str());
+    throw i18n::Error("srf-simulator.scene_renderer.cannot_open_the_urdf", urdf_path.c_str());
   }
   std::stringstream text;
   text << file.rdbuf();
@@ -974,7 +974,7 @@ Pose RobotMesh::link_pose(const std::string& link, const srf_engine::msgs::Pose2
   const auto poses = forward_kinematics(robot_, base, joints);
   const auto found = poses.find(link);
   if (found == poses.end()) {
-    throw i18n::Error("the URDF has no such link: %s", link.c_str());
+    throw i18n::Error("srf-simulator.scene_renderer.the_urdf_has_no_such", link.c_str());
   }
   return found->second;
 }

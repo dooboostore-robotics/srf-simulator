@@ -10,7 +10,7 @@ namespace srf_simulator {
 namespace {
 void need(const std::optional<double>& value, double least, double most, const std::string& where, const char* name) {
   if (value && !(*value >= least && *value <= most))
-    throw srf_engine::i18n::ErrorOf<std::invalid_argument>("%s.%s = %g: takes a number from %g to %g", where.c_str(), name, *value, least, most);
+    throw srf_engine::i18n::ErrorOf<std::invalid_argument>("srf-simulator.object_physics.takes_a_number_from_to", where.c_str(), name, *value, least, most);
 }
 }  // namespace
 

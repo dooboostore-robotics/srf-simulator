@@ -92,7 +92,7 @@ Mesh read_obj(const std::string& data) {
         for (int k = 0; k < 3; ++k) {
           auto& index = key[static_cast<std::size_t>(k)];
           if (index < 0) index += sizes[k] + 1;
-          if (index < (k == 0 ? 1 : 0) || index > sizes[k]) throw i18n::Error("no such vertex number: %s", line.c_str());
+          if (index < (k == 0 ? 1 : 0) || index > sizes[k]) throw i18n::Error("srf-simulator.mesh_io.no_such_vertex_number", line.c_str());
         }
         const auto [it, added] = corners.emplace(key, static_cast<std::uint32_t>(mesh.positions.size()));
         if (added) {
@@ -118,22 +118,22 @@ std::shared_ptr<const Mesh> load_mesh(const std::string& path, double scale) {
   static std::map<std::tuple<std::string, double, std::filesystem::file_time_type>, std::weak_ptr<const Mesh>> loaded;
   std::error_code missing;
   const auto written = std::filesystem::last_write_time(path, missing);
-  if (missing) throw i18n::Error("no such mesh file: %s", path.c_str());
+  if (missing) throw i18n::Error("srf-simulator.mesh_io.no_such_mesh_file", path.c_str());
   const std::lock_guard<std::mutex> lock(mutex);
   auto& known = loaded[{path, scale, written}];
   if (auto mesh = known.lock()) return mesh;
   std::ifstream file(path, std::ios::binary);
-  if (!file) throw i18n::Error("no such mesh file: %s", path.c_str());
+  if (!file) throw i18n::Error("srf-simulator.mesh_io.no_such_mesh_file", path.c_str());
   const std::string data((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
   const std::string kind = std::filesystem::path(path).extension().string();
-  if (kind != ".obj" && kind != ".stl" && kind != ".STL") throw i18n::Error("meshes are read from .obj and .stl: %s", path.c_str());
+  if (kind != ".obj" && kind != ".stl" && kind != ".STL") throw i18n::Error("srf-simulator.mesh_io.meshes_are_read_from_obj", path.c_str());
   Mesh mesh;
   try {
     mesh = kind == ".obj" ? read_obj(data) : read_stl(data);
   } catch (const std::exception& error) {
     throw std::runtime_error(path + ": " + error.what());
   }
-  if (mesh.indices.empty()) throw i18n::Error("the mesh has no triangles: %s", path.c_str());
+  if (mesh.indices.empty()) throw i18n::Error("srf-simulator.mesh_io.the_mesh_has_no_triangles", path.c_str());
   for (auto& p : mesh.positions) for (auto& value : p) value = static_cast<float>(value * scale);
   auto out = std::make_shared<const Mesh>(std::move(mesh));
   known = out;
@@ -143,7 +143,7 @@ std::shared_ptr<const Mesh> load_mesh(const std::string& path, double scale) {
 void save_obj(const Mesh& mesh, const std::string& path) {
   if (const auto folder = std::filesystem::path(path).parent_path(); !folder.empty()) std::filesystem::create_directories(folder);
   std::FILE* out = std::fopen(path.c_str(), "w");
-  if (out == nullptr) throw i18n::Error("cannot write the mesh: %s", path.c_str());
+  if (out == nullptr) throw i18n::Error("srf-simulator.mesh_io.cannot_write_the_mesh", path.c_str());
   for (const auto& p : mesh.positions) std::fprintf(out, "v %.9g %.9g %.9g\n", p[0], p[1], p[2]);
   for (const auto& uv : mesh.uvs) std::fprintf(out, "vt %.9g %.9g\n", uv[0], 1.0 - double(uv[1]));
   for (const auto& n : mesh.normals) std::fprintf(out, "vn %.9g %.9g %.9g\n", n[0], n[1], n[2]);
@@ -158,7 +158,7 @@ void save_obj(const Mesh& mesh, const std::string& path) {
     std::fputs("\n", out);
   }
   const bool failed = std::ferror(out) != 0;
-  if (std::fclose(out) != 0 || failed) throw i18n::Error("cannot write the mesh: %s", path.c_str());
+  if (std::fclose(out) != 0 || failed) throw i18n::Error("srf-simulator.mesh_io.cannot_write_the_mesh", path.c_str());
 }
 
 }  // namespace srf_simulator

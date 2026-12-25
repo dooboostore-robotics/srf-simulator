@@ -127,7 +127,7 @@ QShader bake(const char* source, QShader::Stage stage) {
   });
   baker.setSourceString(QByteArray(source), stage);
   const QShader shader = baker.bake();
-  if (!shader.isValid()) qWarning().noquote() << i18n::tr("[srf_simulator] the shader cannot be converted:") << baker.errorMessage();
+  if (!shader.isValid()) qWarning().noquote() << i18n::tr("srf-simulator.gpu_surface.srf_simulator_the_shader_cannot") << baker.errorMessage();
   return shader;
 }
 
@@ -167,7 +167,7 @@ struct GpuSurface::Resources {
       QImage image;
       if (!file.empty()) {
         image.load(QString::fromStdString(file));
-        if (image.isNull() && warn) qWarning().noquote() << i18n::tr("[srf_simulator] cannot read the image, drawing white:") << QString::fromStdString(file);
+        if (image.isNull() && warn) qWarning().noquote() << i18n::tr("srf-simulator.gpu_surface.srf_simulator_cannot_read_the") << QString::fromStdString(file);
       }
       if (image.isNull()) {
         image = QImage(1, 1, QImage::Format_RGBA8888);
@@ -259,7 +259,7 @@ void GpuSurface::initialize(QRhiCommandBuffer*) {
       pipeline->setDepthBias(2);
       pipeline->setSlopeScaledDepthBias(2.0F);
     }
-    if (!pipeline->create()) qWarning() << i18n::tr("[srf_simulator] cannot make the GPU pipeline");
+    if (!pipeline->create()) qWarning() << i18n::tr("srf-simulator.gpu_surface.srf_simulator_cannot_make_the");
     return pipeline;
   };
   res_->triangles = make(QRhiGraphicsPipeline::Triangles, true, true);

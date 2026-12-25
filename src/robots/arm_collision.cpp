@@ -32,7 +32,7 @@ double axis_of(const Vec3& v, int axis) { return axis == 0 ? v.x : axis == 1 ? v
 std::string read_file(const std::string& path, const char* what) {
   std::ifstream file(path);
   if (!file) {
-    throw i18n::Error("cannot open the %s: %s", what, path.c_str());
+    throw i18n::Error("srf-simulator.arm_collision.cannot_open_the", what, path.c_str());
   }
   std::stringstream text;
   text << file.rdbuf();

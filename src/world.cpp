@@ -165,7 +165,7 @@ World::World(const WorldConfig& config, const MakeRobot& make_robot) : World(con
       add(std::make_unique<UrdfObject>(object));
       continue;
     }
-    if (!make_robot) throw i18n::Error("no function to make the robot %s (make_robot of the World)", robot->name.c_str());
+    if (!make_robot) throw i18n::Error("srf-simulator.world.no_function_to_make_the", robot->name.c_str());
     auto body = make_robot(object, *robot);
     body->apply(*robot);
     add(std::move(body));
@@ -220,13 +220,13 @@ bool World::apply(const WorldConfig& config) {
   std::vector<std::string> gone;
   for (const auto& object : objects_) {
     if (object->name.empty() || listed.count(object->name) > 0) continue;
-    if (is_robot(object.get())) throw i18n::Error("a robot cannot be removed while running: %s", object->name.c_str());
+    if (is_robot(object.get())) throw i18n::Error("srf-simulator.world.a_robot_cannot_be_removed", object->name.c_str());
     gone.push_back(object->name);
   }
   const bool same_robots = config.robots.size() == robots_.size() && std::all_of(config.robots.begin(), config.robots.end(), [&](const RobotConfig& next) {
     return std::any_of(robots_.begin(), robots_.end(), [&](const RobotConfig& now) { return now.name == next.name && now.object == next.object && now.same_build(next); });
   });
-  if (!same_robots) throw i18n::Error("while running, robots cannot be added or removed, nor their object, drive, arm or sensors changed (speed_ratio, current_ratio and delays can)");
+  if (!same_robots) throw i18n::Error("srf-simulator.world.while_running_robots_cannot_be");
   seed_ = settled(config.seed, seed_, "world");
   for (const auto& name : gone) remove(find(name)), rebuild = true;  // 부모와 함께 이미 치워졌으면 아무 일도 없다
   path_ = config.path, lighting_ = config.lighting;
@@ -279,7 +279,7 @@ WorldConfig World::config() const {
   };
   for (const auto& wall : walls_) {
     if (!wall.lidar_visible) {
-      refuse(i18n::text("a wall the lidar passes through (%f, %f)", wall.center_x, wall.center_y));
+      refuse(i18n::text("srf-simulator.world.a_wall_the_lidar_passes", wall.center_x, wall.center_y));
       continue;
     }
     ObjectConfig object;
@@ -322,24 +322,24 @@ WorldConfig World::config() const {
       refuse(object->kind());
     }
   }
-  if (!refused.empty()) throw i18n::Error("some things cannot be written to a file: %s", refused.c_str());
+  if (!refused.empty()) throw i18n::Error("srf-simulator.world.some_things_cannot_be_written", refused.c_str());
   return out;
 }
 
 void SimulatorRobot::apply(const RobotConfig& next) {
-  if (next.physics != RobotPhysics{}) throw i18n::Error("robots.%s: %s knows no delays or ratios", next.name.c_str(), kind().c_str());
+  if (next.physics != RobotPhysics{}) throw i18n::Error("srf-simulator.world.robots_knows_no_delays_or", next.name.c_str(), kind().c_str());
 }
 
 bool SimulatorRobot::apply(const ObjectConfig& next) {
-  if (!(next.links == config_.links)) throw i18n::Error("%s: %s cannot change link values while running", next.name.c_str(), kind().c_str());
-  if (next.urdf != config_.urdf) throw i18n::Error("the urdf of a robot cannot change while running: %s", next.name.c_str());
+  if (!(next.links == config_.links)) throw i18n::Error("srf-simulator.world.cannot_change_link_values_while", next.name.c_str(), kind().c_str());
+  if (next.urdf != config_.urdf) throw i18n::Error("srf-simulator.world.the_urdf_of_a_robot", next.name.c_str());
   if (!(next.pose == config_.pose)) move_to({next.pose.x, next.pose.y, next.pose.yaw}, 0.0);
   config_ = next;
   return false;
 }
 
 ObjectConfig SimulatorRobot::config() const {
-  if (config_.urdf.empty()) throw i18n::Error("%s: not a robot made from a urdf", kind().c_str());
+  if (config_.urdf.empty()) throw i18n::Error("srf-simulator.world.not_a_robot_made_from", kind().c_str());
   ObjectConfig out = config_;
   if (std::hypot(pose.x - out.pose.x, pose.y - out.pose.y) > 1e-3 || std::abs(std::remainder(pose.theta - out.pose.yaw, 6.283185307179586)) > 1e-3) {
     const auto round = [](double value) { return std::round(value * 1e6) / 1e6 + 0.0; };

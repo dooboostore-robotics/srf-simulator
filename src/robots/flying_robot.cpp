@@ -21,11 +21,11 @@ std::string text_of(const std::string& path) {
   std::ifstream stream(path);
   std::stringstream text;
   text << stream.rdbuf();
-  if (text.str().empty()) throw i18n::Error("cannot read the URDF of the robot: %s", path.c_str());
+  if (text.str().empty()) throw i18n::Error("srf-simulator.common.cannot_read_the_urdf_of", path.c_str());
   return text.str();
 }
 const FlyConfig& fly_of(const RobotConfig& robot) {
-  if (!robot.fly) throw i18n::Error("robots.%s: has no fly", robot.name.c_str());
+  if (!robot.fly) throw i18n::Error("srf-simulator.flying_robot.robots_has_no_fly", robot.name.c_str());
   return *robot.fly;
 }
 }  // namespace
@@ -40,7 +40,7 @@ FlyingRobot::FlyingRobot(const RobotConfig& robot, const std::string& urdf_path,
 }
 
 void FlyingRobot::apply(const RobotConfig& next) {
-  if (!next.same_build(robot_)) throw i18n::Error("robots.%s: fly cannot change once the robot is made", next.name.c_str());
+  if (!next.same_build(robot_)) throw i18n::Error("srf-simulator.flying_robot.robots_fly_cannot_change_once", next.name.c_str());
   SimulatorRobot::apply(next);
   robot_ = next;
 }

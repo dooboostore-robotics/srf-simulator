@@ -41,7 +41,7 @@ SimulatorView::SimulatorView(std::vector<Wall> walls, SnapshotStore& store, srf_
 SimulatorView::~SimulatorView() = default;
 
 void SimulatorView::use_cpu_renderer() {
-  qWarning("%s", i18n::tr("[srf_simulator] rendering on the GPU failed, using the CPU (QPainter)"));
+  qWarning("%s", i18n::tr("srf-simulator.simulator.srf_simulator_rendering_on_the"));
   gpu_.reset();
   if (overlay_ != nullptr) {
     overlay_->hide();

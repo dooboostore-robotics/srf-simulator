@@ -26,7 +26,7 @@ namespace {
 Physics::Physics(double timestep) : timestep_(timestep) {
   mju_user_error = throw_error;
   spec_ = mj_makeSpec();
-  if (spec_ == nullptr) throw i18n::Error("MuJoCo: cannot make a spec");
+  if (spec_ == nullptr) throw i18n::Error("srf-simulator.physics.mujoco_cannot_make_a_spec");
   spec_->option.timestep = timestep;
   spec_->compiler.degree = 0;  // 각도는 라디안 (URDF·srf 가 다 라디안이다 — 기본값 도(°)로 읽으면 관절 한계가 1/57 이 된다)
   spec_->option.integrator = mjINT_IMPLICITFAST;  // 위치 모터(높은 강성)도 안정하게
@@ -353,7 +353,7 @@ void step_with_flex(const mjModel* model, mjData* data) {
 void Physics::step(double dt) {
   if (dirty_) {
     std::string error;
-    if (!compile(error)) throw i18n::Error("MuJoCo compile: %s", error.c_str());
+    if (!compile(error)) throw i18n::Error("srf-simulator.physics.mujoco_compile", error.c_str());
   }
   if (model_ == nullptr) return;
   carry_ += dt;

@@ -26,8 +26,8 @@ struct Simulator::Impl final : SimHost {
   ~Impl() override { runner_ref.stop(); }
 
   RobotSlot& add(SimulatorRobot& robot, srf_engine::Context& context, srf_engine::App* app) {
-    if (robot.world != &world_ref) throw i18n::ErrorOf<std::invalid_argument>("put the SimulatorRobot into the world first, with World::add()");
-    if (started) throw i18n::ErrorOf<std::logic_error>("call add_robot before start()");
+    if (robot.world != &world_ref) throw i18n::ErrorOf<std::invalid_argument>("srf-simulator.simulator.put_the_simulatorrobot_into_the");
+    if (started) throw i18n::ErrorOf<std::logic_error>("srf-simulator.simulator.call_add_robot_before_start");
     slots.push_back(std::make_unique<RobotSlot>(robot, context, app));
     if (auto* time_source = dynamic_cast<srf_engine::SimulatedTimeSource*>(&context.time_source())) {
       if (std::find(time_sources.begin(), time_sources.end(), time_source) == time_sources.end()) time_sources.push_back(time_source);
@@ -81,7 +81,7 @@ void Simulator::add_plugin(ISimPlugin& plugin, RobotSlot& robot) {
 }
 
 void Simulator::add_plugin(ISimPlugin& plugin) {
-  if (impl_->slots.empty()) throw i18n::ErrorOf<std::logic_error>("add_plugin: no robot (add_robot first)");
+  if (impl_->slots.empty()) throw i18n::ErrorOf<std::logic_error>("srf-simulator.simulator.add_plugin_no_robot_add");
   add_plugin(plugin, *impl_->slots.front());
 }
 
@@ -103,7 +103,7 @@ void Simulator::stop() {
 
 World& Simulator::world() { return impl_->world_ref; }
 SimulatorRobot& Simulator::robot() {
-  if (impl_->slots.empty()) throw i18n::ErrorOf<std::logic_error>("Simulator::robot: no robot");
+  if (impl_->slots.empty()) throw i18n::ErrorOf<std::logic_error>("srf-simulator.simulator.simulator_robot_no_robot");
   return impl_->slots.front()->robot();
 }
 SimulationRunner& Simulator::runner() { return impl_->runner_ref; }

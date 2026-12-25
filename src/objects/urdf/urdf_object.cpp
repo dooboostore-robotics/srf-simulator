@@ -86,15 +86,15 @@ void UrdfLinks::attach(mjSpec* world, mjsBody* root, const std::string& prefix, 
 void UrdfLinks::check(const LinkConfigs& links) const {
   for (const auto& [name, value] : links) {
     const auto found = links_.find(name);
-    if (found == links_.end()) throw i18n::Error("the urdf has no such link: %s", name.c_str());
+    if (found == links_.end()) throw i18n::Error("srf-simulator.urdf_object.the_urdf_has_no_such", name.c_str());
     const Link& link = found->second;
-    if (value.mass && !(link.mass > 0.0)) throw i18n::Error("%s: mass cannot be changed, the urdf gives no inertial", name.c_str());
-    if (value.friction && link.geoms.empty()) throw i18n::Error("%s: friction cannot be changed, nothing of the link collides", name.c_str());
+    if (value.mass && !(link.mass > 0.0)) throw i18n::Error("srf-simulator.urdf_object.mass_cannot_be_changed_the", name.c_str());
+    if (value.friction && link.geoms.empty()) throw i18n::Error("srf-simulator.urdf_object.friction_cannot_be_changed_nothing", name.c_str());
     const mjsGeom* round = round_geom(link.geoms);
-    if (value.radius && round == nullptr) throw i18n::Error("%s: radius cannot be changed, what collides is no cylinder or sphere", name.c_str());
-    if (value.shape && (round == nullptr || round->type == mjGEOM_SPHERE)) throw i18n::Error("%s: shape cannot become ellipsoid, what collides is no cylinder", name.c_str());
-    if ((value.joint_damping || value.joint_friction || value.joint_position) && link.joint == nullptr) throw i18n::Error("%s: the link has no moving joint", name.c_str());
-    if ((value.motor_gain || value.motor_force) && link.motor == nullptr) throw i18n::Error("%s: the link has no motor (motor.gain, max_force)", name.c_str());
+    if (value.radius && round == nullptr) throw i18n::Error("srf-simulator.urdf_object.radius_cannot_be_changed_what", name.c_str());
+    if (value.shape && (round == nullptr || round->type == mjGEOM_SPHERE)) throw i18n::Error("srf-simulator.urdf_object.shape_cannot_become_ellipsoid_what", name.c_str());
+    if ((value.joint_damping || value.joint_friction || value.joint_position) && link.joint == nullptr) throw i18n::Error("srf-simulator.urdf_object.the_link_has_no_moving", name.c_str());
+    if ((value.motor_gain || value.motor_force) && link.motor == nullptr) throw i18n::Error("srf-simulator.urdf_object.the_link_has_no_motor", name.c_str());
   }
 }
 
@@ -171,7 +171,7 @@ bool UrdfLinks::apply(Physics& physics, const LinkConfigs& links) {
 namespace {
 void check_no_motors(const ObjectConfig& config) {
   for (const auto& [link, value] : config.links)
-    if (value.motor_gain || value.motor_force || value.encoder_offset) throw i18n::Error("%s: motors and encoders are only in an object that robots points at", (config.name + "/" + link).c_str());
+    if (value.motor_gain || value.motor_force || value.encoder_offset) throw i18n::Error("srf-simulator.urdf_object.motors_and_encoders_are_only", (config.name + "/" + link).c_str());
 }
 }  // namespace
 
@@ -190,7 +190,7 @@ UrdfObject::UrdfObject(const ObjectConfig& config) : config_(config), urdf_(srf_
         case srf_engine::UrdfGeometryType::Cylinder: v.type = RobotVisualType::Cylinder, v.radius = g.radius, v.length = g.length; break;
         case srf_engine::UrdfGeometryType::Sphere: v.type = RobotVisualType::Sphere, v.radius = g.radius; break;
         case srf_engine::UrdfGeometryType::Mesh:
-          if (g.scale[0] != g.scale[1] || g.scale[0] != g.scale[2]) throw i18n::Error("%s: a mesh scale that differs by axis is not supported yet", (name + "/" + link.name).c_str());
+          if (g.scale[0] != g.scale[1] || g.scale[0] != g.scale[2]) throw i18n::Error("srf-simulator.urdf_object.a_mesh_scale_that_differs", (name + "/" + link.name).c_str());
           v.type = RobotVisualType::Mesh, v.mesh = load_mesh(robots::resolve_package_path(folder_of(config.urdf), g.filename, config.packages), g.scale[0]);
           break;
         case srf_engine::UrdfGeometryType::None: continue;
@@ -216,9 +216,9 @@ void UrdfObject::tick(double, double) {
   std::string error;
   const std::unique_ptr<mjSpec, void (*)(mjSpec*)> source(read_urdf(config_.urdf, error, config_.packages), [](mjSpec* s) { mj_deleteSpec(s); });  // 붙인 몸은 월드의 spec 이 같이 쥔다
   mjSpec* spec = source.get();
-  if (spec == nullptr) throw i18n::Error("%s: MuJoCo cannot read the urdf: %s", name.c_str(), error.c_str());
+  if (spec == nullptr) throw i18n::Error("srf-simulator.urdf_object.mujoco_cannot_read_the_urdf", name.c_str(), error.c_str());
   mjsBody* root = mjs_findBody(spec, urdf_.root.c_str());
-  if (root == nullptr) throw i18n::Error("%s: the root link of the urdf is not among the bodies: %s", name.c_str(), urdf_.root.c_str());
+  if (root == nullptr) throw i18n::Error("srf-simulator.urdf_object.the_root_link_of_the", name.c_str(), urdf_.root.c_str());
   if (!is_static) mjs_setString(mjs_addFreeJoint(root)->name, "free");
   for (mjsElement* e = mjs_firstElement(spec, mjOBJ_GEOM); e != nullptr; e = mjs_nextElement(spec, e)) {
     mjsGeom* g = mjs_asGeom(e);
@@ -230,7 +230,7 @@ void UrdfObject::tick(double, double) {
   frame->pos[0] = pose.x, frame->pos[1] = pose.y, frame->pos[2] = z;
   for (int i = 0; i < 4; ++i) frame->quat[i] = orientation[static_cast<std::size_t>(i)];
   root_ = mjs_attachBody(frame, root, prefix.c_str(), "");
-  if (root_ == nullptr) throw i18n::Error("%s: cannot attach to MuJoCo: %s", name.c_str(), mjs_getError(physics.spec()));
+  if (root_ == nullptr) throw i18n::Error("srf-simulator.urdf_object.cannot_attach_to_mujoco", name.c_str(), mjs_getError(physics.spec()));
   body = prefix + urdf_.root;
   links_.attach(physics.spec(), root_, prefix, spec->compiler.degree != 0);
   links_.apply(physics, config_.links);

@@ -55,7 +55,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `one_of` in object files: an object can vary without C++; `seed` picks the shape. Curved shapes are OBJ meshes in `data/objects/meshes`.
 - Worlds as files: `arena`, `brick-room`, `classroom`, `coworking`, `maze`, `office`, `recycling-facility`, `room`, `town`.
 - Robot files: `body`, `drive`, `lidar`, `imu`, `arm`, `fly`, `noise`. `belt` (a top that carries what lies on it), `joint.stiffness`, `joint.walk` and `joint.idle` (legs, arms and wheels that move with the way covered or with time), `density` and `scanned` on parts.
-- Messages in English or Korean by the language of the system (`lang/ko.json`).
+- Messages in English or Korean by the language of the system (`artifacts/lang/*.yaml`, a language is one file).
 - `data/worlds/recycling-plant.yaml`: a 24 × 14 m recycling plant, and its objects: `worker`, `jumbo_bag`, `pallet`, `box_stack`, `pallet_boxes`, `bale`, `steel_column`, `bollard`, `roller_shutter`, `sign`, `hopper`, `baler`, `wheelie_bin`, `mesh_cage`, `workbench`, `fire_extinguisher`, `sorting_basket`.
 - `path` in object files: the object goes along points and waits for robots. `articulated: false`: joints inside an object are set stiff. `recycle` on the conveyor belt.
 - `srf_simulator_world --view x,y,z,x,y,z --fov <degrees>`, and it prints how much faster than real time the world ran.

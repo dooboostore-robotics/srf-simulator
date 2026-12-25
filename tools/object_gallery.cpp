@@ -68,7 +68,7 @@ int main(int argc, char** argv) {
     else name = a;
   }
   if (name.empty()) {
-    std::fprintf(stderr, i18n::tr("usage: srf_simulator_object_gallery <name or file.yaml> [--seeds 4] [--out gallery.png] [--size 480]   (names: --list)\n"));
+    std::fputs(i18n::text("srf-simulator.object_gallery.usage_srf_simulator_object_gallery").c_str(), stderr);
     return 1;
   }
   const std::string file = name.ends_with(".yaml") ? std::filesystem::absolute(name).string() : folder + name + ".yaml";
@@ -103,7 +103,7 @@ int main(int argc, char** argv) {
     return 1;
   }
   if (!sheet.save(QString::fromStdString(out))) {
-    std::fprintf(stderr, i18n::tr("cannot save: %s\n"), out.c_str());
+    std::fputs(i18n::text("srf-simulator.object_gallery.cannot_save", out.c_str()).c_str(), stderr);
     return 1;
   }
   std::printf("%s (%s × %d seeds)\n", out.c_str(), name.c_str(), seeds);

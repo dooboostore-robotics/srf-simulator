@@ -7,7 +7,7 @@ namespace srf_simulator {
 Seed Seed::parse(const std::string& text) {
   if (text == "random") return {std::nullopt, true};
   const bool digits = !text.empty() && text.size() <= 10 && text.find_first_not_of("0123456789") == std::string::npos;
-  if (!digits || std::stoull(text) > 0xffffffffULL) throw srf_engine::i18n::Error("takes a whole number from 0 to 4294967295, or random: %s", text.c_str());
+  if (!digits || std::stoull(text) > 0xffffffffULL) throw srf_engine::i18n::Error("srf-simulator.seed.takes_a_whole_number_from", text.c_str());
   return {static_cast<std::uint32_t>(std::stoull(text)), false};
 }
 

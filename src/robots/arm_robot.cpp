@@ -11,7 +11,7 @@ namespace i18n = srf_engine::i18n;
 
 namespace {
 const ArmConfig& arm_of(const RobotConfig& robot) {
-  if (!robot.arm) throw i18n::Error("robots.%s: has no arm", robot.name.c_str());
+  if (!robot.arm) throw i18n::Error("srf-simulator.arm_robot.robots_has_no_arm", robot.name.c_str());
   return *robot.arm;
 }
 }  // namespace
@@ -39,8 +39,8 @@ void ArmRobot::links_changed(const LinkConfigs& next, const LinkConfigs& before)
     if (!link.encoder_offset && !link.joint_position) continue;
     const std::string joint = joints.at(name);  // 관절이 있는 link 인지는 읽을 때 보았다
     const auto i = static_cast<std::size_t>(std::find(names.begin(), names.end(), joint) - names.begin());
-    if (link.encoder_offset && i >= count) throw i18n::Error("%s: only the joints of the arm (%s to %s) have joint.encoder.offset", name.c_str(), names.front().c_str(), names[count - 1].c_str());
-    if (const auto& hand = arm_.config().gripper; hand && name == hand->right) throw i18n::Error("%s: the right finger follows the left one (write joint.position at %s)", name.c_str(), hand->left.c_str());
+    if (link.encoder_offset && i >= count) throw i18n::Error("srf-simulator.arm_robot.only_the_joints_of_the", name.c_str(), names.front().c_str(), names[count - 1].c_str());
+    if (const auto& hand = arm_.config().gripper; hand && name == hand->right) throw i18n::Error("srf-simulator.arm_robot.the_right_finger_follows_the", name.c_str(), hand->left.c_str());
     if (link.encoder_offset) offset[i] = *link.encoder_offset;
     const auto old = before.find(name);
     if (link.joint_position && i < names.size() && (old == before.end() || old->second.joint_position != link.joint_position)) start[i] = link.joint_position;

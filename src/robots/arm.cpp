@@ -46,7 +46,7 @@ Arm::Arm(const ArmConfig& config, const std::string& urdf_path, std::string trun
   if (config_.gripper) {
     const auto joints = joints_of_links(urdf_path);
     for (const auto& finger : {config_.gripper->left, config_.gripper->right})
-      if (joints.count(finger) == 0) throw i18n::Error("arm.gripper: the link is not joined by a moving joint: %s", finger.c_str());
+      if (joints.count(finger) == 0) throw i18n::Error("srf-simulator.arm.arm_gripper_the_link_is", finger.c_str());
     names_.push_back(joints.at(config_.gripper->left)), right_joint_ = joints.at(config_.gripper->right);
   }
   std::ifstream stream(urdf_path);
@@ -55,7 +55,7 @@ Arm::Arm(const ArmConfig& config, const std::string& urdf_path, std::string trun
   const auto urdf = srf_engine::parse_urdf(text.str());
   for (const auto& name : names_) {
     const auto joint = std::find_if(urdf.joints.begin(), urdf.joints.end(), [&](const auto& one) { return one.name == name; });
-    if (joint == urdf.joints.end()) throw i18n::Error("arm.joints: the URDF has no such joint: %s", name.c_str());
+    if (joint == urdf.joints.end()) throw i18n::Error("srf-simulator.arm.arm_joints_the_urdf_has", name.c_str());
     lower_.push_back(joint->lower), upper_.push_back(joint->upper);
   }
   for (Joints* values : {&manual_position_, &manual_target_, &controller_position_, &controller_target_, &measured_, &velocity_, &effort_}) values->assign(names_.size(), 0.0);
@@ -64,7 +64,7 @@ Arm::Arm(const ArmConfig& config, const std::string& urdf_path, std::string trun
   try {
     collision_ = std::make_unique<ArmCollision>(urdf_path, config_.srdf, packages);
   } catch (const std::exception& error) {
-    std::fprintf(stderr, i18n::tr("[arm] no collision model, running without the collision check: %s\n"), i18n::local_message(error).c_str());
+    std::fputs(i18n::text("srf-simulator.arm.arm_no_collision_model_running", i18n::local_message(error).c_str()).c_str(), stderr);
   }
 }
 
@@ -374,7 +374,7 @@ void Arm::move(Joints& position, const Joints& next) {
     }
   }
   const std::string by = blocked ? to_string(blocking) : std::string{};
-  if (by != blocked_by_ && !by.empty()) std::fprintf(stderr, i18n::tr("[arm] stopped, the arm would collide: %s\n"), by.c_str());
+  if (by != blocked_by_ && !by.empty()) std::fputs(i18n::text("srf-simulator.arm.arm_stopped_the_arm_would", by.c_str()).c_str(), stderr);
   blocked_by_ = by;
 }
 

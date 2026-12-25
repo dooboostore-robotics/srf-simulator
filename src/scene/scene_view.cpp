@@ -56,9 +56,7 @@ SceneView::SceneView(SharedScene& scene, SnapshotStore& snapshots, srf_engine::N
 
 QString SceneView::help_text() {
   return i18n::tr(
-      "Truth view (same renderer as the camera) · W/A/S/D drive (drone: U/O sideways, I/K up and down) · Q/Z speed · F follow · L lidar · C overview · PageUp/PageDown (Shift+wheel) eye height · "
-      "drag to turn · right drag to move · wheel to zoom · "
-      "speed: << slower · | pause · > 1× · >> faster (Space pauses, [ ] change it)");
+      "srf-simulator.scene.truth_view_same_renderer_as");
 }
 
 void SceneView::reset_camera() {
@@ -274,7 +272,7 @@ SceneWindow::SceneWindow(SharedScene& scene, SnapshotStore& snapshots, srf_engin
 
   // 배속: << 느리게 · | 일시정지 · > 1× · >> 빠르게. 월드 스텝(dt)은 그대로라 물리 품질이 유지되고,
   // 엔진 타이머는 SimulatedTimeSource 를 따르므로 주행·팔·AI 계획이 함께 빨라진다.
-  auto* toolbar = addToolBar(i18n::tr("Simulation speed"));
+  auto* toolbar = addToolBar(i18n::tr("srf-simulator.scene.simulation_speed"));
   toolbar->setMovable(false);
   toolbar->setFloatable(false);
   toolbar->setIconSize(QSize(18, 18));
@@ -307,18 +305,18 @@ SceneWindow::SceneWindow(SharedScene& scene, SnapshotStore& snapshots, srf_engin
     connect(button, &QToolButton::clicked, this, [action = std::move(action)] { action(); });
     toolbar->addWidget(button);
   };
-  add_button(QStyle::SP_MediaSeekBackward, i18n::tr("Slower (half)  ["), "slower",
+  add_button(QStyle::SP_MediaSeekBackward, i18n::tr("srf-simulator.scene.slower_half"), "slower",
              [this] { apply_speed((speed_ > 0.0 ? speed_ : last_speed_) * 0.5); });
-  add_button(QStyle::SP_MediaPause, i18n::tr("Pause / go on  [Space]"), "pause",
+  add_button(QStyle::SP_MediaPause, i18n::tr("srf-simulator.scene.pause_go_on_space"), "pause",
              [this] { toggle_pause(); });
-  add_button(QStyle::SP_MediaPlay, i18n::tr("Play at 1×"), "play", [this] { apply_speed(1.0); });
-  add_button(QStyle::SP_MediaSeekForward, i18n::tr("Faster (double)  ]"), "faster",
+  add_button(QStyle::SP_MediaPlay, i18n::tr("srf-simulator.scene.play_at_1"), "play", [this] { apply_speed(1.0); });
+  add_button(QStyle::SP_MediaSeekForward, i18n::tr("srf-simulator.scene.faster_double"), "faster",
              [this] { apply_speed((speed_ > 0.0 ? speed_ : last_speed_) * 2.0); });
   // 2의 거듭제곱 외에 자주 쓰는 배속 프리셋.
   auto add_preset = [this, toolbar](const QString& text, double speed) {
     auto* button = new QToolButton(toolbar);
     button->setText(text);
-    button->setToolTip(QString(i18n::tr("Speed %s")).replace("%s", text));
+    button->setToolTip(QString(i18n::tr("srf-simulator.scene.speed")).replace("%s", text));
     button->setObjectName(QStringLiteral("preset"));
     button->setAutoRaise(true);
     connect(button, &QToolButton::clicked, this, [this, speed] { apply_speed(speed); });
@@ -331,7 +329,7 @@ SceneWindow::SceneWindow(SharedScene& scene, SnapshotStore& snapshots, srf_engin
   add_preset(QStringLiteral("100×"), 100.0);
   auto* view_button = new QToolButton(toolbar);
   view_button->setText(QStringLiteral("CAM"));
-  view_button->setToolTip(i18n::tr("3D truth view ↔ D435 camera (C)"));
+  view_button->setToolTip(i18n::tr("srf-simulator.scene.3d_truth_view_d435_camera"));
   view_button->setObjectName(QStringLiteral("preset"));
   view_button->setAutoRaise(true);
   toolbar->addWidget(view_button);
@@ -344,18 +342,18 @@ SceneWindow::SceneWindow(SharedScene& scene, SnapshotStore& snapshots, srf_engin
   speed_label_ = new QLabel(this);
   speed_label_->setObjectName(QStringLiteral("speed"));
   speed_label_->setContentsMargins(0, 0, 0, 0);
-  speed_label_->setToolTip(i18n::tr("Simulation speed (Space pauses, [ ] change it)"));
+  speed_label_->setToolTip(i18n::tr("srf-simulator.scene.simulation_speed_space_pauses_change"));
   toolbar->addSeparator();
   toolbar->addWidget(speed_label_);
   toolbar->addSeparator();
   auto* renderer_badge = new QLabel(gpu_renderer_available() ? QStringLiteral("GPU") : QStringLiteral("CPU"), this);
   renderer_badge->setObjectName(gpu_renderer_available() ? QStringLiteral("gpu") : QStringLiteral("cpu"));
-  renderer_badge->setToolTip(gpu_renderer_available() ? i18n::tr("OpenGL on the GPU")
-                                                      : i18n::tr("Software rendering on the CPU (no GPU)"));
+  renderer_badge->setToolTip(gpu_renderer_available() ? i18n::tr("srf-simulator.scene.opengl_on_the_gpu")
+                                                      : i18n::tr("srf-simulator.scene.software_rendering_on_the_cpu"));
   toolbar->addWidget(renderer_badge);
   stats_label_ = new QLabel(QStringLiteral("—"), this);
   stats_label_->setObjectName(QStringLiteral("stats"));
-  stats_label_->setToolTip(i18n::tr("Simulated time / real speed (how fast the CPU keeps up)"));
+  stats_label_->setToolTip(i18n::tr("srf-simulator.scene.simulated_time_real_speed_how"));
   toolbar->addWidget(stats_label_);
 
   auto shortcut = [this](int key, std::function<void()> action) {
@@ -408,7 +406,7 @@ void SceneWindow::set_simulation(SimHost* host) {
     if (auto* toolbar = findChild<QToolBar*>()) {
       toolbar->addSeparator();
       auto* chooser = new QComboBox(toolbar);
-      chooser->setToolTip(i18n::tr("The robot to follow, show lidar points of and drive with the keyboard"));
+      chooser->setToolTip(i18n::tr("srf-simulator.scene.the_robot_to_follow_show"));
       for (auto* slot : robots) chooser->addItem(QString::fromStdString(slot->name()));
       toolbar->addWidget(chooser);
       connect(chooser, &QComboBox::currentIndexChanged, this, [this](int index) { select_robot(index); });
@@ -531,7 +529,7 @@ void SceneWindow::update_stats() {
 
 QString SceneWindow::speed_text() const {
   if (speed_ <= 0.0) {
-    return i18n::tr("Paused");
+    return i18n::tr("srf-simulator.scene.paused");
   }
   return QStringLiteral("%1×").arg(speed_, 0, 'g', 4);
 }

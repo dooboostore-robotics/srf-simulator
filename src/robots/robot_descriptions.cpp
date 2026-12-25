@@ -30,7 +30,7 @@ std::string resolve_package_path(const std::string& urdf_dir, const std::string&
     if (std::filesystem::is_directory(maker.path() / package)) return (maker.path() / package / relative).string();
   std::string known = own.filename().string();
   for (const auto& [name, folder] : packages) known += ", " + name;
-  throw srf_engine::i18n::Error("unknown package: %s (known: %s). Write the folder of %s under packages in app.yaml", filename.c_str(), known.c_str(), package.c_str());
+  throw srf_engine::i18n::Error("srf-simulator.robot_descriptions.unknown_package_known_write_the", filename.c_str(), known.c_str(), package.c_str());
 }
 
 std::string resolve_packages(std::string urdf, const std::string& urdf_dir, const std::map<std::string, std::string>& packages) {

@@ -451,7 +451,7 @@ class GpuRenderer {
       if (!ok) {
         char log[2048];
         glGetShaderInfoLog(s, sizeof(log), nullptr, log);
-        std::fprintf(stderr, i18n::tr("[camera gpu] the shader does not compile: %s\n"), log);
+        std::fputs(i18n::text("srf-simulator.gpu_renderer.camera_gpu_the_shader_does", log).c_str(), stderr);
         return 0;
       }
       return s;
@@ -565,21 +565,21 @@ std::string render_camera(const Camera& camera, const std::vector<Instance>& ins
       auto r = std::make_unique<GpuRenderer>();
       if (r->init(gpu.name)) {
         gpu.renderer = std::move(r);
-        std::fprintf(stderr, i18n::tr("[camera] camera rendering: %s\n"), gpu.name.c_str());
+        std::fputs(i18n::text("srf-simulator.gpu_renderer.camera_camera_rendering", gpu.name.c_str()).c_str(), stderr);
       } else {
-        std::fprintf(stderr, i18n::tr("[camera] no GPU to use, rendering on the CPU%s\n"), m == "gpu" ? " (SRF_SIM_CAMERA_RENDER=gpu)" : "");
+        std::fputs(i18n::text("srf-simulator.gpu_renderer.camera_no_gpu_to_use", m == "gpu" ? " (SRF_SIM_CAMERA_RENDER=gpu)" : "").c_str(), stderr);
       }
     }
     if (gpu.renderer) {
       if (gpu.renderer->render(camera, instances, lighting, frame, options)) return gpu.name;
-      std::fprintf(stderr, i18n::tr("[camera] rendering on the GPU failed, on the CPU from now on\n"));
+      std::fputs(i18n::text("srf-simulator.gpu_renderer.camera_rendering_on_the_gpu").c_str(), stderr);
       gpu.renderer.reset();
     }
   }
 #else
   if (m == "gpu") {
     static bool warned = false;
-    if (!warned) std::fprintf(stderr, i18n::tr("[camera] this build has no GPU rendering (no EGL or CGL), using the CPU\n"));
+    if (!warned) std::fputs(i18n::text("srf-simulator.gpu_renderer.camera_this_build_has_no").c_str(), stderr);
     warned = true;
   }
 #endif

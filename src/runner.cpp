@@ -14,7 +14,7 @@ namespace i18n = srf_engine::i18n;
 
 SimulationRunner::SimulationRunner(World& world, double step_hz) : world_(world), dt_(1.0 / step_hz) {
   if (!(step_hz > 0.0)) {
-    throw i18n::ErrorOf<std::invalid_argument>("step_hz takes a number above 0");
+    throw i18n::ErrorOf<std::invalid_argument>("srf-simulator.runner.step_hz_takes_a_number");
   }
 }
 
@@ -108,7 +108,7 @@ void SimulationRunner::loop() {
     try {
       step_once();
     } catch (const std::exception& error) {  // 한 step 의 예외 (월드 훅 · 하드웨어 모델) 로 시뮬레이터 프로세스가 죽지 않게
-      std::fprintf(stderr, i18n::tr("[srf_simulator] a step failed: %s\n"), i18n::local_message(error).c_str());
+      std::fputs(i18n::text("srf-simulator.runner.srf_simulator_a_step_failed", i18n::local_message(error).c_str()).c_str(), stderr);
     }
     next += std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(dt_ / speed));
     lock.lock();

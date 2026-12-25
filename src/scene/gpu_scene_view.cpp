@@ -214,7 +214,7 @@ void GpuSceneView::initializeGL() {
   program_->bindAttributeLocation("a_normal", 1);
   program_->bindAttributeLocation("a_uv", 2);
   if (!program_->link()) {
-    std::fprintf(stderr, i18n::tr("[gpu view] the shader does not link: %s\n"), program_->log().toUtf8().constData());
+    std::fputs(i18n::text("srf-simulator.gpu_scene.gpu_view_the_shader_does", program_->log().toUtf8().constData()).c_str(), stderr);
     program_.reset();
     return;
   }
@@ -250,7 +250,7 @@ void GpuSceneView::initializeGL() {
   point_program_->bindAttributeLocation("a_position", 0);
   point_program_->bindAttributeLocation("a_color", 1);
   if (!point_program_->link()) {
-    std::fprintf(stderr, i18n::tr("[gpu view] the point shader does not link: %s\n"), point_program_->log().toUtf8().constData());
+    std::fputs(i18n::text("srf-simulator.gpu_scene.gpu_view_the_point_shader", point_program_->log().toUtf8().constData()).c_str(), stderr);
     point_program_.reset();
   }
 }
