@@ -1,0 +1,4 @@
+# 책상 (흰 상판, 둥근 모서리) + 양끝 A자 철제 다리 + 위에 소품 (종이 · 컵 · 공책 · 작은 화분, seed 로 다르게)
+body_type: dynamic
+mass: 35
+generator: {name: desk, width: 2.0, depth: 0.8, color: [0.95, 0.95, 0.94]}

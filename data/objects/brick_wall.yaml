@@ -1,0 +1,3 @@
+# 벽돌 벽 (고정, 길이가 x): 붉은 벽돌 판. seed 로 쌓기 방식 (런닝 · 잉글리시 · 플레미시 근사) · 캡 돌 · 끝 기둥 · 이 빠진 자리 · 벽돌 색이 다르다
+body_type: static
+generator: {name: brick_wall, length: 2.4, thickness: 0.2, height: 1.2}

@@ -78,7 +78,7 @@ flowchart LR
   stub -->|명령| world
 ```
 
-구성, 스레드, 한 step의 처음부터 끝까지: [구조 (영어)](docs/architecture_KO.md). 시뮬 센서가 식과 얼마나 맞는지: [잰 값](#잰-값).
+구성, 스레드, 한 step의 처음부터 끝까지: [구조](docs/architecture_KO.md). 월드와 물건을 YAML 파일로: [설정 파일](docs/config_KO.md). 시뮬 센서가 식과 얼마나 맞는지: [잰 값](#잰-값).
 
 ## 시작하기
 
@@ -458,7 +458,7 @@ class MyWorld final : public srf_simulator::World {
 };
 ```
 
-미리 만들어 둔 world (`srf_simulator::worlds::`): `MazeWorld(puck_count, seed, wall_waviness)`(4.48 × 6.37 m 미로 + puck), `RoomWorld(width, height, wall_height, wall_thickness)`(빈 직사각형 방), `OfficeWorld(seed, wall_waviness)`(30 × 18 m 사무실: 복도, 열린 사무 공간, 회의실 둘, 북쪽 방 넷 — seed 가 벽마다 마감 · 굴곡을 바꾸고, 벽 한 줄마다 몇 mm 비뚤게 놓고, 어느 문 자리에 여닫이 문이 얼마나 열려 달리는지 정한다), `CoworkingWorld(seed, wall_waviness)`(22 × 14 m 코워킹 사무실, 천장 2.9 m — seed 가 물건마다 모양 · 색 · 소품을 바꾼다), `ClassroomWorld(seed, wall_waviness)`(11 × 17 m 어수선한 교실, 천장 2.9 m — 손에 든 실물 카메라 녹화에서 크기와 길을 옮겼고 긴 벽 하나는 비어 있다. seed 가 가구 자리, 문의 자리와 열린 각, 사물함 수를 바꾼다). OfficeWorld · CoworkingWorld · ClassroomWorld 는 `objects/` 의 물건으로만 만들고 물리를 켠다. 모양이 정해진 것(역시 물리를 켠다): `ArenaWorld()`(4.8 × 4.4 m 카펫 위 아크릴 미로), `BrickRoomWorld()`(5 × 4 m 벽돌 방), `TownWorld()`(12 × 12 m 집과 열기구가 있는 네거리), `RecyclingFacilityWorld(layout)`(2.4 × 2.0 m 아크릴 미로와 수거함 셋).
+미리 만들어 둔 world (`srf_simulator::worlds::`): `MazeWorld(puck_count, seed, wall_waviness)`(4.48 × 6.37 m 미로 + puck), `RoomWorld(width, height, wall_height, wall_thickness)`(빈 직사각형 방), `OfficeWorld(seed, wall_waviness)`(30 × 18 m 사무실: 복도, 열린 사무 공간, 회의실 둘, 북쪽 방 넷 — seed 가 벽마다 마감 · 굴곡을 바꾸고, 벽 한 줄마다 몇 mm 비뚤게 놓고, 어느 문 자리에 여닫이 문이 얼마나 열려 달리는지 정한다), `CoworkingWorld(seed, wall_waviness)`(22 × 14 m 코워킹 사무실, 천장 2.9 m — seed 가 물건마다 모양 · 색 · 소품을 바꾼다), `ClassroomWorld(seed, wall_waviness)`(11 × 17 m 어수선한 교실, 천장 2.9 m — 손에 든 실물 카메라 녹화에서 크기와 길을 옮겼고 긴 벽 하나는 비어 있다. seed 가 가구 자리, 문의 자리와 열린 각, 사물함 수를 바꾼다). OfficeWorld · CoworkingWorld · ClassroomWorld 는 `objects/` 의 물건으로만 만들고 물리를 켠다. 모양이 정해진 것(역시 물리를 켠다): `ArenaWorld()`(4.8 × 4.4 m 카펫 위 아크릴 미로), `BrickRoomWorld()`(5 × 4 m 벽돌 방), `TownWorld()`(12 × 12 m 집과 열기구가 있는 네거리), `RecyclingFacilityWorld(layout)`(2.4 × 2.0 m 아크릴 미로와 수거함 셋). 월드 파일 (`WorldConfig::load` 로 읽는다): `data/worlds/recycling-plant.yaml`(24 × 14 m 재활용 선별장: 도는 컨베이어와 고르는 사람들, 지게차와 걷는 작업자, 압축 베일, 로봇 셀).
 
 `wall_waviness`(m, 기본 0 = 평면)는 벽 면을 실제 미장 벽처럼 휜다: 1 ~ 4 m 길이의 휨 + 작은 요철, 기준 평면에서 그 값을 넘지 않고 벽 양 끝에서는 0 이라 이음새가 벌어지지 않는다(`objects/wall_segment/wall_waviness.hpp`). `WallWaviness::kFinishedWall`(5 mm)이 DIN 18202 표 3 의 마감 벽 한계다. 카메라와 3D 라이다 광선은 휜 면을 보고, 충돌은 곧은 상자 그대로다. 물리가 없는 월드(`MazeWorld`)의 2D 광선은 곧은 상자에 맞는다.
 
@@ -559,7 +559,7 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 - `src/worlds/`, `src/objects/`, `src/robots/` (`robotis/`, `universal_robots/`, `drone/`) — 미리 만들어 둔 asset · `data/robots/` — 로봇 몸 설명 (URDF · SRDF · 메시, 서비스로 주는 시작점)
 - `examples/demo/` — `srf_simulator` 데모(`main.cpp`, `robot_bridge_node.*`, `map_publisher_node.*`)
 - `tests/test_sim.cpp`(코어, 로봇), `test_lidar_3d.cpp`, `test_phone_imu.cpp`, `test_surface_maps.cpp`, `test_wall_waviness.cpp`, `test_variation_*.cpp`(물건)
-- `tools/` — `generate_robot_urdfs.cpp`(타깃 `srf_simulator_generate_robot_urdfs`), `object_gallery.cpp`(타깃 `srf_simulator_object_gallery`: 제공하는 물건의 그림)
+- `tools/` — `generate_robot_urdfs.cpp`(타깃 `srf_simulator_generate_robot_urdfs`), `object_gallery.cpp`(타깃 `srf_simulator_object_gallery`: 제공하는 물건의 그림), `world.cpp`(타깃 `srf_simulator_world`: 월드 파일을 창 없이 돌린다)
 
 ## 디렉터리 구성
 

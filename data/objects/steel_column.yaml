@@ -1,0 +1,6 @@
+# 공장 기둥: 노랑 칠한 H 형강 (한 변 width), 아래 1 m 는 빗금 보호대. seed 로 칠 · 긁힌 자국 · H 의 방향이 다르다
+body_type: static
+friction: 0.35             # 칠한 쇠. 어림
+restitution: 0.2
+contact_time: 0.004
+generator: {name: steel_column, width: 0.35, height: 6.0}

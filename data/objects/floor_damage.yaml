@@ -1,0 +1,3 @@
+# 마루 손상 자리: 들뜬 · 빠진 마루 조각, 드러난 밑바닥, 깨진 조각, 긁힌 자국 (seed 로 크기 · 모양이 다르다). 위를 지나가도 부딪히지 않는다
+body_type: static
+generator: {name: floor_damage, size: 0.8}

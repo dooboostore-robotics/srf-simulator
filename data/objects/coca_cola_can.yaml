@@ -1,0 +1,4 @@
+# 코카-콜라 250ml 캔 (빈 캔, 떠 있는 물체 — 집고 밀 수 있다). 실측: 지름 52.5 mm, 높이 133 mm (찌그러진 것 110 mm).
+body_type: dynamic
+mass: 0.013
+generator: {name: coca_cola_can, crushed: false, brand: true}   # brand: false = 상표 없는 우리 그림 (번호가 셋 가운데 고른다)

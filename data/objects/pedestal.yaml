@@ -1,0 +1,4 @@
+# 바퀴 달린 3단 서랍 수납장 (둥근 모서리): seed 로 서랍 하나가 덜 닫혀 있거나, 흠집 · 색 바램이 다르다. 밀면 움직인다. 서랍 앞면이 +x
+body_type: dynamic
+mass: 12
+generator: {name: pedestal}

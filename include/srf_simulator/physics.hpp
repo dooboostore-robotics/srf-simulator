@@ -1,10 +1,14 @@
 #pragma once
 
 #include <array>
-#include <vector>
+#include <map>
+#include <set>
 #include <string>
+#include <vector>
 
 #include <mujoco/mujoco.h>
+
+#include "srf_simulator/object_physics.hpp"
 
 namespace srf_simulator {
 
@@ -47,6 +51,21 @@ class Physics {
   void changed() { dirty_ = true; }  // spec 을 고쳤다 → 다음 step 전에 다시 컴파일
   bool compile(std::string& error);  // 바뀐 것이 있으면 지금 컴파일 (실패하면 error, 모델은 그대로)
 
+  // 물건의 부딪히는 형상 하나의 물성 (무게 빼고). 바닥 · 패드와의 접촉은 따로 정하고 (MuJoCo 의 geom pair), 물건이 적은 friction (own_friction) 은 나머지 모든 것에도 듣는다
+  //   값만 바뀌면 도는 모델에 바로 쓴다. 처음 정할 때는 짝을 만들어야 해서 모델을 다시 만든다: ready 면 아직 정한 값이 없어도 짝을 미리 만들어 둔다 (손 다이얼)
+  void set_object_physics(mjsGeom* geom, const ObjectPhysics& object, bool ready = false, bool own_friction = false, bool pads = true);
+  // 움직이지 않는 것 (벽 · 고정 물건) 의 형상: 닿는 모든 것과의 접촉이 이 값을 쓴다. 비우면 MuJoCo 의 기본값
+  void set_surface_physics(mjsGeom* geom, const SurfacePhysics& surface);
+  void set_gravity(double down);  // m/s², 아래로 당기는 크기
+  // 도는 모델에서 몸의 무게와 관성을 ratio 배로 (spec 의 형상 무게는 부르는 쪽이 같이 고친다)
+  void scale_body_mass(const std::string& body, double ratio);
+  // spec 에서 고친 값을 도는 모델에도 쓴다 (형상: 마찰 · 우선, 관절: 감쇠 · 마찰, 모터: 게인 · 힘 한계). 모델을 다시 만들 차례면 아무 일도 없다
+  void push(mjsGeom* geom);
+  void push(mjsJoint* joint);
+  void push(mjsActuator* motor);
+  // 이 몸의 부딪히는 형상은 그리퍼 패드다 (grip_friction 이 듣는 곳). 로봇이 알린다
+  void add_grip_body(const std::string& body);
+
   void step(double dt);  // timestep 단위로 나눠 dt 만큼 진행
 
   [[nodiscard]] const mjModel* model() const { return model_; }
@@ -68,6 +87,22 @@ class Physics {
                            const std::array<unsigned char, 6>& groups) const;
 
  private:
+  void sync_pairs();  // 물성 → geom pair
+
+  struct ObjectValues {
+    ObjectPhysics values;
+    bool ready = false;
+    double friction = 0.0;  // friction 을 적기 전의 형상 값
+    int priority = 0;
+    bool own_friction = false;
+    bool pads = true;  // 그리퍼 패드와 닿는 형상인가 (눌리는 물건은 껍질이 닿는다)
+  };
+  std::map<mjsGeom*, ObjectValues> object_physics_;
+  mjsGeom* floor_ = nullptr;           // 바닥 평면 · 패드 형상 (sync_pairs 가 찾아 둔 것)
+  std::vector<mjsGeom*> grip_pads_;
+  std::vector<std::pair<std::string, std::string>> pairs_;  // 지금 있는 짝 (형상 이름 둘)
+  std::set<std::string> grip_bodies_;
+  int geoms_named_ = 0;
   int robots_attached_ = 0;
   int meshes_added_ = 0;
   mjSpec* spec_ = nullptr;

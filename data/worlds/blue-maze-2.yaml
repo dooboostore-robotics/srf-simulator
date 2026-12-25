@@ -1,0 +1,6 @@
+# blue-maze 에서 고친 것만
+extends: blue-maze.yaml
+objects:
+  can_2: {extends: package://srf_simulator/objects/coca_cola_can_crushed.yaml, pose: {x: 1.2, y: 0.5}}  # 더하기
+  can_1: {pose: {x: 2.6}}  # 자리만
+  inner_1: null            # 빼기

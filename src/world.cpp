@@ -2,8 +2,17 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <functional>
 #include <iterator>
 #include <limits>
+#include <random>
+#include <set>
+#include <stdexcept>
+
+#include "srf_simulator/objects/solid/solid.hpp"
+#include "srf_simulator/objects/urdf/urdf_object.hpp"
+#include "srf_simulator/robot.hpp"
 
 namespace srf_simulator {
 
@@ -11,6 +20,16 @@ namespace {
 constexpr double kEpsilon = 1e-12;
 
 double clamp(double value, double lo, double hi) { return std::min(hi, std::max(lo, value)); }
+
+// random 은 한 번만 뽑는다: 지금 도는 것도 random 이면 그 숫자 그대로
+std::optional<Seed> settled(std::optional<Seed> next, const std::optional<Seed>& now, const std::string& what) {
+  if (!next || !next->random || next->number) return next;
+  if (now && now->random && now->number) return now;
+  next->number = std::random_device{}();
+  std::fprintf(stderr, "[srf_simulator] %s: seed random → %u\n", what.c_str(), *next->number);
+  return next;
+}
+std::string full_name(const ObjectConfig& config, const Solid* parent) { return parent != nullptr ? parent->name + "/" + config.name : config.name; }
 }  // namespace
 
 std::optional<Push> circle_vs_box(const Wall& box, double x, double y, double radius) {
@@ -128,6 +147,226 @@ void WorldObject::sync(const Physics& physics) {
   orientation = p.q;
 }
 
+World::World(const WorldConfig& config, const MakeRobot& make_robot, Generators generators) : World(config.gravity) {
+  enable_physics();
+  generators_ = std::move(generators);
+  for (const auto& object : config.objects) check_tree(object, "");
+  seed_ = settled(config.seed, {}, "월드");
+  path_ = config.path, lighting_ = config.lighting, robots_ = config.robots;
+  set_ground_physics(config.ground);
+  for (const auto& object : config.objects) {
+    if (object.urdf.empty()) {
+      add_tree(object, nullptr);
+      continue;
+    }
+    const auto robot = std::find_if(config.robots.begin(), config.robots.end(), [&](const auto& entry) { return entry.object == object.name; });
+    if (robot == config.robots.end()) {
+      add(std::make_unique<UrdfObject>(object));
+      continue;
+    }
+    if (!make_robot) throw std::runtime_error("로봇 " + robot->name + " 을 만들 함수가 없다 (World 의 make_robot)");
+    auto body = make_robot(object, *robot);
+    body->apply(*robot);
+    add(std::move(body));
+  }
+}
+
+void World::check_tree(const ObjectConfig& config, const std::string& above) const {
+  if (config.generator) check(generators_, *config.generator, above + config.name);
+  for (const auto& child : config.objects) check_tree(child, above + config.name + "/");
+}
+
+std::uint32_t World::number(const ObjectConfig& config, const std::string& full, const Solid* parent) const {
+  // 한 물건의 조각들 (의자의 받침과 앉는 판: 부모의 파일에 바로 적은 것) 은 같은 번호로 크기 · 색을 맞춘다. 제 파일이 있는 것 (팔레트 위의 상자) 은 저마다 다르다
+  if (!config.seed && config.source.empty() && parent != nullptr && parent->config().generator) return parent->seed;
+  return config.seed ? *config.seed->number : seed_for(seed_ ? *seed_->number : 0U, full);
+}
+
+Solid* World::add_tree(const ObjectConfig& config, Solid* parent) {
+  const std::string full = full_name(config, parent);
+  ObjectConfig own = config;
+  own.seed = settled(config.seed, {}, full);
+  std::unique_ptr<Solid> made;
+  if (own.generator) {
+    const std::uint32_t seed = number(own, full, parent);
+    made = generate(generators_, *own.generator, seed, full);
+    made->seed = seed;
+  } else {
+    made = std::make_unique<Solid>(std::vector<SolidPart>{}, 0.0);
+  }
+  made->adopt(own, parent);
+  auto* solid = static_cast<Solid*>(add(std::move(made)));
+  for (const auto& child : config.objects) add_tree(child, solid);
+  return solid;
+}
+
+WorldObject* World::find(const std::string& name) const {
+  for (const auto& object : objects_) if (!name.empty() && object->name == name) return object.get();
+  return nullptr;
+}
+
+void World::remove(WorldObject* object) {
+  if (auto* solid = dynamic_cast<Solid*>(object)) {
+    while (!solid->children().empty()) remove(solid->children().back());
+    if (physics_) solid->detach(*physics_);
+    solid->leave_parent();
+  }
+  const auto found = std::find_if(objects_.begin(), objects_.end(), [&](const auto& entry) { return entry.get() == object; });
+  if (found == objects_.end()) return;
+  if (physics_) object->detach(*physics_);
+  objects_.erase(found);
+}
+
+bool World::apply(const WorldConfig& config) {
+  bool rebuild = false;
+  const auto is_robot = [](const WorldObject* object) { return dynamic_cast<const SimulatorRobot*>(object) != nullptr; };
+  std::set<std::string> listed;
+  const std::function<void(const ObjectConfig&, const std::string&)> list = [&](const ObjectConfig& object, const std::string& above) {
+    listed.insert(above + object.name);
+    for (const auto& child : object.objects) list(child, above + object.name + "/");
+  };
+  for (const auto& object : config.objects) list(object, "");
+  std::vector<std::string> gone;
+  for (const auto& object : objects_) {
+    if (object->name.empty() || listed.count(object->name) > 0) continue;
+    if (is_robot(object.get())) throw std::runtime_error("도는 중에 로봇을 뺄 수 없다: " + object->name);
+    gone.push_back(object->name);
+  }
+  const auto robots_of = [](const std::vector<RobotConfig>& robots) {
+    std::set<std::string> out;
+    for (const auto& robot : robots) out.insert(robot.name + "=" + robot.object + "," + robot.left + "," + robot.right);
+    return out;
+  };
+  if (robots_of(config.robots) != robots_of(robots_)) throw std::runtime_error("도는 중에 robots 를 더하거나 빼거나 object · drive 의 link 를 바꿀 수 없다");
+  for (const auto& object : config.objects) check_tree(object, "");
+  seed_ = settled(config.seed, seed_, "월드");
+  for (const auto& name : gone) remove(find(name)), rebuild = true;  // 부모와 함께 이미 치워졌으면 아무 일도 없다
+  path_ = config.path, lighting_ = config.lighting;
+  if (gravity_ != config.gravity) {
+    gravity_ = config.gravity;
+    if (physics_) physics_->set_gravity(gravity_);
+  }
+  if (!(ground_physics_ == config.ground)) set_ground_physics(config.ground);
+  for (const auto& robot : config.robots) dynamic_cast<SimulatorRobot&>(*find(robot.object)).apply(robot);
+  robots_ = config.robots;
+  for (const auto& object : config.objects) {
+    if (auto* robot = dynamic_cast<SimulatorRobot*>(find(object.name))) rebuild = robot->apply(object) || rebuild;
+    else if (auto* urdf = dynamic_cast<UrdfObject*>(find(object.name)); urdf != nullptr && !object.urdf.empty()) rebuild = urdf->apply(object) || rebuild;
+    else if (!object.urdf.empty()) add(std::make_unique<UrdfObject>(object)), rebuild = true;
+    else rebuild = apply_tree(object, nullptr) || rebuild;
+  }
+  return rebuild;
+}
+
+bool World::apply_tree(const ObjectConfig& config, Solid* parent) {
+  auto* solid = dynamic_cast<Solid*>(find(parent != nullptr ? parent->name + "/" + config.name : config.name));
+  if (solid == nullptr) return add_tree(config, parent), true;
+  ObjectConfig own = config;
+  const ObjectConfig now = solid->config();
+  own.seed = settled(config.seed, now.seed, solid->name);
+  const auto text = [](const ObjectConfig& object) { return object.generator ? object.generator->name + object.generator->options.dump() : std::string(); };
+  if (text(own) != text(now) || (own.generator && number(own, solid->name, parent) != solid->seed)) {  // 만드는 클래스부터 다를 수 있다: 새로 만들고, 밀려난 자리는 이어 준다
+    const bool stay = own.pose == solid->placed() && !(now.pose == own.pose);
+    remove(solid);
+    Solid* fresh = add_tree(own, parent);
+    if (stay) fresh->put(now.pose);
+    return true;
+  }
+  bool rebuild = solid->apply(own);
+  for (const auto& child : config.objects) rebuild = apply_tree(child, solid) || rebuild;
+  return rebuild;
+}
+
+WorldConfig World::config() const {
+  WorldConfig out;
+  out.robots = robots_, out.seed = seed_;
+  out.path = path_, out.gravity = gravity_, out.lighting = lighting_, out.ground = ground_physics_;
+  // 안 적은 바닥 값의 실제: 물건 (0.6) 과 바닥 (ground_friction_) 가운데 큰 쪽이 걸린다
+  if (path_.empty() && !out.ground.friction) out.ground.friction = std::max(0.6, ground_friction_);
+  std::string refused;
+  const auto refuse = [&](const std::string& what) { refused += (refused.empty() ? "" : ", ") + what; };
+  std::map<std::string, int> used;
+  const auto unique = [&](const std::string& name) {
+    const int count = ++used[name];
+    return count == 1 ? name : name + "_" + std::to_string(count);
+  };
+  for (const auto& wall : walls_) {
+    if (!wall.lidar_visible) {
+      refuse("라이다가 지나치는 벽 (" + std::to_string(wall.center_x) + ", " + std::to_string(wall.center_y) + ")");
+      continue;
+    }
+    ObjectConfig object;
+    object.name = unique("wall");
+    object.physics = {};
+    static_cast<SurfacePhysics&>(object.physics) = wall_physics_;
+    object.pose = {wall.center_x, wall.center_y, 0.0, 0.0, 0.0, wall.yaw};
+    object.contact_shadow = ContactShadow::None;
+    SolidPart body{SolidShape::Box, 0.0, 0.0, wall.half_x, wall.half_y, 0.0, wall.height, 0.0, {0.85, 0.84, 0.80}};
+    if (wall.mesh) {
+      SolidPart face;
+      face.shape = SolidShape::Mesh, face.mesh = wall.mesh, face.a = face.b = face.height = 0.0, face.color = body.color, face.collides = false, face.scan_mesh = true;
+      body.visible = false;
+      object.parts = {{"body", body}, {"face", face}};
+    } else {
+      object.parts = {{"", body}};
+    }
+    out.objects.push_back(std::move(object));
+  }
+  const std::function<ObjectConfig(const Solid&)> tree = [&](const Solid& solid) {
+    ObjectConfig object = solid.config();
+    for (const auto* child : solid.children()) object.objects.push_back(tree(*child));
+    return object;
+  };
+  for (const auto& object : objects_) {
+    if (const auto* robot = dynamic_cast<const SimulatorRobot*>(object.get())) {
+      out.objects.push_back(robot->config());
+      out.objects.back().name = unique(robot->name.empty() ? robot->kind() : robot->name);
+    } else if (const auto* urdf = dynamic_cast<const UrdfObject*>(object.get())) {
+      out.objects.push_back(urdf->config());
+    } else if (const auto* solid = dynamic_cast<const Solid*>(object.get())) {
+      if (solid->parent() != nullptr) continue;  // 부모 안에 적는다
+      try {
+        out.objects.push_back(tree(*solid));
+        out.objects.back().name = unique(out.objects.back().name);
+      } catch (const std::runtime_error& error) {
+        refuse(error.what());
+      }
+    } else {
+      refuse(object->kind());
+    }
+  }
+  if (!refused.empty()) throw std::runtime_error("파일로 못 적는 것이 있다: " + refused);
+  return out;
+}
+
+void SimulatorRobot::apply(const RobotConfig& next) {
+  if (!next.left.empty() || !next.right.empty() || next.physics != RobotPhysics{}) throw std::runtime_error("robots." + next.name + ": " + kind() + " 은 drive · 늦음 · 비율을 모른다");
+}
+
+bool SimulatorRobot::apply(const ObjectConfig& next) {
+  if (!(next.links == config_.links)) throw std::runtime_error(next.name + ": " + kind() + " 은 도는 중에 link 값을 못 바꾼다");
+  if (next.urdf != config_.urdf) throw std::runtime_error("도는 중에 로봇의 urdf 를 바꿀 수 없다: " + next.name);
+  if (!(next.pose == config_.pose)) move_to({next.pose.x, next.pose.y, next.pose.yaw}, 0.0);
+  config_ = next;
+  return false;
+}
+
+ObjectConfig SimulatorRobot::config() const {
+  if (config_.urdf.empty()) throw std::runtime_error(kind() + ": urdf 에서 만든 로봇이 아니다");
+  ObjectConfig out = config_;
+  if (std::hypot(pose.x - out.pose.x, pose.y - out.pose.y) > 1e-3 || std::abs(std::remainder(pose.theta - out.pose.yaw, 6.283185307179586)) > 1e-3) {
+    const auto round = [](double value) { return std::round(value * 1e6) / 1e6 + 0.0; };
+    out.pose = {round(pose.x), round(pose.y), 0.0, 0.0, 0.0, round(pose.theta)};
+  }
+  return out;
+}
+
+void SimulatorRobot::configure(const ObjectConfig& config) {
+  config_ = config;
+  name = config.name;
+  pose = {config.pose.x, config.pose.y, config.pose.yaw};
+}
+
 Physics& World::enable_physics(double timestep) {
   if (!physics_) {
     physics_ = std::make_unique<Physics>(timestep);
@@ -161,6 +400,8 @@ void World::add_wall_body(const Wall& wall) {
   g->contype = kEnvironmentContype;
   g->conaffinity = kEnvironmentConaffinity;
   g->group = wall.lidar_visible ? kEnvironmentGroup : kLowGroup;
+  wall_geoms_.push_back(g);
+  if (wall_physics_ != SurfacePhysics{}) physics_->set_surface_physics(g, wall_physics_);
   if (wall.mesh) {
     mjsGeom* surface = physics_->add_mesh_geom(physics_->world_body(), *wall.mesh);
     surface->pos[0] = wall.center_x, surface->pos[1] = wall.center_y;
@@ -169,6 +410,18 @@ void World::add_wall_body(const Wall& wall) {
     g->group = kCollisionGroup;
   }
   physics_->changed();
+}
+
+void World::set_ground_physics(const SurfacePhysics& ground) {
+  check(ground, "ground");
+  ground_physics_ = ground;
+  for (auto& object : objects_) object->apply_physics();
+}
+
+void World::set_wall_physics(const SurfacePhysics& walls) {
+  check(walls, "walls");
+  wall_physics_ = walls;
+  for (auto* geom : wall_geoms_) physics_->set_surface_physics(geom, wall_physics_);
 }
 
 void World::add_wall(const Wall& wall) {

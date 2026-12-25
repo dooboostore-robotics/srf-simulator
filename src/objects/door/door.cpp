@@ -2,6 +2,7 @@
 
 #include "srf_simulator/objects/solid/wear.hpp"
 
+#include <algorithm>
 #include <atomic>
 #include <cmath>
 
@@ -219,7 +220,6 @@ Door::Door(double width, double door_height, double wall_thickness, unsigned see
 void Door::attach_leaves(srf_simulator::Physics& physics) {
   static std::atomic<int> counter{0};
   const int id = counter++;
-  const double c = std::cos(pose.theta), s = std::sin(pose.theta);
   const double L = leaves_.front().length, h = height_ - kLift;
   for (std::size_t i = 0; i < leaves_.size(); ++i) {
     const Leaf& leaf_spec = leaves_[i];
@@ -227,11 +227,11 @@ void Door::attach_leaves(srf_simulator::Physics& physics) {
     const std::string hinge = body + "_hinge";
     leaf_bodies_.push_back(body);
     hinges_.push_back(hinge);
-    const double psi = leaf_spec.side > 0 ? 0.0 : kPi;  // 오른쪽 경첩 문짝은 몸을 반 바퀴 돌려 둔다 (+x 로 뻗게)
-    const double yaw = pose.theta + psi + leaf_spec.side * rest_angle_;  // 몸은 쉬는 각만큼 열린 자세로 만든다 (관절 값 ref = rest_angle_ 이 이 자세다 — 닫힌 자세로 만들면 그림만 열리고 몸 · 광선은 닫힌 문이다)
+    const double yaw = leaf_yaw(i);  // 몸은 쉬는 각만큼 열린 자세로 만든다 (관절 값 ref = rest_angle_ 이 이 자세다 — 닫힌 자세로 만들면 그림만 열리고 몸 · 광선은 닫힌 문이다)
     mjsBody* leaf = mjs_addBody(physics.world_body(), nullptr);
     mjs_setString(leaf->name, body.c_str());
-    leaf->pos[0] = pose.x + c * leaf_spec.hinge_x, leaf->pos[1] = pose.y + s * leaf_spec.hinge_x, leaf->pos[2] = kLift;
+    leaf_holders_.push_back(leaf);
+    leaf->pos[0] = pose.x + std::cos(pose.theta) * leaf_spec.hinge_x, leaf->pos[1] = pose.y + std::sin(pose.theta) * leaf_spec.hinge_x, leaf->pos[2] = base_z() + kLift;
     leaf->quat[0] = std::cos(yaw / 2.0), leaf->quat[3] = std::sin(yaw / 2.0);
     mjsJoint* joint = mjs_addJoint(leaf, nullptr);
     mjs_setString(joint->name, hinge.c_str());
@@ -255,6 +255,32 @@ void Door::attach_leaves(srf_simulator::Physics& physics) {
   physics.changed();
 }
 
+double Door::leaf_yaw(std::size_t i) const {
+  const double psi = leaves_[i].side > 0 ? 0.0 : kPi;  // 오른쪽 경첩 문짝은 몸을 반 바퀴 돌려 둔다 (+x 로 뻗게)
+  return pose.theta + psi + leaves_[i].side * rest_angle_;
+}
+
+void Door::moved() {
+  Physics* physics = world != nullptr ? world->physics() : nullptr;
+  for (std::size_t i = 0; physics != nullptr && i < leaf_holders_.size(); ++i) {
+    const double yaw = leaf_yaw(i);
+    const double pos[3] = {pose.x + std::cos(pose.theta) * leaves_[i].hinge_x, pose.y + std::sin(pose.theta) * leaves_[i].hinge_x, base_z() + kLift};
+    const double quat[4] = {std::cos(yaw / 2.0), 0.0, 0.0, std::sin(yaw / 2.0)};
+    std::copy_n(pos, 3, leaf_holders_[i]->pos), std::copy_n(quat, 4, leaf_holders_[i]->quat);
+    const int id = physics->body(leaf_bodies_[i]);
+    if (id < 0) continue;
+    auto* model = const_cast<mjModel*>(physics->model());  // 도는 모델의 자리도 (다시 만들지 않는다)
+    std::copy_n(pos, 3, model->body_pos + 3 * id), std::copy_n(quat, 4, model->body_quat + 4 * id);
+  }
+}
+
+void Door::detach(srf_simulator::Physics& physics) {
+  for (auto* leaf : leaf_holders_) mjs_detachBody(physics.spec(), leaf);
+  if (!leaf_holders_.empty()) physics.changed();
+  leaf_holders_.clear(), leaf_bodies_.clear(), hinges_.clear();
+  Solid::detach(physics);
+}
+
 void Door::tick(double time, double dt) {
   Solid::tick(time, dt);
   srf_simulator::Physics* physics = world != nullptr ? world->physics() : nullptr;
@@ -271,7 +297,7 @@ void Door::tick(double time, double dt) {
 void Door::visuals(std::vector<srf_simulator::RobotVisual>& out) const {
   Solid::visuals(out);
   // 문짝: 오브젝트 자리 · 경첩 자리 · 관절 각 (물리가 없으면 쉬는 자리 각) 으로 놓는다
-  srf_engine::msgs::Transform object{{pose.x, pose.y, 0.0}, srf_engine::math::from_yaw(pose.theta)};
+  srf_engine::msgs::Transform object{{pose.x, pose.y, base_z()}, srf_engine::math::from_yaw(pose.theta)};
   for (std::size_t i = 0; i < leaves_.size(); ++i) {
     const Leaf& leaf = leaves_[i];
     const double theta = leaf_angles_[i];

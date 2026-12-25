@@ -1,0 +1,120 @@
+#pragma once
+#include <array>
+#include <map>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "srf_engine/config_file.hpp"
+#include "srf_engine/msgs.hpp"
+#include "srf_simulator/config/generator.hpp"
+#include "srf_simulator/config/soft_config.hpp"
+#include "srf_simulator/object_physics.hpp"
+#include "srf_simulator/objects/solid/solid_part.hpp"
+
+namespace srf_simulator {
+
+using Packages = std::map<std::string, std::string>;  // package 이름 → 폴더
+using Texts = std::map<std::string, std::string>;     // 경로 → 디스크 대신 읽을 글 (아직 저장하지 않은 문서)
+
+// 앱의 표 (AppConfig::packages()) 에 이 라이브러리의 data 폴더를 srf_simulator 로 더한다. 앱이 같은 이름을 적었으면 std::runtime_error
+Packages with_simulator_package(Packages packages);
+
+// 자리: 밑면 가운데 (m), 방향 (rad)
+struct ObjectPose {
+  double x = 0.0, y = 0.0, z = 0.0, roll = 0.0, pitch = 0.0, yaw = 0.0;
+  bool operator==(const ObjectPose&) const = default;
+};
+
+// 고정 · 밀리고 집힌다. (스스로 움직이는 kinematic 은 아직 없다: 파일에 적으면 말하고 멈춘다)
+enum class BodyType { Static, Dynamic };
+
+// 부모와의 관계 (URDF 의 joint 와 같은 말, 다만 자식 쪽에 적는다). 원점 = 이 물건의 pose
+enum class JointType { Fixed, Revolute, Continuous, Prismatic };
+struct JointConfig {
+  JointType type = JointType::Fixed;
+  std::array<double, 3> axis{1.0, 0.0, 0.0};
+  std::optional<double> lower, upper;  // rad · m. Revolute · Prismatic 이면 있어야 한다
+  double damping = 0.0, friction = 0.0;  // N·m·s/rad · N·m (Prismatic 은 N·s/m · N)
+  double position = 0.0;                 // 처음 값: 0 = pose 그대로, 열어 둔 서랍 = 0.2
+  bool operator==(const JointConfig&) const = default;
+};
+
+// 길을 따라 움직이는 물건 (걷는 사람 · 지게차): 걸음마다 길 위의 자리와 빠르기를 몸에 써 넣는다. 스스로 힘을 내는 것이 아니라 정해진 대로 가고, 밀리지 않으며, 남은 민다
+//   앞이 막히면 선다: 로봇이나 다른 움직이는 것이 앞면에서 stop_distance 안 (옆으로는 45° 씩 벌어진다) 에 있거나, 무엇이든 1 cm 넘게 파고들면
+struct PathConfig {
+  struct Point {
+    double x = 0.0, y = 0.0;  // 월드 (m)
+    double wait = 0.0;        // 다다라서 쉬는 시간 (s)
+    bool reverse = false;     // 이 점까지 뒤로 간다 (지게차: 돌지 않고 물러난다)
+    bool operator==(const Point&) const = default;
+  };
+  std::vector<Point> points;    // 놓인 자리에서 첫 점으로 가며 시작한다. 비면 그 자리에 서 있다
+  double speed = 1.0;           // m/s
+  double turn_speed = 1.5;      // rad/s: 제자리에서 다음 점 쪽으로 돈 다음 간다
+  double stop_distance = 0.7;   // m
+  bool loop = true;             // 끝 점 다음은 첫 점. false = 끝 점에서 선다
+  bool on = true;               // false = 그 자리에 서 있다
+  bool operator==(const PathConfig&) const = default;
+};
+
+// 자리 셈: 자리 ↔ 변환, 관절이 position 만큼 간 변환 (안 붙은 것 · fixed 는 제자리). 안의 물건의 자리 = 부모 · transform_of(pose) · motion(joint)
+srf_engine::msgs::Transform transform_of(const ObjectPose& at);
+ObjectPose pose_of(const srf_engine::msgs::Transform& t);
+srf_engine::msgs::Transform motion(const JointConfig& joint);
+
+// URDF 의 link 하나에 덮는 값. 비운 칸은 URDF (또는 로봇 클래스) 의 값
+struct LinkConfig {
+  std::optional<double> mass, friction;                        // kg (관성도 같은 비율), 닿는 모든 것과의 마찰
+  std::optional<double> x, y, z;                               // 부모 기준 자리 (URDF 의 joint origin)
+  std::optional<double> radius;                                // 둥근 부딪힘 모양의 반지름. z 를 안 적으면 밑면이 그 높이에 남는다
+  std::optional<std::string> shape;                            // "ellipsoid" = 원통 바퀴의 닿는 면을 둥글게 (원통은 닿는 자리가 폭의 두 끝을 오간다)
+  std::optional<double> encoder_offset;                        // rad: 읽는 각 − 참 각 (혼 조립 · 원점 잡기 오차)
+  std::optional<double> joint_damping, joint_friction, joint_position;  // 이 link 를 움직이는 관절
+  std::optional<double> motor_gain, motor_force;               // 그 관절의 모터: 게인 (속도 항도 같은 비율), 최대 힘 (N·m · N)
+  bool operator==(const LinkConfig&) const = default;
+};
+using LinkConfigs = std::map<std::string, LinkConfig>;  // link 이름 →
+LinkConfigs merged(LinkConfigs base, const LinkConfigs& over);
+
+// 물건 하나: 모양 (부품, 또는 로봇의 urdf) · 움직이나 · 물성 · 자리. 물건 파일이거나 월드 파일의 objects 한 칸. 값과 파일만 안다
+// 가져온 모델의 출처와 라이선스: 적어 두기만 한다
+struct AboutConfig {
+  std::string source, license;
+  bool operator==(const AboutConfig&) const = default;
+};
+
+struct ObjectConfig {
+  std::string name;                // 월드에서의 이름 (물건 파일이면 파일 이름)
+  std::vector<std::string> files;  // 물려받은 물건 파일의 이름 (my_can, my_can_crushed: 먼 것부터). 물성 파일이 이 이름으로 찾는다
+  BodyType body_type = BodyType::Static;
+  ObjectPhysics physics;           // mass 도 여기. Dynamic 이면 mass 가 있어야 한다
+  ObjectPose pose;
+  std::vector<std::pair<std::string, SolidPart>> parts;  // 이름 "" = 물건 칸에 바로 적은 모양 하나 (shape: box …)
+  std::optional<GeneratorConfig> generator;  // 부품 · 빛 대신: 코드가 만든다
+  std::optional<Seed> seed;                  // generator 에. 없음 = 월드의 seed 와 이름에서
+  std::optional<SoftConfig> soft;            // 있으면 눌린다. 비운 칸은 그 물건 클래스의 값
+  std::vector<Light> lights;
+  ContactShadow contact_shadow = ContactShadow::Footprint;
+  bool articulated = true;           // false = 나와 안의 물건들의 관절을 놓인 각 그대로 굳힌다 (걸음이 싸진다: 의자를 많이 놓을 때)
+  std::optional<PathConfig> path;    // 있으면 길을 따라 움직인다
+  std::optional<JointConfig> joint;  // 없음 = 부모에 안 붙었다 (자리만 부모 기준, body_type 대로 간다)
+  std::vector<ObjectConfig> objects;  // 안의 물건들: pose 는 이 물건 기준. 월드에서의 이름은 "부모/자식"
+  AboutConfig about;
+  std::string urdf;                              // 푼 경로. 부품 · 안의 물건 대신 URDF 의 link 와 joint 가 나무다
+  LinkConfigs links;                             // urdf 일 때 파일의 objects: link 이름 → 덮는 값
+  std::string source;                            // 물려받은 가장 가까운 물건 파일 ("" = 없음): 저장할 때 extends 로 살린다
+  std::map<std::string, std::string> from_file;  // 물성 칸 → 그 값을 적은 파일 이름 (덮을 때 로그에)
+
+  static ObjectConfig load(const std::string& path, const Packages& packages, const Texts& texts = {});
+  static ObjectConfig from(const srf_engine::ConfigNode& node, const std::string& name);
+  // 파일에 적힐 맵 (file: 적을 파일 — 경로가 그 기준이 되고, 파일 없는 메시는 그 옆 meshes/ 에 쓴다)
+  [[nodiscard]] srf_engine::Json to_json(const std::string& file, const Packages& packages) const;
+
+  // mesh · 그림은 그 파일 기준 상대 경로나 package:// 로 적는다. 파일이 없는 메시 (코드가 만든 것) 는 옆에 OBJ 로 쓴다
+  void save(const std::string& path, const Packages& packages) const;
+  void save_changes(const std::string& path, const std::string& base, const Packages& packages) const;  // extends: base + 다른 칸만
+};
+
+}  // namespace srf_simulator

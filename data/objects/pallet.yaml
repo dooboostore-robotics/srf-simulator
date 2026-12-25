@@ -1,0 +1,9 @@
+# 나무 팔레트 (T-11: 1100 × 1100 × 150 mm). 포크는 x 방향으로 들어간다 (빈 칸 둘). seed 로 나뭇결 · 바랜 색 · 널의 틀어짐이 다르다
+body_type: dynamic
+mass: 22                   # kg. 소나무 500 kg/m³ × 널과 받침의 부피 0.044 m³
+friction: 0.5              # 나무 ↔ 콘크리트. 어림 (0.4 – 0.6)
+torsional_friction: 0.3    # m. 어림
+rolling_friction: 0.001
+restitution: 0.1
+contact_time: 0.008
+generator: {name: pallet, length: 1.1, width: 1.1}

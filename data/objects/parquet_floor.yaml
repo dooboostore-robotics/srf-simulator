@@ -1,0 +1,3 @@
+# 원목 마루 바닥 (눈에만 보인다: 물리의 바닥은 World 가 이미 가진다). seed 로 마루 종류 (srf-simulator data/textures/floor_N) 와 색 바램이 다르다
+body_type: static
+generator: {name: parquet_floor, width: 4.0, depth: 3.0}

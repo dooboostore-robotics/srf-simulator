@@ -1,0 +1,3 @@
+# 마을 바닥 (눈에만): 한 장 (town_ground.png) — 잔디 · 보도 · 아스팔트 길 · 노란 점선 · 건널목. 가운데가 원점, 위 = 북 (+y).
+body_type: static
+generator: {name: town_ground, width: 12.0, depth: 12.0}

@@ -12,63 +12,10 @@
 
 #include "srf_simulator/roughness.hpp"
 #include "srf_simulator/world.hpp"
+#include "srf_simulator/objects/solid/soft_shell.hpp"
 #include "srf_simulator/objects/solid/texture_path.hpp"
 
 namespace srf_simulator {
-
-// Box: a · b = 반폭 x · y, height = 높이 · Cylinder: a = 반지름, height = 높이 · Sphere: a = 반지름 (height = 2a) · Capsule: a = 반지름, height = 끝에서 끝 길이
-using Color = std::array<double, 3>;
-
-enum class SolidShape { Box, Cylinder, Sphere, Capsule, Mesh };  // Mesh: 화면에만 (충돌은 다른 부품이 맡는다)
-
-// 표면: 그림 (srf-simulator data/textures/ 의 이름, 확장자 없이 = .jpg, 투명이 있는 그림은 .png 까지) · 그림 한 장이 덮는 크기 (m) · 광택 (RobotVisual::gloss) · 불투명도.
-//   그림이 없으면 색만
-struct Surface {
-  std::string texture;
-  double size = 1.0;
-  double gloss = 0.0;
-  double opacity = 1.0;  // 1 미만 또는 그림의 알파 → 뒤가 비친다
-  double contrast = 1.0;  // 그림 대비 (1 = 원본, 0.7 = 평균 둘레로 0.7 배 — 실기 카메라 영상에 맞춘 흐림). 같은 (그림, 대비) 는 한 벌만 만든다
-  std::optional<double> roughness = std::nullopt;  // 거칠기 0 ~ 1 (RobotVisual::roughness): 비우면 그림 옆의 _rough 맵. 맵이 없는 표면은 roughness.hpp 의 재질 값을 준다
-  double metallic = 0.0;  // 금속성 (RobotVisual::metallic): 맨 금속 (알루미늄 · 스테인리스 · 크롬 · 황동) 만 1. 칠한 쇠 · 녹 · 인쇄한 캔은 겉이 비금속이라 0
-};
-
-struct SolidPart {
-  SolidShape shape = SolidShape::Box;
-  double x = 0.0, y = 0.0;      // 오브젝트 중심 (바닥 위 발자국 가운데) 에서 본 부품 자리 (m)
-  double a = 0.1, b = 0.1;      // Box: 반폭 x · y.  Cylinder: a = 반지름
-  double z0 = 0.0, height = 0.1;  // 바닥에서 부품 아랫면까지 · 부품 높이
-  double yaw = 0.0;             // 오브젝트 기준 부품 방향 (rad)
-  std::array<double, 3> color{0.7, 0.7, 0.7};
-  bool collides = true;         // false = 부딪히지 않는다 (광선에는 맞는다)
-  bool overhead = false;        // 천장 (카메라가 위에서 내려다보면 숨긴다)
-  Surface surface;              // 겉면 그림 · 광택 (색은 그림에 곱한다)
-  double pitch = 0.0;           // yaw 다음 y 둘레로 기울임 (rad): π/2 면 원기둥 · 캡슐이 x 방향으로 눕는다. 가운데는 그대로 z0 + height/2
-  std::shared_ptr<const srf_simulator::Mesh> mesh;  // shape == Mesh: 지역 좌표 그대로 (x, y, z0 만큼 옮겨 그린다)
-  double emission = 0.0;        // 스스로 빛남 (조명판 · 화면 · 창)
-  bool visible = true;          // false = 충돌 · 광선만 (메시 모양을 대신하는 단순한 충돌 모양)
-  bool sensed = true;           // false = 화면에만 (물리 몸 · 라이다 · 깊이 광선 모두 없음 — 사용감 얼룩 · 긁힘처럼 얇은 겉모양)
-  bool scan_mesh = false;       // shape == Mesh: 광선 (라이다) 도 이 메시에 맞는다 (부딪히지는 않는다). 이런 부품이 있는 물건의 보이지 않는 충돌 모양은 광선에서 빠진다
-
-  // 표면을 입힌 사본: box(...).with({"parquet", 1.2})
-  [[nodiscard]] SolidPart with(Surface s) const {
-    SolidPart copy = *this;
-    copy.surface = std::move(s);
-    return copy;
-  }
-  // 거칠기를 준 사본 (_rough 맵이 없는 표면): cyl(...).rough(roughness::kSoil)
-  [[nodiscard]] SolidPart rough(double value) const {
-    SolidPart copy = *this;
-    copy.surface.roughness = value;
-    return copy;
-  }
-  // 맨 금속인 사본: box(...).with({"brushed_metal", 0.4, 0.7}).metal()
-  [[nodiscard]] SolidPart metal() const {
-    SolidPart copy = *this;
-    copy.surface.metallic = 1.0;
-    return copy;
-  }
-};
 
 // 부품 만들기 도우미 (오브젝트 생성자에서 쓴다)
 inline SolidPart box(double x, double y, double hx, double hy, double z0, double h, Color color, bool collides = true, double yaw = 0.0,
@@ -120,35 +67,103 @@ inline SolidPart hidden(SolidPart part) {
   return part;
 }
 
-// 바닥과 만나는 자리의 접촉 그림자 (부드럽게 번지는 어두운 자국 — 이게 없으면 물체가 바닥에 오려 붙인 듯 떠 보인다)
-//   Footprint: 바닥에 닿는 부품들의 발자국 둘레로 둥글게 (가구 · 기둥) · Edge: 길이 방향 양옆 띠 (벽) · None: 바닥 · 천장 · 바닥 위 얇은 것
-enum class ContactShadow { Footprint, Edge, None };
+// 두 점을 잇는 보이지 않는 충돌 캡슐 (스탠드 팔 · 줄기). yaw = 물건의 z 축 둘레로 통째로 돌린다
+SolidPart hidden_rod(const Vec3f& from, const Vec3f& to, double radius, Color color, double yaw = 0.0);
 
 class Solid : public srf_simulator::WorldObject {
  public:
   Solid(std::vector<SolidPart> parts, double solid_mass);
+  // config.objects (안의 물건들) 는 보지 않는다: World 가 하나씩 부모와 함께 만든다
+  explicit Solid(const ObjectConfig& config, Solid* parent = nullptr);
+  void adopt(const ObjectConfig& config, Solid* parent);  // 이름 · 무게 · 물성 · 자리를 설정에서 받는다. generator 면 모양과 빛은 내 것 그대로. 월드에 넣기 전에 한 번
+  std::uint32_t seed = 0;                                 // generator 가 만들 때 쓴 수 (World 가 적는다)
+  [[nodiscard]] const ObjectPose& placed() const { return config_->pose; }  // 설정에 적힌 자리 (설정에서 만든 물건만)
+  void put(const ObjectPose& at);                         // 그 자리로 (부모가 있으면 부모 기준)
+  // 도는 중에 (시뮬레이션 스레드). true = 모양 · body_type 이 바뀌어 다음 걸음에 물리 모델을 다시 만든다. 물성 · 자리는 도는 모델에 바로 쓴다 (false)
+  bool apply(const ObjectConfig& config);
+  // 지금 값. 처음 자리에서 1 mm · 0.001 rad 안이면 처음 자리 그대로 (바닥에 앉으며 움직인 만큼은 옮긴 것이 아니다). 파일로 못 적는 물건이면 std::runtime_error
+  [[nodiscard]] virtual ObjectConfig config() const;
+  [[nodiscard]] std::string kind() const override;  // 설정에서 만든 것: 물건 파일의 이름
+  void detach(srf_simulator::Physics& physics) override;
+  [[nodiscard]] Solid* parent() const { return parent_; }
+  [[nodiscard]] const std::vector<Solid*>& children() const { return children_; }
+  void leave_parent();
   // 부품 하나짜리: Box: a = 반폭 x, b = 반폭 y. Cylinder: a = 반지름 (b 는 안 쓴다). height = 바닥에서 윗면까지
   Solid(SolidShape shape, double a, double b, double solid_height, double solid_mass, std::array<double, 3> solid_color);
 
   void tick(double time, double dt) override;
+  void sync(const srf_simulator::Physics& physics) override;
+  [[nodiscard]] const SoftShell* soft_shell() const { return shell_.get(); }  // 눌리는 물건이 아니면 nullptr
   void visuals(std::vector<srf_simulator::RobotVisual>& out) const override;
   void lights(std::vector<srf_simulator::Light>& out) const override;
   // 화면에서 집어 옮기기 · 돌리기: 떠 있는 물체는 물리 몸을, 고정 물체는 형상 자리를 함께 옮긴다
   void move_to(const srf_engine::msgs::Pose2D& new_pose, double new_z) override;
+  // 물성. 비운 칸은 월드의 바닥 (World::ground_physics), 그것도 비었으면 코드의 값이다. 도는 중에 바꾸면 다음 걸음부터 듣는다 (시뮬레이션 스레드에서 부른다).
+  //   고정 물건은 표면의 칸만 받고 (닿는 모든 것과의 값), mass · grip_friction 은 std::invalid_argument
+  [[nodiscard]] const ObjectPhysics& object_physics() const { return object_physics_; }
+  void set_object_physics(const ObjectPhysics& object);
+  void apply_physics() override;
 
  protected:
+  [[nodiscard]] bool from_file() const { return config_.has_value(); }
+  [[nodiscard]] double base_z() const { return base_z_; }
+  // 눌림: 파일에 soft 를 적은 물건만. 아래를 덮으면 그 물건만의 눌림이 된다
+  [[nodiscard]] virtual SoftConfig soft_defaults() const { return {}; }                 // 이 클래스의 보통 값
+  [[nodiscard]] virtual double kept_after(const Press& press) const;                    // 남는 변위 (m). 보통: yield 를 넘은 만큼, 펴도 residue 만큼
+  [[nodiscard]] virtual std::shared_ptr<const Mesh> dented(const SolidPart& part) const;  // 그릴 모양. 보통: 껍질을 따라 휜 메시
+  // 길 (config 의 path) 을 따라 지금까지 간 거리 (m): 걷는 사람의 다리가 이것으로 움직인다
+  [[nodiscard]] double travelled() const { return travelled_; }
+  void drive_joint(const std::string& child, double angle, double rate);  // 안의 물건의 관절을 이 각 · 빠르기로 써 넣는다 (걸음마다)
+  virtual void moved() {}  // 자리가 바뀌었다: 자기 몸을 따로 가진 물건 (문짝) 이 따라간다
   // 빛을 낸다 (오브젝트 기준 자리 x · y · z): 조명 · 스탠드
   void emit_light(double x, double y, double z, Color color, double intensity, double range);
   ContactShadow contact_shadow_ = ContactShadow::Footprint;
 
  private:
   void attach(srf_simulator::Physics& physics);
+  void place(const ObjectPose& at);
+  void set_shape(const ObjectConfig& config);
+  [[nodiscard]] bool jointed() const { return config_ && config_->joint && !is_static; }  // 부모 몸 아래의 몸이다 (고정 부모에 붙인 것은 그냥 고정)
+  [[nodiscard]] srf_engine::msgs::Transform frame() const;   // 지금의 월드 자리
+  [[nodiscard]] srf_engine::msgs::Transform target() const;  // 설정대로면 있을 월드 자리
+  void follow(const srf_engine::msgs::Transform& before);    // 부모가 before 에서 지금 자리로 옮겨졌다
+  void set_joint(const JointConfig& joint);                  // 감쇠 · 마찰 · 위치를 도는 모델에
+
+  [[nodiscard]] bool fastened() const { return config_ && config_->joint && is_static; }  // 고정 부모에 fixed 로 붙었다
+  [[nodiscard]] Solid* anchor();       // fixed 로 이어진 고정 물건들의 뿌리: 이들은 한 몸이다
+  [[nodiscard]] bool bears() const;    // 그 묶음에 관절로 붙은 것이 있다
+
+  void follow_path(const PathConfig& path, double dt);  // mover.cpp
+  [[nodiscard]] bool stiff() const;                     // 나나 내 위의 물건이 articulated: false 다
+
+  std::optional<srf_engine::msgs::Pose2D> on_path_;  // 길 위의 자리 (없음 = 지금 놓인 자리에서 시작)
+  std::array<double, 5> extent_{};                   // 놓인 모양의 앞뒤 (x) · 옆 (y) · 높이: x0 x1 y0 y1 z1
+  std::size_t next_point_ = 0;
+  double waited_ = 0.0, travelled_ = 0.0;
+  bool arrived_ = false;
+  const Solid* waits_for_ = nullptr;  // 지금 이것이 앞에 있어 서 있다
+
+  Solid* parent_ = nullptr;
+  std::vector<Solid*> children_;
+  mjsBody* holder_ = nullptr;  // 내 몸. 고정 물건은 관절로 붙은 자식이 있을 때만 (자식이 내 모양과 부딪히지 않게 뺄 짝의 이름)
+  mjsJoint* joint_ = nullptr;
+  std::optional<ObjectConfig> config_;  // 설정에서 만든 물건
+
+  double base_z_ = 0.0;                 // 고정 물건의 밑면 높이 (설정에서)
+  std::vector<mjsGeom*> all_geoms_;     // 광선만 맞는 것까지
 
   std::vector<SolidPart> parts_;
+  std::unique_ptr<SoftShell> shell_;
+  std::vector<std::shared_ptr<const Mesh>> bent_;  // 부품마다의 눌린 모양 (비면 안 눌렸다)
+  std::array<double, 16> bent_for_{};
+  ObjectPhysics object_physics_;
+  std::optional<double> code_mass_;  // 물성이 무게를 바꾸기 전의 값
+  std::vector<mjsGeom*> geoms_;      // 부딪히는 형상 (물리에 붙은 뒤)
   std::vector<srf_simulator::Light> lights_;  // 오브젝트 기준 자리
   std::vector<std::pair<std::string, std::size_t>> static_geoms_;  // 고정 물체: 형상 이름 · 부품 번호 (옮길 때 다시 놓는다)
   [[nodiscard]] std::pair<std::array<double, 3>, std::array<double, 4>> static_pose(const SolidPart& part) const;
   bool attached_ = false;
+  bool surface_set_ = false;  // 고정 물건의 표면 값을 바꾼 적이 있다 (비우면 되돌려야 한다)
 };
 
 }  // namespace srf_simulator

@@ -1,0 +1,2 @@
+extends: emong_carton_choco.yaml
+generator: {flavor: matcha, crushed: true}

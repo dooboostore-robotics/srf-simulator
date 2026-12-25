@@ -1,0 +1,4 @@
+# 화분: 모양 · 재질 · 흙 + 식물 (잎 덩어리 · 줄기 · 다육 · 덤불) 을 seed 로 고른다 (밀면 움직인다). 화분 · 줄기 (있는 것)가 부딪히고 광선에 맞는다. 잎 · 가지는 화면에만: 밀리면 휘는 것이라 막지 않는다
+body_type: dynamic
+mass: 6
+generator: {name: planter, radius: 0.2, height: 0.5}

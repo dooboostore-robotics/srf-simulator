@@ -1,0 +1,4 @@
+# 긴 나무 벤치: 나무 판 (2 ~ 5 장, seed) + 다리 (검은 철 틀 · 나무 측판 · 둥근 기둥, seed) + 등받이 (있거나 없거나)
+body_type: dynamic
+mass: 25
+generator: {name: bench, length: 1.6, depth: 0.24}

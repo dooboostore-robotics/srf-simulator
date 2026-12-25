@@ -109,7 +109,7 @@ ClassroomWorld::ClassroomWorld(unsigned seed, double wall_waviness) {
       else put(std::make_unique<Laptop>(Desk::kTopHeight, next++), x + v.uniform(-0.25, 0.25), y, -kPi / 2.0, 1.0);
     }
     put(std::make_unique<PosterPartition>(1.2, 1.7, next++), x, v.chance(0.5) ? 9.75 : 14.95, 0.0, 0.3);
-    put(std::make_unique<FloorOutlet>(0.5, 0.25, Desk::kTopHeight, next++), x - 0.1, 8.4, 0.0, 1.0);
+    put(std::make_unique<FloorOutlet>(0.5, 0.7, Desk::kTopHeight, next++), x - 0.1, 7.95, 0.0, 1.0);  // 의자 뒤: 선 뚜껑이 의자 (≥ 8.13) 에 안 닿게
   }
   for (const double y : {4.2, 13.8}) put(std::make_unique<PottedPlant>(1.7, next++), 8.3, y, v.uniform(0.0, 6.28), 1.0);
 

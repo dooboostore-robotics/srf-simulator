@@ -1,0 +1,9 @@
+# 분말 소화기 (3.3 kg 들이). 앞 (라벨) 이 +x
+body_type: dynamic
+mass: 5.3                  # kg: 약제 3.3 + 통 2.0. 어림 (흔한 제원 5 – 5.5)
+friction: 0.5              # 고무 받침 ↔ 콘크리트. 어림
+torsional_friction: 0.03
+rolling_friction: 0.001
+restitution: 0.1
+contact_time: 0.006
+generator: {name: fire_extinguisher}

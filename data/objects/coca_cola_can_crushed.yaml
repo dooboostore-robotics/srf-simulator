@@ -1,0 +1,2 @@
+extends: coca_cola_can.yaml
+generator: {crushed: true}

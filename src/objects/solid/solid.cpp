@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <stdexcept>
 
 #include "srf_engine/math.hpp"
 #include "srf_simulator/physics.hpp"
@@ -32,6 +33,14 @@ std::array<double, 4> part_quat(double yaw, double pitch) {
 }
 }  // namespace
 
+SolidPart hidden_rod(const Vec3f& from, const Vec3f& to, double radius, Color color, double yaw) {
+  const double x = to[0] - from[0], y = to[1] - from[1], z = to[2] - from[2], length = std::sqrt(x * x + y * y + z * z);
+  const double mx = (from[0] + to[0]) / 2.0, my = (from[1] + to[1]) / 2.0, mz = (from[2] + to[2]) / 2.0, c = std::cos(yaw), s = std::sin(yaw);
+  SolidPart part = hidden(capsule(mx * c - my * s, mx * s + my * c, radius, mz - length / 2.0, length, color));
+  part.yaw = yaw + std::atan2(y, x), part.pitch = std::acos(z / length);
+  return part;
+}
+
 Solid::Solid(std::vector<SolidPart> parts, double solid_mass) : parts_(std::move(parts)) {
   mass = solid_mass;
   is_static = solid_mass <= 0.0;
@@ -43,17 +52,259 @@ Solid::Solid(std::vector<SolidPart> parts, double solid_mass) : parts_(std::move
 Solid::Solid(SolidShape shape, double a, double b, double solid_height, double solid_mass, std::array<double, 3> solid_color)
     : Solid({SolidPart{shape, 0.0, 0.0, a, b, 0.0, solid_height, 0.0, solid_color, true, false}}, solid_mass) {}
 
+namespace {
+std::array<double, 4> quat_of(const ObjectPose& at) {
+  const auto q = srf_engine::math::from_rpy(at.roll, at.pitch, at.yaw);
+  return {q.w, q.x, q.y, q.z};
+}
+
+bool same_shape(const SolidPart& a, const SolidPart& b) {
+  const Surface &s = a.surface, &t = b.surface;
+  const bool mesh = a.mesh_file.empty() && b.mesh_file.empty() ? a.mesh == b.mesh : a.mesh_file == b.mesh_file && a.mesh_scale == b.mesh_scale;
+  return mesh && a.shape == b.shape && a.x == b.x && a.y == b.y && a.a == b.a && a.b == b.b && a.z0 == b.z0 && a.height == b.height && a.yaw == b.yaw && a.pitch == b.pitch &&
+         a.color == b.color && a.collides == b.collides && a.overhead == b.overhead && a.emission == b.emission && a.visible == b.visible && a.sensed == b.sensed &&
+         a.scan_mesh == b.scan_mesh && s.texture == t.texture && s.size == t.size && s.gloss == t.gloss && s.opacity == t.opacity && s.contrast == t.contrast &&
+         s.roughness == t.roughness && s.metallic == t.metallic;
+}
+}  // namespace
+
+srf_engine::msgs::Transform transform_of(const ObjectPose& at) { return {{at.x, at.y, at.z}, srf_engine::math::from_rpy(at.roll, at.pitch, at.yaw)}; }
+
+ObjectPose pose_of(const srf_engine::msgs::Transform& t) {
+  const auto rpy = srf_engine::math::to_rpy(t.rotation);
+  return {t.translation.x, t.translation.y, t.translation.z, rpy.roll, rpy.pitch, rpy.yaw};
+}
+
+// 관절이 position 만큼 간 자리
+srf_engine::msgs::Transform motion(const JointConfig& joint) {
+  const srf_engine::msgs::Vector3 axis{joint.axis[0], joint.axis[1], joint.axis[2]};
+  const double length = std::hypot(axis.x, axis.y, axis.z), q = joint.position;
+  if (joint.type == JointType::Prismatic) return {{axis.x / length * q, axis.y / length * q, axis.z / length * q}, {0, 0, 0, 1}};
+  if (joint.type == JointType::Fixed) return {};
+  return {{0, 0, 0}, srf_engine::math::from_axis_angle({axis.x / length, axis.y / length, axis.z / length}, q)};
+}
+
+bool near(const srf_engine::msgs::Transform& a, const srf_engine::msgs::Transform& b) {  // 1 mm · 0.001 rad
+  const auto &p = a.translation, &q = b.translation;
+  const double dot = a.rotation.x * b.rotation.x + a.rotation.y * b.rotation.y + a.rotation.z * b.rotation.z + a.rotation.w * b.rotation.w;
+  return std::hypot(p.x - q.x, p.y - q.y, p.z - q.z) < 1e-3 && 2.0 * std::acos(std::min(1.0, std::abs(dot))) < 1e-3;
+}
+
+Solid::Solid(const ObjectConfig& config, Solid* parent) {
+  if (config.generator) throw std::invalid_argument(config.name + ": generator 는 World 가 만든다 (표가 있어야 한다)");
+  adopt(config, parent);
+}
+
+void Solid::adopt(const ObjectConfig& config, Solid* parent) {
+  parent_ = parent, config_ = config;
+  config_->objects.clear();
+  name = parent != nullptr ? parent->name + "/" + config.name : config.name;
+  if (parent != nullptr) parent->children_.push_back(this);
+  set_shape(config);
+  object_physics_ = config.physics;
+  place(parent != nullptr ? pose_of(target()) : config.pose);
+}
+
+Solid* Solid::anchor() {
+  Solid* root = this;
+  while (root->fastened()) root = root->parent_;
+  return root;
+}
+
+bool Solid::bears() const {
+  return std::any_of(children_.begin(), children_.end(), [](const Solid* child) { return child->jointed() || (child->fastened() && child->bears()); });
+}
+
+void Solid::leave_parent() {
+  if (parent_ != nullptr) std::erase(parent_->children_, this);
+  parent_ = nullptr;
+}
+
+srf_engine::msgs::Transform Solid::frame() const {
+  if (is_static) return {{pose.x, pose.y, base_z_}, srf_engine::math::from_yaw(pose.theta)};
+  return {{pose.x, pose.y, z}, {orientation[1], orientation[2], orientation[3], orientation[0]}};
+}
+
+srf_engine::msgs::Transform Solid::target() const {
+  auto at = transform_of(config_->pose);
+  if (parent_ != nullptr) at = srf_engine::math::compose(parent_->frame(), at);
+  return config_->joint ? srf_engine::math::compose(at, motion(*config_->joint)) : at;
+}
+
+void Solid::follow(const srf_engine::msgs::Transform& before) {
+  using namespace srf_engine::math;
+  if (jointed()) {
+    if (!parent_->is_static) return;  // 부모 몸을 따라간다
+    if (attached_) detach(*world->physics());  // 세상에 박힌 관절의 자리는 모델을 다시 만들어야 바뀐다
+    place(pose_of(target()));
+    return;
+  }
+  const auto inside = compose(inverse(before), frame());
+  if (is_static || near(inside, transform_of(config_->pose))) place(pose_of(compose(parent_->frame(), inside)));  // 도는 중 밀려난 것은 두고 간다
+}
+
+void Solid::set_joint(const JointConfig& next) {
+  if (joint_ == nullptr) return;
+  Physics& physics = *world->physics();
+  joint_->damping = next.damping, joint_->frictionloss = next.friction;
+  const int id = physics.joint(name + "/joint");
+  if (id < 0) return;
+  mjModel* model = const_cast<mjModel*>(physics.model());
+  model->dof_damping[model->jnt_dofadr[id]] = next.damping, model->dof_frictionloss[model->jnt_dofadr[id]] = next.friction;
+  if (next.position != config_->joint->position) physics.data()->qpos[model->jnt_qposadr[id]] = next.position;
+}
+
+void Solid::set_shape(const ObjectConfig& config) {
+  if (!config.generator) {
+    parts_.clear();
+    height = 0.0, sides = 0;
+    for (const auto& [part_name, part] : config.parts) parts_.push_back(part), height = std::max(height, part.z0 + part.height);
+    if (!parts_.empty()) color = parts_.front().color;
+    lights_ = config.lights, contact_shadow_ = config.contact_shadow;
+  }
+  is_static = config.body_type == BodyType::Static;
+  mass = is_static ? 0.0 : *config.physics.mass;
+  code_mass_ = mass;
+  shell_.reset(), bent_.clear();
+  if (config.soft) {
+    SoftConfig soft = soft_defaults();
+    for (const auto field : {&SoftConfig::stiffness, &SoftConfig::core, &SoftConfig::yield, &SoftConfig::residue}) if ((*config.soft).*field) soft.*field = (*config.soft).*field;
+    if (!soft.stiffness || !soft.core || !soft.yield) throw std::runtime_error(config.name + ": soft: 이 물건에는 보통 값이 없다. stiffness · core · yield 를 다 적는다");
+    shell_ = std::make_unique<SoftShell>(soft, parts_);
+  }
+  graspable = !is_static;  // 집히는지는 크기와 물리가 정한다
+  if (!is_static && std::none_of(parts_.begin(), parts_.end(), [](const SolidPart& part) { return part.collides; })) throw std::runtime_error(name + ": dynamic 에는 부딪히는 부품이 하나는 있어야 한다");
+}
+
+void Solid::place(const ObjectPose& at) {
+  const auto before = frame();
+  pose = {at.x, at.y, at.yaw};
+  z = is_static ? 0.0 : at.z, base_z_ = is_static ? at.z : 0.0;
+  orientation = quat_of(at);
+  velocity = {0.0, 0.0};
+  on_path_.reset();
+  Physics* physics = attached_ ? world->physics() : nullptr;
+  if (physics != nullptr && is_static) {
+    for (const auto& [geom, index] : static_geoms_) {
+      const auto [pos, quat] = static_pose(parts_[index]);
+      physics->set_geom_pose(geom, pos, quat);
+    }
+  } else if (physics != nullptr && physics->body(body) >= 0) {
+    Pose3D placed;
+    placed.x = at.x, placed.y = at.y, placed.z = at.z == 0.0 && at.roll == 0.0 && at.pitch == 0.0 ? 0.002 : at.z, placed.q = orientation;
+    physics->place(body, placed);
+  }
+  for (Solid* child : children_) child->follow(before);
+  moved();
+}
+
+void Solid::put(const ObjectPose& at) { place(parent_ != nullptr ? pose_of(srf_engine::math::compose(parent_->frame(), transform_of(at))) : at); }
+
+void Solid::detach(Physics& physics) {
+  if (!attached_) return;
+  for (Solid* child : children_) if (child->jointed() || child->fastened()) child->detach(physics);  // 내 몸을 지우면 그 아래의 몸도 지워진다: 다음 tick 에 다시 붙는다
+  if (shell_) shell_->detach();
+  if (holder_ != nullptr) mjs_detachBody(physics.spec(), holder_);
+  else for (auto* geom : all_geoms_) mjs_delete(geom->element);
+  attached_ = false, surface_set_ = false, holder_ = nullptr, joint_ = nullptr;
+  body.clear(), geoms_.clear(), all_geoms_.clear(), static_geoms_.clear();
+  physics.changed();
+}
+
+bool Solid::apply(const ObjectConfig& next) {
+  check(next.physics, next.name);
+  if (next.body_type == BodyType::Dynamic && !next.physics.mass) throw std::runtime_error(next.name + ": dynamic 에는 mass 가 있어야 한다");
+  const ObjectConfig before = config_ ? *config_ : config();
+  const auto fixed_part = [](std::optional<JointConfig> joint) {  // 도는 모델에 바로 쓸 수 있는 칸은 뺀다
+    if (joint) joint->damping = joint->friction = joint->position = 0.0;
+    return joint;
+  };
+  const bool moved = !(next.pose == before.pose);
+  if (moved) on_path_.reset();
+  if (next.path != before.path) on_path_.reset(), next_point_ = 0, waited_ = 0.0, arrived_ = false;
+  const bool frozen = next.joint && before.joint && joint_ == nullptr && next.joint->position != before.joint->position;  // 굳힌 관절의 자리는 모양이다
+  const bool reshaped = frozen || next.articulated != before.articulated || fixed_part(next.joint) != fixed_part(before.joint) || (moved && jointed()) || next.body_type != before.body_type || next.soft != before.soft || !std::equal(next.parts.begin(), next.parts.end(), before.parts.begin(), before.parts.end(),
+                                                                          [](const auto& a, const auto& b) { return same_shape(a.second, b.second); });
+  if (!reshaped && next.joint && jointed()) set_joint(*next.joint);
+  config_ = next;
+  config_->objects.clear();
+  if (!reshaped) {
+    if (!next.generator) lights_ = next.lights, contact_shadow_ = next.contact_shadow;
+    set_object_physics(next.physics);
+    if (moved) place(parent_ != nullptr ? pose_of(target()) : next.pose);
+    return false;
+  }
+  const ObjectPose now = parent_ != nullptr && (moved || next.joint) ? pose_of(target()) : moved ? next.pose : ObjectPose{pose.x, pose.y, before.body_type == BodyType::Static ? base_z_ : z, 0.0, 0.0, pose.theta};
+  if (attached_) detach(*world->physics());
+  set_shape(next);
+  object_physics_ = next.physics;
+  place(now);  // 다음 tick 에 새 모양으로 붙는다
+  return true;
+}
+
+ObjectConfig Solid::config() const {
+  ObjectConfig out;
+  if (config_) {
+    out = *config_;
+  } else {
+    out.name = name.empty() ? kind() : name;
+    out.body_type = is_static ? BodyType::Static : BodyType::Dynamic;
+    if (!is_static) out.physics.mass = mass;
+    for (const auto& part : parts_) {
+      const bool alone = parts_.size() == 1 && part.x == 0.0 && part.y == 0.0 && part.z0 == 0.0 && part.yaw == 0.0 && part.pitch == 0.0;
+      out.parts.emplace_back(alone ? "" : "part_" + std::to_string(out.parts.size() + 1), part);
+    }
+    out.lights = lights_, out.contact_shadow = contact_shadow_;
+  }
+  out.physics = merged(out.physics, object_physics_);
+  if (jointed()) {  // 자리는 부모에 박혀 있고, 간 만큼만 바뀐다
+    const int id = joint_ != nullptr ? world->physics()->joint(name + "/joint") : -1;
+    if (id < 0) return out;
+    double q = world->physics()->data()->qpos[world->physics()->model()->jnt_qposadr[id]];
+    if (out.joint->lower) q = std::clamp(q, *out.joint->lower, *out.joint->upper);  // 끝은 무르다: 밀면 조금 넘어간다
+    if (std::abs(q - out.joint->position) > 1e-3) out.joint->position = std::round(q * 1e6) / 1e6 + 0.0;
+    return out;
+  }
+  if (parent_ != nullptr) {
+    const auto inside = srf_engine::math::compose(srf_engine::math::inverse(parent_->frame()), frame());
+    if (near(inside, transform_of(out.pose))) return out;
+    const auto round = [](double value) { return std::round(value * 1e6) / 1e6 + 0.0; };
+    const auto at = pose_of(inside);
+    out.pose = {round(at.x), round(at.y), round(at.z), round(at.roll), round(at.pitch), round(at.yaw)};
+    return out;
+  }
+  ObjectPose now{pose.x, pose.y, is_static ? base_z_ : z, 0.0, 0.0, pose.theta};
+  if (!is_static) {
+    const auto rpy = srf_engine::math::to_rpy({orientation[1], orientation[2], orientation[3], orientation[0]});
+    now.roll = rpy.roll, now.pitch = rpy.pitch, now.yaw = rpy.yaw;
+  }
+  const auto apart = [](const std::array<double, 4>& a, const std::array<double, 4>& b) { return 2.0 * std::acos(std::min(1.0, std::abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]))); };
+  const bool stayed = config_ && std::hypot(now.x - out.pose.x, now.y - out.pose.y, now.z - out.pose.z) < 1e-3 && apart(quat_of(now), quat_of(out.pose)) < 1e-3;
+  if (!stayed) {
+    const auto round = [](double value) { return std::round(value * 1e6) / 1e6 + 0.0; };
+    out.pose = {round(now.x), round(now.y), round(now.z), round(now.roll), round(now.pitch), round(now.yaw)};
+    if (std::abs(now.z) < 1e-3 && std::abs(now.roll) < 1e-3 && std::abs(now.pitch) < 1e-3) out.pose.z = out.pose.roll = out.pose.pitch = 0.0;  // 바닥에 앉아 있다
+  }
+  return out;
+}
+
+std::string Solid::kind() const { return !config_ ? "object" : config_->files.empty() ? config_->name : config_->files.back(); }
+
 // 고정 물체 부품의 월드 자리 · 방향 (지금 pose 기준)
 std::pair<std::array<double, 3>, std::array<double, 4>> Solid::static_pose(const SolidPart& part) const {
   const double wx = pose.x + std::cos(pose.theta) * part.x - std::sin(pose.theta) * part.y;
   const double wy = pose.y + std::sin(pose.theta) * part.x + std::cos(pose.theta) * part.y;
-  return {{wx, wy, part.z0 + part.height / 2.0}, part_quat(pose.theta + part.yaw, part.pitch)};
+  return {{wx, wy, base_z_ + part.z0 + part.height / 2.0}, part_quat(pose.theta + part.yaw, part.pitch)};
 }
 
 void Solid::move_to(const srf_engine::msgs::Pose2D& new_pose, double new_z) {
+  if (jointed()) return;  // 관절에 붙은 것은 부모를 옮긴다
+  if (is_static && !children_.empty()) return place({new_pose.x, new_pose.y, base_z_, 0.0, 0.0, new_pose.theta});
+  const auto carried = frame();
   pose = new_pose;
   z = is_static ? 0.0 : std::max(0.0, new_z);
   velocity = {0.0, 0.0};
+  on_path_.reset();  // 옮겨 놓은 자리에서 길을 이어 간다
   Physics* physics = world != nullptr ? world->physics() : nullptr;
   if (!attached_ || physics == nullptr) return;
   if (!is_static) {
@@ -69,6 +320,7 @@ void Solid::move_to(const srf_engine::msgs::Pose2D& new_pose, double new_z) {
     const mjData* d = physics->data();
     for (int i = 0; i < d->ncon; ++i) {
       const auto& c = d->contact[i];
+      if (c.geom[0] < 0 || c.geom[1] < 0) continue;  // 껍질 (flex) 접촉에는 형상이 없다
       const bool mine = m->geom_bodyid[c.geom[0]] == id || m->geom_bodyid[c.geom[1]] == id;
       if (mine && c.dist < -0.005) {
         physics->place(body, before);
@@ -79,35 +331,105 @@ void Solid::move_to(const srf_engine::msgs::Pose2D& new_pose, double new_z) {
       }
     }
     orientation = placed.q;
+    for (Solid* child : children_) child->follow(carried);
     return;
   }
   for (const auto& [name, index] : static_geoms_) {
     const auto [pos, quat] = static_pose(parts_[index]);
     physics->set_geom_pose(name, pos, quat);
   }
+  moved();
+}
+
+void Solid::set_object_physics(const ObjectPhysics& object) {
+  check(object, kind());
+  if (is_static && (object.mass || object.grip_friction)) throw std::invalid_argument(kind() + ": 고정 물건에는 mass · grip_friction 을 줄 수 없다");
+  object_physics_ = object;
+  if (object.mass && !code_mass_) code_mass_ = mass;
+  if (const double next = object.mass.value_or(code_mass_.value_or(mass)); next != mass) {
+    const double before = mass;
+    for (auto* geom : geoms_) geom->mass *= next / before;
+    if (shell_) shell_->scale_mass(*world->physics(), next / before);
+    mass = next;
+    if (!geoms_.empty()) {
+      const bool solid = config_ || std::all_of(parts_.begin(), parts_.end(), [](const SolidPart& part) { return part.collides || part.shape == SolidShape::Mesh || !part.sensed; });
+      if (solid) world->physics()->scale_body_mass(body, next / before);
+      else world->physics()->changed();  // 안 부딪히는 조각의 1 g 은 그대로라 관성이 한 배율로 안 바뀐다
+    }
+  }
+  apply_physics();
+}
+
+void Solid::apply_physics() {
+  if (geoms_.empty() || world == nullptr) return;
+  auto& physics = *world->physics();
+  if (is_static) {
+    if (object_physics_ == ObjectPhysics{} && !surface_set_) return;
+    surface_set_ = true;
+    for (auto* geom : geoms_) physics.set_surface_physics(geom, object_physics_);
+    return;
+  }
+  ObjectPhysics object = merged(ObjectPhysics{world->ground_physics(), {}, {}}, object_physics_);
+  if (jointed() && stiff()) object.torsional_friction.reset(), object.rolling_friction.reset();  // 굳힌 바퀴는 여럿이 디뎌 저절로 안 돈다: 닿는 자리마다 푸는 식이 6 → 3
+  for (auto* geom : geoms_) physics.set_object_physics(geom, object, config_.has_value(), object_physics_.friction.has_value(), shell_ == nullptr);
+  if (shell_) shell_->set_grip(physics, object.grip_friction);
 }
 
 void Solid::attach(Physics& physics) {
   attached_ = true;
   static std::atomic<int> counter{0};
   mjsBody* holder = physics.world_body();
+  Solid* base = jointed() ? (parent_->is_static ? parent_->anchor() : parent_) : is_static ? anchor() : nullptr;
+  if (jointed() && base->holder_ == nullptr) base->detach(physics), base->attach(physics);  // 도는 중에 첫 자식이 붙었다
+  if (is_static && base != this && base->holder_ != nullptr) holder = base->holder_;
+  if (is_static && base == this && bears()) {
+    holder = holder_ = mjs_addBody(physics.world_body(), nullptr);  // 원점에 있어 형상의 자리는 월드 자리 그대로
+    mjs_setString(holder->name, (name + "/frame").c_str());
+  }
   const double c = std::cos(pose.theta / 2.0), s = std::sin(pose.theta / 2.0);
   double total_volume = 0.0;
   for (const auto& part : parts_) {
-    if (part.collides) total_volume += volume(part);
+    if (part.collides) total_volume += part.density * volume(part);
   }
   if (!is_static) {
     body = "solid_" + std::to_string(counter++);
-    holder = mjs_addBody(physics.world_body(), nullptr);
+    holder = holder_ = mjs_addBody(jointed() ? base->holder_ : physics.world_body(), nullptr);
     mjs_setString(holder->name, body.c_str());
     holder->pos[0] = pose.x, holder->pos[1] = pose.y, holder->pos[2] = 0.002;  // 몸 원점은 바닥 위 발자국 가운데
     holder->quat[0] = c, holder->quat[3] = s;
-    mjs_setString(mjs_addFreeJoint(holder)->name, (body + "_free").c_str());
+    if (config_ && (z != 0.0 || orientation[1] != 0.0 || orientation[2] != 0.0)) {  // 떠 있거나 기운 채로 저장한 자리 그대로
+      holder->pos[2] = z;
+      for (int i = 0; i < 4; ++i) holder->quat[i] = orientation[static_cast<std::size_t>(i)];
+    }
+    if (!jointed()) {
+      mjs_setString(mjs_addFreeJoint(holder)->name, (body + "_free").c_str());
+    } else {
+      const JointConfig& spec = *config_->joint;
+      const auto at = parent_->is_static ? target() : srf_engine::math::compose(transform_of(config_->pose), motion(spec));
+      holder->pos[0] = at.translation.x, holder->pos[1] = at.translation.y, holder->pos[2] = at.translation.z;
+      holder->quat[0] = at.rotation.w, holder->quat[1] = at.rotation.x, holder->quat[2] = at.rotation.y, holder->quat[3] = at.rotation.z;
+      if (parent_->is_static) {  // 부모 · 자식은 안 부딪힌다 (URDF 와 같다). 부모가 고정이면 MuJoCo 가 스스로 빼지 않는다
+        mjsExclude* pair = mjs_addExclude(physics.spec());
+        mjs_setString(pair->bodyname1, (base->name + "/frame").c_str()), mjs_setString(pair->bodyname2, body.c_str());
+      }
+      if (spec.type != JointType::Fixed && !stiff()) {
+        joint_ = mjs_addJoint(holder, nullptr);
+        mjs_setString(joint_->name, (name + "/joint").c_str());
+        joint_->type = spec.type == JointType::Prismatic ? mjJNT_SLIDE : mjJNT_HINGE;
+        const double unit = joint_->type == mjJNT_HINGE && physics.spec()->compiler.degree ? 180.0 / kPi : 1.0;
+        for (int i = 0; i < 3; ++i) joint_->axis[i] = spec.axis[static_cast<std::size_t>(i)];
+        joint_->limited = spec.lower ? mjLIMITED_TRUE : mjLIMITED_FALSE;
+        if (spec.lower) joint_->range[0] = *spec.lower * unit, joint_->range[1] = *spec.upper * unit;
+        joint_->damping = spec.damping, joint_->frictionloss = spec.friction;
+        joint_->ref = spec.position * unit;  // 지금 놓은 자리가 이 값이다
+      }
+    }
   }
   const bool scanned = std::any_of(parts_.begin(), parts_.end(), [](const SolidPart& part) { return part.scan_mesh; });
   for (const auto& part : parts_) {
     if (part.shape == SolidShape::Mesh ? !part.scan_mesh : !part.sensed) continue;  // 메시 · 겉모양 조각은 화면에만 (MuJoCo 형상이 늘면 물리 · 광선이 느려진다)
     mjsGeom* g = part.scan_mesh ? physics.add_mesh_geom(holder, *part.mesh) : mjs_addGeom(holder, nullptr);
+    all_geoms_.push_back(g);
     g->size[0] = part.a;
     switch (part.shape) {
       case SolidShape::Box: g->type = mjGEOM_BOX, g->size[1] = part.b, g->size[2] = part.height / 2.0; break;
@@ -128,15 +450,23 @@ void Solid::attach(Physics& physics) {
       g->pos[0] = part.x, g->pos[1] = part.y, g->pos[2] = part.z0 + part.height / 2.0;
       const auto q = part_quat(part.yaw, part.pitch);
       for (int i = 0; i < 4; ++i) g->quat[i] = q[static_cast<std::size_t>(i)];
-      g->mass = part.collides ? mass * volume(part) / std::max(total_volume, 1e-9) : 1e-3;
+      g->mass = part.collides ? mass * part.density * volume(part) / std::max(total_volume, 1e-9) : config_ ? 0.0 : 1e-3;  // 설정의 mass 는 물건 전체의 무게다
       g->friction[0] = 0.6;
     }
     // collides = false: 부딪히지는 않지만 (contype 0) 같은 group 에 둬서 라이다 · 깊이 카메라 광선은 맞는다 (천장 · 조명 · 모니터도 센서에는 보여야 한다)
+    if (part.collides) geoms_.push_back(g);
     g->contype = part.collides ? kEnvironmentContype : 0;
     g->conaffinity = part.collides ? kEnvironmentConaffinity : 0;
     g->group = scanned && !part.visible ? kCollisionGroup : kEnvironmentGroup;
+    if (shell_ && part.collides) g->contype = SoftShell::kCoreContype, g->conaffinity = SoftShell::kCoreConaffinity;  // 로봇과는 껍질이 닿는다
+  }
+  if (shell_) {
+    const double skin = shell_->attach(physics, holder, body, mass);
+    for (auto* geom : geoms_) geom->mass *= (mass - skin) / mass;
   }
   physics.changed();
+  apply_physics();
+  for (Solid* child : children_) if (child->fastened() && !child->attached_) child->world = world, child->attach(physics);  // 한 몸은 같은 걸음에
 }
 
 namespace {
@@ -228,7 +558,7 @@ void Solid::emit_light(double x, double y, double z, Color color, double intensi
 void Solid::lights(std::vector<srf_simulator::Light>& out) const {
   if (lights_.empty()) return;
   srf_engine::msgs::Transform object;
-  object.translation = {pose.x, pose.y, is_static ? 0.0 : z};
+  object.translation = {pose.x, pose.y, is_static ? base_z_ : z};
   object.rotation = srf_engine::math::from_yaw(pose.theta);
   for (auto light : lights_) {
     light.position = srf_engine::math::apply(object, light.position);
@@ -236,18 +566,43 @@ void Solid::lights(std::vector<srf_simulator::Light>& out) const {
   }
 }
 
-void Solid::tick(double, double) {
-  if (attached_ || world == nullptr || world->physics() == nullptr) return;
-  attach(*world->physics());
+void Solid::tick(double, double dt) {
+  if (world == nullptr || world->physics() == nullptr) return;
+  if (!attached_) attach(*world->physics());
+  else if (config_ && config_->path) follow_path(*config_->path, dt);
 }
+
+void Solid::sync(const Physics& physics) {
+  WorldObject::sync(physics);
+  if (!shell_) return;
+  shell_->sync(physics, [this](const Press& press) { return kept_after(press); });
+  double changed = 0.0;
+  for (std::size_t i = 0; i < 16; ++i) changed = std::max(changed, std::abs(shell_->moved()[i] - bent_for_[i]));
+  if (!shell_->bent()) {
+    bent_.clear();
+  } else if (bent_.empty() || changed > 0.0002) {
+    bent_.clear(), bent_for_ = shell_->moved();
+    for (const auto& part : parts_) bent_.push_back(part.visible ? dented(part) : nullptr);
+  }
+}
+
+double Solid::kept_after(const Press& press) const {
+  const SoftConfig& soft = shell_->config();
+  double kept = press.kept;
+  if (std::abs(press.moved - kept) > *soft.yield) kept = press.moved - std::copysign(*soft.yield, press.moved - kept);
+  const double least = soft.residue.value_or(0.0) * std::abs(press.deepest);  // 펴도 이만큼은 남는다
+  return kept * press.deepest < 0.0 || std::abs(kept) >= least ? kept : std::copysign(least, press.deepest);
+}
+
+std::shared_ptr<const Mesh> Solid::dented(const SolidPart& part) const { return shell_->bend(part); }
 
 void Solid::visuals(std::vector<RobotVisual>& out) const {
   srf_engine::msgs::Transform object;
-  object.translation = {pose.x, pose.y, is_static ? 0.0 : z};
+  object.translation = {pose.x, pose.y, is_static ? base_z_ : z};
   object.rotation = is_static ? srf_engine::math::from_yaw(pose.theta)
                               : srf_engine::msgs::Quaternion{orientation[1], orientation[2], orientation[3], orientation[0]};
   // 접촉 그림자: 바닥 (마루 윗면 3 mm) 바로 위에 눕힌 판
-  if (contact_shadow_ != ContactShadow::None && (is_static || z < 0.05)) {
+  if (contact_shadow_ != ContactShadow::None && (is_static ? base_z_ : z) < 0.05) {
     double x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (const auto& part : parts_) {
       if (part.shape == SolidShape::Mesh || part.z0 > 0.03 || (!part.collides && part.visible)) continue;  // 바닥에 닿는 충돌 부품만
@@ -282,6 +637,7 @@ void Solid::visuals(std::vector<RobotVisual>& out) const {
       case SolidShape::Capsule: v.type = RobotVisualType::Capsule; break;
       case SolidShape::Mesh: v.type = RobotVisualType::Mesh, v.mesh = part.mesh; break;
     }
+    if (const auto i = static_cast<std::size_t>(&part - parts_.data()); i < bent_.size() && bent_[i]) v.type = RobotVisualType::Mesh, v.mesh = bent_[i];
     v.color = part.color;
     v.overhead = part.overhead;
     // 실제 물건은 모두 질감이 있다: 그림을 안 정한 부품은 밝고 무늬 없는 플라스틱 질감 (미세 굴곡 · 거칠기) 에 색을 곱한다

@@ -1,0 +1,17 @@
+# 파란 미로: 바깥 380 x 440 cm, 높이 38 cm, 벽 3 mm. 안쪽 벽 · 자리는 보기다
+# 길이 m, 각도 rad, 무게 kg. 빈 바닥에 objects 를 놓는다: 벽도 로봇도 물건이다
+gravity: 9.81
+ground: {friction: 0.6}          # 자기 값이 없는 물건과 맨바닥 사이. 로봇 바퀴는 자기 값 (그 link 의 friction) 을 쓴다
+lighting: {key: 0.87, fill: 0.25}  # 천장 빛, 채우는 빛
+objects:
+  floor: {extends: package://srf_simulator/objects/floor.yaml, size: [5.0, 5.6, 0.003], pose: {x: 1.9, y: 2.2}}
+  south: {extends: package://srf_simulator/objects/blue_panel.yaml, size: [3.8, 0.003, 0.38], pose: {x: 1.9, y: 0.0}}
+  north: {extends: package://srf_simulator/objects/blue_panel.yaml, size: [3.8, 0.003, 0.38], pose: {x: 1.9, y: 4.4}}
+  west: {extends: package://srf_simulator/objects/blue_panel.yaml, size: [4.4, 0.003, 0.38], pose: {x: 0.0, y: 2.2, yaw: 1.570796}}
+  east: {extends: package://srf_simulator/objects/blue_panel.yaml, size: [4.4, 0.003, 0.38], pose: {x: 3.8, y: 2.2, yaw: 1.570796}}
+  inner_1: {extends: package://srf_simulator/objects/blue_panel.yaml, size: [2.4, 0.003, 0.38], pose: {x: 1.2, y: 1.5}}
+  inner_2: {extends: package://srf_simulator/objects/blue_panel.yaml, size: [2.4, 0.003, 0.38], pose: {x: 2.6, y: 2.9}}
+  can_1: {extends: package://srf_simulator/objects/coca_cola_can.yaml, pose: {x: 2.0, y: 0.8, yaw: 0.3}}
+  robot1: {extends: package://srf_simulator/robots/turtlebot3_manipulation.yaml, pose: {x: 0.7, y: 0.7}}
+robots:
+  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1}  # 앱은 pak 이라는 이름으로 묶는다

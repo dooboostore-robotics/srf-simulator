@@ -1,0 +1,4 @@
+# 열린 노트북: 둥근 알루미늄 몸체 · 검은 자판 · 덮개 (seed 로 덮개 각도 · 놓인 방향 · 화면 켜짐). 몸체 · 덮개가 부딪히고 광선에 맞는다. 화면이 +x 쪽을 본다
+body_type: dynamic
+mass: 1.5
+generator: {name: laptop}

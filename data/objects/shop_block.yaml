@@ -1,0 +1,3 @@
+# 낮은 상가 (고정, 평지붕): 콘크리트 몸체 (색 · 콘크리트 그림 seed) + 앞 (+y) 쪽 가게 얼굴 — 모양 4 가지 (seed):
+body_type: static
+generator: {name: shop_block, width: 1.4, depth: 1.8, height: 0.9}

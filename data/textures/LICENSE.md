@@ -50,6 +50,10 @@ desktop content), `exit_sign.png` (running-man pictogram), `keyboard.png` (lapto
 `brick.png` (running-bond brick), `brick_english.png` (English-bond brick), `brick_flemish.png` (Flemish-style brick: stretcher + two headers per course), `roof_tile.png` (clay roof tile), `poster.png` (room poster), `tile_floor.png` (floor tile),
 `grass.png`, `rug.png`, `stripes_red.png` (striped pillar), `hazard.png` (ramp), `balloon_1.png` … `balloon_3.png` (balloon gores),
 `town_ground.png` (grass, sidewalk, roads and crossings of the town), `window_facade.png` (building window tile).
+
+Images of the recycling plant (`make_plant.py`, drawn in code with Pillow and the Noto Sans CJK font, no third-party content): `sign_*.png`, `label_*.png`,
+`walkway.jpg`, `bale_*.jpg`, `woven.jpg`, `bag_print.jpg`, `wire_mesh.png`, `plain_*` (cans, bottles and cartons of no real brand), `wall_panel.png` and `wall_panel_normal.png`.
+
 `contact_shadow.png` and `contact_edge.png` (soft shadows where an object meets the floor or a wall) are drawn by `fetch_textures.sh` with ffmpeg.
 
 `make_generated.py --maps` also draws the `_normal` and `_rough` maps of `brick*`, `roof_tile`, `tile_floor`, `grass`, `rug`, `town_ground`,

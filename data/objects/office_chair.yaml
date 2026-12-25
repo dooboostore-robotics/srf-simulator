@@ -1,0 +1,123 @@
+# 사무 의자: 5발 받침 + 가스 실린더 위에서 도는 앉는 판 (seat) + 캐스터 다섯 (목이 돌고 바퀴가 구른다). 앞이 +x. seed 로 등받이 · 천 색 · 받침 · 팔걸이 · 높이가 다르다
+# 무게 9 kg = 받침 3.0 + 앉는 판 5.4 + 캐스터 5 × 0.12 (가벼운 사무 의자. 어림, 흔한 것은 9 – 15 kg). 마찰 · 감쇠도 어림이다
+# 방석은 눌리지 않는다: soft 는 관절 없이 혼자 움직이는 물건이 로봇에 눌릴 때의 것이고, 앉는 판은 관절에 달려 있다. 로봇은 사람처럼 앉지 않는다
+body_type: dynamic
+mass: 3.0
+friction: 0.4              # 사출 플라스틱 · 알루미늄 ↔ 고무 · 벽. 어림
+restitution: 0.1
+contact_time: 0.01         # s
+generator: {name: office_chair, seat_height: 0.45, piece: base}
+objects:
+  seat:
+    body_type: dynamic
+    mass: 5.4
+    friction: 0.6          # 천
+    restitution: 0.05
+    contact_time: 0.02     # s, 폼이 든 방석 · 등받이
+    generator: {name: office_chair, seat_height: 0.45, piece: seat}
+    joint: {type: continuous, axis: [0, 0, 1], damping: 0.05, friction: 0.3}   # 실린더 안의 베어링: 팔걸이 끝 (0.28 m) 을 1 N 으로 밀면 돈다
+  caster_1:
+    body_type: dynamic
+    mass: 0.04
+    friction: 0.4
+    restitution: 0.1
+    contact_time: 0.01
+    generator: {name: office_chair, seat_height: 0.45, piece: caster}
+    pose: {x: 0.3000, y: 0.0000}
+    joint: {type: continuous, axis: [0, 0, 1], damping: 0.0005, friction: 0.003, position: 0.4}   # 멈춘 의자의 캐스터는 제각각 돌아가 있다
+    objects:
+      wheel:
+        body_type: dynamic
+        mass: 0.08
+        friction: 0.6      # 우레탄 ↔ 마루 · 카펫
+        torsional_friction: 0.0005
+        rolling_friction: 0.0003
+        restitution: 0.1
+        contact_time: 0.01
+        generator: {name: office_chair, seat_height: 0.45, piece: wheel}
+        pose: {x: -0.018, z: 0.026}
+        joint: {type: continuous, axis: [0, 1, 0], damping: 0.0001, friction: 0.005}   # 굴림 저항: 다섯이 모두 0.005 N·m ÷ 0.026 m ≈ 1 N 이면 구른다
+  caster_2:
+    body_type: dynamic
+    mass: 0.04
+    friction: 0.4
+    restitution: 0.1
+    contact_time: 0.01
+    generator: {name: office_chair, seat_height: 0.45, piece: caster}
+    pose: {x: 0.0927, y: 0.2853}
+    joint: {type: continuous, axis: [0, 0, 1], damping: 0.0005, friction: 0.003, position: 2.1}   # 멈춘 의자의 캐스터는 제각각 돌아가 있다
+    objects:
+      wheel:
+        body_type: dynamic
+        mass: 0.08
+        friction: 0.6      # 우레탄 ↔ 마루 · 카펫
+        torsional_friction: 0.0005
+        rolling_friction: 0.0003
+        restitution: 0.1
+        contact_time: 0.01
+        generator: {name: office_chair, seat_height: 0.45, piece: wheel}
+        pose: {x: -0.018, z: 0.026}
+        joint: {type: continuous, axis: [0, 1, 0], damping: 0.0001, friction: 0.005}   # 굴림 저항: 다섯이 모두 0.005 N·m ÷ 0.026 m ≈ 1 N 이면 구른다
+  caster_3:
+    body_type: dynamic
+    mass: 0.04
+    friction: 0.4
+    restitution: 0.1
+    contact_time: 0.01
+    generator: {name: office_chair, seat_height: 0.45, piece: caster}
+    pose: {x: -0.2427, y: 0.1763}
+    joint: {type: continuous, axis: [0, 0, 1], damping: 0.0005, friction: 0.003, position: -1.3}   # 멈춘 의자의 캐스터는 제각각 돌아가 있다
+    objects:
+      wheel:
+        body_type: dynamic
+        mass: 0.08
+        friction: 0.6      # 우레탄 ↔ 마루 · 카펫
+        torsional_friction: 0.0005
+        rolling_friction: 0.0003
+        restitution: 0.1
+        contact_time: 0.01
+        generator: {name: office_chair, seat_height: 0.45, piece: wheel}
+        pose: {x: -0.018, z: 0.026}
+        joint: {type: continuous, axis: [0, 1, 0], damping: 0.0001, friction: 0.005}   # 굴림 저항: 다섯이 모두 0.005 N·m ÷ 0.026 m ≈ 1 N 이면 구른다
+  caster_4:
+    body_type: dynamic
+    mass: 0.04
+    friction: 0.4
+    restitution: 0.1
+    contact_time: 0.01
+    generator: {name: office_chair, seat_height: 0.45, piece: caster}
+    pose: {x: -0.2427, y: -0.1763}
+    joint: {type: continuous, axis: [0, 0, 1], damping: 0.0005, friction: 0.003, position: 2.9}   # 멈춘 의자의 캐스터는 제각각 돌아가 있다
+    objects:
+      wheel:
+        body_type: dynamic
+        mass: 0.08
+        friction: 0.6      # 우레탄 ↔ 마루 · 카펫
+        torsional_friction: 0.0005
+        rolling_friction: 0.0003
+        restitution: 0.1
+        contact_time: 0.01
+        generator: {name: office_chair, seat_height: 0.45, piece: wheel}
+        pose: {x: -0.018, z: 0.026}
+        joint: {type: continuous, axis: [0, 1, 0], damping: 0.0001, friction: 0.005}   # 굴림 저항: 다섯이 모두 0.005 N·m ÷ 0.026 m ≈ 1 N 이면 구른다
+  caster_5:
+    body_type: dynamic
+    mass: 0.04
+    friction: 0.4
+    restitution: 0.1
+    contact_time: 0.01
+    generator: {name: office_chair, seat_height: 0.45, piece: caster}
+    pose: {x: 0.0927, y: -0.2853}
+    joint: {type: continuous, axis: [0, 0, 1], damping: 0.0005, friction: 0.003, position: -2.4}   # 멈춘 의자의 캐스터는 제각각 돌아가 있다
+    objects:
+      wheel:
+        body_type: dynamic
+        mass: 0.08
+        friction: 0.6      # 우레탄 ↔ 마루 · 카펫
+        torsional_friction: 0.0005
+        rolling_friction: 0.0003
+        restitution: 0.1
+        contact_time: 0.01
+        generator: {name: office_chair, seat_height: 0.45, piece: wheel}
+        pose: {x: -0.018, z: 0.026}
+        joint: {type: continuous, axis: [0, 1, 0], damping: 0.0001, friction: 0.005}   # 굴림 저항: 다섯이 모두 0.005 N·m ÷ 0.026 m ≈ 1 N 이면 구른다

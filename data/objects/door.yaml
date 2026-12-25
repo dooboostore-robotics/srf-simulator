@@ -1,0 +1,3 @@
+# 문: 벽 개구부 (폭 width · 높이 door_height · 벽 두께 wall_thickness) 에 맞춘 문틀 (고정) + 문짝. 개구부 가운데가 오브젝트 자리, width 가 x 방향.
+body_type: static
+generator: {name: door, width: 0.95, height: 2.1, wall_thickness: 0.12}

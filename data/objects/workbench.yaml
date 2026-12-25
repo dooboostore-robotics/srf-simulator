@@ -1,0 +1,9 @@
+# 작업대 (나무 판 · 쇠 다리 · 아래 선반 · 바이스 · 공구함). 폭이 y, 원점 = 바닥 가운데. seed 로 나무 · 칠 · 공구함의 색과 자리가 다르다
+body_type: dynamic
+mass: 62                   # kg: 판 22 + 틀 25 + 바이스 6 + 공구함 9. 어림
+friction: 0.5              # 고무 발 ↔ 콘크리트. 어림
+torsional_friction: 0.01
+rolling_friction: 0.001
+restitution: 0.1
+contact_time: 0.008
+generator: {name: workbench, depth: 0.7, width: 1.4, height: 0.9}

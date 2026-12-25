@@ -1,0 +1,3 @@
+# 옥상 물탱크 (고정): 몸통 모양 4 가지 (seed) — 둥근 통 (받침 다리 넷) · 높은 통 (사각 받침 · 사다리) · 공 (다리 셋) · 눕힌 통 (받침 둘).
+body_type: static
+generator: {name: water_tank, radius: 0.5, height: 1.2}

@@ -1,0 +1,216 @@
+# 재활용 선별장 (24 × 14 m, 높이 6 m). 서쪽 아래 (남서) 가 원점, x = 동, y = 북
+# 하역장 (북서): 마대 · 팔레트 → 호퍼 → 선별 컨베이어 (사람 셋) → 압축기 (동) → 베일 적재장 (북동). 남서는 로봇의 분리수거 셀, 남쪽은 대형 수거함, 남동은 유리벽 사무실
+# 움직이는 것: 걷는 작업자 넷 (worker_1 – 4) 과 지게차는 path 를 따라 정해진 대로 간다. 멈추려면 path: {on: false}. 앞에 로봇이 있으면 스스로 선다
+#             컨베이어 벨트는 위의 물건을 마찰로 진짜 나르고, 끝까지 간 것은 처음 자리로 되돌린다 (순간 이동. 끄려면 belt 의 generator.recycle: false, 벨트를 세우려면 speed: 0)
+# 옛 분리수거 프로젝트의 첫 시뮬레이터 월드를 다시 만든 것이다. 로봇이 분류하는 셀의 미션 (공급 · 비우기) 은 없다
+# 로봇이 못 미는 무거운 것 (마대 · 팔레트 · 베일 · 수거함 · 케이지와 그 안의 것 · 작업대) 은 여기서 body_type: static 으로 놓았다: 서로 닿은 자리를 걸음마다 풀지 않아 훨씬 빠르다. 밀리게 하려면 그 줄의 body_type 을 지운다
+gravity: 9.81
+ground: {friction: 0.6}
+lighting: {key: 0.6, fill: 0.3}
+objects:
+  # ---- 바닥과 표시 (화면에만: 딛는 것은 세상의 바닥 z = 0) ----
+  floor: {extends: package://srf_simulator/objects/floor.yaml, size: [24.0, 14.0, 0.003], pose: {x: 12.0, y: 7.0}, texture: ../textures/concrete_3.jpg, texture_size: 3.0, color: [0.5, 0.5, 0.49], gloss: 0.1}
+  cell_floor: {extends: package://srf_simulator/objects/floor.yaml, size: [8.0, 5.8, 0.0036], pose: {x: 5.0, y: 3.9}, texture: ../textures/concrete_3.jpg, texture_size: 2.5, color: [0.13, 0.27, 0.19], gloss: 0.35}
+  lane: {extends: package://srf_simulator/objects/floor.yaml, size: [24.0, 1.4, 0.0036], pose: {x: 12.0, y: 9.25}, texture: ../textures/concrete_3.jpg, texture_size: 2.5, color: [0.27, 0.32, 0.36], gloss: 0.3}
+  walkway: {extends: package://srf_simulator/objects/floor.yaml, size: [24.0, 1.0, 0.004], pose: {x: 12.0, y: 7.7}, texture: ../textures/walkway.jpg, texture_size: 2.0, gloss: 0.3}
+  lane_edge_south: {extends: package://srf_simulator/objects/floor.yaml, size: [24.0, 0.1, 0.0042], pose: {x: 12.0, y: 8.5}, texture: ../textures/plastic_1.jpg, texture_size: 0.5, color: [0.85, 0.62, 0.05], gloss: 0.2}
+  lane_edge_north: {extends: package://srf_simulator/objects/floor.yaml, size: [24.0, 0.1, 0.0042], pose: {x: 12.0, y: 10.0}, texture: ../textures/plastic_1.jpg, texture_size: 0.5, color: [0.85, 0.62, 0.05], gloss: 0.2}
+  cell_edge_south: {extends: package://srf_simulator/objects/floor.yaml, size: [8.0, 0.1, 0.0044], pose: {x: 5.0, y: 1.0}, texture: ../textures/hazard.png, texture_size: 0.2, roughness: 0.5}
+  cell_edge_north: {extends: package://srf_simulator/objects/floor.yaml, size: [8.0, 0.1, 0.0044], pose: {x: 5.0, y: 6.8}, texture: ../textures/hazard.png, texture_size: 0.2, roughness: 0.5}
+  cell_edge_west: {extends: package://srf_simulator/objects/floor.yaml, size: [0.1, 5.9, 0.0044], pose: {x: 1.0, y: 3.9}, texture: ../textures/hazard.png, texture_size: 0.2, roughness: 0.5}
+  cell_edge_east: {extends: package://srf_simulator/objects/floor.yaml, size: [0.1, 5.9, 0.0044], pose: {x: 9.0, y: 3.9}, texture: ../textures/hazard.png, texture_size: 0.2, roughness: 0.5}
+  cell_mat: {extends: package://srf_simulator/objects/floor.yaml, size: [0.8, 0.8, 0.0044], pose: {x: 4.0, y: 3.9}, texture: ../textures/rubber.jpg, texture_size: 0.3, color: [0.35, 0.35, 0.36]}
+  line_mat: {extends: package://srf_simulator/objects/floor.yaml, size: [9.4, 0.6, 0.0044], pose: {x: 13.0, y: 11.05}, texture: ../textures/rubber.jpg, texture_size: 0.3, color: [0.35, 0.35, 0.36]}
+
+  # ---- 건물 ----
+  wall_south: {extends: package://srf_simulator/objects/wall.yaml, size: [24.4, 0.2, 6.0], pose: {x: 12.0, y: -0.1, yaw: 0.0}, texture: ../textures/wall_panel.png, texture_size: 0.8, roughness: 0.45, gloss: 0.25, color: [0.9, 0.92, 0.94]}
+  wall_north: {extends: package://srf_simulator/objects/wall.yaml, size: [24.4, 0.2, 6.0], pose: {x: 12.0, y: 14.1, yaw: 0.0}, texture: ../textures/wall_panel.png, texture_size: 0.8, roughness: 0.45, gloss: 0.25, color: [0.9, 0.92, 0.94]}
+  wall_west: {extends: package://srf_simulator/objects/wall.yaml, size: [14.0, 0.2, 6.0], pose: {x: -0.1, y: 7.0, yaw: 1.570796}, texture: ../textures/wall_panel.png, texture_size: 0.8, roughness: 0.45, gloss: 0.25, color: [0.9, 0.92, 0.94]}
+  wall_east: {extends: package://srf_simulator/objects/wall.yaml, size: [14.0, 0.2, 6.0], pose: {x: 24.1, y: 7.0, yaw: 1.570796}, texture: ../textures/wall_panel.png, texture_size: 0.8, roughness: 0.45, gloss: 0.25, color: [0.9, 0.92, 0.94]}
+  kerb_south: {extends: package://srf_simulator/objects/box.yaml, size: [24.0, 0.03, 0.3], pose: {x: 12.0, y: 0.015, yaw: 0.0}, texture: ../textures/concrete_1.jpg, texture_size: 1.5, contact_shadow: none}
+  kerb_north: {extends: package://srf_simulator/objects/box.yaml, size: [24.0, 0.03, 0.3], pose: {x: 12.0, y: 13.985, yaw: 0.0}, texture: ../textures/concrete_1.jpg, texture_size: 1.5, contact_shadow: none}
+  kerb_west: {extends: package://srf_simulator/objects/box.yaml, size: [14.0, 0.03, 0.3], pose: {x: 0.015, y: 7.0, yaw: 1.570796}, texture: ../textures/concrete_1.jpg, texture_size: 1.5, contact_shadow: none}
+  kerb_east: {extends: package://srf_simulator/objects/box.yaml, size: [14.0, 0.03, 0.3], pose: {x: 23.985, y: 7.0, yaw: 1.570796}, texture: ../textures/concrete_1.jpg, texture_size: 1.5, contact_shadow: none}
+  windows_south:   # 높은 창: 밖이 밝다
+    body_type: static
+    contact_shadow: none
+    parts:
+      window_1: {shape: box, size: [3.0, 0.02, 0.7], color: [0.86, 0.92, 0.97], emission: 0.85, roughness: 0.2, pose: {x: 2.0, y: 0.01, z: 4.55}}
+      window_2: {shape: box, size: [3.0, 0.02, 0.7], color: [0.86, 0.92, 0.97], emission: 0.85, roughness: 0.2, pose: {x: 6.0, y: 0.01, z: 4.55}}
+      window_3: {shape: box, size: [3.0, 0.02, 0.7], color: [0.86, 0.92, 0.97], emission: 0.85, roughness: 0.2, pose: {x: 10.0, y: 0.01, z: 4.55}}
+      window_4: {shape: box, size: [3.0, 0.02, 0.7], color: [0.86, 0.92, 0.97], emission: 0.85, roughness: 0.2, pose: {x: 14.0, y: 0.01, z: 4.55}}
+      window_5: {shape: box, size: [3.0, 0.02, 0.7], color: [0.86, 0.92, 0.97], emission: 0.85, roughness: 0.2, pose: {x: 18.0, y: 0.01, z: 4.55}}
+      window_6: {shape: box, size: [3.0, 0.02, 0.7], color: [0.86, 0.92, 0.97], emission: 0.85, roughness: 0.2, pose: {x: 22.0, y: 0.01, z: 4.55}}
+  windows_north:   # 높은 창: 밖이 밝다
+    body_type: static
+    contact_shadow: none
+    parts:
+      window_1: {shape: box, size: [3.0, 0.02, 0.7], color: [0.86, 0.92, 0.97], emission: 0.85, roughness: 0.2, pose: {x: 2.0, y: 13.99, z: 4.55}}
+      window_2: {shape: box, size: [3.0, 0.02, 0.7], color: [0.86, 0.92, 0.97], emission: 0.85, roughness: 0.2, pose: {x: 6.0, y: 13.99, z: 4.55}}
+      window_3: {shape: box, size: [3.0, 0.02, 0.7], color: [0.86, 0.92, 0.97], emission: 0.85, roughness: 0.2, pose: {x: 10.0, y: 13.99, z: 4.55}}
+      window_4: {shape: box, size: [3.0, 0.02, 0.7], color: [0.86, 0.92, 0.97], emission: 0.85, roughness: 0.2, pose: {x: 14.0, y: 13.99, z: 4.55}}
+      window_5: {shape: box, size: [3.0, 0.02, 0.7], color: [0.86, 0.92, 0.97], emission: 0.85, roughness: 0.2, pose: {x: 18.0, y: 13.99, z: 4.55}}
+      window_6: {shape: box, size: [3.0, 0.02, 0.7], color: [0.86, 0.92, 0.97], emission: 0.85, roughness: 0.2, pose: {x: 22.0, y: 13.99, z: 4.55}}
+  column_1: {extends: package://srf_simulator/objects/steel_column.yaml, pose: {x: 6.0, y: 7.0}}
+  column_2: {extends: package://srf_simulator/objects/steel_column.yaml, pose: {x: 6.0, y: 10.15}}
+  column_3: {extends: package://srf_simulator/objects/steel_column.yaml, pose: {x: 12.0, y: 7.0}}
+  column_4: {extends: package://srf_simulator/objects/steel_column.yaml, pose: {x: 12.0, y: 10.15}}
+  column_5: {extends: package://srf_simulator/objects/steel_column.yaml, pose: {x: 18.0, y: 7.0}}
+  column_6: {extends: package://srf_simulator/objects/steel_column.yaml, pose: {x: 18.0, y: 10.15}}
+  sign_exit: {extends: package://srf_simulator/objects/sign.yaml, pose: {x: 23.96, y: 7.7, z: 2.2, yaw: 3.141593}, generator: {image: exit, width: 1.2}}
+  extinguisher: {extends: package://srf_simulator/objects/fire_extinguisher.yaml, pose: {x: 12.0, y: 6.68, yaw: -1.570796}}
+  sign_extinguisher: {extends: package://srf_simulator/objects/sign.yaml, pose: {x: 12.0, y: 6.815, z: 1.1, yaw: -1.570796}, generator: {image: extinguisher, width: 0.34}}
+
+  # ---- 하역장 (북서) ----
+  shutter_1: {extends: package://srf_simulator/objects/roller_shutter.yaml, pose: {x: 2.75, y: 13.99, yaw: -1.570796}}
+  shutter_2: {extends: package://srf_simulator/objects/roller_shutter.yaml, pose: {x: 5.75, y: 13.99, yaw: -1.570796}, generator: {open: 0.0}}
+  sign_receiving: {extends: package://srf_simulator/objects/sign.yaml, pose: {x: 4.25, y: 13.97, z: 3.95, yaw: -1.570796}, generator: {image: receiving, width: 2.4}}
+  bag_1: {extends: package://srf_simulator/objects/jumbo_bag.yaml, body_type: static, mass: null, pose: {x: 1.1, y: 11, yaw: -1.570796}}
+  bag_2: {extends: package://srf_simulator/objects/jumbo_bag.yaml, body_type: static, mass: null, pose: {x: 2.25, y: 11.1, yaw: -1.2}}
+  bag_3: {extends: package://srf_simulator/objects/jumbo_bag.yaml, body_type: static, mass: null, pose: {x: 3.4, y: 10.98, yaw: -1.570796}}
+  bag_4: {extends: package://srf_simulator/objects/jumbo_bag.yaml, body_type: static, mass: null, pose: {x: 1.2, y: 12.2, yaw: 0.1}}
+  bag_5: {extends: package://srf_simulator/objects/jumbo_bag.yaml, body_type: static, mass: null, pose: {x: 2.4, y: 12.3, yaw: -0.4}}
+  bag_6: {extends: package://srf_simulator/objects/jumbo_bag.yaml, body_type: static, mass: null, pose: {x: 1.15, y: 13.38, yaw: 1.570796}}
+  pallet_1: {extends: package://srf_simulator/objects/pallet_boxes.yaml, body_type: static, mass: null, pose: {x: 5.2, y: 12.8}, objects: {boxes: {body_type: static, mass: null}}}
+  pallet_2: {extends: package://srf_simulator/objects/pallet_boxes.yaml, body_type: static, mass: null, pose: {x: 6.1, y: 11.35, yaw: 0.05}, objects: {boxes: {body_type: static, mass: null}}}
+
+  # ---- 선별 라인 (북쪽 가운데) ----
+  hopper: {extends: package://srf_simulator/objects/hopper.yaml, pose: {x: 7.6, y: 12.0}}
+  line:
+    extends: package://srf_simulator/objects/conveyor.yaml
+    pose: {x: 13.0, y: 12.0}
+    seed: 3
+    generator: {length: 10.0, width: 0.8}
+    objects:
+      belt: {generator: {length: 10.0, width: 0.8, speed: 0.35, recycle: true}, mass: 48}
+  item_1: {extends: package://srf_simulator/objects/coca_cola_can.yaml, pose: {x: 8.70, y: 11.86, z: 0.9, pitch: 1.570796, yaw: -2.97}, generator: {brand: false}}
+  item_2: {extends: package://srf_simulator/objects/pokemon_soda_bottle.yaml, pose: {x: 9.32, y: 12.11, z: 0.9, pitch: 1.570796, yaw: -2.68}, generator: {brand: false}}
+  item_3: {extends: package://srf_simulator/objects/emong_carton_choco.yaml, pose: {x: 9.94, y: 12.03, z: 0.862, yaw: -0.85}, generator: {brand: false}}
+  item_4: {extends: package://srf_simulator/objects/coca_cola_can_crushed.yaml, pose: {x: 10.56, y: 11.98, z: 0.862, yaw: -1.03}, generator: {brand: false}}
+  item_5: {extends: package://srf_simulator/objects/pokemon_soda_bottle_crushed.yaml, pose: {x: 11.18, y: 11.90, z: 0.9, pitch: 1.570796, yaw: 2.77}, generator: {brand: false}}
+  item_6: {extends: package://srf_simulator/objects/emong_carton_matcha_crushed.yaml, pose: {x: 11.80, y: 12.14, z: 0.862, yaw: 0.24}, generator: {brand: false}}
+  item_7: {extends: package://srf_simulator/objects/coca_cola_can.yaml, pose: {x: 12.42, y: 12.11, z: 0.9, pitch: 1.570796, yaw: 0.43}, generator: {brand: false}}
+  item_8: {extends: package://srf_simulator/objects/pokemon_soda_bottle.yaml, pose: {x: 13.04, y: 12.00, z: 0.9, pitch: 1.570796, yaw: 0.42}, generator: {brand: false}}
+  item_9: {extends: package://srf_simulator/objects/coca_cola_can_crushed.yaml, pose: {x: 13.66, y: 12.01, z: 0.862, yaw: 0.47}, generator: {brand: false}}
+  item_10: {extends: package://srf_simulator/objects/emong_carton_choco.yaml, pose: {x: 14.28, y: 12.01, z: 0.862, yaw: 0.43}, generator: {brand: false}}
+  item_11: {extends: package://srf_simulator/objects/pokemon_soda_bottle_crushed.yaml, pose: {x: 14.90, y: 11.79, z: 0.9, pitch: 1.570796, yaw: -0.77}, generator: {brand: false}}
+  item_12: {extends: package://srf_simulator/objects/coca_cola_can.yaml, pose: {x: 15.52, y: 12.04, z: 0.9, pitch: 1.570796, yaw: 2.61}, generator: {brand: false}}
+  item_13: {extends: package://srf_simulator/objects/pokemon_soda_bottle.yaml, pose: {x: 16.14, y: 12.05, z: 0.9, pitch: 1.570796, yaw: 1.96}, generator: {brand: false}}
+  item_14: {extends: package://srf_simulator/objects/emong_carton_matcha_crushed.yaml, pose: {x: 16.76, y: 11.96, z: 0.862, yaw: -1.90}, generator: {brand: false}}
+  sorter_1: {extends: package://srf_simulator/objects/worker.yaml, pose: {x: 10.0, y: 11.1, yaw: 1.570796}, generator: {task: sort}}
+  sorter_2: {extends: package://srf_simulator/objects/worker.yaml, pose: {x: 12.5, y: 11.1, yaw: 1.570796}, generator: {task: sort}}
+  sorter_3: {extends: package://srf_simulator/objects/worker.yaml, pose: {x: 15.0, y: 11.1, yaw: 1.570796}, generator: {task: sort}}
+  cart_1: {extends: package://srf_simulator/objects/wheelie_bin.yaml, body_type: static, pose: {x: 9.0, y: 12.95}, mass: null, generator: {label: plastic, width: 0.6, depth: 0.5, height: 0.64}, objects: {lid: null}}
+  cart_2: {extends: package://srf_simulator/objects/wheelie_bin.yaml, body_type: static, pose: {x: 10.5, y: 12.95}, mass: null, generator: {label: can, width: 0.6, depth: 0.5, height: 0.64}, objects: {lid: null}}
+  cart_3: {extends: package://srf_simulator/objects/wheelie_bin.yaml, body_type: static, pose: {x: 12.0, y: 12.95}, mass: null, generator: {label: glass, width: 0.6, depth: 0.5, height: 0.64}, objects: {lid: null}}
+  cart_4: {extends: package://srf_simulator/objects/wheelie_bin.yaml, body_type: static, pose: {x: 13.5, y: 12.95}, mass: null, generator: {label: plastic, width: 0.6, depth: 0.5, height: 0.64}, objects: {lid: null}}
+  cart_5: {extends: package://srf_simulator/objects/wheelie_bin.yaml, body_type: static, pose: {x: 15.0, y: 12.95}, mass: null, generator: {label: can, width: 0.6, depth: 0.5, height: 0.64}, objects: {lid: null}}
+  cart_6: {extends: package://srf_simulator/objects/wheelie_bin.yaml, body_type: static, pose: {x: 16.5, y: 12.95}, mass: null, generator: {label: glass, width: 0.6, depth: 0.5, height: 0.64}, objects: {lid: null}}
+  sign_line: {extends: package://srf_simulator/objects/sign.yaml, pose: {x: 13.0, y: 10.9, z: 2.9, yaw: -1.570796}, generator: {image: sorting_line, width: 3.2, hang: 2.3}}
+
+  # ---- 압축품 (동쪽) ----
+  bale_1: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 19.6, y: 10.95}, generator: {material: cardboard}}
+  bale_2: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 19.6, y: 12.15}, generator: {material: pet}}
+  bale_3: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 19.6, y: 13.35}, generator: {material: can}}
+  bale_3_top: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 19.6, y: 13.35, z: 1.1, yaw: -0.038}, generator: {material: can}}
+  bale_4: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 20.8, y: 10.95}, generator: {material: pet}}
+  bale_5: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 20.8, y: 12.15}, generator: {material: can}}
+  bale_6: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 20.8, y: 13.35}, generator: {material: cardboard}}
+  bale_6_top: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 20.8, y: 13.35, z: 1.1, yaw: -0.019}, generator: {material: cardboard}}
+  bale_7: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 22.0, y: 10.95}, generator: {material: can}}
+  bale_7_top: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 22.0, y: 10.95, z: 1.1, yaw: -0.029}, generator: {material: can}}
+  bale_8: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 22.0, y: 12.15}, generator: {material: cardboard}}
+  bale_8_top: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 22.0, y: 12.15, z: 1.1, yaw: 0.014}, generator: {material: cardboard}}
+  bale_9: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 22.0, y: 13.35}, generator: {material: pet}}
+  bale_9_top: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 22.0, y: 13.35, z: 1.1, yaw: -0.007}, generator: {material: pet}}
+  bale_10: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 23.2, y: 10.95}, generator: {material: cardboard}}
+  bale_10_top: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 23.2, y: 10.95, z: 1.1, yaw: 0.019}, generator: {material: cardboard}}
+  bale_11: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 23.2, y: 12.15}, generator: {material: pet}}
+  bale_11_top: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 23.2, y: 12.15, z: 1.1, yaw: 0.028}, generator: {material: pet}}
+  bale_12: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 23.2, y: 13.35}, generator: {material: can}}
+  bale_12_top: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 23.2, y: 13.35, z: 1.1, yaw: 0.016}, generator: {material: can}}
+  sign_bales: {extends: package://srf_simulator/objects/sign.yaml, pose: {x: 21.4, y: 13.97, z: 3.7, yaw: -1.570796}, generator: {image: bales, width: 3.0}}
+  baler: {extends: package://srf_simulator/objects/baler.yaml, pose: {x: 20.25, y: 5.75}}
+  sign_baler: {extends: package://srf_simulator/objects/sign.yaml, pose: {x: 19.44, y: 5.75, z: 2.21, yaw: 3.141593}, generator: {image: baler, width: 1.5}}
+  fresh_bale: {extends: package://srf_simulator/objects/bale.yaml, body_type: static, mass: null, pose: {x: 17.0, y: 6.55}, generator: {material: pet}}
+
+  # ---- 대형 수거함과 케이지 (남쪽) ----
+  bin_1: {extends: package://srf_simulator/objects/wheelie_bin.yaml, body_type: static, mass: null, pose: {x: 11.60, y: 0.75, yaw: 3.141593}, generator: {label: plastic}, objects: {lid: {body_type: static, mass: null, joint: {type: fixed, axis: null, limit: null, damping: null, friction: null}, generator: {label: plastic}}}}
+  bin_2: {extends: package://srf_simulator/objects/wheelie_bin.yaml, body_type: static, mass: null, pose: {x: 12.95, y: 0.75, yaw: 3.141593}, generator: {label: paper}, objects: {lid: {body_type: static, mass: null, joint: {type: fixed, axis: null, limit: null, damping: null, friction: null}, generator: {label: paper}}}}
+  bin_3: {extends: package://srf_simulator/objects/wheelie_bin.yaml, body_type: static, mass: null, pose: {x: 14.30, y: 0.75, yaw: 3.141593}, generator: {label: can}, objects: {lid: {body_type: static, mass: null, joint: {type: fixed, axis: null, limit: null, damping: null, friction: null}, generator: {label: can}}}}
+  bin_4: {extends: package://srf_simulator/objects/wheelie_bin.yaml, body_type: static, mass: null, pose: {x: 15.65, y: 0.75, yaw: 3.141593}, generator: {label: general}, objects: {lid: {body_type: static, mass: null, joint: {type: fixed, axis: null, limit: null, damping: null, friction: null}, generator: {label: general}}}}
+  cage: {extends: package://srf_simulator/objects/mesh_cage.yaml, body_type: static, mass: null, pose: {x: 16.6, y: 4.4}}
+  caged_1: {extends: package://srf_simulator/objects/coca_cola_can_crushed.yaml, body_type: static, mass: null, pose: {x: 16.25, y: 4.20, z: 0.18, yaw: 0.0}, generator: {brand: false}}
+  caged_2: {extends: package://srf_simulator/objects/pokemon_soda_bottle_crushed.yaml, body_type: static, mass: null, pose: {x: 16.58, y: 4.20, z: 0.18, yaw: 0.7}, generator: {brand: false}}
+  caged_3: {extends: package://srf_simulator/objects/coca_cola_can_crushed.yaml, body_type: static, mass: null, pose: {x: 16.91, y: 4.20, z: 0.18, yaw: 1.4}, generator: {brand: false}}
+  caged_4: {extends: package://srf_simulator/objects/pokemon_soda_bottle_crushed.yaml, body_type: static, mass: null, pose: {x: 16.25, y: 4.55, z: 0.18, yaw: 2.1}, generator: {brand: false}}
+  caged_5: {extends: package://srf_simulator/objects/coca_cola_can_crushed.yaml, body_type: static, mass: null, pose: {x: 16.58, y: 4.55, z: 0.18, yaw: 2.8}, generator: {brand: false}}
+  caged_6: {extends: package://srf_simulator/objects/pokemon_soda_bottle_crushed.yaml, body_type: static, mass: null, pose: {x: 16.91, y: 4.55, z: 0.18, yaw: 3.5}, generator: {brand: false}}
+
+  # ---- 로봇 분리수거 셀 (남서) ----
+  sign_cell: {extends: package://srf_simulator/objects/sign.yaml, pose: {x: 5.0, y: 0.035, z: 2.1, yaw: 1.570796}, generator: {image: sorting_cell, width: 4.2}}
+  sign_keep_clear: {extends: package://srf_simulator/objects/sign.yaml, pose: {x: 2.0, y: 0.035, z: 1.25, yaw: 1.570796}, generator: {image: keep_clear, width: 1.8}}
+  cell_partition: {extends: package://srf_simulator/objects/box.yaml, size: [0.1, 3.8, 1.1], pose: {x: 8.65, y: 3.9}, color: [0.07, 0.17, 0.38], texture: ../textures/metal_2.jpg, texture_size: 1.0, gloss: 0.4, contrast: 0.3}
+  basket_can: {extends: package://srf_simulator/objects/sorting_basket.yaml, pose: {x: 7.9, y: 2.9, yaw: 1.570796}, generator: {color: [0.6, 0.05, 0.04]}}
+  sign_can: {extends: package://srf_simulator/objects/sign.yaml, pose: {x: 8.597, y: 2.9, z: 0.44, yaw: 3.141593}, generator: {image: can, width: 0.9}}
+  basket_pet: {extends: package://srf_simulator/objects/sorting_basket.yaml, pose: {x: 7.9, y: 3.9, yaw: 1.570796}, generator: {color: [0.05, 0.16, 0.45]}}
+  sign_pet: {extends: package://srf_simulator/objects/sign.yaml, pose: {x: 8.597, y: 3.9, z: 0.44, yaw: 3.141593}, generator: {image: pet, width: 0.9}}
+  basket_paper: {extends: package://srf_simulator/objects/sorting_basket.yaml, pose: {x: 7.9, y: 4.9, yaw: 1.570796}, generator: {color: [0.06, 0.3, 0.1]}}
+  sign_paper: {extends: package://srf_simulator/objects/sign.yaml, pose: {x: 8.597, y: 4.9, z: 0.44, yaw: 3.141593}, generator: {image: paper, width: 0.9}}
+  bollard_1: {extends: package://srf_simulator/objects/bollard.yaml, pose: {x: 1.0, y: 6.8}}
+  bollard_2: {extends: package://srf_simulator/objects/bollard.yaml, pose: {x: 3.5, y: 6.8}}
+  bollard_3: {extends: package://srf_simulator/objects/bollard.yaml, pose: {x: 6.0, y: 6.6}}
+  bollard_4: {extends: package://srf_simulator/objects/bollard.yaml, pose: {x: 8.6, y: 6.8}}
+  workbench: {extends: package://srf_simulator/objects/workbench.yaml, body_type: static, mass: null, pose: {x: 0.45, y: 2.2}}
+  mat_item_1: {extends: package://srf_simulator/objects/coca_cola_can.yaml, pose: {x: 3.8, y: 4.05, z: 0.004, yaw: 0.0}, generator: {brand: false}}
+  mat_item_2: {extends: package://srf_simulator/objects/pokemon_soda_bottle.yaml, pose: {x: 4.1, y: 3.75, z: 0.004, yaw: 1.3}, generator: {brand: false}}
+  mat_item_3: {extends: package://srf_simulator/objects/emong_carton_choco.yaml, pose: {x: 4.15, y: 4.1, z: 0.004, yaw: 2.6}, generator: {brand: false}}
+  mat_item_4: {extends: package://srf_simulator/objects/coca_cola_can_crushed.yaml, pose: {x: 3.8, y: 3.7, z: 0.004, yaw: 3.9}, generator: {brand: false}}
+  mat_item_5: {extends: package://srf_simulator/objects/pokemon_soda_bottle_crushed.yaml, pose: {x: 3.95, y: 3.95, z: 0.004, yaw: 5.2}, generator: {brand: false}}
+
+  # ---- 사무실 (남동) ----
+  office_glass_west: {extends: package://srf_simulator/objects/glass_partition.yaml, pose: {x: 20.5, y: 1.9, yaw: 1.570796}, generator: {length: 3.8}}
+  office_glass_north: {extends: package://srf_simulator/objects/glass_partition.yaml, pose: {x: 21.0, y: 3.8}, generator: {length: 1.0}}
+  office_glass_east: {extends: package://srf_simulator/objects/glass_partition.yaml, pose: {x: 23.2, y: 3.8}, generator: {length: 1.6}}
+  desk: {extends: package://srf_simulator/objects/desk.yaml, pose: {x: 22.6, y: 1.5}, generator: {width: 1.6}}
+  monitor: {extends: package://srf_simulator/objects/monitor.yaml, pose: {x: 22.6, y: 1.65, z: 0.75, yaw: -1.570796}}
+  office_chair: {extends: package://srf_simulator/objects/office_chair.yaml, pose: {x: 22.6, y: 0.7, yaw: 1.570796}}
+  sign_office: {extends: package://srf_simulator/objects/sign.yaml, pose: {x: 23.2, y: 3.86, z: 2.15, yaw: 1.570796}, generator: {image: office, width: 1.4}}
+
+  # ---- 움직이는 것 (길은 서로 마주 겹치지 않게 놓았다) ----
+  worker_1:
+    extends: package://srf_simulator/objects/worker.yaml
+    pose: {x: 0.9, y: 7.75, yaw: 0.0}
+    path: {speed: 1.15, points: [{x: 23.0, y: 7.75, wait: 2.0}, {x: 0.9, y: 7.75, wait: 1.0}]}
+  worker_2:
+    extends: package://srf_simulator/objects/worker.yaml
+    pose: {x: 2.5, y: 10.22, yaw: 0.0}
+    path: {speed: 1.0, points: [{x: 5.2, y: 10.22, wait: 1.0}, {x: 2.5, y: 10.22, wait: 3.0}]}
+  worker_3:
+    extends: package://srf_simulator/objects/worker.yaml
+    pose: {x: 7.2, y: 6.2, yaw: 0.0}
+    path: {speed: 1.05, points: [{x: 9.6, y: 6.2}, {x: 9.6, y: 1.5}, {x: 7.2, y: 1.5, wait: 2.0}, {x: 7.2, y: 6.2, wait: 1.0}]}
+  worker_4:
+    extends: package://srf_simulator/objects/worker.yaml
+    pose: {x: 11.0, y: 2.4, yaw: 0.0}
+    path: {speed: 1.2, points: [{x: 17.8, y: 2.4, wait: 1.0}, {x: 17.8, y: 5.4, wait: 2.0}, {x: 11.0, y: 5.4, wait: 1.0}, {x: 11.0, y: 2.4, wait: 2.0}]}
+  forklift:   # 마대를 실은 팔레트를 싣고 통로를 오간다: 갈 때는 앞으로, 올 때는 뒤로. 싣고 내리지는 않는다
+    extends: package://srf_simulator/objects/forklift.yaml
+    pose: {x: 3.0, y: 9.25}
+    path: {speed: 1.2, stop_distance: 1.6, points: [{x: 17.5, y: 9.25, wait: 4.0}, {x: 3.0, y: 9.25, wait: 4.0, reverse: true}]}
+    objects:
+      front_left: {joint: {friction: 5}}    # 주차 브레이크를 풀었다: 바퀴는 바닥에 끌려 구른다
+      front_right: {joint: {friction: 5}}
+      forks:
+        joint: {position: 0.15}
+        objects:
+          load:
+            extends: package://srf_simulator/objects/pallet.yaml
+            pose: {x: 0.6, z: -0.094}
+            joint: {type: fixed}
+            objects:
+              bag: {extends: package://srf_simulator/objects/jumbo_bag.yaml, pose: {z: 0.151}, joint: {type: fixed}}
+
+  robot1: {extends: package://srf_simulator/robots/turtlebot3_manipulation.yaml, pose: {x: 2.2, y: 3.9}}
+robots:
+  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1}

@@ -1,0 +1,4 @@
+# 강철 드럼통 (파란 칠): 몸통 + 테 둘 + 윗 테두리 · 뚜껑 + 마개. 밀면 움직인다
+body_type: dynamic
+mass: 20
+generator: {name: barrel, radius: 0.3, height: 1.1}

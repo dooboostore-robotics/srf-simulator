@@ -1,0 +1,4 @@
+# 골판지 상자를 실은 팔레트. 상자 더미는 끈으로 팔레트에 묶여 있다 (boxes.joint: fixed)
+extends: pallet.yaml
+objects:
+  boxes: {extends: box_stack.yaml, pose: {z: 0.151}, joint: {type: fixed}}

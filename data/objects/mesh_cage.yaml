@@ -1,0 +1,9 @@
+# 철망 케이지 (위가 열린 롤테이너). 부딪히는 면은 얇은 판이라 라이다 · 깊이에는 막힌 벽으로 보인다 (진짜는 5 cm 눈 사이로 일부가 지나간다). seed 로 눌린 자리가 다르다
+body_type: dynamic
+mass: 45                   # kg. 어림 (이 크기 35 – 55)
+friction: 0.5              # 브레이크 밟은 캐스터. 어림
+torsional_friction: 0.02
+rolling_friction: 0.05
+restitution: 0.15
+contact_time: 0.006
+generator: {name: mesh_cage, length: 1.2, width: 1.0, height: 1.6}

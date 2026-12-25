@@ -1,0 +1,3 @@
+# 나무 살 칸막이 (고정, 길이가 x): 살 방향 (세로 · 가로 · 격자) · 살 간격 (6 · 10 · 14 cm) · 살 폭 · 위아래 가로대 유무가 seed 마다 다르다.
+body_type: static
+generator: {name: slat_partition, length: 2.0, height: 1.6}

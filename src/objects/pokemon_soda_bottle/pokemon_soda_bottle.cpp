@@ -11,8 +11,8 @@
 
 namespace srf_simulator {
 
-PokemonSodaBottle::PokemonSodaBottle(bool bare, bool crushed, double fill, unsigned seed)
-    : Solid(worn(make_parts(bare, crushed, fill, seed), seed, Wear::item()), 0.018 + 0.22 * std::clamp(fill, 0.0, 1.0) * 0.8) {  // 빈 병 18 g + 음료 (몸통 가득 ≈ 176 g)
+PokemonSodaBottle::PokemonSodaBottle(bool bare, bool crushed, double fill, unsigned seed, bool brand)
+    : Solid(worn(brand ? make_parts(bare, crushed, fill, seed) : unbranded(make_parts(bare, crushed, fill, seed), seed), seed, Wear::item()), 0.018 + 0.22 * std::clamp(fill, 0.0, 1.0) * 0.8), fill_(std::clamp(fill, 0.0, 1.0)) {  // 빈 병 18 g + 음료 (몸통 가득 ≈ 176 g)
   graspable = true;
 }
 

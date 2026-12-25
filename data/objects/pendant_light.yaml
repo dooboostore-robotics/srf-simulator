@@ -1,0 +1,3 @@
+# 책상 줄 위에 매단 긴 LED 펜던트 조명: 와이어 둘 · 둥근 알루미늄 몸통 · 아래 빛나는 확산판, 아래로 빛을 낸다 (길이 x). seed 로 높이 · 기울기가 조금 다르고 가끔 꺼져 있다 (천장)
+body_type: static
+generator: {name: pendant_light, length: 1.6, level: 2.9, hang: 0.8}

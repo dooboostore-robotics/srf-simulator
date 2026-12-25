@@ -89,6 +89,10 @@ void OpenManipulatorX::prepare_body(mjSpec* robot) {
   }
 }
 
+void OpenManipulatorX::add_grip_bodies(Physics& physics) const {
+  for (const char* finger : {"gripper_left_link", "gripper_right_link"}) physics.add_grip_body(name_prefix_ + finger);
+}
+
 void OpenManipulatorX::add_motors(mjSpec* world) {
   for (const char* joint : kJoints) add_position_motor(world, (name_prefix_ + joint).c_str(), (name_prefix_ + joint).c_str(), kArmKp, kArmKv, kArmStallTorque);
   add_position_motor(world, (name_prefix_ + "gripper_left").c_str(), (name_prefix_ + "gripper_left_joint").c_str(), kGripKp, kGripKv, kGripForce);
@@ -199,6 +203,15 @@ std::array<double, 3> OpenManipulatorX::tcp_world(const Physics* physics) const 
   if (physics == nullptr || physics->model() == nullptr) return {0.0, 0.0, 0.0};
   const auto p = physics->body_pose(physics->body(name_prefix_ + "end_effector_link"));
   return {p.x, p.y, p.z};
+}
+
+void OpenManipulatorX::start_at(const std::array<std::optional<double>, 5>& joints) {
+  std::lock_guard<std::mutex> lock(mutex_);
+  for (std::size_t i = 0; i < joints.size(); ++i) {
+    if (!joints[i]) continue;
+    manual_position_[i] = manual_target_[i] = controller_position_[i] = controller_target_[i] = measured_[i] = *joints[i];
+    profiled_ = false;  // 다음 tick 에 잰 자리에서 다시 시작한다
+  }
 }
 
 void OpenManipulatorX::release_all() {

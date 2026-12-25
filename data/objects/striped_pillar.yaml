@@ -1,0 +1,3 @@
+# 빨강 · 흰 줄무늬 기둥 (고정): 아래 받침 · 윗 뚜껑. 모양 4 가지 (seed): 둥근 기둥 (줄무늬 그림) · 띠를 따로 쌓은 둥근 기둥 (띠 폭이 seed 마다 다르다)
+body_type: static
+generator: {name: striped_pillar, radius: 0.08, height: 0.5}

@@ -1,0 +1,6 @@
+# 셔터 문. 벽에 붙이고 (원점 = 문 바닥 가운데, 벽 면) 앞이 +x, 폭이 y. generator.open = 올린 비율 0 – 1. seed 로 칠 · 받힌 자리가 다르다
+body_type: static
+friction: 0.35             # 칠한 쇠. 어림
+restitution: 0.2
+contact_time: 0.01
+generator: {name: roller_shutter, width: 2.5, height: 3.5, open: 0.0}

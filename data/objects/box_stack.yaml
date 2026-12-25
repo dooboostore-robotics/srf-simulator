@@ -1,0 +1,9 @@
+# 골판지 상자 더미 (3 × 2 줄, levels 단): 끈으로 묶은 한 덩어리. 원점 = 밑면 가운데. seed 로 색 · 어긋남 · 맨 위의 빈 자리 (0 – 2 개) 가 다르다
+body_type: dynamic
+mass: 60                   # kg, 상자 하나 약 5.5 kg × 11. 어림
+friction: 0.4              # 골판지 ↔ 나무 · 골판지. 어림 (0.3 – 0.5)
+torsional_friction: 0.3    # m. 어림
+rolling_friction: 0.001
+restitution: 0.05
+contact_time: 0.015
+generator: {name: box_stack, length: 1.08, width: 0.96, box_height: 0.31, levels: 2}

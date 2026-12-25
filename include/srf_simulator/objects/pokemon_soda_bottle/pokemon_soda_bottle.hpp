@@ -11,12 +11,16 @@ class PokemonSodaBottle final : public Solid {
  public:
   static constexpr double kDiameter = 0.0528, kHeight = 0.170;
 
-  explicit PokemonSodaBottle(bool bare = false, bool crushed = false, double fill = 0.0, unsigned seed = 0);
+  explicit PokemonSodaBottle(bool bare = false, bool crushed = false, double fill = 0.0, unsigned seed = 0, bool brand = true);  // brand = false: 상표 없는 우리 그림 셋 가운데 seed 가 고른다
   [[nodiscard]] std::string kind() const override { return "pokemon_soda_bottle"; }
+  [[nodiscard]] SoftConfig soft_defaults() const override { return {700.0 + 1400.0 * fill_, 0.85, 0.008, {}}; }  // 어림: 빈 병은 잘 눌리고, 음료가 차면 단단하다
 
   static std::vector<SolidPart> make_parts(bool bare, bool crushed, double fill, unsigned seed);
   // 몸통 (음료가 차는 곳): 바닥 위 kBase ~ kBodyTop
   static constexpr double kBase = 0.010, kBodyTop = 0.114;
+
+ private:
+  double fill_;
 };
 
 }  // namespace srf_simulator

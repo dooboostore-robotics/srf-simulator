@@ -1,0 +1,4 @@
+# 나무 책장: 옆판 · 위아래 판 · 선반 (3 ~ 5 칸, seed) · 뒤판 (있거나 없거나) · 받침 · 꽃병 + 선반마다 크기 · 색이 다른 책 (책은 눈과 광선에만). 앞이 +x
+body_type: dynamic
+mass: 40
+generator: {name: bookshelf, width: 0.4, depth: 0.8, height: 1.8}

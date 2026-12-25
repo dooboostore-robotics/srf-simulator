@@ -77,6 +77,7 @@ inline std::vector<SolidPart> make_foliage(Variation& v, unsigned seed, double s
                                                                           {tx, ty, soil_z + height}, 12);
       parts.push_back(mesh_part(srf_simulator::sweep(path, srf_simulator::circle_section(0.006 * std::max(0.6, size), 6), {0, 0, 1}), 0, 0, 0, {0.45, 0.36, 0.22})
                           .with({"wood", 0.3, 0.1}));
+      for (const std::size_t k : {0U, 6U}) parts.push_back(hidden_rod(path[k], path[k + 6], 0.006 * std::max(0.6, size), {0.45, 0.36, 0.22}));  // 줄기 (충돌). 잎은 부딪히지 않는다
       parts.push_back(mesh_part(srf_simulator::lumpy_sphere(v.uniform(0.09, 0.14) * size, 0.3, seed * 23U + static_cast<unsigned>(i), 8), tx, ty,
                                 soil_z + height + 0.04 * size, v.shade(leaf, 0.1), a)
                           .with({"leaves", 0.3, 0.05}));

@@ -1,0 +1,3 @@
+# 빌딩 (고정): 창이 줄지은 벽 (window_facade 그림 — 0.5 m 마다 창 하나), 아래 1층 어두운 띠, 옥상 난간 (네 면) 과 실외기 몇 개.
+body_type: static
+generator: {name: tower_block, width: 1.8, depth: 1.8, height: 5.0}

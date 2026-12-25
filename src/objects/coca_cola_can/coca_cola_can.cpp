@@ -10,7 +10,7 @@
 
 namespace srf_simulator {
 
-CocaColaCan::CocaColaCan(bool crushed, unsigned seed) : Solid(worn(make_parts(crushed, seed), seed, Wear::item()), 0.013) {  // 빈 캔 13 g
+CocaColaCan::CocaColaCan(bool crushed, unsigned seed, bool brand) : Solid(worn(brand ? make_parts(crushed, seed) : unbranded(make_parts(crushed, seed), seed), seed, Wear::item()), 0.013) {  // 빈 캔 13 g
   graspable = true;
 }
 

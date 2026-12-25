@@ -1,0 +1,4 @@
+# 회의 탁자: 원목 상판 (seed: 테두리 캡슐 · 널빤지 여럿 · 각진 판) + 다리 (seed: 철제 받침 · 사각 기둥 넷 · 측판)
+body_type: dynamic
+mass: 45
+generator: {name: table, width: 2.8, depth: 1.2}

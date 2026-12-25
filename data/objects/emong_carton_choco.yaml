@@ -1,0 +1,4 @@
+# 남양 에몽 190ml 우유팩 (초코에몽 · 말차에몽, 떠 있는 물체). 실측 (초코에몽): 몸통 110 mm + 윗면 3 mm, 가로 50 mm (y), 세로 37 mm (x).
+body_type: dynamic
+mass: 0.01
+generator: {name: emong_carton, flavor: choco, crushed: false, brand: true}   # brand: false = 상표 없는 우리 그림 (번호가 셋 가운데 고른다)

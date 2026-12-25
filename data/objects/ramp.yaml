@@ -1,0 +1,3 @@
+# 경사로 (고정): x 방향으로 높이가 올라가는 쐐기 (노랑 · 검정 빗금 — hazard.png). 바퀴가 부딪히는 몸은 높이 height 짜리 상자 (월드의 턱과 같다)
+body_type: static
+generator: {name: ramp, length: 0.6, width: 0.4, height: 0.1}

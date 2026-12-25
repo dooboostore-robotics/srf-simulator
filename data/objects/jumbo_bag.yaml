@@ -1,0 +1,9 @@
+# 마대 (톤백): 혼합 재활용품이 가득 든 짠 폴리프로필렌 자루. 원점 = 바닥 가운데, 글씨는 앞뒤 (±x). seed 로 배부름 · 기움 · 내용물이 다르다
+body_type: dynamic
+mass: 60                   # kg. 안 눌린 혼합 재활용품 약 70 kg/m³ × 0.81 m³ + 자루 2. 어림
+friction: 0.45             # 짠 폴리프로필렌 ↔ 콘크리트. 어림 (0.35 – 0.5)
+torsional_friction: 0.3    # m, 넓은 바닥의 접촉 반지름. 어림
+rolling_friction: 0.001
+restitution: 0.0           # 털썩 주저앉는다
+contact_time: 0.03         # s, 무르다. 어림
+generator: {name: jumbo_bag, side: 0.95, height: 0.9}

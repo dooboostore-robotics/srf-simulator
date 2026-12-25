@@ -64,6 +64,7 @@ std::vector<SolidPart> Monitor::make_parts(double desk_height, unsigned seed) {
     const double cz = bottom + p.hh;  // 화면 가운데 높이
     const auto body_at = at(0.0, p.oy), screen_at = at(depth + 0.0015, p.oy), vent_at = at(-depth - 0.0005, p.oy);
     parts.push_back(mesh_part(srf_simulator::rounded_box(depth, p.hw, p.hh, 0.008, 3), body_at[0], body_at[1], cz, frame, crooked).with({"plastic_2", 0.25, 0.35}));
+    parts.push_back(hidden(box(body_at[0], body_at[1], depth, p.hw, bottom, 2.0 * p.hh, frame, true, crooked)));  // 몸통 (충돌)
     // 화면: 켜져 있으면 바탕화면 (편집기 · 표 · 브라우저 창, make_generated.py) 이 빛나고, 꺼져 있으면 검은 유리 (광택)
     const bool on = v.chance(0.7);
     SolidPart screen = on ? mesh_part(image_quad(2.0 * (p.hw - 0.008), 2.0 * (p.hh - 0.008)), screen_at[0], screen_at[1], cz, {0.92, 0.92, 0.92}, crooked)
@@ -75,7 +76,10 @@ std::vector<SolidPart> Monitor::make_parts(double desk_height, unsigned seed) {
     // 뒤판 통풍구 (가로 홈 몇 줄)
     parts.push_back(mesh_part(srf_simulator::rounded_box(0.002, p.hw * 0.5, 0.012, 0.0015, 1), vent_at[0], vent_at[1], cz + p.hh * 0.6, {0.12, 0.12, 0.13}, crooked));
   }
-  parts.push_back(hidden(tfoot ? box(0, 0, 0.09, 0.14, desk_height, 0.012, silver) : cyl(0, 0, 0.11, desk_height, 0.015, silver)));  // 책상 위에 얹히는 받침 (충돌)
+  // 책상 위에 얹히는 받침 (충돌). 쇠라 몸통보다 여섯 배쯤 촘촘하다: 무게의 반쯤이 아래에 있어 안 넘어진다
+  parts.push_back(hidden(tfoot ? box(0, 0, 0.09, 0.14, desk_height, 0.012, silver) : cyl(0, 0, 0.11, desk_height, 0.015, silver)));
+  parts.back().density = 6.0;
+  parts.push_back(hidden(box(-0.012, 0, 0.012, 0.025, desk_height + 0.012, 0.12, silver)));  // 목 (충돌)
   return parts;
 }
 

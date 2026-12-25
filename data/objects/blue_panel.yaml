@@ -1,0 +1,5 @@
+# 파란 판 (미로 벽): 두께 3 mm, 높이 38 cm
+extends: wall.yaml
+size: [1.0, 0.003, 0.38]
+color: [0.15, 0.35, 0.75]
+roughness: 0.4

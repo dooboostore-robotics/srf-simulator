@@ -1,0 +1,4 @@
+# 골판지 상자 (떠 있는 물체, 150 g — 밀면 밀리고 넘어진다). 실측 장애물 상자: 폭 205 (x) × 두께 70 (y) × 높이 205 mm.
+body_type: dynamic
+mass: 0.15
+generator: {name: cardboard_box, crushed: false}

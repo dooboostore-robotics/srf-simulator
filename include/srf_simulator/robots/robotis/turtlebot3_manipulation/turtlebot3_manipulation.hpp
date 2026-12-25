@@ -27,6 +27,7 @@ class TurtleBot3Manipulation : public TurtleBot3WafflePi, public mounts::ArmMoun
 
   explicit TurtleBot3Manipulation(bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt, std::string urdf_path = default_urdf(),
                                   std::string srdf_path = default_srdf());
+  explicit TurtleBot3Manipulation(const ObjectConfig& config, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt) : TurtleBot3Manipulation(noisy, seed, config.urdf) { configure(config), links_changed(config.links, {}); }
   ~TurtleBot3Manipulation() override;
 
   [[nodiscard]] static std::string default_urdf();
@@ -41,8 +42,8 @@ class TurtleBot3Manipulation : public TurtleBot3WafflePi, public mounts::ArmMoun
   [[nodiscard]] const OpenManipulatorX& arm() const { return arm_; }
   // ArmMount: 관절 넷 + 그리퍼 (모자라면 0)
   void set_arm_command(const std::vector<double>& target) override;
-  void set_arm_torque(bool enabled) override { arm_.set_torque(enabled); }
-  [[nodiscard]] mounts::ArmState arm_state() const override { return arm_.state(); }
+  void set_arm_torque(bool enabled) override { later([this, enabled] { arm_.set_torque(enabled); }); }
+  [[nodiscard]] mounts::ArmState arm_state() const override;  // 모터가 읽는 값: 엔코더 영점 · 전류 비율 · 늦음까지 (참값은 joint_positions)
   // 조종 패널 · 시험이 자주 쓰는 팔 기능 (arm() 의 같은 이름)
   void set_manual_arm(bool manual) { arm_.set_manual(manual); }
   [[nodiscard]] bool manual_arm() const { return arm_.manual(); }
@@ -63,10 +64,16 @@ class TurtleBot3Manipulation : public TurtleBot3WafflePi, public mounts::ArmMoun
     arm_.prepare_body(robot);
   }
   void add_motors(mjSpec* world) override { arm_.add_motors(world); }
+  void body_attached(Physics& physics) override { arm_.add_grip_bodies(physics); }
   void tick_parts(Physics* physics, double time, double dt) override;
+  void links_changed(const LinkConfigs& now, const LinkConfigs& before) override;
 
  private:
   OpenManipulatorX arm_;
+  mutable std::mutex readings_mutex_;
+  std::array<double, 4> encoder_offset_{};     // joint1 ~ 4: 읽는 각 − 참 각
+  bool commanded_ = false;                     // 모터 명령을 받은 적이 있다
+  DelayLine<mounts::ArmState> readings_line_;  // status_delay 만큼 앞의 값
   std::unique_ptr<UrdfRobotVisualizer> visualizer_;
 };
 

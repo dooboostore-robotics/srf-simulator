@@ -1,0 +1,3 @@
+# 아크릴 미로의 기둥 (고정, 한 변 size 의 사각 기둥, 판보다 5 mm 높다):
+body_type: static
+generator: {name: maze_pillar, type: connector, size: 0.04, height: 0.305}

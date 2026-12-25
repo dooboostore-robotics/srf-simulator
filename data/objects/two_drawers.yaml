@@ -1,0 +1,3 @@
+# URDF 로 된 서랍장. 물려받는 쪽에서 objects: {drawer_1: {mass: 2, joint: {position: 0.2}}} 처럼 link 이름으로 덮는다
+urdf: two_drawers.urdf
+body_type: static

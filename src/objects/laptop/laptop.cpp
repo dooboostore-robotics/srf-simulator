@@ -57,6 +57,9 @@ std::vector<SolidPart> Laptop::make_parts(double desk_height, unsigned seed) {
   parts.push_back(screen);
   // 덮개 (몸체 색 · 스티커 뒤에 놓인다)
   parts.insert(parts.begin(), cover.with(shell));
+  SolidPart lid_body = hidden(box(lid_at[0], lid_at[1], 0.004, half_w, lid_z - 0.11, 0.22, body, true, yaw));  // 덮개 (충돌)
+  lid_body.pitch = -lid;
+  parts.push_back(lid_body);
   // 자판: 위를 보는 그림 판 (그림 위쪽 = 경첩 쪽). 자판 색이 seed 마다 (검정 · 흰 · 은색 키)
   const auto keys_at = at(-0.035 * k, 0.0);
   SolidPart keyboard = mesh_part(image_quad(0.28 * k, 0.14 * k), keys_at[0], keys_at[1], base_top + 0.0008, v.shade({0.9, 0.9, 0.92}, 0.12), yaw).with({"keyboard.png", 1.0, 0.3});

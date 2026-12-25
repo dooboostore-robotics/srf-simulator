@@ -1,4 +1,5 @@
 #pragma once
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -22,6 +23,11 @@ class Door final : public Solid {
   [[nodiscard]] std::string kind() const override { return "door"; }
   [[nodiscard]] Style style() const { return style_; }
 
+  [[nodiscard]] ObjectConfig config() const override {
+    if (!from_file()) throw std::runtime_error("door: 코드로 놓은 문은 파일로 못 적는다 (물건 파일 door.yaml 로 놓는다)");
+    return Solid::config();
+  }
+  void detach(srf_simulator::Physics& physics) override;
   void tick(double time, double dt) override;
   void visuals(std::vector<srf_simulator::RobotVisual>& out) const override;
   [[nodiscard]] double opening() const { return leaf_angles_.empty() ? 0.0 : leaf_angles_.front(); }  // 첫 문짝이 열린 각 (rad)
@@ -37,12 +43,15 @@ class Door final : public Solid {
   };
   static std::vector<SolidPart> make_parts(double width, double door_height, double wall_thickness, const Plan& plan);
   void attach_leaves(srf_simulator::Physics& physics);
+  void moved() override;
+  [[nodiscard]] double leaf_yaw(std::size_t i) const;  // 문짝 몸의 월드 방향 (쉬는 자리)
 
   Style style_;
   double width_, height_, thickness_;
   double rest_angle_ = 0.0;
   std::vector<Leaf> leaves_;
   std::vector<std::string> leaf_bodies_, hinges_;
+  std::vector<mjsBody*> leaf_holders_;
   std::vector<srf_simulator::RobotVisual> leaf_visuals_;  // 문짝 한 장 기준 (경첩 축이 원점 · 문짝은 +x 로 뻗는다)
   std::vector<double> leaf_angles_;
 };

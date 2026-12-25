@@ -78,7 +78,7 @@ flowchart LR
   stub -->|command| world
 ```
 
-Parts, threads and one step from start to end: [architecture](docs/architecture.md). How close the simulated sensors are to their formulas: [Measured](#measured).
+Parts, threads and one step from start to end: [architecture](docs/architecture.md). Worlds and objects as YAML files: [configuration](docs/config.md). How close the simulated sensors are to their formulas: [Measured](#measured).
 
 ## Getting started
 
@@ -468,7 +468,7 @@ class MyWorld final : public srf_simulator::World {
 };
 ```
 
-Ready-made worlds (`srf_simulator::worlds::`): `MazeWorld(puck_count, seed, wall_waviness)` (4.48 × 6.37 m maze + pucks), `RoomWorld(width, height, wall_height, wall_thickness)` (empty rectangular room), `OfficeWorld(seed, wall_waviness)` (30 × 18 m office: corridor, open desk area, two meeting rooms, four rooms to the north; the seed changes the finish and waviness of every wall, sets each wall line a few mm out of square and decides which doorways get a hinged door and how far it stands open), `CoworkingWorld(seed, wall_waviness)` (22 × 14 m coworking office, 2.9 m ceiling; the seed changes the shape, colour and props of every object), `ClassroomWorld(seed, wall_waviness)` (11 × 17 m cluttered classroom, 2.9 m ceiling, size and walking path taken from real hand-held camera recordings, with one long bare wall; the seed moves the furniture, picks the door's place and opening and the number of lockers). OfficeWorld, CoworkingWorld and ClassroomWorld are built only from `objects/` and turn physics on. Fixed ones, with physics too: `ArenaWorld()` (4.8 × 4.4 m acrylic maze on carpet), `BrickRoomWorld()` (5 × 4 m brick room), `TownWorld()` (12 × 12 m crossroads with houses and a hot-air balloon), `RecyclingFacilityWorld(layout)` (2.4 × 2.0 m acrylic maze with three bins).
+Ready-made worlds (`srf_simulator::worlds::`): `MazeWorld(puck_count, seed, wall_waviness)` (4.48 × 6.37 m maze + pucks), `RoomWorld(width, height, wall_height, wall_thickness)` (empty rectangular room), `OfficeWorld(seed, wall_waviness)` (30 × 18 m office: corridor, open desk area, two meeting rooms, four rooms to the north; the seed changes the finish and waviness of every wall, sets each wall line a few mm out of square and decides which doorways get a hinged door and how far it stands open), `CoworkingWorld(seed, wall_waviness)` (22 × 14 m coworking office, 2.9 m ceiling; the seed changes the shape, colour and props of every object), `ClassroomWorld(seed, wall_waviness)` (11 × 17 m cluttered classroom, 2.9 m ceiling, size and walking path taken from real hand-held camera recordings, with one long bare wall; the seed moves the furniture, picks the door's place and opening and the number of lockers). OfficeWorld, CoworkingWorld and ClassroomWorld are built only from `objects/` and turn physics on. Fixed ones, with physics too: `ArenaWorld()` (4.8 × 4.4 m acrylic maze on carpet), `BrickRoomWorld()` (5 × 4 m brick room), `TownWorld()` (12 × 12 m crossroads with houses and a hot-air balloon), `RecyclingFacilityWorld(layout)` (2.4 × 2.0 m acrylic maze with three bins). World files, loaded with `WorldConfig::load`: `data/worlds/recycling-plant.yaml` (24 × 14 m sorting plant: a running conveyor with sorters, a forklift and walking workers, bales, a robot cell).
 
 `wall_waviness` (m, default 0 = flat) bends the wall faces like real plaster: bows 1–4 m long plus small bumps, never more than that far from the ideal plane and zero at the wall ends so joints stay closed (`objects/wall_segment/wall_waviness.hpp`). `WallWaviness::kFinishedWall` (5 mm) is the DIN 18202 table 3 limit for finished walls. Cameras and 3D lidar rays see the bent face; collisions keep the straight box. The 2D rays of a world without physics (`MazeWorld`) still hit the straight box.
 
@@ -569,7 +569,7 @@ They are a service, a starting point: the simulator does not claim they match an
 - `src/worlds/`, `src/objects/`, `src/robots/` (`robotis/`, `universal_robots/`, `drone/`) — ready-made assets · `data/robots/` — robot descriptions (URDF, SRDF, meshes)
 - `examples/demo/` — `srf_simulator` demo (`main.cpp`, `robot_bridge_node.*`, `map_publisher_node.*`)
 - `tests/test_sim.cpp` (core, robots), `test_lidar_3d.cpp`, `test_phone_imu.cpp`, `test_surface_maps.cpp`, `test_wall_waviness.cpp`, `test_variation_*.cpp` (objects)
-- `tools/` — `generate_robot_urdfs.cpp` (target `srf_simulator_generate_robot_urdfs`), `object_gallery.cpp` (target `srf_simulator_object_gallery`: pictures of the provided objects)
+- `tools/` — `generate_robot_urdfs.cpp` (target `srf_simulator_generate_robot_urdfs`), `object_gallery.cpp` (target `srf_simulator_object_gallery`: pictures of the provided objects), `world.cpp` (target `srf_simulator_world`: runs a world file without a window)
 
 ## Layout
 

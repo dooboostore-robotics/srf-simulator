@@ -1,0 +1,5 @@
+# 벽 = 고정된 상자
+extends: box.yaml
+size: [1.0, 0.1, 1.0]
+color: [0.85, 0.84, 0.80]
+contact_shadow: edge

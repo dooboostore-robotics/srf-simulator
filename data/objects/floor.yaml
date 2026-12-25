@@ -1,0 +1,10 @@
+# 마루: 화면에만 있다 (딛는 것은 세상의 바닥 z = 0). 윗면은 3 mm: 세상의 흰 바닥 그림과 겹치면 얼룩진다
+body_type: static
+contact_shadow: none
+shape: box
+size: [12.0, 12.0, 0.003]
+texture: ../textures/parquet.jpg
+texture_size: 1.2
+gloss: 0.15
+collides: false
+sensed: false

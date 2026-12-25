@@ -1,0 +1,67 @@
+# 작업자 (키 1.75 m, 75 kg). 원점 = 두 발 사이 바닥, 앞 = +x. path.points 를 적으면 그 길을 걷고, 안 적으면 generator.task 대로 있다: stand (서기) · sort (두 손을 앞으로 뻗어 번갈아 고르는 시늉, 집지는 않는다) · step (한 발 내디딘 채) · any (번호가 셋 가운데 고른다)
+# 정해진 대로 움직이는 것이지 제 힘으로 걷는 것이 아니다: 발은 바닥을 디디지 않고 (2 cm 떠 있다), 로봇이 밀어도 밀리지 않으며, 남은 민다
+# seed 로 체격 · 살빛 · 옷 · 조끼 · 안전모 색이 다르다. 치수 · 무게는 어른의 흔한 값으로 어림한 것이다
+body_type: dynamic
+mass: 43.3                 # kg, 머리 · 몸통 (57.8 %). 팔다리와 합쳐 75
+friction: 0.5              # 천. 어림
+restitution: 0.1           # 어림
+contact_time: 0.02         # s, 무른 몸. 어림
+generator: {name: worker, piece: body, task: any}
+path: {points: [], speed: 1.1, turn_speed: 2.5, stop_distance: 0.7}   # 걷는 빠르기 0.95 – 1.3 m/s 가 보통
+objects:
+  left_thigh:
+    body_type: dynamic
+    mass: 7.5              # kg, 몸무게의 10 % (Winter 의 몸 조각 비율). 어림
+    friction: 0.5
+    restitution: 0.1
+    contact_time: 0.02
+    generator: {name: worker, piece: thigh}
+    pose: {y: 0.1, z: 0.93}
+    joint: {type: revolute, axis: [0, 1, 0], limit: {lower: -2.0, upper: 1.0}, damping: 2.0}   # 각은 걸음마다 써 넣는다
+    objects:
+      shin:
+        body_type: dynamic
+        mass: 4.6          # kg, 6.1 % (정강이 + 발 + 안전화). 어림
+        friction: 0.8      # 안전화 고무창. 어림
+        restitution: 0.1
+        contact_time: 0.02
+        generator: {name: worker, piece: shin}
+        pose: {z: -0.45}
+        joint: {type: revolute, axis: [0, 1, 0], limit: {lower: 0.0, upper: 2.2}, damping: 2.0}
+  right_thigh:
+    body_type: dynamic
+    mass: 7.5              # kg, 몸무게의 10 % (Winter 의 몸 조각 비율). 어림
+    friction: 0.5
+    restitution: 0.1
+    contact_time: 0.02
+    generator: {name: worker, piece: thigh}
+    pose: {y: -0.1, z: 0.93}
+    joint: {type: revolute, axis: [0, 1, 0], limit: {lower: -2.0, upper: 1.0}, damping: 2.0}   # 각은 걸음마다 써 넣는다
+    objects:
+      shin:
+        body_type: dynamic
+        mass: 4.6          # kg, 6.1 % (정강이 + 발 + 안전화). 어림
+        friction: 0.8      # 안전화 고무창. 어림
+        restitution: 0.1
+        contact_time: 0.02
+        generator: {name: worker, piece: shin}
+        pose: {z: -0.45}
+        joint: {type: revolute, axis: [0, 1, 0], limit: {lower: 0.0, upper: 2.2}, damping: 2.0}
+  left_arm:
+    body_type: dynamic
+    mass: 3.75             # kg, 5 %. 어림
+    friction: 0.5
+    restitution: 0.1
+    contact_time: 0.02
+    generator: {name: worker, piece: arm}
+    pose: {y: 0.215, z: 1.42}
+    joint: {type: revolute, axis: [0, 1, 0], limit: {lower: -2.8, upper: 1.0}, damping: 2.0}
+  right_arm:
+    body_type: dynamic
+    mass: 3.75             # kg, 5 %. 어림
+    friction: 0.5
+    restitution: 0.1
+    contact_time: 0.02
+    generator: {name: worker, piece: arm}
+    pose: {y: -0.215, z: 1.42}
+    joint: {type: revolute, axis: [0, 1, 0], limit: {lower: -2.8, upper: 1.0}, damping: 2.0}

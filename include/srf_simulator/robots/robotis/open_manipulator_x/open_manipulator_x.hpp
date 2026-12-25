@@ -5,6 +5,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 
 #include "srf_simulator/mounts/arm_mount.hpp"
@@ -37,6 +38,7 @@ class OpenManipulatorX {
 
   // 물리 몸을 붙일 때 (단 로봇이 부른다): 로봇 spec 의 손가락 · 그리퍼 한계를 손보고, 월드 spec 에 모터를 더한다
   void prepare_body(mjSpec* robot);
+  void add_grip_bodies(Physics& physics) const;  // 두 손가락을 그리퍼 패드로 알린다 (ObjectPhysics::grip_friction)
   void add_motors(mjSpec* world);
   // 이 팔을 단 로봇의 물리 이름 앞머리 (TurtleBot3Manipulation 이 붙인 뒤 부른다 — 몸 · 관절 · 모터 이름을 찾을 때 붙인다)
   void set_name_prefix(std::string prefix) { name_prefix_ = std::move(prefix); }
@@ -55,6 +57,7 @@ class OpenManipulatorX {
   void add_joint_positions(std::map<std::string, double>& joints) const;  // joint1 ~ 4 · gripper_left_joint · gripper_right_joint (잰 값)
   [[nodiscard]] bool holding() const { return gripping_.load(); }
   [[nodiscard]] std::array<double, 3> tcp_world(const Physics* physics) const;  // end_effector_link (손가락 사이) 의 월드 위치
+  void start_at(const std::array<std::optional<double>, 5>& joints);  // 그 관절을 놓은 자리에서 지키게 한다 (몸을 놓는 것은 부르는 쪽)
   void release_all();
   [[nodiscard]] std::string blocked_by() const;  // 마지막 tick 에서 팔을 막은 충돌 ("link5↔camera_link, ...")
 

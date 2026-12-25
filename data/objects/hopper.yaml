@@ -1,0 +1,6 @@
+# 투입 호퍼: 다리 넷 위의 쇠 통 (한 변 side) 과 깔때기 (윗입 1.64 m, 그려 놓고 잰 것). 물건은 앞 (+x) 아래 입구 (바닥에서 0.95 – 1.27 m) 로 나온다. 벽마다 부딪히므로 진짜로 담긴다. seed 로 칠 · 보강대가 다르다
+body_type: static
+friction: 0.35             # 칠한 쇠. 어림
+restitution: 0.2
+contact_time: 0.005
+generator: {name: hopper, side: 1.2, height: 2.1}

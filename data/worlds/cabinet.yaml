@@ -1,0 +1,19 @@
+# 서랍장 둘: 하나는 돌려 놓고 연 채로 (서랍 안에 캔), 하나는 가운데 서랍을 뺐다
+ground: {friction: 0.6}
+lighting: {key: 0.87, fill: 0.25}
+objects:
+  floor: {extends: package://srf_simulator/objects/floor.yaml, size: [3.0, 2.4, 0.003]}
+  cabinet_3: {extends: package://srf_simulator/objects/two_drawers.yaml, pose: {x: -0.9, yaw: -1.5708}, objects: {drawer_1: {joint: {position: 0.2}}}}  # URDF 로 된 것
+  cabinet_1:
+    extends: package://srf_simulator/objects/drawer_cabinet.yaml
+    pose: {x: 0.0, y: 0.0, yaw: -1.2}
+    objects:
+      top_drawer:
+        joint: {position: 0.25}
+        objects:
+          can: {extends: package://srf_simulator/objects/coca_cola_can.yaml, pose: {x: 0.08, z: 0.01}}   # joint 를 안 적었다: 담겨 있을 뿐 붙지 않았다
+      door: {joint: {position: 1.2}}
+  cabinet_2:
+    extends: package://srf_simulator/objects/drawer_cabinet.yaml
+    pose: {x: 0.9, y: 0.0, yaw: -1.5708}
+    objects: {middle_drawer: null}

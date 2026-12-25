@@ -12,6 +12,8 @@
 
 #include "srf_engine/msgs.hpp"
 #include "srf_simulator/mesh/mesh.hpp"
+#include "srf_simulator/config/world_config.hpp"
+#include "srf_simulator/objects/solid/solid_part.hpp"
 #include "srf_simulator/physics.hpp"
 
 namespace srf_simulator {
@@ -55,26 +57,20 @@ struct RobotVisual {
   double metallic = 0.0;          // 금속성 0 (비금속: 칠한 쇠도) ~ 1 (맨 금속): 금속은 제 색을 띠고 둘레 (하늘 · 바닥 빛) 와 등을 비춘다
 };
 
-// 점광원 (천장 조명 · 스탠드 …): 그리는 쪽 (GPU) 이 이 빛으로 면을 비춘다. 물리 · 센서와는 상관없다
-struct Light {
-  srf_engine::msgs::Vector3 position;
-  std::array<double, 3> color{1.0, 0.95, 0.88};
-  double intensity = 1.0;  // 1 m 거리에서의 밝기 (상대 값)
-  double range = 6.0;      // 이 거리 밖은 빛이 닿지 않는다 (m)
-};
-
 class World;
 
 class WorldObject {
  public:
   virtual ~WorldObject() = default;
 
+  std::string name;       // 월드에서의 이름 (설정 파일의 이름). 코드로 놓은 것은 비어 있다
+
   srf_engine::msgs::Pose2D pose;
   double radius = 0.0;    // 충돌 판정용 원 반지름 (0이면 충돌하지 않는다)
   double height = 0.0;    // 바닥에서 윗면까지 (센서 높이보다 낮으면 센서가 못 본다)
   double z = 0.0;         // 바닥 기준 아래면 높이 (들었을 때만 변한다)
   double mass = 1.0;
-  double friction = 0.3;
+  double friction = 0.3;   // 물리를 켜지 않은 2D 월드만 쓴다 (3D 물리의 값은 Solid::physics)
   bool is_static = false;  // 월드 지형: 움직이지 않는다
   bool movable = false;    // 월드 물리가 움직인다 (로봇은 false: 스스로 움직인다)
   bool graspable = false;  // 매니퓰레이터가 집을 수 있는 물체
@@ -104,6 +100,8 @@ class WorldObject {
   // 이 물체가 내는 빛 (조명). 화면만 쓴다
   virtual void lights(std::vector<Light>& out) const { (void)out; }
   // 장면 편집 (화면에서 집어 옮기기 · 돌리기): 시뮬레이션 스레드에서 부른다. 물리 몸이 있는 물체는 물리 쪽 자리도 옮겨야 한다 (Solid 등이 바꾼다)
+  virtual void detach(Physics& /*physics*/) {}  // 월드에서 치워진다: 물리 몸을 뗀다
+  virtual void apply_physics() {}  // 월드의 바닥 물성이 바뀌었다: 자기 접촉 값을 다시 정한다
   virtual void move_to(const srf_engine::msgs::Pose2D& new_pose, double new_z) {
     pose = new_pose;
     z = new_z;
@@ -114,9 +112,23 @@ class WorldObject {
 };
 
 // 월드: 벽과 객체를 들고, 레이/원 충돌을 푼다. srf 토픽과 무관하다.
+class SimulatorRobot;
+class Solid;
+
 class World {
  public:
   explicit World(double gravity = 9.81, double ground_friction = 0.3);
+  // 설정에서 (3D 물리를 켠다). objects 를 각자의 클래스에 그대로 넘긴다. 로봇 (config.robots 가 가리키는 물건) 의 클래스는 앱마다 달라 만드는 함수를 받는다: 로봇이 있는데 없으면 std::runtime_error
+  using MakeRobot = std::function<std::unique_ptr<SimulatorRobot>(const ObjectConfig& body, const RobotConfig& robot)>;
+  //   generators = 파일의 generator 가 부르는 표 (library_generators() 에 앱의 것을 더해). 파일이 부르는데 없으면 std::runtime_error
+  explicit World(const WorldConfig& config, const MakeRobot& make_robot = {}, Generators generators = {});
+  // 도는 중에 (시뮬레이션 스레드): 이름으로 견줘 없는 물건은 더하고, 사라진 것은 치우고, 나머지는 그 물건의 apply. 코드로 놓은 것 (이름 없음) 은 건드리지 않는다.
+  //   true = 다음 걸음에 물리 모델을 다시 만든다 (모양 · 크기 · body_type · 더하기 · 빼기. 관절 상태는 이어진다). 로봇을 더하거나 빼는 것은 못 한다
+  bool apply(const WorldConfig& config);
+  // 지금 값: 밀리거나 사람이 옮긴 자리까지. 파일로 못 적는 것이 있으면 이름을 모두 말하고 std::runtime_error
+  [[nodiscard]] WorldConfig config() const;
+  void remove(WorldObject* object);  // 물리 몸까지 치운다
+  [[nodiscard]] WorldObject* find(const std::string& name) const;  // 없으면 nullptr
   virtual ~World() = default;
 
   World(const World&) = delete;
@@ -139,6 +151,12 @@ class World {
   [[nodiscard]] double time() const { return time_; }
   [[nodiscard]] double gravity() const { return gravity_; }
   [[nodiscard]] double ground_friction() const { return ground_friction_; }
+  // 바닥 (자기 값이 없는 물건 ↔ 바닥 평면) 과 벽 (add_wall, 벽에 닿는 모든 것) 의 물성. 3D 물리가 있을 때만 듣는다.
+  //   도는 중에 바꾸면 다음 걸음부터 듣는다 (시뮬레이션 스레드에서 부른다)
+  [[nodiscard]] const SurfacePhysics& ground_physics() const { return ground_physics_; }
+  [[nodiscard]] const SurfacePhysics& wall_physics() const { return wall_physics_; }
+  void set_ground_physics(const SurfacePhysics& ground);
+  void set_wall_physics(const SurfacePhysics& walls);
   [[nodiscard]] const std::vector<Wall>& walls() const { return walls_; }
   [[nodiscard]] const std::vector<std::unique_ptr<WorldObject>>& objects() const { return objects_; }
   [[nodiscard]] std::vector<std::unique_ptr<WorldObject>>& objects() { return objects_; }
@@ -157,6 +175,18 @@ class World {
 
   double gravity_;
   double ground_friction_;
+  void check_tree(const ObjectConfig& config, const std::string& above) const;  // 아무것도 바꾸기 전에: 표에 있는 generator 인가
+  [[nodiscard]] std::uint32_t number(const ObjectConfig& config, const std::string& full, const Solid* parent) const;  // generator 에 줄 수
+  Solid* add_tree(const ObjectConfig& config, Solid* parent);
+  bool apply_tree(const ObjectConfig& config, Solid* parent);
+
+  std::string path_;          // 설정을 읽은 파일
+  std::optional<Seed> seed_;
+  Generators generators_;
+  LightingConfig lighting_;
+  std::vector<RobotConfig> robots_;
+  SurfacePhysics ground_physics_, wall_physics_;
+  std::vector<mjsGeom*> wall_geoms_;
   double time_ = 0.0;
   std::vector<Wall> walls_;
   std::vector<std::unique_ptr<WorldObject>> objects_;

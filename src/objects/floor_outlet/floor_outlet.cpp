@@ -38,6 +38,9 @@ std::vector<SolidPart> FloorOutlet::make_parts(double target_x, double target_y,
     SolidPart lid = mesh_part(srf_simulator::rounded_box(0.002, 0.09, 0.07, 0.002, 1), -0.085, 0, kFloor + 0.06, steel);
     lid.pitch = -0.4;
     parts.push_back(lid.with({v.material("metal", {3, 4}), 0.2, 0.6}).metal());
+    SolidPart lid_body = hidden(box(-0.085, 0, 0.002, 0.09, kFloor - 0.01, 0.14, steel));  // 선 뚜껑 (충돌). 전선은 7 mm 라 바퀴가 넘는다: 부딪히지 않는다
+    lid_body.pitch = -0.4;
+    parts.push_back(lid_body);
     parts.push_back(box(0, 0, 0.07, 0.07, kFloor - 0.001, 0.0025, {0.12, 0.12, 0.13}, false));
   }
   // 전선: 콘센트에서 바닥을 따라 구불구불 → 책상 다리 밑 → 다리를 타고 위로

@@ -1,0 +1,4 @@
+# 철제 서류 캐비닛: 몸통 + 앞 (+x) 서랍 (2 ~ 5 단, seed) 또는 문 두 짝 · 손잡이 · 받침 (걸레받이 · 바퀴) · 잠금 · 열린 서랍 (seed)
+body_type: dynamic
+mass: 50
+generator: {name: cabinet, width: 0.6, depth: 1.0, height: 1.0}

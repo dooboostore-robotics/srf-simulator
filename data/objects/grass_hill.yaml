@@ -1,0 +1,3 @@
+# 풀 언덕 (고정): 둥근 언덕 (바닥에서 height, 밑 반지름 radius), 풀 그림. 바퀴로는 못 넘는다 — 몸은 언덕 모양에 맞춘 원기둥 (들).
+body_type: static
+generator: {name: grass_hill, radius: 0.3, height: 0.12}

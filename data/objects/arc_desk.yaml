@@ -1,0 +1,4 @@
+# 곡선 벤치 책상 (사진): 한 판으로 이어진 둥근 모서리 곡선 상판 + 일정 간격 A자 다리. 호의 원점이 오브젝트 자리, 반지름 radius, 각 from ~ to (도)
+body_type: dynamic
+mass: 120
+generator: {name: arc_desk, radius: 5.0, from_deg: 25, to_deg: 155, depth: 0.8}

@@ -9,7 +9,7 @@
 
 namespace srf_simulator {
 
-EmongCarton::EmongCarton(Flavor flavor, bool crushed, unsigned seed) : Solid(worn(make_parts(flavor, crushed, seed), seed, Wear::item()), 0.010) {  // 빈 팩 10 g
+EmongCarton::EmongCarton(Flavor flavor, bool crushed, unsigned seed, bool brand) : Solid(worn(brand ? make_parts(flavor, crushed, seed) : unbranded(make_parts(flavor, crushed, seed), seed), seed, Wear::item()), 0.010) {  // 빈 팩 10 g
   graspable = true;
 }
 

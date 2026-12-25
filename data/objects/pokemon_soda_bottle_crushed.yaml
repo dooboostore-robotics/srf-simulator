@@ -1,0 +1,2 @@
+extends: pokemon_soda_bottle.yaml
+generator: {crushed: true}

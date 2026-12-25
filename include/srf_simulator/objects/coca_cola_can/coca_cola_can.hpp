@@ -10,8 +10,9 @@ class CocaColaCan final : public Solid {
  public:
   static constexpr double kDiameter = 0.0525, kHeight = 0.133, kCrushedHeight = 0.110;
 
-  explicit CocaColaCan(bool crushed = false, unsigned seed = 0);
+  explicit CocaColaCan(bool crushed = false, unsigned seed = 0, bool brand = true);  // brand = false: 상표 없는 우리 그림 셋 가운데 seed 가 고른다
   [[nodiscard]] std::string kind() const override { return "coca_cola_can"; }
+  [[nodiscard]] SoftConfig soft_defaults() const override { return {2800.0, 0.92, 0.0015, {}}; }  // 어림: 빈 캔은 쥐어서는 1 mm 쯤, 세게 짓눌러야 남는다
 
   static std::vector<SolidPart> make_parts(bool crushed, unsigned seed);
 };

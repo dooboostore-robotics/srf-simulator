@@ -1,0 +1,20 @@
+# 대형 수거함 (약 800 L): 앞 (라벨) 이 −y, 뚜껑은 뒤의 경첩으로 열린다 (objects.lid.joint.position 0 = 닫힘, 음수로 1.9 rad 까지). 원점 = 바닥 가운데. seed 로 바랜 색이 다르다
+# label: plastic (파랑) · glass (초록) · paper (갈색) · can (노랑) · general (회색). 크기를 바꾸면 lid 의 크기 · pose 도 같이 바꾼다 (pose.y = depth / 2, pose.z = height − 0.015)
+body_type: dynamic
+mass: 42                   # kg, 빈 통 (HDPE) + 캐스터. 뚜껑까지 47. 어림 (이 크기 45 – 60)
+friction: 0.6              # 브레이크 밟은 고무 캐스터 ↔ 콘크리트. 어림
+torsional_friction: 0.02
+rolling_friction: 0.05     # 브레이크를 밟아 둔 것처럼 안 구른다
+restitution: 0.1
+contact_time: 0.01
+generator: {name: wheelie_bin, label: plastic, width: 1.1, depth: 0.95, height: 1.15, piece: body}
+objects:
+  lid:
+    body_type: dynamic
+    mass: 5                # kg. 어림
+    friction: 0.3          # HDPE. 어림
+    restitution: 0.1
+    contact_time: 0.01
+    generator: {name: wheelie_bin, label: plastic, width: 1.1, depth: 0.95, height: 1.15, piece: lid}
+    pose: {y: 0.475, z: 1.135}
+    joint: {type: revolute, axis: [1, 0, 0], limit: {lower: -1.9, upper: 0.0}, damping: 0.3, friction: 0.5}

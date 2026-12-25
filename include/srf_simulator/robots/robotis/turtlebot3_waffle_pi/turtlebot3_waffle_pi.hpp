@@ -4,6 +4,7 @@
 #include <atomic>
 #include <cmath>
 #include <cstdint>
+#include <deque>
 #include <functional>
 #include <map>
 #include <mutex>
@@ -16,8 +17,10 @@
 #include "srf_simulator/mounts/camera_mount.hpp"
 #include "srf_simulator/mounts/drive_mount.hpp"
 #include "srf_simulator/mounts/lidar_mount.hpp"
+#include "srf_simulator/objects/urdf/urdf_object.hpp"
 #include "srf_simulator/physics.hpp"
 #include "srf_simulator/robot.hpp"
+#include "srf_simulator/robots/delay_line.hpp"
 #include "srf_simulator/world.hpp"
 
 namespace srf_simulator::robots {
@@ -51,6 +54,7 @@ namespace srf_simulator::robots::robotis {
 class TurtleBot3WafflePi : public SimulatorRobot, public mounts::DriveMount, public mounts::LidarMount, public mounts::CameraMount {
  public:
   explicit TurtleBot3WafflePi(bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt, std::string urdf_path = default_urdf());
+  explicit TurtleBot3WafflePi(const ObjectConfig& config, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt) : TurtleBot3WafflePi(noisy, seed, config.urdf) { configure(config), links_changed(config.links, {}); }
   ~TurtleBot3WafflePi() override;
 
   [[nodiscard]] static std::string default_urdf();  // srf-simulator 가 주는 Waffle Pi URDF 의 경로
@@ -58,7 +62,9 @@ class TurtleBot3WafflePi : public SimulatorRobot, public mounts::DriveMount, pub
 
   [[nodiscard]] RobotState state() const override;
   void set_command(const srf_engine::msgs::Twist& command) override;
-  void set_wheel_torque(bool enabled) override { wheel_torque_.store(enabled); }
+  void set_wheel_torque(bool enabled) override { later([this, enabled] { wheel_torque_.store(enabled); }); }
+  bool apply(const ObjectConfig& config) override;  // link 값까지. true = 모델을 다시 만든다 (radius · shape · pose)
+  void apply(const RobotConfig& config) override;
   [[nodiscard]] srf_engine::msgs::Twist command() const;
   void tick(double time, double dt) override;
   void sync(const Physics& physics) override;
@@ -97,7 +103,18 @@ class TurtleBot3WafflePi : public SimulatorRobot, public mounts::DriveMount, pub
   // 물리 몸을 붙일 때 (처음 tick 에서 한 번): 파생 로봇이 제 부품을 손본다.
   //   prepare_body = URDF 에서 읽은 로봇 spec (월드에 붙이기 전) · add_motors = 월드 spec (붙인 뒤, 모터를 더한다)
   virtual void prepare_body(mjSpec* /*robot*/) {}
+  // 월드에 붙은 뒤 (몸 · 관절 이름에 앞머리가 달렸다)
+  virtual void body_attached(Physics& /*physics*/) {}
   virtual void add_motors(mjSpec* /*world*/) {}
+  // 설정의 link 값이 바뀐다 (만들 때는 before 가 비었다): 물리 모델 밖의 값 (엔코더 · 처음 자세) 을 파생 로봇이 받는다. 못 하는 값이면 std::runtime_error
+  virtual void links_changed(const LinkConfigs& now, const LinkConfigs& before);
+  // 명령이 모터에 닿을 때 (command_delay 뒤의 걸음) 부른다. 늦음이 0 이면 지금
+  void later(std::function<void()> command);
+  // 물리 걸음의 시각, 그리고 지금 읽히는 값의 시각 (status_delay 앞)
+  [[nodiscard]] double now() const { return now_; }
+  [[nodiscard]] double status_delay() const { return status_delay_; }
+  [[nodiscard]] double current_ratio() const { return current_ratio_; }
+
   // 매 tick 바퀴 명령 뒤, 센서 전: 파생 로봇의 부품 (팔 …) 을 움직인다. physics = nullptr 이면 물리 없는 월드
   virtual void tick_parts(Physics* /*physics*/, double /*time*/, double /*dt*/) {}
 
@@ -110,6 +127,17 @@ class TurtleBot3WafflePi : public SimulatorRobot, public mounts::DriveMount, pub
   void sample_imu(double time, double imu_dt);
   void move_kinematic(double dt, double left_target, double right_target);
   void apply_motion(double dt, double linear, double angular);
+
+  // status_delay 만큼 앞의 바퀴 값: 왼 · 오른 각, 왼 · 오른 속도
+  [[nodiscard]] double wheel(std::size_t i) const;
+
+  UrdfLinks links_;
+  RobotConfig robot_;
+  std::string left_link_ = "wheel_left_link", right_link_ = "wheel_right_link";      // drive 의 두 바퀴
+  std::string left_joint_ = "wheel_left_joint", right_joint_ = "wheel_right_joint";  // 그 관절
+  std::atomic<double> now_{0.0}, command_delay_{0.0}, status_delay_{0.0}, left_ratio_{1.0}, right_ratio_{1.0}, current_ratio_{1.0};
+  std::deque<std::pair<double, std::function<void()>>> commands_;  // (닿는 시각, 명령), command_mutex_
+  DelayLine<std::array<double, 4>> wheel_line_;                     // state_mutex_
 
   std::string urdf_path_;
   bool attached_ = false;

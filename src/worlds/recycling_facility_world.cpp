@@ -1,5 +1,7 @@
 #include "srf_simulator/worlds/recycling_facility_world.hpp"
 
+#include "srf_simulator/robot.hpp"
+
 #include <cmath>
 #include <cstdio>
 #include <memory>
@@ -95,7 +97,7 @@ void RecyclingFacilityWorld::reset_collision_counts() {
 // 지금 로봇 자리에서 r 밖인가 — 재배치는 로봇을 출발 칸으로 옮기지 않는다 (지난 미션이 끝난 자리에 있다).
 bool RecyclingFacilityWorld::clear_of_robot(double x, double y, double r) const {
   for (const auto& object : objects()) {
-    if (object && object->kind() == "waffle_pi_arm" && std::hypot(object->pose.x - x, object->pose.y - y) < r) return false;
+    if (dynamic_cast<const SimulatorRobot*>(object.get()) != nullptr && std::hypot(object->pose.x - x, object->pose.y - y) < r) return false;
   }
   return true;
 }

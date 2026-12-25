@@ -27,8 +27,9 @@ std::vector<SolidPart> OliveTree::make_parts(unsigned seed) {
   for (int t = 0; t < trunks; ++t) {
     const double ox = twin ? (t == 0 ? -0.05 : 0.05) : 0.0;
     const double lx = twin ? lean * 0.6 + (t == 0 ? -0.08 : 0.08) : lean * 1.2;
-    parts.push_back(mesh_part(srf_simulator::sweep(srf_simulator::bezier({ox, 0, soil}, {ox + 0.05, 0, soil + 0.5 * tall}, {lx, 0.05, top - 0.4 * tall}, {lx * 1.1, 0.0, top}, 20),
-                                                   srf_simulator::circle_section(twin ? 0.035 : 0.045, 12), {1, 0, 0}),
+    const auto path = srf_simulator::bezier({ox, 0, soil}, {ox + 0.05, 0, soil + 0.5 * tall}, {lx, 0.05, top - 0.4 * tall}, {lx * 1.1, 0.0, top}, 20);
+    for (const std::size_t k : {0U, 10U}) parts.push_back(hidden_rod(path[k], path[k + 10], twin ? 0.035 : 0.045, bark));  // 줄기 (충돌). 가지 · 잎은 부딪히지 않는다
+    parts.push_back(mesh_part(srf_simulator::sweep(path, srf_simulator::circle_section(twin ? 0.035 : 0.045, 12), {1, 0, 0}),
                               0, 0, 0, bark)
                         .with({"wood", 0.3, 0.1}));
   }

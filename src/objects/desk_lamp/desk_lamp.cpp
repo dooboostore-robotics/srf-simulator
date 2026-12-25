@@ -29,6 +29,7 @@ std::vector<SolidPart> DeskLamp::make_parts(double desk_height, unsigned seed) {
     parts.push_back(mesh_part(srf_simulator::rounded_box(0.095, 0.07, 0.011, 0.008, 2), 0, 0, desk_height + 0.011, black).with({"plastic_3", 0.15, 0.35}));
     parts.push_back(hidden(box(0, 0, 0.095, 0.07, desk_height, 0.022, black)));  // 받침 (충돌)
   }
+  parts.back().density = 40.0;  // 받침이 쇳덩이라 (갓은 속이 비었다) 팔을 뻗고도 안 넘어진다: 무게의 거의 모두가 받침에 있다
   // 팔: 관절 두 마디 (접이식) 또는 곡선 한 줄 (구즈넥 — 한 번 굽은 긴 목)
   const bool gooseneck = v.chance(0.4);
   double hx = 0.0, hz = 0.0;  // 갓이 달리는 자리 (팔 끝)
@@ -38,6 +39,7 @@ std::vector<SolidPart> DeskLamp::make_parts(double desk_height, unsigned seed) {
     hx = reach;
     hz = base_top + height * 0.85;
     parts.push_back(mesh_part(srf_simulator::sweep(path, srf_simulator::circle_section(0.007, 10), {0, 1, 0}), 0, 0, 0, black, turn).with({"plastic_3", 0.15, 0.45}));
+    for (const std::size_t i : {0U, 8U, 16U}) parts.push_back(hidden_rod(path[i], path[i + 8], 0.007, black, turn));  // 목 (충돌)
   } else {
     const double lower = 0.30, upper = 0.28, tilt_low = v.uniform(0.1, 0.5), tilt_up = v.uniform(1.2, 1.9);  // 위 마디는 너무 아래로 접히지 않는다 (갓이 받침에 붙지 않게)
     const double jx = lower * std::sin(tilt_low), jz = base_top + lower * std::cos(tilt_low);
@@ -47,6 +49,8 @@ std::vector<SolidPart> DeskLamp::make_parts(double desk_height, unsigned seed) {
     parts.push_back(mesh_part(arm, 0, 0, 0, black, turn).with({"plastic_3", 0.15, 0.45}));
     parts.push_back(sphere(jx * c, jx * s, 0.016, jz, black, false).with({"plastic_3", 0.15, 0.45}));
     parts.push_back(mesh_part(arm2, 0, 0, 0, black, turn).with({"plastic_3", 0.15, 0.45}));
+    const Vec3f foot{0, 0, static_cast<float>(base_top)}, elbow{static_cast<float>(jx), 0, static_cast<float>(jz)}, wrist{static_cast<float>(hx), 0, static_cast<float>(hz)};
+    parts.push_back(hidden_rod(foot, elbow, 0.009, black, turn)), parts.push_back(hidden_rod(elbow, wrist, 0.009, black, turn));  // 팔 (충돌)
   }
   // 갓: 입구 (z = 0) 가 아래 · 앞 (+x, 팔이 뻗은 쪽) 을 보게 숙여 꼭지 (z = 0.09) 를 팔 끝에 단다.
   //   모양 세 가지: 원뿔 (고깔) · 반구 (돔) · 원통 (드럼)
@@ -74,6 +78,10 @@ std::vector<SolidPart> DeskLamp::make_parts(double desk_height, unsigned seed) {
   SolidPart head = mesh_part(shade, sx * c, sx * s, sz, black, turn);
   head.pitch = -nod;
   parts.push_back(head.with({"plastic_3", 0.15, 0.35}));
+  const double middle = hx + 0.045 * std::sin(nod), half = 0.045;  // 갓 (충돌): 속이 찬 원기둥
+  SolidPart shade_body = hidden(cyl(middle * c, middle * s, 0.055, hz - half * std::cos(nod) - half, 2.0 * half, black));
+  shade_body.yaw = turn, shade_body.pitch = -nod;
+  parts.push_back(shade_body);
   return parts;
 }
 

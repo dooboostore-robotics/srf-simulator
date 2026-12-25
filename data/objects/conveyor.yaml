@@ -1,0 +1,17 @@
+# 벨트 컨베이어. 길이가 x 방향, 원점 = 바닥 가운데. 벨트는 위에 놓인 것을 진짜 마찰로 나른다 (generator.speed, + = 앞 = +x, 0 = 선다). seed 로 색 · 다리 · 가드 · 모터 쪽이 다르고, 0 으로 둔 길이 (2 – 4 m) · 폭 (0.4 – 0.8 m) 도 고른다
+# 길이 · 폭을 정할 때는 틀과 belt 둘 다, 높이를 바꿀 때는 틀의 height 와 belt 의 pose.z 를 같이 적는다
+body_type: static
+friction: 0.4              # 칠한 쇠. 어림
+restitution: 0.2           # 쇠 틀. 어림
+contact_time: 0.005        # s. 어림
+generator: {name: conveyor, length: 0, width: 0, height: 0.86}
+objects:
+  belt:
+    body_type: dynamic
+    mass: 11               # kg, 두 겹 PVC 벨트 약 3 kg/m² × 위아래 두 번 (3 × 0.6 m 일 때). 어림. 끄는 힘과는 상관없다 (모터가 빠르기를 지킨다)
+    friction: 0.5          # 고무 · PVC 벨트 ↔ 플라스틱 · 골판지. 어림 (0.4 – 0.7)
+    restitution: 0.1       # 어림
+    contact_time: 0.005    # s. 어림
+    generator: {name: conveyor_belt, length: 0, width: 0, speed: 0.35, recycle: false}   # recycle: 끝까지 간 물건을 처음 자리로 되돌린다 (순간 이동. 로봇이 닿아 있는 것은 두고)
+    pose: {z: 0.86}
+    joint: {type: prismatic, axis: [1, 0, 0], limit: {lower: -1.0, upper: 1.0}}   # 벨트가 도는 방향. 자리는 걸음마다 되돌린다

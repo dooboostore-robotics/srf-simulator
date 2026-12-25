@@ -1,0 +1,2 @@
+# TurtleBot3 Waffle Pi + OpenMANIPULATOR-X 를 움직이는 법. 몸 (object) 은 월드에서 적는다
+drive: {left: {link: wheel_left_link}, right: {link: wheel_right_link}}

@@ -13,8 +13,9 @@ class EmongCarton final : public Solid {
   enum class Flavor { Choco, Matcha };
   static constexpr double kWidth = 0.050, kDepth = 0.037, kBodyHeight = 0.110, kTop = 0.003, kFin = 0.0015;  // kFin: 눕혀 접힌 봉합 핀 두께
 
-  explicit EmongCarton(Flavor flavor = Flavor::Choco, bool crushed = false, unsigned seed = 0);
+  explicit EmongCarton(Flavor flavor = Flavor::Choco, bool crushed = false, unsigned seed = 0, bool brand = true);  // brand = false: 상표 없는 우리 그림 셋 가운데 seed 가 고른다
   [[nodiscard]] std::string kind() const override { return "emong_carton"; }
+  [[nodiscard]] SoftConfig soft_defaults() const override { return {680.0, 0.85, 0.002, {}}; }  // 어림: 캔과 병 사이
 
   // 찌그러진 치수: 세로 (x) · 몸통 높이 · 앞뒤 판 비틀림 (rad) — seed 로 정해진다
   struct Shape {

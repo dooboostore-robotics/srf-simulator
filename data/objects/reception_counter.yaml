@@ -1,0 +1,4 @@
+# 흰 접수대: 둥근 모서리 몸체 + 원목 상판 (seed 로 크기 · 색 · 앞면 흠집)
+body_type: dynamic
+mass: 80
+generator: {name: reception_counter, length: 3.0, depth: 0.6}

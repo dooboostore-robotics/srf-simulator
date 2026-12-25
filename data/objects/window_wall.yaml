@@ -1,0 +1,3 @@
+# 바닥~천장 통창 벽: 유리 · 멀리언 (세로 프레임) · 블라인드 (롤 · 베네치안 · 커튼 · 없음). 길이가 x, 바깥이 +y
+body_type: static
+generator: {name: window_wall, length: 4.0, level: 2.9}

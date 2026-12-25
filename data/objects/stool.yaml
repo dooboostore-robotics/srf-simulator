@@ -1,0 +1,3 @@
+# 둥근 의자 (보라 가죽 방석 · 세 다리나 네 다리). 앉는 판과 다리에 부딪히고 광선에 맞는다
+body_type: static
+generator: {name: stool, radius: 0.2, height: 0.45}

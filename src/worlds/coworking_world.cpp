@@ -32,6 +32,7 @@
 #include "srf_simulator/objects/reception_counter/reception_counter.hpp"
 #include "srf_simulator/objects/step_platform/step_platform.hpp"
 #include "srf_simulator/objects/wall_segment/wall_segment.hpp"
+#include "srf_simulator/objects/solid/solid_part.hpp"
 #include "srf_simulator/objects/solid/variation.hpp"
 #include "srf_simulator/objects/white_column/white_column.hpp"
 #include "srf_simulator/objects/window_wall/window_wall.hpp"
@@ -81,7 +82,8 @@ CoworkingWorld::CoworkingWorld(unsigned seed, double wall_waviness) {
   put(std::make_unique<WallSegment>(kDoorX - kDoorW / 2.0 - 0.06 + 0.05, 0.12, kCeiling, std::array<double, 3>{0.93, 0.93, 0.91}, next++, wall_waviness), (kDoorX - kDoorW / 2.0 - 0.06 - 0.05) / 2.0, 0.0);
   put(std::make_unique<WallSegment>(kWidth + 0.05 - (kDoorX + kDoorW / 2.0 + 0.06), 0.12, kCeiling, std::array<double, 3>{0.93, 0.93, 0.91}, next++, wall_waviness),
       (kDoorX + kDoorW / 2.0 + 0.06 + kWidth + 0.05) / 2.0, 0.0);
-  put(std::make_unique<WallSegment>(kDoorW + 0.12, 0.12, kCeiling - 2.15, std::array<double, 3>{0.93, 0.93, 0.91}, next++, wall_waviness), kDoorX, 0.0);  // 문 위 벽 (아래 2.15 m 는 비운다)
+  ++next;  // 뒤의 물건들의 번호는 그대로
+  put(std::make_unique<Solid>(std::vector<SolidPart>{box(0, 0, kDoorW / 2.0 + 0.06, 0.06, 2.15, kCeiling - 2.15, {0.93, 0.93, 0.91}).with({"plaster_1", 2.0, 0.08})}, 0.0), kDoorX, 0.0);  // 문 위 벽 (아래 2.15 m 는 비운다)
   put(std::make_unique<Door>(kDoorW, 2.1, 0.12, next++), kDoorX, 0.0);
   put(std::make_unique<WallSegment>(16.0, 0.12, kCeiling, std::array<double, 3>{0.93, 0.93, 0.91}, next++, wall_waviness), 14.0, kDepth);
   put(std::make_unique<WallSegment>(6.1, 0.12, kCeiling, std::array<double, 3>{0.93, 0.45, 0.14}, next++, wall_waviness), 3.0, kDepth);
@@ -123,8 +125,8 @@ CoworkingWorld::CoworkingWorld(unsigned seed, double wall_waviness) {
     put(std::make_unique<OfficeChair>(0.45, next++), x - 0.4 + v.uniform(-0.08, 0.08), 6.3 + v.uniform(-0.1, 0.05), jitter(kPi / 2, 0.45));
     put(std::make_unique<OfficeChair>(0.45, next++), x + 0.4 + v.uniform(-0.08, 0.08), 6.3 + v.uniform(-0.1, 0.05), jitter(kPi / 2, 0.45));
     put(std::make_unique<Pedestal>(next++), x + free_side * 0.55, 7.2, -kPi / 2, 0.8);  // 책상 아래 빈 쪽: 다리 판 (x ±0.92) 안쪽 — 겹쳐 놓으면 물리가 둘을 튕겨 낸다
-    put(std::make_unique<Monitor>(Desk::kTopHeight, next++), x - 0.5, 7.35, -kPi / 2, 1.0);
-    put(std::make_unique<Monitor>(Desk::kTopHeight, next++), x + 0.5, 7.35, -kPi / 2, 1.0);
+    put(std::make_unique<Monitor>(Desk::kTopHeight, next++), x - 0.6, 7.35, -kPi / 2, 1.0);  // 가운데 스탠드의 팔이 돌아도 안 닿게
+    put(std::make_unique<Monitor>(Desk::kTopHeight, next++), x + 0.6, 7.35, -kPi / 2, 1.0);
     put(std::make_unique<DeskLamp>(Desk::kTopHeight, next++), x, 7.5, -kPi / 2, 1.0);  // 모니터 (-π/2) 와 같은 쪽으로 뻗는다
   }
 
@@ -140,7 +142,7 @@ CoworkingWorld::CoworkingWorld(unsigned seed, double wall_waviness) {
   put(std::make_unique<PottedPlant>(1.3, next++), 21.0, 8.0, v.uniform(0.0, 6.28), 2.0);
 
   // 바닥 콘센트와 전선: 책상마다 근처 바닥에서 책상 다리로
-  for (const double x : {3.5, 7.5, 14.5, 18.5}) put(std::make_unique<FloorOutlet>(-0.85 + v.uniform(-0.05, 0.05), 0.35, 0.75, next++), x + v.uniform(0.3, 0.6), 6.65 + v.uniform(-0.1, 0.1), 0.0);
+  for (const double x : {3.5, 7.5, 14.5, 18.5}) put(std::make_unique<FloorOutlet>(-0.85 + v.uniform(-0.05, 0.05), 0.23, 0.75, next++), x + v.uniform(0.3, 0.6), 6.785 + v.uniform(-0.015, 0.015), 0.0);  // 선 뚜껑 (y ±0.09) 이 의자 (≤ 6.66) 와 서랍장 (≥ 6.95) 사이에
   for (int i = 0; i < 4; ++i) {
     const double t = (45.0 + 30.0 * i) * kPi / 180.0;
     put(std::make_unique<FloorOutlet>(0.55 * std::cos(t), 0.55 * std::sin(t), 0.75, next++), kCx + (kR - 0.6) * std::cos(t + 0.06), kCy + (kR - 0.6) * std::sin(t + 0.06));

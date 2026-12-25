@@ -1,0 +1,2 @@
+body_type: static
+generator: {name: carpet_floor, width: 3.0, depth: 3.0}

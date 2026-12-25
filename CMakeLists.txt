@@ -91,10 +91,19 @@ add_library(srf_simulator_core STATIC
   src/snapshot.cpp
   src/simulator.cpp
   src/physics.cpp
+  src/object_physics.cpp
+  src/mesh/mesh_io.cpp
+  src/config/config.cpp
+  src/config/generator.cpp
+  src/objects/solid/mover.cpp
+  src/objects/solid/soft_shell.cpp
+  src/objects/solid/solid.cpp
+  src/objects/solid/texture_path.cpp
+  src/objects/urdf/urdf_object.cpp
   src/robots/robot_descriptions.cpp
 )
 add_library(srf_simulator::srf_simulator ALIAS srf_simulator_core)
-target_compile_definitions(srf_simulator_core PRIVATE SRF_SIMULATOR_ROBOTS="${CMAKE_CURRENT_SOURCE_DIR}/data/robots")
+target_compile_definitions(srf_simulator_core PRIVATE SRF_SIMULATOR_ROBOTS="${CMAKE_CURRENT_SOURCE_DIR}/data/robots" SRF_SIMULATOR_TEXTURES="${CMAKE_CURRENT_SOURCE_DIR}/data/textures")
 
 target_include_directories(srf_simulator_core
   PUBLIC
@@ -126,6 +135,7 @@ target_link_libraries(srf_simulator_assets PUBLIC srf_simulator::srf_simulator)
 # 사무실 물건 (책상 · 의자 · 벽 · 조명 …): 물건마다 폴더 하나 (include/srf_simulator/objects/<이름>/, src/objects/<이름>/).
 #   seed 로 모양 · 색 · 소품이 조금씩 다르고, 겉면 그림은 data/textures (CC0, LICENSE.md) 를 쓴다
 file(GLOB _srf_simulator_object_sources CONFIGURE_DEPENDS src/objects/*/*.cpp)
+list(FILTER _srf_simulator_object_sources EXCLUDE REGEX "/objects/(solid/(mover|soft_shell|solid|texture_path)|urdf/urdf_object)\\.cpp$")  # 물건의 바탕은 core (World 가 설정에서 만든다)
 # 월드: 월드마다 파일 하나 (include/srf_simulator/worlds/<이름>.hpp, src/worlds/<이름>.cpp) — 목록 없이 GLOB
 file(GLOB _srf_simulator_world_sources CONFIGURE_DEPENDS src/worlds/*.cpp)
 target_sources(srf_simulator_assets PRIVATE ${_srf_simulator_world_sources})
@@ -180,6 +190,9 @@ if(Qt6_FOUND)
   target_include_directories(srf_simulator_object_gallery PRIVATE tools)
   target_link_libraries(srf_simulator_object_gallery PRIVATE srf_simulator::assets srf_simulator_render Qt6::Gui)
   target_compile_options(srf_simulator_object_gallery PRIVATE -Wall -Wextra -Wpedantic)
+  add_executable(srf_simulator_world tools/world.cpp)
+  target_link_libraries(srf_simulator_world PRIVATE srf_simulator_robots srf_simulator_render Qt6::Gui)
+  target_compile_options(srf_simulator_world PRIVATE -Wall -Wextra -Wpedantic)
   if(APPLE)
     find_library(SRF_SIMULATOR_OPENGL_FRAMEWORK OpenGL)
     if(SRF_SIMULATOR_OPENGL_FRAMEWORK)

@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Soft objects (`flex`) held 1 – 2 times the friction written: contacts on the shell pushed the object harder than the robot pressed (MuJoCo 3.3.0) and pad edges caught on the faces between the layers of the shell. `Physics::step` corrects both; `grip_friction: 0.5` now slips at 0.49 – 0.55. The class values of `stiffness` are lower to keep the same dents.
+- `restitution` is the measured rebound now, for boxes, cylinders and balls (0.2 – 0.8 within 0.04 when dropped from 0.3 m or more; it used to give 0.39 for 0.3 and 0.14 for 0). An object with `restitution` and no `contact_time` gets a contact time of 0.005 s.
 - Two cameras on one robot: the second took the first one's callback and the first stayed dark. `CameraMount::set_camera_callback(camera, callback)` and `CameraClock::set(camera, callback)` now take the camera that asks, each has its own callback, and an empty one detaches only that camera. Robots with their own mount pass the new argument on.
 - Desks with a built-in drawer unit tipped by 4 cm: the unit floated 8 cm above the floor; it now stands on a plinth. `ArcDesk` closed by end panels fell forward; it has a middle panel too.
 - `CoworkingWorld`: loose pedestals were placed inside a desk's drawer unit or a curved desk's leg and shot out by up to 1 m; they are now placed clear of both (`Desk::drawer_side`, `ArcDesk::leg_angles`).
@@ -24,6 +26,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - `srf_simulator` opens its port with `--port PORT` (was `--server PORT`).
+- `OfficeWorld`: a partition stood in the desks beside it, now 0.24 m further away. `CoworkingWorld`: the wall above a door was in the door leaf, now it starts at 2.15 m. Recordings, maps and scores of these two worlds made before cannot be compared with new ones.
+- `ClassroomWorld`: the floor outlets moved 0.45 m back, behind the chairs; `CoworkingWorld`: floor outlets moved by up to 0.21 m and paired monitors stand 0.1 m further apart. The lids and monitors collide now and stood inside a chair or each other. Maps and recordings of these two worlds made before differ there.
+- `OfficeChair` is drawn in more detail (two-wheel casters, levers, seams, quilted, mesh or low back, fabric colours by seed); size, mass and collision shapes are the same. Colour and depth images of worlds with office chairs change.
+- Monitors, laptops, desk lamps, plant stems, the open lid of a floor outlet and the 45 cm stool collide and are seen by lidar rays at the height they are drawn; leaves, branches and the 7 mm cable do not. `rug` files lie flat; `wavy`, `floor_x` and `floor_y` make one follow `WavyFloor`.
+- The `friction` of a movable object works on everything it touches, not only on the floor: the side that has one wins over the side that has none, and when both have one the larger counts. Gripper pads are the exception: only `grip_friction` changes the grip. Objects without `friction` behave as before.
 - Colour images of provided objects with bare metal parts change (door handles and metal doors, window and partition frames, silver laptops, monitor stands, chair columns, can lids, …): they are drawn as metal and look darker than before from most angles. Depth, object ids and lidar do not change.
 - Colour images of provided objects change: brick, roof and floor tiles, grass, rug, town ground, building facade, keyboard, cardboard and `carpet_floor` have normal and roughness maps, and surfaces without a map have a roughness by material (`roughness.hpp`), robots included. `SimulatorWindow` uses these values as well.
 - Robot camera images draw the normal and roughness maps of a surface, as the truth views do. Colour images of worlds whose textures have maps (office, coworking, classroom, …) change; images of materials without maps, depth, object ids and lidar do not. `RenderOptions::surface_maps = false` gives the earlier images.
@@ -33,6 +40,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `data/worlds/recycling-plant.yaml`: a 24 × 14 m recycling plant, and its objects: `worker`, `jumbo_bag`, `pallet`, `box_stack`, `pallet_boxes`, `bale`, `steel_column`, `bollard`, `roller_shutter`, `sign`, `hopper`, `baler`, `wheelie_bin`, `mesh_cage`, `workbench`, `fire_extinguisher`, `sorting_basket`.
+- `path` in object files: the object goes along points and waits for robots. `articulated: false`: joints inside an object are set stiff. `recycle` on the conveyor belt.
+- `srf_simulator_world --view x,y,z,x,y,z --fov <degrees>`, and it prints how much faster than real time the world ran.
+- `office_chair.yaml` is a base, a seat that swivels and five casters that turn and roll; the C++ class still makes one piece. An object written directly inside a generated object without a `seed` has the seed of that object.
+- `forklift` (forks raised by a joint, wheels that roll and steer, brake on) and `conveyor` (its belt carries what lies on it by friction, `speed`) as object files, and `fittings.hpp`: bolts, tyres, rims, feet, tubes and cushions shared by objects.
+- `about: {source, license}` in object files: where an imported model comes from.
+- `soft` in object files: the object gives way when a robot presses it, and a dent stays beyond `yield`. Values for the can, the bottle and the carton come with their classes; `Solid::soft_defaults()`, `kept_after()` and `dented()` are the places to override. Objects without `soft` do not change.
+- `generator` in object files: the shape comes from code instead of `parts`, and every library object except the hot-air balloon has a file, `data/objects/<name>.yaml` (73). `World(config, make_robot, library_generators())` takes the table; an application adds its own. `seed: <number> | random` on the world and on an object picks the variant, and a saved world contains the generator and the seed, not meshes.
+- Saving a config starts from the text of the file it was read from and changes only the lines whose value differs, so comments and one-line `{…}` notation stay, also under another name. New files are written the way people write them: short maps on one line, no quotes where none are needed. `load` of `WorldConfig` · `ObjectConfig` · `PhysicsConfig` can read texts that are not saved yet (`texts`).
 - `metallic` (0 – 1, default 0) on `render::Material`, `RobotVisual` and `Surface`, and `SolidPart::metal()`: no diffuse light, reflection in the colour of the metal, of the lamps and of the sky and ground light. Drawn by camera images (GPU and CPU), the truth views and `SimulatorWindow`.
 - `smooth_normals(Mesh&, crease)`: vertex normals joined across seams and separate triangles, kept apart at edges sharper than the crease angle. `SolidPart::rough(value)`.
 - `make_generated.py --maps` draws the normal and roughness maps of the generated images and of our cardboard and carpet photos.

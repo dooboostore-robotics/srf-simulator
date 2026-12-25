@@ -92,7 +92,7 @@ OfficeWorld::OfficeWorld(unsigned seed, double wall_waviness) {
   for (const double y : {1.8, 4.6}) {
     for (const double x : {2.5, 6.0}) {
       put(std::make_unique<Desk>(2.0, 0.8), x, y);
-      put(std::make_unique<Partition>(1.0), x, y + 0.7, kPi / 2.0);
+      put(std::make_unique<Partition>(1.0), x, y + 0.94, kPi / 2.0);  // 책상 뒷전 (y + 0.4) 에서 시작한다: 0.7 이던 때는 책상을 파고들어 1 m 밀어냈다
       put(std::make_unique<Chair>(), x, y - 0.8);
     }
   }

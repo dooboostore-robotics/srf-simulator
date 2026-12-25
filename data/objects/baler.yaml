@@ -1,0 +1,6 @@
+# 세로 압축기 (문이 −x 쪽, 조작반이 그 앞). 고정이고 움직이지 않는다: 램은 안 내려온다. 조작반 상자까지 부딪힌다. seed 로 칠 · 자국이 다르다
+body_type: static
+friction: 0.35             # 칠한 쇠. 어림
+restitution: 0.2
+contact_time: 0.004
+generator: {name: baler, side: 2.5, height: 3.0}

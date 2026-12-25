@@ -1,0 +1,4 @@
+# 나무 상자: 판자 짠 옆면 · 모서리 기둥 넷 · 윗판 (밀면 움직인다)
+body_type: dynamic
+mass: 8
+generator: {name: crate, side: 0.45, height: 0.4}

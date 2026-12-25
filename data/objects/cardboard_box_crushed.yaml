@@ -1,0 +1,2 @@
+extends: cardboard_box.yaml
+generator: {crushed: true}

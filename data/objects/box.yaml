@@ -1,0 +1,4 @@
+# 상자 하나. size: [x 길이, y 두께, z 높이] (m), pose 는 밑면 가운데
+body_type: static
+shape: box
+size: [0.2, 0.2, 0.2]

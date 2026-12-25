@@ -34,4 +34,7 @@ struct Wear {
 // parts 에 seed 의 사용감을 덧붙인 것. 상자 부품의 옆면 · 윗면 (2 cm 넘는 것), 메시 부품 (찌그러짐) 만 손댄다 — 기울인 부품 · 보이지 않는 충돌 부품은 그대로
 std::vector<SolidPart> worn(std::vector<SolidPart> parts, unsigned seed, const Wear& wear);
 
+// 상표가 찍힌 겉면 (캔 · 병 · 종이팩의 실물 사진) 을 상표 없는 우리 그림으로 바꾼 것: 셋 가운데 seed 가 고른다. 모양은 그대로
+std::vector<SolidPart> unbranded(std::vector<SolidPart> parts, unsigned seed);
+
 }  // namespace srf_simulator

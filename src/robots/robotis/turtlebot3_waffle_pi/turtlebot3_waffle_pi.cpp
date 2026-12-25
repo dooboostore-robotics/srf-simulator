@@ -1,4 +1,5 @@
 #include "srf_simulator/robots/robotis/turtlebot3_waffle_pi/turtlebot3_waffle_pi.hpp"
+#include "srf_simulator/objects/urdf/urdf_object.hpp"
 #include "srf_simulator/roughness.hpp"
 
 #include <algorithm>
@@ -9,10 +10,12 @@
 #include <fstream>
 #include <limits>
 #include <sstream>
+#include <stdexcept>
 #include <utility>
 #include <vector>
 
 #include "srf_engine/math.hpp"
+#include "srf_simulator/mounts/arm_mount.hpp"
 #include "srf_simulator/robots/robot_descriptions.hpp"
 
 namespace srf_simulator::robots::robotis {
@@ -104,18 +107,10 @@ std::string TurtleBot3WafflePi::default_urdf() { return robots_directory() + "/r
 void TurtleBot3WafflePi::attach_physics(Physics& physics) {
   attached_ = true;
   name_prefix_ = physics.claim_robot_prefix();  // 물리 이름 앞머리 — 이 월드의 첫 로봇은 "" (이름 그대로)
-  std::ifstream stream(urdf_path_);
-  std::ostringstream buffer;
-  buffer << stream.rdbuf();
-  std::string urdf = resolve_packages(buffer.str(), std::filesystem::path(urdf_path_).parent_path().string());
-  if (const std::size_t robot = urdf.find("<robot"); robot != std::string::npos) {
-    urdf.insert(urdf.find('>', robot) + 1,
-                "<mujoco><compiler strippath=\"false\" discardvisual=\"true\" fusestatic=\"false\" balanceinertia=\"true\"/></mujoco>");
-  }
-  char error[1024] = "";
-  robot_spec_ = mj_parseXMLString(urdf.c_str(), nullptr, error, sizeof(error));
+  std::string error;
+  robot_spec_ = read_urdf(urdf_path_, error);
   if (robot_spec_ == nullptr) {
-    std::fprintf(stderr, "[turtlebot3] MuJoCo URDF 파싱 실패 (%s): %s\n", urdf_path_.c_str(), error);
+    std::fprintf(stderr, "[turtlebot3] MuJoCo URDF 파싱 실패 (%s): %s\n", urdf_path_.c_str(), error.c_str());
     return;
   }
   mjsBody* base = mjs_findBody(robot_spec_, "base_footprint");
@@ -125,6 +120,13 @@ void TurtleBot3WafflePi::attach_physics(Physics& physics) {
   }
   // 자유 관절에는 이름을 붙인다 — 다시 컴파일할 때 상태를 관절 이름으로 옮긴다 (이름이 없으면 원점으로 돌아가 겹쳐 튄다)
   mjs_setString(mjs_addFreeJoint(base)->name, "base_footprint_free");
+  // drive 의 바퀴: 그 link 를 돌리는 관절에 모터를 단다
+  for (const auto& [link, joint] : {std::pair{&left_link_, &left_joint_}, std::pair{&right_link_, &right_joint_}}) {
+    mjsBody* wheel = mjs_findBody(robot_spec_, link->c_str());
+    mjsElement* e = wheel != nullptr ? mjs_firstChild(wheel, mjOBJ_JOINT, false) : nullptr;
+    if (e != nullptr && mjs_asJoint(e)->type == mjJNT_HINGE) *joint = mjs_getString(mjs_asJoint(e)->name);
+    else if (!robot_.object.empty()) throw std::runtime_error("robots." + robot_.name + ".drive: 도는 관절로 붙은 link 가 아니다: " + *link);
+  }
   if (mjsBody* base_link = mjs_findBody(robot_spec_, "base_link")) {
     base_link->ipos[0] = -0.064;
     base_link->ipos[1] = 0.0;
@@ -142,8 +144,8 @@ void TurtleBot3WafflePi::attach_physics(Physics& physics) {
     mjsBody* b = mjs_findBody(robot_spec_, link);
     return b ? mjs_asGeom(mjs_firstChild(b, mjOBJ_GEOM, false)) : nullptr;
   };
-  for (const char* wheel : {"wheel_left_link", "wheel_right_link"}) {
-    if (mjsGeom* g = first_geom(wheel)) g->friction[0] = 1.0;  // 고무 바퀴 · 카펫
+  for (const auto& wheel : {left_link_, right_link_}) {
+    if (mjsGeom* g = first_geom(wheel.c_str())) g->friction[0] = 1.0;  // 고무 바퀴 · 카펫
   }
   for (const char* caster : {"caster_back_right_link", "caster_back_left_link"}) {
     if (mjsGeom* g = first_geom(caster)) {
@@ -168,16 +170,20 @@ void TurtleBot3WafflePi::attach_physics(Physics& physics) {
   frame->pos[1] = pose.y;
   frame->quat[0] = std::cos(pose.theta / 2.0);
   frame->quat[3] = std::sin(pose.theta / 2.0);
-  if (mjs_attachBody(frame, base, name_prefix_.c_str(), "") == nullptr) {
+  mjsBody* attached = mjs_attachBody(frame, base, name_prefix_.c_str(), "");
+  if (attached == nullptr) {
     std::fprintf(stderr, "[turtlebot3] MuJoCo: 로봇을 붙이지 못했다: %s\n", mjs_getError(physics.spec()));
     return;
   }
   body = name_prefix_ + "base_footprint";  // 이 로봇의 뿌리 몸 (WorldObject::sync 가 자세를 읽는다)
   radius = kPhysicsBodyRadius;
   mjSpec* spec = physics.spec();
-  add_velocity_motor(spec, (name_prefix_ + "wheel_left").c_str(), (name_prefix_ + "wheel_left_joint").c_str(), 2.0, kWheelStallTorque);
-  add_velocity_motor(spec, (name_prefix_ + "wheel_right").c_str(), (name_prefix_ + "wheel_right_joint").c_str(), 2.0, kWheelStallTorque);
+  add_velocity_motor(spec, (name_prefix_ + "wheel_left").c_str(), (name_prefix_ + left_joint_).c_str(), 2.0, kWheelStallTorque);
+  add_velocity_motor(spec, (name_prefix_ + "wheel_right").c_str(), (name_prefix_ + right_joint_).c_str(), 2.0, kWheelStallTorque);
   add_motors(spec);
+  links_.attach(spec, attached, name_prefix_, robot_spec_->compiler.degree != 0);
+  links_.apply(physics, config_.links);
+  body_attached(physics);
   physics.changed();
 }
 
@@ -187,15 +193,17 @@ void TurtleBot3WafflePi::sync(const Physics& physics) {
   const mjModel* m = physics.model();
   const mjData* d = physics.data();
   if (m == nullptr) return;
-  const auto joint = [&](const char* name, bool velocity) {
+  const auto joint = [&](const std::string& name, bool velocity) {
     const int j = physics.joint(name_prefix_ + name);
     return j < 0 ? 0.0 : velocity ? d->qvel[m->jnt_dofadr[j]] : d->qpos[m->jnt_qposadr[j]];
   };
   std::lock_guard<std::mutex> lock(state_mutex_);
-  left_position_ = joint("wheel_left_joint", false);
-  right_position_ = joint("wheel_right_joint", false);
-  left_velocity_ = joint("wheel_left_joint", true);
-  right_velocity_ = joint("wheel_right_joint", true);
+  left_position_ = joint(left_joint_, false);
+  right_position_ = joint(right_joint_, false);
+  left_velocity_ = joint(left_joint_, true);
+  right_velocity_ = joint(right_joint_, true);
+  if (const double delay = status_delay_; delay > 0.0) wheel_line_.push(now_, {left_position_, right_position_, left_velocity_, right_velocity_}, delay);
+  else wheel_line_.clear();
   // 자유 관절 속도 — 선속도는 월드, 각속도는 몸 기준
   const int root = physics.body(name_prefix_ + "base_footprint");
   if (const int j = root >= 0 ? m->body_jntadr[root] : -1; j >= 0) {
@@ -206,8 +214,47 @@ void TurtleBot3WafflePi::sync(const Physics& physics) {
 }
 
 void TurtleBot3WafflePi::set_command(const srf_engine::msgs::Twist& command) {
-  std::lock_guard<std::mutex> lock(command_mutex_);
-  command_ = command;
+  later([this, command] {
+    std::lock_guard<std::mutex> lock(command_mutex_);
+    command_ = command;
+  });
+}
+
+void TurtleBot3WafflePi::later(std::function<void()> command) {
+  {
+    std::lock_guard<std::mutex> lock(command_mutex_);
+    if (const double delay = command_delay_; delay > 0.0 || !commands_.empty()) {
+      commands_.emplace_back(now_ + delay, std::move(command));
+      return;
+    }
+  }
+  command();
+}
+
+bool TurtleBot3WafflePi::apply(const ObjectConfig& next) {
+  bool rebuild = false;
+  if (next.urdf == config_.urdf && !(next.links == config_.links)) {
+    if (attached_) links_.check(next.links);
+    links_changed(next.links, config_.links);
+    if (attached_) rebuild = links_.apply(*world->physics(), next.links);
+    config_.links = next.links;
+  }
+  SimulatorRobot::apply(next);
+  return rebuild;
+}
+
+void TurtleBot3WafflePi::apply(const RobotConfig& next) {
+  if (attached_ && (next.left != robot_.left || next.right != robot_.right)) throw std::runtime_error("robots." + next.name + ".drive: 도는 중에 바퀴의 link 를 바꿀 수 없다");
+  if (next.physics.current_ratio && dynamic_cast<const mounts::ArmMount*>(this) == nullptr) throw std::runtime_error("robots." + next.name + ".current_ratio: " + kind() + " 에는 팔이 없다");
+  robot_ = next;
+  if (!next.left.empty()) left_link_ = next.left;
+  if (!next.right.empty()) right_link_ = next.right;
+  left_ratio_ = next.physics.left_speed_ratio.value_or(1.0), right_ratio_ = next.physics.right_speed_ratio.value_or(1.0), current_ratio_ = next.physics.current_ratio.value_or(1.0);
+  command_delay_ = next.physics.command_delay.value_or(0.0), status_delay_ = next.physics.status_delay.value_or(0.0);
+}
+
+void TurtleBot3WafflePi::links_changed(const LinkConfigs& now, const LinkConfigs& /*before*/) {
+  for (const auto& [name, link] : now) if (link.encoder_offset) throw std::runtime_error(name + ": joint.encoder.offset 은 팔의 관절에만 있다");
 }
 
 srf_engine::msgs::Twist TurtleBot3WafflePi::command() const {
@@ -249,12 +296,24 @@ void TurtleBot3WafflePi::tick(double time, double dt) {
   if (dt <= 0.0) {
     return;
   }
+  for (;;) {  // 앞 걸음까지 닿은 명령
+    std::function<void()> arrived;
+    {
+      std::lock_guard<std::mutex> lock(command_mutex_);
+      now_ = time;
+      if (commands_.empty() || commands_.front().first > time - dt + 1e-6) break;
+      arrived = std::move(commands_.front().second);
+      commands_.pop_front();
+    }
+    arrived();
+  }
   srf_engine::msgs::Twist command;
   {
     std::lock_guard<std::mutex> lock(command_mutex_);
     command = command_;
   }
-  const auto [left_target, right_target] = wheel_speeds(command, kWheelRadius, kWheelSeparation);
+  const auto [left_wanted, right_wanted] = wheel_speeds(command, kWheelRadius, kWheelSeparation);  // 제어기가 믿는 크기로 푼다
+  const double left_target = left_wanted * left_ratio_, right_target = right_wanted * right_ratio_;
 
   Physics* physics = world != nullptr ? world->physics() : nullptr;
   if (physics != nullptr) {
@@ -336,25 +395,22 @@ srf_engine::msgs::Pose2D TurtleBot3WafflePi::scan_pose() const {
 
 std::map<std::string, double> TurtleBot3WafflePi::joint_positions() const {
   std::lock_guard<std::mutex> lock(state_mutex_);
-  return {{"wheel_left_joint", left_position_}, {"wheel_right_joint", right_position_}};
+  return {{left_joint_, left_position_}, {right_joint_, right_position_}};
 }
 
-double TurtleBot3WafflePi::left_position() const {
+double TurtleBot3WafflePi::wheel(std::size_t i) const {
   std::lock_guard<std::mutex> lock(state_mutex_);
-  return left_position_;
+  if (wheel_line_.empty()) return std::array{left_position_, right_position_, left_velocity_, right_velocity_}[i];
+  return wheel_line_.read(now_ - status_delay_, [](const auto& a, const auto& b, double mix) {
+    auto out = a;
+    for (std::size_t k = 0; k < out.size(); ++k) out[k] = a[k] * (1.0 - mix) + b[k] * mix;
+    return out;
+  })[i];
 }
-double TurtleBot3WafflePi::right_position() const {
-  std::lock_guard<std::mutex> lock(state_mutex_);
-  return right_position_;
-}
-double TurtleBot3WafflePi::left_velocity() const {
-  std::lock_guard<std::mutex> lock(state_mutex_);
-  return left_velocity_;
-}
-double TurtleBot3WafflePi::right_velocity() const {
-  std::lock_guard<std::mutex> lock(state_mutex_);
-  return right_velocity_;
-}
+double TurtleBot3WafflePi::left_position() const { return wheel(0); }
+double TurtleBot3WafflePi::right_position() const { return wheel(1); }
+double TurtleBot3WafflePi::left_velocity() const { return wheel(2); }
+double TurtleBot3WafflePi::right_velocity() const { return wheel(3); }
 
 void TurtleBot3WafflePi::set_scan_callback(std::function<void(const srf_engine::msgs::LaserScan&)> callback) {
   scan_callback_ = std::move(callback);

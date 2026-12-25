@@ -1,0 +1,4 @@
+# 나무 카페 의자: 앉는 판 (사각 · 둥근, seed) · 다리 (네 다리 · 기둥 받침 · 고리, seed) · 등받이 기둥 + 등판 (판 · 가로살, seed) · 팔걸이 (seed). 등판은 −x 쪽. 밀면 움직인다
+body_type: dynamic
+mass: 5
+generator: {name: chair, radius: 0.18, seat_height: 0.45}

@@ -1,0 +1,9 @@
+# 압축 베일 (1.1 m, 철끈 넷). generator.material: cardboard · pet · can. seed 로 크기 (−4 % 까지) · 배부름 · 삐져나온 조각이 다르다. 재료를 바꾸면 무게도 같이 적는다
+body_type: dynamic
+mass: 530                  # kg. 골판지 약 400 kg/m³ × 1.33 m³. 페트 330 (약 250) · 캔 270 (약 200, 알루미늄 · 철 섞임). 어림
+friction: 0.5              # 골판지 ↔ 콘크리트. 어림
+torsional_friction: 0.35   # m. 어림
+rolling_friction: 0.001
+restitution: 0.05
+contact_time: 0.015
+generator: {name: bale, material: cardboard, side: 1.1, height: 1.1}

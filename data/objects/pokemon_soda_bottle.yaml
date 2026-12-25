@@ -1,0 +1,4 @@
+# 포켓몬 몬스터볼 소다맛 220ml 투명 PET (떠 있는 물체). 실측: 높이 (뚜껑 포함) 170 mm, 몸통 5각 기둥 (외접원 지름 52.8 mm), 뚜껑 지름 23 mm.
+body_type: dynamic
+mass: 0.018
+generator: {name: pokemon_soda_bottle, label: true, crushed: false, fill: 0.0, brand: true}   # brand: false = 상표 없는 우리 그림 (번호가 셋 가운데 고른다)

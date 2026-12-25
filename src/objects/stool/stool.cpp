@@ -9,11 +9,11 @@
 
 namespace srf_simulator {
 
-Stool::Stool(double radius, double height, unsigned seed) : Solid(worn(make_parts(radius, height, seed), seed, Wear::soft()), 0.0) {
+Stool::Stool(double radius, double height, unsigned seed, bool solid) : Solid(worn(make_parts(radius, height, seed, solid), seed, Wear::soft()), 0.0) {
   contact_shadow_ = ContactShadow::Footprint;
 }
 
-std::vector<SolidPart> Stool::make_parts(double radius, double height, unsigned seed) {
+std::vector<SolidPart> Stool::make_parts(double radius, double height, unsigned seed, bool solid) {
   constexpr double kPi = 3.14159265358979323846;
   Variation v(seed);
   // 앉는 판: 둥근 · 네모 (바로 아래 다리 자리는 같다). 다리: 세 개 · 네 개, 다리 사이 가로대 (있는 것 · 없는 것)
@@ -23,6 +23,7 @@ std::vector<SolidPart> Stool::make_parts(double radius, double height, unsigned 
   std::vector<SolidPart> parts;
   if (square) {
     parts.push_back(mesh_part(srf_simulator::rounded_box(radius * 0.7, radius * 0.7, 0.015, 0.012, 2), 0, 0, height - 0.015, seat).with(leather));
+    if (solid) parts.push_back(hidden(box(0, 0, radius * 0.7, radius * 0.7, height - 0.03, 0.03, seat)));  // 메시는 부딪히지 않는다
   } else {
     parts.push_back(cyl(0, 0, radius, height - 0.03, 0.03, seat).with(leather));
   }
@@ -43,7 +44,7 @@ std::vector<SolidPart> Stool::make_parts(double radius, double height, unsigned 
       parts.push_back(box((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0, len * 0.45, 0.006, z - 0.006, 0.012, metal, false, std::atan2(dy, dx)).with({"metal_3", 0.2, 0.5}).metal());
     }
   }
-  for (auto& part : parts) part.sensed = false;  // 화면에만
+  for (auto& part : parts) part.sensed = part.collides = solid;
   return parts;
 }
 

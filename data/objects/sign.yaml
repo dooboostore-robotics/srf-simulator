@@ -1,0 +1,6 @@
+# 표지판. 글씨가 +x 를 본다, 원점 = 아랫변 가운데, 높이 = 폭 ÷ 4. image: sorting_cell · keep_clear · can · pet · paper · receiving · sorting_line · bales · baler · office · exit · extinguisher (한국어 + 영어). hang (m) 을 적으면 위로 두 막대로 매달고 양면이다
+body_type: static
+friction: 0.3              # 칠한 알루미늄. 어림
+restitution: 0.2
+contact_time: 0.005
+generator: {name: sign, image: exit, width: 1.2, hang: 0.0}

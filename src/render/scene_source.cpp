@@ -76,7 +76,7 @@ std::shared_ptr<Mesh> convert(const srf_simulator::Mesh& in) {
 // ponytail: 캐시를 비우지 않는다 — 물체 모양 수만큼만 자란다. 모양이 끝없이 바뀌는 물체가 생기면 약한 참조로
 std::mutex cache_mutex;
 std::map<std::tuple<int, double, double, double>, std::shared_ptr<const Mesh>> shape_cache;
-std::map<const srf_simulator::Mesh*, std::pair<std::shared_ptr<const srf_simulator::Mesh>, std::shared_ptr<const Mesh>>> mesh_cache;
+std::map<const srf_simulator::Mesh*, std::pair<std::weak_ptr<const srf_simulator::Mesh>, std::shared_ptr<const Mesh>>> mesh_cache;
 
 std::shared_ptr<const Mesh> shape(int kind, double a, double b, double c) {
   std::lock_guard<std::mutex> lock(cache_mutex);
@@ -93,9 +93,9 @@ std::shared_ptr<const Mesh> shape(int kind, double a, double b, double c) {
 
 std::shared_ptr<const Mesh> shape(const std::shared_ptr<const srf_simulator::Mesh>& in) {
   std::lock_guard<std::mutex> lock(cache_mutex);
-  auto& slot = mesh_cache[in.get()];
-  if (slot.first != in) slot = {in, convert(*in)};  // 주소가 재사용된 새 메시면 다시 만든다
-  return slot.second;
+  if (const auto it = mesh_cache.find(in.get()); it != mesh_cache.end() && it->second.first.lock() == in) return it->second.second;
+  std::erase_if(mesh_cache, [](const auto& entry) { return entry.second.first.expired(); });  // 없어진 메시 (눌린 물건은 눌릴 때마다 새 메시다)
+  return (mesh_cache[in.get()] = {in, convert(*in)}).second;
 }
 
 // 재질 그림 옆의 노멀 · 거칠기 맵 (같은 이름 + _normal / _rough — ambientCG 내보내기 규약). 없으면 nullptr

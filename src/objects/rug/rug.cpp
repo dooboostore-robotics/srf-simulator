@@ -11,11 +11,11 @@
 
 namespace srf_simulator {
 
-Rug::Rug(double length, double width, double center_x, double center_y, unsigned seed) : Solid(make_parts(length, width, center_x, center_y, seed), 0.0) {
+Rug::Rug(double length, double width, double center_x, double center_y, unsigned seed, bool wavy) : Solid(make_parts(length, width, center_x, center_y, seed, wavy), 0.0) {
   contact_shadow_ = ContactShadow::None;
 }
 
-std::vector<SolidPart> Rug::make_parts(double length, double width, double center_x, double center_y, unsigned seed) {
+std::vector<SolidPart> Rug::make_parts(double length, double width, double center_x, double center_y, unsigned seed, bool wavy) {
   constexpr int kCells = 16;  // 가로 · 세로 격자 (물결을 따라간다)
   constexpr double kPi = 3.14159265358979323846;
   Variation v(seed);
@@ -32,7 +32,7 @@ std::vector<SolidPart> Rug::make_parts(double length, double width, double cente
       x = w * 0.5 * length * std::cos(angle);
       y = w * 0.5 * width * std::sin(angle);
     }
-    const double h = WavyFloor::ripple(center_x + x, center_y + y) + 0.004;
+    const double h = (wavy ? WavyFloor::ripple(center_x + x, center_y + y) : 0.0) + 0.004;
     mesh->positions.push_back({static_cast<float>(x), static_cast<float>(y), static_cast<float>(h)});
     mesh->normals.push_back({0.0F, 0.0F, 1.0F});
     // 그림은 위에서 내려다본 평면 그대로 입힌다 (정사영): 둥근 러그도 그림의 동심원이 찌그러지지 않는다

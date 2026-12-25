@@ -388,6 +388,21 @@ SRF_TEST(recycling_facility_world_builds_walls_bins_and_boxes) {
   CHECK(instances.size() > 30);
 }
 
+// 상자는 어떤 로봇의 자리에도 놓이지 않는다 (예전에는 이름이 "waffle_pi_arm" 인 로봇만 피했다)
+SRF_TEST(recycling_boxes_stay_clear_of_any_robot) {
+  using namespace srf_simulator;
+  worlds::RecyclingFacilityWorld world;
+  const auto* robot = world.add(std::make_unique<robots::robotis::TurtleBot3WafflePi>(), srf_engine::msgs::Pose2D{1.2, 1.0, 0.0});
+  double nearest = 10.0;
+  for (unsigned seed = 0; seed < 50; ++seed) {
+    std::mt19937 rng(seed);
+    world.place_obstacles(2, rng);
+    for (const auto& box : world.obstacles()) nearest = std::min(nearest, std::hypot(box.x - robot->pose.x, box.y - robot->pose.y));
+  }
+  CHECK(nearest < 10.0);  // 놓기는 했다
+  CHECK(nearest >= 0.45);
+}
+
 // 제공 월드 (마을 · 벽돌 방 · 경기장): 물리 (MuJoCo) 로 모델이 컴파일되고, 물체가 든다
 SRF_TEST(provided_worlds_build_with_physics) {
   using namespace srf_simulator;
