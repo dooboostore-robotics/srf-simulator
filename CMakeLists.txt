@@ -211,6 +211,16 @@ if(Qt6_FOUND)
     target_include_directories(srf_simulator_scene PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
     target_link_libraries(srf_simulator_scene PUBLIC srf_simulator_render srf_simulator_core Qt6::Widgets Qt6::OpenGL Qt6::OpenGLWidgets)
     target_compile_features(srf_simulator_scene PUBLIC cxx_std_20)
+    # 월드 · 물건 편집기
+    add_executable(srf_simulator_editor
+      src/main.cpp
+      src/editor/documents.cpp src/editor/documents.hpp
+      src/editor/fields.cpp
+      src/editor/properties.cpp src/editor/properties.hpp
+      src/editor/stage.cpp src/editor/stage.hpp
+      src/editor/windows.cpp src/editor/windows.hpp)
+    target_link_libraries(srf_simulator_editor PRIVATE srf_simulator_scene srf_simulator_robots)
+    target_compile_options(srf_simulator_editor PRIVATE -Wall -Wextra -Wpedantic)
   else()
     message(STATUS "srf/simulator: Qt6 OpenGLWidgets 가 없어 진실 화면 (srf_simulator::scene) 은 건너뛴다")
   endif()
@@ -290,6 +300,7 @@ if((SRF_SIMULATOR_BUILD_TESTS OR SRF_BUILD_TESTS) AND TARGET srf_simulator::rend
   add_executable(srf_simulator_tests
     ${_srf_simulator_test_sources}
     ${SRF_ENGINE_SOURCE_DIR}/tests/test_main.cpp
+    src/editor/documents.cpp src/editor/documents.hpp  # 편집기의 문서 (창 없이)
   )
   target_include_directories(srf_simulator_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests)
   target_link_libraries(srf_simulator_tests PRIVATE srf_simulator::assets srf_simulator::render srf_simulator::robots srf_localization::srf_localization)

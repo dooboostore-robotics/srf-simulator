@@ -73,6 +73,7 @@ render::Camera SceneView::make_camera(int width, int height) const {
   camera.height = height;
   camera.set_fov(60.0 * kPi / 180.0);
   camera.near = 0.02;
+  camera.far = std::max(camera.far, distance_ * 3.0);  // 멀리서 보면 넓은 월드의 뒤쪽이 잘렸다
   const render::Vec3 eye{target_.x - distance_ * std::cos(pitch_) * std::cos(yaw_),
                          target_.y - distance_ * std::cos(pitch_) * std::sin(yaw_),
                          target_.z + distance_ * std::sin(pitch_)};
@@ -90,6 +91,7 @@ void SceneView::paintEvent(QPaintEvent* event) {
   }
   {
     std::lock_guard<std::mutex> lock(scene_.mutex);
+    if (scene_.look) target_ = scene_.look->at, distance_ = scene_.look->distance, follow_ = false, scene_.look.reset();
     instances_ = scene_.instances;
     lighting_ = scene_.lighting;
     const double eye_z = target_.z + distance_ * std::sin(pitch_);
@@ -201,7 +203,7 @@ void SceneView::wheelEvent(QWheelEvent* event) {
     update();
     return;
   }
-  distance_ = std::clamp(distance_ * std::pow(0.999, event->angleDelta().y()), 0.3, 40.0);
+  distance_ = std::clamp(distance_ * std::pow(0.999, event->angleDelta().y()), 0.05, 40.0);
   update();
 }
 

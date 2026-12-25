@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The truth view cut off everything more than 40 m from the eye: seen from far, the back of `office` was missing.
 - The drawn ground ended 20 m from the origin: in the east 9 m of `office` cameras and depth sensors saw no floor. It reaches 50 m now.
 - `town`, `brick-room`, `office`, `coworking`, `classroom`, `maze` and `room` were drawn too bright (white pavement, neon grass) by `srf_simulator_world`: they have a `lighting` of their own. Application windows still use the light the application sets.
 - The CPU truth view painted contact shadows as white plates.
@@ -52,6 +53,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `srf_simulator_editor`: a window that makes and changes worlds and objects, starting from an empty space. Files of the library are saved under another name only.
+- `SceneEdits::select`, `selected`, `place`: a truth view where a click chooses an object and dragging it needs no Ctrl. `SharedScene::look` points the view at a place. `pick_surface` finds the visible surface under a pixel.
 - `one_of` in object files: an object can vary without C++; `seed` picks the shape. Curved shapes are OBJ meshes in `data/objects/meshes`.
 - Worlds as files: `arena`, `brick-room`, `classroom`, `coworking`, `maze`, `office`, `recycling-facility`, `room`, `town`.
 - Robot files: `body`, `drive`, `lidar`, `imu`, `arm`, `fly`, `noise`. `belt` (a top that carries what lies on it), `joint.stiffness`, `joint.walk` and `joint.idle` (legs, arms and wheels that move with the way covered or with time), `density` and `scanned` on parts.

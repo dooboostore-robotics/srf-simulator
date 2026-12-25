@@ -42,6 +42,35 @@ inline std::optional<std::pair<double, double>> plane_point(const render::Camera
   return std::pair<double, double>{o.x + d.x * t, o.y + d.y * t};
 }
 
+// 화소에 보이는 면 (id ≥ 1 인 것 가운데 가장 가까운 삼각형): 그 id 와 맞은 자리
+inline std::optional<std::pair<int, render::Vec3>> pick_surface(const std::vector<render::Instance>& instances, const render::Camera& camera, double px, double py) {
+  const render::Vec3 eye = camera.world_from_optical.t;
+  const render::Vec3 ray = camera.world_from_optical.rotate({(px - camera.cx) / camera.fx, (py - camera.cy) / camera.fy, 1.0});
+  const auto dot = [](const render::Vec3& a, const render::Vec3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; };
+  const auto cross = [](const render::Vec3& a, const render::Vec3& b) { return render::Vec3{a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; };
+  std::optional<std::pair<int, render::Vec3>> best;
+  double nearest = 1e9;
+  for (const auto& instance : instances) {
+    if (instance.id < 1 || !instance.mesh || instance.material.blend == render::Blend::Multiply) continue;
+    const render::Pose local = instance.pose.inverse();
+    const render::Vec3 o = local.apply(eye), d = local.rotate(ray);
+    const double along = -dot(o, d) / dot(d, d);
+    const render::Vec3 closest{o.x + d.x * along, o.y + d.y * along, o.z + d.z * along};
+    if (dot(closest, closest) > instance.mesh->radius * instance.mesh->radius * 1.0001) continue;
+    for (const auto& p : instance.mesh->positions) {  // Möller–Trumbore
+      const render::Vec3 a{p[0].x, p[0].y, p[0].z}, ab{p[1].x - a.x, p[1].y - a.y, p[1].z - a.z}, ac{p[2].x - a.x, p[2].y - a.y, p[2].z - a.z};
+      const render::Vec3 h = cross(d, ac), s{o.x - a.x, o.y - a.y, o.z - a.z}, q = cross(s, ab);
+      const double det = dot(ab, h);
+      if (std::fabs(det) < 1e-15) continue;
+      const double u = dot(s, h) / det, v = dot(d, q) / det, t = dot(ac, q) / det;
+      if (u < 0.0 || v < 0.0 || u + v > 1.0 || t <= 0.0 || t >= nearest) continue;
+      nearest = t;
+      best = {instance.id, {eye.x + ray.x * t, eye.y + ray.y * t, eye.z + ray.z * t}};
+    }
+  }
+  return best;
+}
+
 // 클릭한 화소 가까이 보이는 물체 (가장 가까운 것). 집히는 거리 = 36 화소와 그 물체가 화면에서 차지하는 반지름 중 큰 것 (큰 상자는 넓게)
 inline std::optional<SceneHit> pick_object(const std::vector<render::Instance>& instances, const render::Camera& camera, double px, double py) {
   struct Sum {

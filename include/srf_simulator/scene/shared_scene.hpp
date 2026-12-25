@@ -3,6 +3,7 @@
 //   메시는 불변이라 복사가 싸다. 사람이 화면에서 장면을 고치면 edits 의 콜백을 부른다 (앱이 시뮬레이션 스레드로 보내 처리한다).
 #include <functional>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -21,6 +22,10 @@ struct SceneEdits {
   std::function<void(int id)> remove;                             // Ctrl+오른쪽 클릭: 치운다
   std::function<void(double x, double y)> add;                    // Ctrl+빈 바닥 클릭: 새로 놓는다
   std::function<bool(int id)> liftable;                           // 들기 · 눕히기가 되는 물체인가 (비면 모두)
+  // 편집기: select 를 주면 그냥 누르기로 고르고 (끌면 카메라), 이미 고른 물체는 Ctrl 없이도 끈다. 집는 것은 보이는 면 그대로 (id 를 준 것 모두, 고정 물체도)
+  std::function<void(int id, const render::Vec3& at)> select;     // 누른 물체 (0 = 빈 곳) 와 누른 자리 (빈 곳이면 바닥)
+  std::function<bool(int id)> selected;                           // 지금 고른 물체인가
+  std::function<render::Vec3(int id)> place;                      // 물체의 자리: move · lift 의 값이 여기서 끈 만큼이 된다 (select 를 주면 이것도)
 };
 
 struct SharedScene {
@@ -30,6 +35,11 @@ struct SharedScene {
   render::Lighting lighting;  // 장면의 빛 (월드마다 다르다: 사무실 · 분리수거장 …). 진실 화면이 쓴다 — 카메라 시뮬에도 같은 값을 주면 같아 보인다
   SceneEdits edits;          // 비어 있으면 편집 불가 (스크린샷 등)
   double next_wall = 0.0;    // 실시간 기준 — 배속과 무관하게 화면 갱신은 60 Hz 로 제한
+  struct Look {
+    render::Vec3 at;
+    double distance = 2.6;
+  };
+  std::optional<Look> look;    // 화면이 다음에 그릴 때 여기를 본다 (한 번. mutex 로 지킨다)
   double view_distance = 2.6;  // 진실 화면이 처음 로봇을 보는 거리 (m) — 넓은 월드는 멀리서. 창을 만들기 전에 정한다
   // 조종 · 따라가기 대상 (GUI 스레드만 만진다). 여러 로봇이면 창 위쪽 메뉴에서 고른다 (SceneWindow::set_simulation)
   int robot = 0;           // 스냅샷 robots 의 순번 (따라가기 · 라이다 점)

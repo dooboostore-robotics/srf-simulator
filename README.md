@@ -468,7 +468,7 @@ objects:
 World world(WorldConfig::load("corridor.yaml", with_simulator_package({})));   // physics on
 ```
 
-Look at it without a window: `srf_simulator_world corridor.yaml --picture corridor.png`. Everything a file can say: [Configuration files](docs/config.md). A world without physics is still built in code: `World world; world.add_wall({0.0, 2.0, 2.0, 0.025, 0.25});` (center_x, center_y, half_x, half_y, height).
+Prefer a window to a text file? `./build/srf_simulator_editor` starts with an empty space and its axes: [The editor](#the-editor). Look at it without a window: `srf_simulator_world corridor.yaml --picture corridor.png`. Everything a file can say: [Configuration files](docs/config.md). A world without physics is still built in code: `World world; world.add_wall({0.0, 2.0, 2.0, 0.025, 0.25});` (center_x, center_y, half_x, half_y, height).
 
 Ready-made worlds, `package://srf_simulator/worlds/<name>.yaml`:
 
@@ -488,6 +488,18 @@ Ready-made worlds, `package://srf_simulator/worlds/<name>.yaml`:
 | `cabinet` | a cabinet with drawers and a door on joints |
 
 A `seed` in the world changes what the objects look like, not where they stand or how far a door is open. To move something, write a file that `extends` the world and gives only the new `pose`.
+
+### The editor
+
+`srf_simulator_editor` makes and changes these files in a window: `./build/srf_simulator_editor [world.yaml | object.yaml] [--package name=folder] [--lang ko|en]`. Without a file it starts with an empty space and its axes.
+
+![The editor: files on the left, the world in the middle, the objects of the world and the fields of the chosen one on the right](docs/images/editor.png)
+
+- **Menu**: open a world, open an object, new world, new object, save, save as, package folders, quit.
+- **Left**: the worlds, objects and robots of every package. Double-click a world to open it here, an object to change it in a window of its own. *Put in the world* and a click place an object; a robot gets its `robots` entry too. A file with changes that are not saved says *modified*, and the open world shows them already.
+- **3D view**: click to choose. Drag what is chosen to move it, with Shift up and down, with Alt to turn it. No physics runs: things stay where the file puts them.
+- **Fields**: bold is written in this file, grey comes from `extends`. *+ Add* offers the fields (and in an object window the parts) that fit. The object window also has the YAML text. A wrong value is explained in red and the last good picture stays.
+- **Saving**: overwrite or save under another name. Files that come with the library are saved under another name only.
 
 ### Building a robot
 
@@ -591,6 +603,7 @@ They are a service, a starting point: the simulator does not claim they match an
 - `examples/demo/` — `srf_simulator` demo (`main.cpp`, `robot_bridge_node.*`, `map_publisher_node.*`)
 - `tests/test_sim.cpp` (core, robots), `test_lidar_3d.cpp`, `test_phone_imu.cpp`, `test_surface_maps.cpp`, `test_config.cpp`, `test_library.cpp` (every file under `data/`), `test_seed.cpp`
 - `tools/` — `object_gallery.cpp` (target `srf_simulator_object_gallery`: pictures of the provided objects), `world.cpp` (target `srf_simulator_world`: runs a world file without a window)
+- `src/main.cpp`, `src/editor/` — the editor (target `srf_simulator_editor`): `documents` (open files, undo, save), `stage` (the 3D view), `properties` + `fields` (the fields of a file), `windows`
 
 ## Layout
 

@@ -13,6 +13,7 @@
 #include <cmath>
 #include <mutex>
 #include <optional>
+#include <utility>
 
 #include "srf_simulator/scene/scene_pick.hpp"
 #include "srf_simulator/scene/shared_scene.hpp"
@@ -33,14 +34,31 @@ class SceneEditor {
     const bool left = event->button() == Qt::LeftButton || control_click;
     const bool right = event->button() == Qt::RightButton && !control_click;
     const SceneEdits& edits = scene.edits;
-    if (!ctrl || !(left || right)) return false;
+    if (!(left || right) || (!ctrl && !(left && edits.select))) return false;
     const QPointF at = event->position();
     std::vector<render::Instance> instances;
     {
       std::lock_guard<std::mutex> lock(scene.mutex);
       instances = scene.instances;
     }
-    const auto hit = pick_object(instances, camera, at.x(), at.y());
+    std::optional<SceneHit> hit;
+    render::Vec3 touched;  // 잡은 점
+    if (edits.select) {
+      if (const auto surface = pick_surface(instances, camera, at.x(), at.y())) {
+        touched = surface->second;
+        const render::Vec3 place = edits.place ? edits.place(surface->first) : touched;
+        hit = SceneHit{surface->first, place.x, place.y, place.z};
+      } else if (const auto ground = ground_point(camera, at.x(), at.y())) {
+        touched = {ground->first, ground->second, 0.0};
+      }
+    } else if ((hit = pick_object(instances, camera, at.x(), at.y()))) {
+      touched = {hit->x, hit->y, hit->z};
+    }
+    if (!ctrl && !(hit && edits.selected && edits.selected(hit->id))) {  // 누르고 그대로 떼면 고른다. 끌면 카메라가 돈다
+      clicked_ = std::pair{hit ? hit->id : 0, touched};
+      clicked_at_ = at;
+      return false;
+    }
     if (right) {  // 치우기
       if (hit && edits.remove) edits.remove(hit->id);
       return true;
@@ -53,8 +71,9 @@ class SceneEditor {
       dragging_ = true;
       hit_ = *hit;
       start_y_ = at.y();
-      pixels_per_meter_ = pixels_per_meter_up(camera, hit->x, hit->y, hit->z);
-      grab_ = plane_point(camera, at.x(), at.y(), hit->z);  // 잡은 높이에서 커서가 가리킨 점 (끈 만큼 = 이 점에서 움직인 만큼)
+      pixels_per_meter_ = pixels_per_meter_up(camera, touched.x, touched.y, touched.z);
+      height_ = touched.z;
+      grab_ = plane_point(camera, at.x(), at.y(), height_);  // 잡은 높이에서 커서가 가리킨 점 (끈 만큼 = 이 점에서 움직인 만큼)
       return true;
     }
     if (!shift && !alt && edits.add) {  // 빈 바닥: 새로 놓는다
@@ -64,13 +83,14 @@ class SceneEditor {
   }
 
   bool move(SharedScene& scene, const QMouseEvent* event, const render::Camera& camera) {
+    if (clicked_ && (event->position() - clicked_at_).manhattanLength() > 4.0) clicked_.reset();
     if (!dragging_) return false;
     const SceneEdits& edits = scene.edits;
     const QPointF at = event->position();
     switch (mode_) {
       case Mode::Move:
         // 물체 가운데 (hit_) 를 커서가 잡은 점에서 움직인 만큼만 옮긴다 — 바닥 점으로 보내면 높은 물체 (책상 위) 가 비스듬한 시점에서 팍 튄다
-        if (const auto g = plane_point(camera, at.x(), at.y(), hit_.z); g && grab_ && edits.move)
+        if (const auto g = plane_point(camera, at.x(), at.y(), height_); g && grab_ && edits.move)
           edits.move(hit_.id, hit_.x + g->first - grab_->first, hit_.y + g->second - grab_->second);
         break;
       case Mode::Lift: {  // 화면 위로 끈 만큼 올린다
@@ -96,6 +116,11 @@ class SceneEditor {
   }
 
   bool release(SharedScene& scene) {
+    if (clicked_) {
+      const auto [id, at] = *std::exchange(clicked_, std::nullopt);
+      scene.edits.select(id, at);
+      return false;
+    }
     const bool was = dragging_;
     if (was && mode_ == Mode::Lift && lifted_ && scene.edits.lift) scene.edits.lift(hit_.id, hit_.z, false);  // 놓는다: 중력으로 떨어진다
     dragging_ = lifted_ = false;
@@ -109,6 +134,9 @@ class SceneEditor {
   Mode mode_ = Mode::Move;
   SceneHit hit_;
   std::optional<std::pair<double, double>> grab_;
+  std::optional<std::pair<int, render::Vec3>> clicked_;  // 눌렀다 (아직 끌지 않았다): 물체와 자리
+  QPointF clicked_at_;
+  double height_ = 0.0;  // 잡은 높이
   double start_y_ = 0.0, pixels_per_meter_ = 300.0;
 };
 

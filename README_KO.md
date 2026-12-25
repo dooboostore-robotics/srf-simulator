@@ -461,7 +461,7 @@ objects:
 World world(WorldConfig::load("corridor.yaml", with_simulator_package({})));   // 물리가 켜진다
 ```
 
-창 없이 본다: `srf_simulator_world corridor.yaml --picture corridor.png`. 파일에 적을 수 있는 모든 것: [설정 파일](docs/config_KO.md). 물리 없는 월드는 여전히 코드로 만든다: `World world; world.add_wall({0.0, 2.0, 2.0, 0.025, 0.25});` (center_x, center_y, half_x, half_y, height).
+글보다 창이 편하면 `./build/srf_simulator_editor`: 좌표계만 있는 빈 공간에서 시작한다 ([편집기](#편집기)). 창 없이 본다: `srf_simulator_world corridor.yaml --picture corridor.png`. 파일에 적을 수 있는 모든 것: [설정 파일](docs/config_KO.md). 물리 없는 월드는 여전히 코드로 만든다: `World world; world.add_wall({0.0, 2.0, 2.0, 0.025, 0.25});` (center_x, center_y, half_x, half_y, height).
 
 만들어 둔 월드, `package://srf_simulator/worlds/<이름>.yaml`:
 
@@ -481,6 +481,18 @@ World world(WorldConfig::load("corridor.yaml", with_simulator_package({})));   /
 | `cabinet` | 관절로 움직이는 서랍과 문이 있는 장 |
 
 월드의 `seed` 는 물건의 모습을 바꾼다. 자리나 문이 열린 각은 안 바꾼다. 무엇을 옮기려면 그 월드를 `extends` 하는 파일에 새 `pose` 만 적는다.
+
+### 편집기
+
+`srf_simulator_editor` 는 이 파일들을 창에서 만들고 고친다: `./build/srf_simulator_editor [월드.yaml | 물건.yaml] [--package 이름=폴더] [--lang ko|en]`. 파일을 주지 않으면 좌표계만 있는 빈 공간에서 시작한다.
+
+![편집기: 왼쪽은 파일, 가운데는 월드, 오른쪽은 월드에 놓인 것과 고른 것의 항목](docs/images/editor.png)
+
+- **메뉴**: 월드 열기, 오브젝트 열기, 새 월드, 새 오브젝트, 저장, 다른 이름으로 저장, package 경로 설정, 종료.
+- **왼쪽**: package 마다의 월드 · 오브젝트 · 로봇. 월드를 두 번 누르면 이 창에, 오브젝트는 따로 뜨는 창에 열린다. *월드에 놓기* 를 누르고 자리를 누르면 놓인다. 로봇은 `robots` 항목도 같이 적힌다. 저장하지 않은 파일은 *수정됨* 으로 보이고, 열린 월드에는 고친 모습이 바로 나온다.
+- **3D 화면**: 누르면 고른다. 고른 것을 끌면 옮겨지고, Shift 는 위아래, Alt 는 돌리기다. 물리는 돌지 않는다: 파일에 적힌 자리 그대로다.
+- **항목**: 굵은 것은 이 파일에 적힌 것, 흐린 것은 `extends` 로 물려받은 것. *+ 더하기* 가 여기 맞는 항목을 (오브젝트 창에서는 부품도) 보인다. 오브젝트 창에는 YAML 글도 있다. 틀린 값은 빨간 줄이 까닭을 말하고 마지막으로 맞던 모습이 남는다.
+- **저장**: 덮어쓰기 또는 다른 이름으로 저장. 라이브러리가 주는 파일은 다른 이름으로만 저장된다.
 
 ### 로봇 만들기
 
@@ -584,6 +596,7 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 - `examples/demo/` — `srf_simulator` 데모(`main.cpp`, `robot_bridge_node.*`, `map_publisher_node.*`)
 - `tests/test_sim.cpp`(코어, 로봇), `test_lidar_3d.cpp`, `test_phone_imu.cpp`, `test_surface_maps.cpp`, `test_config.cpp`, `test_library.cpp`(`data/` 의 모든 파일), `test_seed.cpp`
 - `tools/` — `object_gallery.cpp`(타깃 `srf_simulator_object_gallery`: 제공하는 물건의 그림), `world.cpp`(타깃 `srf_simulator_world`: 월드 파일을 창 없이 돌린다)
+- `src/main.cpp`, `src/editor/` — 편집기 (타깃 `srf_simulator_editor`): `documents` (연 파일 · 되돌리기 · 저장), `stage` (3D 화면), `properties` + `fields` (파일의 항목), `windows`
 
 ## 디렉터리 구성
 
