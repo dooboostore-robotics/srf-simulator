@@ -6,4 +6,84 @@ torsional_friction: 0.3    # m. 어림
 rolling_friction: 0.001
 restitution: 0.05
 contact_time: 0.015
-generator: {name: box_stack, length: 1.08, width: 0.96, box_height: 0.31, levels: 2}
+parts:
+  solid_1: {shape: box, size: [0.348, 0.468, 0.31], color: [1, 0.832, 0.658], visible: false, pose: {x: -0.36061, y: -0.23717, yaw: 0.00951}}
+  solid_2: {shape: box, size: [0.348, 0.468, 0.31], color: [1, 0.832, 0.658], visible: false, pose: {x: -0.35642, y: 0.2424, yaw: -0.00008}}
+  solid_3: {shape: box, size: [0.348, 0.468, 0.31], color: [1, 0.832, 0.658], visible: false, pose: {x: 0.00316, y: -0.23841, yaw: -0.01054}}
+  solid_4: {shape: box, size: [0.348, 0.468, 0.31], color: [1, 0.832, 0.658], visible: false, pose: {x: -0.00003, y: 0.23715, yaw: -0.00234}}
+  solid_5: {shape: box, size: [0.348, 0.468, 0.31], color: [1, 0.832, 0.658], visible: false, pose: {x: 0.35669, y: -0.23627, yaw: 0.00457}}
+  solid_6: {shape: box, size: [0.348, 0.468, 0.31], color: [1, 0.832, 0.658], visible: false, pose: {x: 0.36077, y: 0.23774, yaw: -0.00585}}
+  solid_7: {shape: box, size: [0.348, 0.468, 0.31], color: [1, 0.832, 0.658], visible: false, pose: {x: -0.35835, y: 0.23655, z: 0.31, yaw: 0.00259}}
+  solid_8: {shape: box, size: [0.348, 0.468, 0.31], color: [1, 0.832, 0.658], visible: false, pose: {x: 0.00143, y: -0.24255, z: 0.31, yaw: 0.00721}}
+  solid_9: {shape: box, size: [0.348, 0.468, 0.31], color: [1, 0.832, 0.658], visible: false, pose: {x: 0.00322, y: 0.23958, z: 0.31, yaw: 0.00722}}
+  solid_10: {shape: box, size: [0.348, 0.468, 0.31], color: [1, 0.832, 0.658], visible: false, pose: {x: 0.36018, y: -0.24104, z: 0.31, yaw: -0.00636}}
+  solid_11: {shape: box, size: [0.348, 0.468, 0.31], color: [1, 0.832, 0.658], visible: false, pose: {x: 0.36112, y: 0.23807, z: 0.31, yaw: -0.00379}}
+  mesh_1: {shape: mesh, mesh: meshes/box_stack/mesh_1.obj, color: [0.9, 0.749, 0.592], texture: ../textures/cardboard_plain.jpg, texture_size: 0.3, gloss: 0.03}
+  mesh_2: {shape: mesh, mesh: meshes/box_stack/mesh_2.obj, color: [1, 0.832, 0.658], texture: ../textures/cardboard_plain.jpg, texture_size: 0.3, gloss: 0.03}
+  mesh_3: {shape: mesh, mesh: meshes/box_stack/mesh_3.obj, color: [1.1, 0.916, 0.724], texture: ../textures/cardboard_plain.jpg, texture_size: 0.3, gloss: 0.03}
+  mesh_4: {shape: mesh, mesh: meshes/box_stack/mesh_4.obj, color: [0.62, 0.43, 0.24], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.5}
+  mesh_5: {shape: mesh, mesh: meshes/box_stack/mesh_5.obj, color: [0.85, 0.85, 0.82], texture: ../textures/paper.jpg, texture_size: 0.3, gloss: 0.1}
+  mesh_6: {shape: mesh, mesh: meshes/box_stack/mesh_6.obj, color: [0.12, 0.1, 0.09], texture: ../textures/paper.jpg, texture_size: 0.3, gloss: 0.05}
+  mesh_7: {shape: mesh, mesh: meshes/box_stack/mesh_7.obj, color: [0.1, 0.22, 0.45], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+one_of:
+  shape_2:
+    parts:
+      solid_1: {color: [1, 0.846, 0.662], pose: {x: -0.35651, y: -0.24112, yaw: -0.00691}}
+      solid_2: {color: [1, 0.846, 0.662], pose: {x: -0.35674, y: 0.23932, yaw: 0.00484}}
+      solid_3: {color: [1, 0.846, 0.662], pose: {x: -0.00246, y: -0.24014, yaw: 0.00567}}
+      solid_4: {color: [1, 0.846, 0.662], pose: {x: 0.00337, y: 0.23882, yaw: 0.00701}}
+      solid_5: {color: [1, 0.846, 0.662], pose: {x: 0.36187, y: -0.23877, yaw: 0.00072}}
+      solid_6: {color: [1, 0.846, 0.662], pose: {x: 0.35855, y: 0.23642, yaw: 0.0083}}
+      solid_7: {color: [1, 0.846, 0.662], pose: {x: -0.00308, y: -0.23786, yaw: -0.00474}}
+      solid_8: {color: [1, 0.846, 0.662], pose: {x: 0.00043, y: 0.2381, yaw: -0.0119}}
+      solid_9: {color: [1, 0.846, 0.662], pose: {x: 0.35726, y: -0.24135, yaw: 0.00511}}
+      solid_10: {color: [1, 0.846, 0.662], pose: {x: 0.35742, y: 0.23621, yaw: 0.00961}}
+      mesh_1: {mesh: meshes/box_stack/mesh_8.obj, color: [0.9, 0.762, 0.596]}
+      mesh_2: {mesh: meshes/box_stack/mesh_9.obj, color: [1, 0.846, 0.662]}
+      mesh_3: {mesh: meshes/box_stack/mesh_10.obj, color: [1.1, 0.931, 0.728]}
+      mesh_4: {mesh: meshes/box_stack/mesh_11.obj}
+      mesh_5: {mesh: meshes/box_stack/mesh_12.obj}
+      mesh_6: {mesh: meshes/box_stack/mesh_13.obj}
+      solid_11: null
+  shape_3:
+    parts:
+      solid_1: {color: [0.931, 0.785, 0.611], pose: {x: -0.35767, y: -0.23769, yaw: 0.00804}}
+      solid_2: {color: [0.931, 0.785, 0.611], pose: {x: -0.36095, y: 0.23982, yaw: -0.00216}}
+      solid_3: {color: [0.931, 0.785, 0.611], pose: {x: 0.00266, y: -0.23968, yaw: -0.00032}}
+      solid_4: {color: [0.931, 0.785, 0.611], pose: {x: 0.00031, y: 0.24224, yaw: 0.00935}}
+      solid_5: {color: [0.931, 0.785, 0.611], pose: {x: 0.36137, y: -0.24004, yaw: 0.00504}}
+      solid_6: {color: [0.931, 0.785, 0.611], pose: {x: 0.36076, y: 0.23992, yaw: 0.00486}}
+      solid_7: {color: [0.931, 0.785, 0.611], pose: {x: -0.35629, y: -0.24199, yaw: 0.0031}}
+      solid_8: {color: [0.931, 0.785, 0.611], pose: {x: -0.35746, y: 0.24041, yaw: -0.00471}}
+      solid_9: {color: [0.931, 0.785, 0.611], pose: {x: 0.00215, y: -0.2437, yaw: 0.01155}}
+      solid_10: {color: [0.931, 0.785, 0.611], pose: {x: 0.00349, y: 0.24243, yaw: -0.00615}}
+      solid_11: {color: [0.931, 0.785, 0.611], pose: {x: 0.36219, y: -0.24272, yaw: -0.01153}}
+      solid_12: {shape: box, size: [0.348, 0.468, 0.31], color: [0.931, 0.785, 0.611], visible: false, pose: {x: 0.3586, y: 0.23691, z: 0.31, yaw: 0.00151}}
+      mesh_1: {mesh: meshes/box_stack/mesh_14.obj, color: [0.838, 0.706, 0.55]}
+      mesh_2: {mesh: meshes/box_stack/mesh_15.obj, color: [0.931, 0.785, 0.611]}
+      mesh_3: {mesh: meshes/box_stack/mesh_16.obj, color: [1.024, 0.863, 0.672]}
+      mesh_4: {mesh: meshes/box_stack/mesh_17.obj}
+      mesh_5: {mesh: meshes/box_stack/mesh_18.obj}
+      mesh_6: {mesh: meshes/box_stack/mesh_19.obj}
+      mesh_7: {mesh: meshes/box_stack/mesh_20.obj}
+  shape_4:
+    parts:
+      solid_1: {color: [1, 0.849, 0.658], pose: {x: -0.35884, y: -0.24063, yaw: 0.00735}}
+      solid_2: {color: [1, 0.849, 0.658], pose: {x: -0.36116, y: 0.23912, yaw: -0.01099}}
+      solid_3: {color: [1, 0.849, 0.658], pose: {x: 0.00172, y: -0.24029, yaw: -0.00265}}
+      solid_4: {color: [1, 0.849, 0.658], pose: {x: 0.00056, y: 0.24291, yaw: 0.00837}}
+      solid_5: {color: [1, 0.849, 0.658], pose: {x: 0.36218, y: -0.24222, yaw: 0.0106}}
+      solid_6: {color: [1, 0.849, 0.658], pose: {x: 0.35727, y: 0.2427, yaw: -0.00291}}
+      solid_7: {color: [1, 0.849, 0.658], pose: {x: -0.36176, y: -0.23776, yaw: -0.01126}}
+      solid_8: {color: [1, 0.849, 0.658], pose: {x: -0.35621, y: 0.23971, yaw: -0.01055}}
+      solid_9: {color: [1, 0.849, 0.658], pose: {x: -0.00275, y: -0.24187, yaw: 0.00332}}
+      solid_10: {color: [1, 0.849, 0.658], pose: {x: -0.00142, y: 0.23869, yaw: -0.0002}}
+      solid_11: {color: [1, 0.849, 0.658], pose: {x: 0.35901, y: -0.24353, yaw: -0.00546}}
+      solid_12: {shape: box, size: [0.348, 0.468, 0.31], color: [1, 0.849, 0.658], visible: false, pose: {x: 0.35727, y: 0.24084, z: 0.31, yaw: 0.00153}}
+      mesh_1: {mesh: meshes/box_stack/mesh_21.obj, color: [0.9, 0.765, 0.592]}
+      mesh_2: {mesh: meshes/box_stack/mesh_22.obj, color: [1, 0.849, 0.658]}
+      mesh_3: {mesh: meshes/box_stack/mesh_23.obj, color: [1.1, 0.934, 0.724]}
+      mesh_4: {mesh: meshes/box_stack/mesh_24.obj}
+      mesh_5: {mesh: meshes/box_stack/mesh_25.obj}
+      mesh_6: {mesh: meshes/box_stack/mesh_26.obj}
+      mesh_7: {mesh: meshes/box_stack/mesh_20.obj}

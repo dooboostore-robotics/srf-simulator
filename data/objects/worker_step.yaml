@@ -1,0 +1,7 @@
+# 한 발 내디딘 채 서 있는 작업자. 나머지는 worker.yaml 그대로
+extends: worker.yaml
+objects:
+  left_thigh: {joint: {position: -0.3}, objects: {shin: {joint: {position: 0.34}}}}
+  right_thigh: {joint: {position: 0.3}}
+  left_arm: {joint: {position: 0.22}}
+  right_arm: {joint: {position: -0.32}}

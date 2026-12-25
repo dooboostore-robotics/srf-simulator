@@ -8,7 +8,7 @@
 
 namespace srf_simulator {
 
-RobotBridgeNode::RobotBridgeNode(srf_engine::Context& context, srf_simulator::robots::robotis::TurtleBot3WafflePi& robot)
+RobotBridgeNode::RobotBridgeNode(srf_engine::Context& context, srf_simulator::robots::WheeledRobot& robot)
     : Node(context, "RobotBridge"), robot_(robot) {
   robot_.set_scan_callback(
       [this](const srf_engine::msgs::LaserScan& scan) { publish("scan", scan, srf_engine::QOS_SENSOR_DATA); });

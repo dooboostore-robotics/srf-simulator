@@ -6,7 +6,16 @@ mass: 3.0
 friction: 0.4              # 사출 플라스틱 · 알루미늄 ↔ 고무 · 벽. 어림
 restitution: 0.1
 contact_time: 0.01         # s
-generator: {name: office_chair, seat_height: 0.45, piece: base}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/office_chair/mesh_2.obj, color: [0.08, 0.08, 0.085], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+  solid_1: {shape: cylinder, radius: 0.3, height: 0.05, color: [0.08, 0.08, 0.085], visible: false, pose: {z: 0.064}}
+  mesh_2: {shape: mesh, mesh: meshes/office_chair/mesh_1.obj, color: [0.09, 0.09, 0.1], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.45}
+  mesh_3: {shape: mesh, mesh: meshes/office_chair/mesh_3.obj, color: [0.78, 0.79, 0.81], texture: ../textures/brushed_metal.jpg, texture_size: 0.15, gloss: 0.85, metallic: 1}
+  solid_2: {shape: cylinder, radius: 0.03, height: 0.23492, color: [0.08, 0.08, 0.085], visible: false, pose: {z: 0.114}}
+one_of:
+  shape_2: {parts: {mesh_2: {color: [0.78, 0.79, 0.81], texture: ../textures/brushed_metal.jpg, texture_size: 0.15, gloss: 0.85, metallic: 1}, mesh_3: {mesh: meshes/office_chair/mesh_4.obj}, solid_2: {height: 0.22219}}}
+  shape_3: {parts: {mesh_2: {color: [0.78, 0.79, 0.81], texture: ../textures/brushed_metal.jpg, texture_size: 0.15, gloss: 0.85, metallic: 1}, mesh_3: {mesh: meshes/office_chair/mesh_5.obj}, solid_2: {height: 0.21091}}}
+  shape_4: {parts: {mesh_2: {color: [0.78, 0.79, 0.81], texture: ../textures/brushed_metal.jpg, texture_size: 0.15, gloss: 0.85, metallic: 1}, mesh_3: {mesh: meshes/office_chair/mesh_6.obj}, solid_2: {height: 0.23359}}}
 objects:
   seat:
     body_type: dynamic
@@ -14,7 +23,59 @@ objects:
     friction: 0.6          # 천
     restitution: 0.05
     contact_time: 0.02     # s, 폼이 든 방석 · 등받이
-    generator: {name: office_chair, seat_height: 0.45, piece: seat}
+    parts:
+      mesh_1: {shape: mesh, mesh: meshes/office_chair/seat_mesh_7.obj, color: [0.08, 0.08, 0.085], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+      mesh_2: {shape: mesh, mesh: meshes/office_chair/seat_mesh_8.obj, color: [0.78, 0.79, 0.81], texture: ../textures/brushed_metal.jpg, texture_size: 0.15, gloss: 0.85, metallic: 1}
+      mesh_3: {shape: mesh, mesh: meshes/office_chair/seat_mesh_9.obj, color: [0.09, 0.09, 0.1], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.45, pose: {x: 0.02, z: 0.38292}}
+      mesh_4: {shape: mesh, mesh: meshes/office_chair/seat_mesh_10.obj, color: [0.407, 0.427, 0.447], texture: ../textures/fabric_4.jpg, texture_size: 0.3, pose: {x: 0.02, z: 0.42792}}
+      mesh_5: {shape: mesh, mesh: meshes/office_chair/seat_mesh_11.obj, color: [0.244, 0.256, 0.268], texture: ../textures/fabric_4.jpg, texture_size: 0.3}
+      mesh_6: {shape: mesh, mesh: meshes/office_chair/seat_mesh_12.obj, color: [0.407, 0.427, 0.447], texture: ../textures/mesh_fabric.jpg, texture_size: 0.08, gloss: 0.05}
+      mesh_7: {shape: mesh, mesh: meshes/office_chair/seat_mesh_13.obj, color: [0.854, 0.327, 0.057], texture: ../textures/fabric_4.jpg, texture_size: 0.3}
+      mesh_8: {shape: mesh, mesh: meshes/office_chair/seat_mesh_14.obj, color: [0.78, 0.79, 0.81], texture: ../textures/brushed_metal.jpg, texture_size: 0.15, gloss: 0.85, metallic: 1}
+      mesh_9: {shape: mesh, mesh: meshes/office_chair/seat_mesh_15.obj, color: [0.09, 0.09, 0.1], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.45}
+      solid_1: {shape: box, size: [0.49, 0.48, 0.11], color: [0.407, 0.427, 0.447], visible: false, pose: {x: 0.02, z: 0.35492}}
+      solid_2: {shape: box, size: [0.06, 0.44, 0.57], color: [0.407, 0.427, 0.447], visible: false, pose: {x: -0.27, z: 0.46492}}
+    one_of:
+      shape_2:
+        parts:
+          mesh_1: {mesh: meshes/office_chair/seat_mesh_16.obj}
+          mesh_2: {mesh: meshes/office_chair/seat_mesh_17.obj}
+          mesh_3: {mesh: meshes/office_chair/seat_mesh_18.obj, pose: {z: 0.37019}}
+          mesh_4: {mesh: meshes/office_chair/seat_mesh_19.obj, color: [0.41, 0.148, 0.109], texture: ../textures/fabric_3.jpg, pose: {z: 0.41519}}
+          mesh_5: {mesh: meshes/office_chair/seat_mesh_20.obj, color: [0.246, 0.089, 0.066], texture: ../textures/fabric_3.jpg}
+          mesh_6: {mesh: meshes/office_chair/seat_mesh_21.obj, color: [0.41, 0.148, 0.109], texture: ../textures/fabric_3.jpg, texture_size: 0.3, gloss: null}
+          mesh_7: {mesh: meshes/office_chair/seat_mesh_22.obj, color: [0.78, 0.79, 0.81], texture: ../textures/brushed_metal.jpg, texture_size: 0.15, gloss: 0.85, metallic: 1}
+          mesh_8: {mesh: meshes/office_chair/seat_mesh_23.obj, color: [0.1, 0.1, 0.105], texture: ../textures/plastic_1.jpg, texture_size: 0.1, gloss: 0.2, metallic: null}
+          mesh_9: {mesh: meshes/office_chair/seat_mesh_24.obj}
+          solid_1: {color: [0.41, 0.148, 0.109], pose: {z: 0.34219}}
+          solid_2: {color: [0.41, 0.148, 0.109], pose: {z: 0.45219}}
+      shape_3:
+        parts:
+          mesh_1: {mesh: meshes/office_chair/seat_mesh_25.obj}
+          mesh_2: {mesh: meshes/office_chair/seat_mesh_26.obj}
+          mesh_3: {mesh: meshes/office_chair/seat_mesh_27.obj, pose: {z: 0.35891}}
+          mesh_4: {mesh: meshes/office_chair/seat_mesh_28.obj, color: [0.118, 0.172, 0.315], texture: ../textures/fabric_3.jpg, pose: {z: 0.40391}}
+          mesh_5: {mesh: meshes/office_chair/seat_mesh_29.obj, color: [0.071, 0.103, 0.189], texture: ../textures/fabric_3.jpg}
+          mesh_6: {mesh: meshes/office_chair/seat_mesh_30.obj, color: [0.118, 0.172, 0.315]}
+          mesh_7: {mesh: meshes/office_chair/seat_mesh_31.obj, color: [0.78, 0.79, 0.81], texture: ../textures/brushed_metal.jpg, texture_size: 0.15, gloss: 0.85, metallic: 1}
+          mesh_8: {mesh: meshes/office_chair/seat_mesh_32.obj, color: [0.09, 0.09, 0.1], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.45, metallic: null}
+          solid_1: {color: [0.118, 0.172, 0.315], pose: {z: 0.33091}}
+          solid_2: {size: [0.06, 0.44, 0.33], color: [0.118, 0.172, 0.315], pose: {z: 0.44091}}
+          mesh_9: null
+      shape_4:
+        parts:
+          mesh_1: {mesh: meshes/office_chair/seat_mesh_33.obj}
+          mesh_2: {mesh: meshes/office_chair/seat_mesh_34.obj}
+          mesh_3: {mesh: meshes/office_chair/seat_mesh_35.obj, pose: {z: 0.38159}}
+          mesh_4: {mesh: meshes/office_chair/seat_mesh_36.obj, color: [0.441, 0.445, 0.458], texture: ../textures/fabric_3.jpg, pose: {z: 0.42659}}
+          mesh_5: {mesh: meshes/office_chair/seat_mesh_37.obj, color: [0.264, 0.267, 0.275], texture: ../textures/fabric_3.jpg}
+          mesh_6: {mesh: meshes/office_chair/seat_mesh_38.obj, color: [0.441, 0.445, 0.458]}
+          mesh_7: {mesh: meshes/office_chair/seat_mesh_39.obj, color: [0.835, 0.322, 0.057], texture: ../textures/fabric_3.jpg}
+          mesh_8: {mesh: meshes/office_chair/seat_mesh_40.obj}
+          mesh_9: {mesh: meshes/office_chair/seat_mesh_41.obj, color: [0.1, 0.1, 0.105], texture_size: 0.1, gloss: 0.2}
+          mesh_10: {shape: mesh, mesh: meshes/office_chair/seat_mesh_42.obj, color: [0.09, 0.09, 0.1], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.45}
+          solid_1: {color: [0.441, 0.445, 0.458], pose: {z: 0.35359}}
+          solid_2: {color: [0.441, 0.445, 0.458], pose: {z: 0.46359}}
     joint: {type: continuous, axis: [0, 0, 1], damping: 0.05, friction: 0.3}   # 실린더 안의 베어링: 팔걸이 끝 (0.28 m) 을 1 N 으로 밀면 돈다
   caster_1:
     body_type: dynamic
@@ -22,7 +83,10 @@ objects:
     friction: 0.4
     restitution: 0.1
     contact_time: 0.01
-    generator: {name: office_chair, seat_height: 0.45, piece: caster}
+    parts:
+      mesh_1: {shape: mesh, mesh: meshes/office_chair/caster_1_mesh_43.obj, color: [0.08, 0.08, 0.085], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+      mesh_2: {shape: mesh, mesh: meshes/office_chair/caster_1_mesh_44.obj, color: [0.78, 0.79, 0.81], texture: ../textures/brushed_metal.jpg, texture_size: 0.15, gloss: 0.85, metallic: 1}
+      solid_1: {shape: box, size: [0.04, 0.024, 0.007], color: [0.08, 0.08, 0.085], visible: false, pose: {x: -0.01, z: 0.053}}
     pose: {x: 0.3000, y: 0.0000}
     joint: {type: continuous, axis: [0, 0, 1], damping: 0.0005, friction: 0.003, position: 0.4}   # 멈춘 의자의 캐스터는 제각각 돌아가 있다
     objects:
@@ -34,7 +98,10 @@ objects:
         rolling_friction: 0.0003
         restitution: 0.1
         contact_time: 0.01
-        generator: {name: office_chair, seat_height: 0.45, piece: wheel}
+        parts:
+          mesh_1: {shape: mesh, mesh: meshes/office_chair/caster_1.wheel_mesh_45.obj, color: [0.6, 0.6, 0.58], texture: ../textures/rubber.jpg, texture_size: 0.05, gloss: 0.2}
+          mesh_2: {shape: mesh, mesh: meshes/office_chair/caster_1.wheel_mesh_46.obj, color: [0.08, 0.08, 0.085], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+          solid_1: {shape: sphere, radius: 0.026, color: [0.08, 0.08, 0.085], visible: false, pose: {z: -0.026}}
         pose: {x: -0.018, z: 0.026}
         joint: {type: continuous, axis: [0, 1, 0], damping: 0.0001, friction: 0.005}   # 굴림 저항: 다섯이 모두 0.005 N·m ÷ 0.026 m ≈ 1 N 이면 구른다
   caster_2:
@@ -43,7 +110,10 @@ objects:
     friction: 0.4
     restitution: 0.1
     contact_time: 0.01
-    generator: {name: office_chair, seat_height: 0.45, piece: caster}
+    parts:
+      mesh_1: {shape: mesh, mesh: meshes/office_chair/caster_1_mesh_43.obj, color: [0.08, 0.08, 0.085], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+      mesh_2: {shape: mesh, mesh: meshes/office_chair/caster_1_mesh_44.obj, color: [0.78, 0.79, 0.81], texture: ../textures/brushed_metal.jpg, texture_size: 0.15, gloss: 0.85, metallic: 1}
+      solid_1: {shape: box, size: [0.04, 0.024, 0.007], color: [0.08, 0.08, 0.085], visible: false, pose: {x: -0.01, z: 0.053}}
     pose: {x: 0.0927, y: 0.2853}
     joint: {type: continuous, axis: [0, 0, 1], damping: 0.0005, friction: 0.003, position: 2.1}   # 멈춘 의자의 캐스터는 제각각 돌아가 있다
     objects:
@@ -55,7 +125,10 @@ objects:
         rolling_friction: 0.0003
         restitution: 0.1
         contact_time: 0.01
-        generator: {name: office_chair, seat_height: 0.45, piece: wheel}
+        parts:
+          mesh_1: {shape: mesh, mesh: meshes/office_chair/caster_1.wheel_mesh_45.obj, color: [0.6, 0.6, 0.58], texture: ../textures/rubber.jpg, texture_size: 0.05, gloss: 0.2}
+          mesh_2: {shape: mesh, mesh: meshes/office_chair/caster_1.wheel_mesh_46.obj, color: [0.08, 0.08, 0.085], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+          solid_1: {shape: sphere, radius: 0.026, color: [0.08, 0.08, 0.085], visible: false, pose: {z: -0.026}}
         pose: {x: -0.018, z: 0.026}
         joint: {type: continuous, axis: [0, 1, 0], damping: 0.0001, friction: 0.005}   # 굴림 저항: 다섯이 모두 0.005 N·m ÷ 0.026 m ≈ 1 N 이면 구른다
   caster_3:
@@ -64,7 +137,10 @@ objects:
     friction: 0.4
     restitution: 0.1
     contact_time: 0.01
-    generator: {name: office_chair, seat_height: 0.45, piece: caster}
+    parts:
+      mesh_1: {shape: mesh, mesh: meshes/office_chair/caster_1_mesh_43.obj, color: [0.08, 0.08, 0.085], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+      mesh_2: {shape: mesh, mesh: meshes/office_chair/caster_1_mesh_44.obj, color: [0.78, 0.79, 0.81], texture: ../textures/brushed_metal.jpg, texture_size: 0.15, gloss: 0.85, metallic: 1}
+      solid_1: {shape: box, size: [0.04, 0.024, 0.007], color: [0.08, 0.08, 0.085], visible: false, pose: {x: -0.01, z: 0.053}}
     pose: {x: -0.2427, y: 0.1763}
     joint: {type: continuous, axis: [0, 0, 1], damping: 0.0005, friction: 0.003, position: -1.3}   # 멈춘 의자의 캐스터는 제각각 돌아가 있다
     objects:
@@ -76,7 +152,10 @@ objects:
         rolling_friction: 0.0003
         restitution: 0.1
         contact_time: 0.01
-        generator: {name: office_chair, seat_height: 0.45, piece: wheel}
+        parts:
+          mesh_1: {shape: mesh, mesh: meshes/office_chair/caster_1.wheel_mesh_45.obj, color: [0.6, 0.6, 0.58], texture: ../textures/rubber.jpg, texture_size: 0.05, gloss: 0.2}
+          mesh_2: {shape: mesh, mesh: meshes/office_chair/caster_1.wheel_mesh_46.obj, color: [0.08, 0.08, 0.085], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+          solid_1: {shape: sphere, radius: 0.026, color: [0.08, 0.08, 0.085], visible: false, pose: {z: -0.026}}
         pose: {x: -0.018, z: 0.026}
         joint: {type: continuous, axis: [0, 1, 0], damping: 0.0001, friction: 0.005}   # 굴림 저항: 다섯이 모두 0.005 N·m ÷ 0.026 m ≈ 1 N 이면 구른다
   caster_4:
@@ -85,7 +164,10 @@ objects:
     friction: 0.4
     restitution: 0.1
     contact_time: 0.01
-    generator: {name: office_chair, seat_height: 0.45, piece: caster}
+    parts:
+      mesh_1: {shape: mesh, mesh: meshes/office_chair/caster_1_mesh_43.obj, color: [0.08, 0.08, 0.085], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+      mesh_2: {shape: mesh, mesh: meshes/office_chair/caster_1_mesh_44.obj, color: [0.78, 0.79, 0.81], texture: ../textures/brushed_metal.jpg, texture_size: 0.15, gloss: 0.85, metallic: 1}
+      solid_1: {shape: box, size: [0.04, 0.024, 0.007], color: [0.08, 0.08, 0.085], visible: false, pose: {x: -0.01, z: 0.053}}
     pose: {x: -0.2427, y: -0.1763}
     joint: {type: continuous, axis: [0, 0, 1], damping: 0.0005, friction: 0.003, position: 2.9}   # 멈춘 의자의 캐스터는 제각각 돌아가 있다
     objects:
@@ -97,7 +179,10 @@ objects:
         rolling_friction: 0.0003
         restitution: 0.1
         contact_time: 0.01
-        generator: {name: office_chair, seat_height: 0.45, piece: wheel}
+        parts:
+          mesh_1: {shape: mesh, mesh: meshes/office_chair/caster_1.wheel_mesh_45.obj, color: [0.6, 0.6, 0.58], texture: ../textures/rubber.jpg, texture_size: 0.05, gloss: 0.2}
+          mesh_2: {shape: mesh, mesh: meshes/office_chair/caster_1.wheel_mesh_46.obj, color: [0.08, 0.08, 0.085], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+          solid_1: {shape: sphere, radius: 0.026, color: [0.08, 0.08, 0.085], visible: false, pose: {z: -0.026}}
         pose: {x: -0.018, z: 0.026}
         joint: {type: continuous, axis: [0, 1, 0], damping: 0.0001, friction: 0.005}   # 굴림 저항: 다섯이 모두 0.005 N·m ÷ 0.026 m ≈ 1 N 이면 구른다
   caster_5:
@@ -106,7 +191,10 @@ objects:
     friction: 0.4
     restitution: 0.1
     contact_time: 0.01
-    generator: {name: office_chair, seat_height: 0.45, piece: caster}
+    parts:
+      mesh_1: {shape: mesh, mesh: meshes/office_chair/caster_1_mesh_43.obj, color: [0.08, 0.08, 0.085], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+      mesh_2: {shape: mesh, mesh: meshes/office_chair/caster_1_mesh_44.obj, color: [0.78, 0.79, 0.81], texture: ../textures/brushed_metal.jpg, texture_size: 0.15, gloss: 0.85, metallic: 1}
+      solid_1: {shape: box, size: [0.04, 0.024, 0.007], color: [0.08, 0.08, 0.085], visible: false, pose: {x: -0.01, z: 0.053}}
     pose: {x: 0.0927, y: -0.2853}
     joint: {type: continuous, axis: [0, 0, 1], damping: 0.0005, friction: 0.003, position: -2.4}   # 멈춘 의자의 캐스터는 제각각 돌아가 있다
     objects:
@@ -118,6 +206,9 @@ objects:
         rolling_friction: 0.0003
         restitution: 0.1
         contact_time: 0.01
-        generator: {name: office_chair, seat_height: 0.45, piece: wheel}
+        parts:
+          mesh_1: {shape: mesh, mesh: meshes/office_chair/caster_1.wheel_mesh_45.obj, color: [0.6, 0.6, 0.58], texture: ../textures/rubber.jpg, texture_size: 0.05, gloss: 0.2}
+          mesh_2: {shape: mesh, mesh: meshes/office_chair/caster_1.wheel_mesh_46.obj, color: [0.08, 0.08, 0.085], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+          solid_1: {shape: sphere, radius: 0.026, color: [0.08, 0.08, 0.085], visible: false, pose: {z: -0.026}}
         pose: {x: -0.018, z: 0.026}
         joint: {type: continuous, axis: [0, 1, 0], damping: 0.0001, friction: 0.005}   # 굴림 저항: 다섯이 모두 0.005 N·m ÷ 0.026 m ≈ 1 N 이면 구른다

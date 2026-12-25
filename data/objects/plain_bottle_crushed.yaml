@@ -1,0 +1,118 @@
+# 찌그러진 상표 없는 페트병. 나머지는 pokemon_soda_bottle.yaml 그대로
+extends: pokemon_soda_bottle.yaml
+parts:
+  crushed_mesh_1: {shape: mesh, mesh: meshes/pokemon_soda_bottle/mesh_1.obj, color: [0.7, 0.8, 0.86], texture: ../textures/plastic_1.jpg, texture_size: 0.05, gloss: 1.3, opacity: 0.26, roughness: 0.05, pose: {yaw: 5.02655}}
+  crushed_mesh_2: {shape: mesh, mesh: meshes/pokemon_soda_bottle/crushed_mesh_16.obj, color: [1, 1, 1], texture: ../textures/plain_bottle_1.png, gloss: 1, roughness: 0.36, pose: {z: 0.01, yaw: 5.02655}}
+  crushed_mesh_3: {shape: mesh, mesh: meshes/pokemon_soda_bottle/mesh_3.obj, color: [0.7, 0.8, 0.86], texture: ../textures/plastic_1.jpg, texture_size: 0.05, gloss: 1.3, opacity: 0.26, roughness: 0.05, pose: {yaw: 5.02655}}
+  crushed_mesh_4: {shape: mesh, mesh: meshes/pokemon_soda_bottle/mesh_4.obj, color: [0.878, 0.085, 0.056], texture: ../textures/plastic_1.jpg, texture_size: 0.02, gloss: 0.5, pose: {z: 0.1565}}
+  crushed_mesh_5: {shape: mesh, mesh: meshes/pokemon_soda_bottle/mesh_5.obj, color: [0.878, 0.085, 0.056], texture: ../textures/plastic_1.jpg, texture_size: 0.02, gloss: 0.5}
+  crushed_mesh_6: {shape: mesh, mesh: meshes/pokemon_soda_bottle/mesh_6.obj, color: [0.878, 0.085, 0.056], texture: ../textures/plastic_1.jpg, texture_size: 0.02, gloss: 0.5, pose: {z: 0.153}}
+  crushed_mesh_7: {shape: mesh, mesh: meshes/pokemon_soda_bottle/mesh_7.obj, color: [0.878, 0.085, 0.056], texture: ../textures/plastic_1.jpg, texture_size: 0.02, gloss: 0.5}
+  mesh_1: null
+  mesh_2: null
+  mesh_3: null
+  mesh_4: null
+  mesh_5: null
+  mesh_6: null
+  mesh_7: null
+one_of:
+  shape_2:
+    parts:
+      crushed_mesh_2: {mesh: meshes/pokemon_soda_bottle/crushed_mesh_17.obj, texture: ../textures/plain_bottle_2.png}
+      crushed_mesh_4: {color: [0.828, 0.079, 0.061]}
+      crushed_mesh_5: {color: [0.828, 0.079, 0.061]}
+      crushed_mesh_6: {color: [0.828, 0.079, 0.061]}
+      crushed_mesh_7: {color: [0.828, 0.079, 0.061]}
+      mesh_1: null
+      mesh_2: null
+      mesh_4: null
+      mesh_5: null
+      mesh_6: null
+      mesh_7: null
+  shape_3:
+    parts:
+      crushed_mesh_2: {mesh: meshes/pokemon_soda_bottle/crushed_mesh_18.obj, texture: ../textures/plain_bottle_3.png}
+      crushed_mesh_4: {color: [0.866, 0.086, 0.067]}
+      crushed_mesh_5: {color: [0.866, 0.086, 0.067]}
+      crushed_mesh_6: {color: [0.866, 0.086, 0.067]}
+      crushed_mesh_7: {color: [0.866, 0.086, 0.067]}
+      mesh_1: null
+      mesh_2: null
+      mesh_4: null
+      mesh_5: null
+      mesh_6: null
+      mesh_7: null
+  shape_4:
+    parts:
+      crushed_mesh_1: {mesh: meshes/pokemon_soda_bottle/mesh_8.obj}
+      crushed_mesh_2: {mesh: meshes/pokemon_soda_bottle/crushed_mesh_19.obj}
+      crushed_mesh_4: {color: [0.833, 0.077, 0.059]}
+      crushed_mesh_5: {color: [0.833, 0.077, 0.059]}
+      crushed_mesh_6: {color: [0.833, 0.077, 0.059]}
+      crushed_mesh_7: {color: [0.833, 0.077, 0.059]}
+      mesh_2: null
+      mesh_4: null
+      mesh_5: null
+      mesh_6: null
+      mesh_7: null
+  shape_5:
+    parts:
+      crushed_mesh_1: {mesh: meshes/pokemon_soda_bottle/mesh_8.obj, pose: {yaw: 3.76991}}
+      crushed_mesh_2: {mesh: meshes/pokemon_soda_bottle/crushed_mesh_20.obj, texture: ../textures/plain_bottle_2.png, pose: {yaw: 3.76991}}
+      crushed_mesh_3: {pose: {yaw: 3.76991}}
+      crushed_mesh_4: {color: [0.817, 0.08, 0.054]}
+      crushed_mesh_5: {color: [0.817, 0.08, 0.054]}
+      crushed_mesh_6: {color: [0.817, 0.08, 0.054]}
+      crushed_mesh_7: {color: [0.817, 0.08, 0.054]}
+      mesh_1: null
+      mesh_2: null
+      mesh_3: null
+      mesh_4: null
+      mesh_5: null
+      mesh_6: null
+      mesh_7: null
+  shape_6:
+    parts:
+      crushed_mesh_2: {mesh: meshes/pokemon_soda_bottle/crushed_mesh_21.obj, texture: ../textures/plain_bottle_3.png}
+      crushed_mesh_4: {color: [0.856, 0.083, 0.063]}
+      crushed_mesh_5: {color: [0.856, 0.083, 0.063]}
+      crushed_mesh_6: {color: [0.856, 0.083, 0.063]}
+      crushed_mesh_7: {color: [0.856, 0.083, 0.063]}
+      mesh_1: null
+      mesh_2: null
+      mesh_4: null
+      mesh_5: null
+      mesh_6: null
+      mesh_7: null
+  shape_7:
+    parts:
+      crushed_mesh_1: {pose: null}
+      crushed_mesh_2: {mesh: meshes/pokemon_soda_bottle/crushed_mesh_22.obj, pose: {yaw: null}}
+      crushed_mesh_3: {pose: null}
+      crushed_mesh_4: {color: [0.842, 0.074, 0.057]}
+      crushed_mesh_5: {color: [0.842, 0.074, 0.057]}
+      crushed_mesh_6: {color: [0.842, 0.074, 0.057]}
+      crushed_mesh_7: {color: [0.842, 0.074, 0.057]}
+      mesh_1: null
+      mesh_2: null
+      mesh_3: null
+      mesh_4: null
+      mesh_5: null
+      mesh_6: null
+      mesh_7: null
+  shape_8:
+    parts:
+      crushed_mesh_1: {mesh: meshes/pokemon_soda_bottle/mesh_8.obj, pose: null}
+      crushed_mesh_2: {mesh: meshes/pokemon_soda_bottle/crushed_mesh_23.obj, texture: ../textures/plain_bottle_2.png, pose: {yaw: null}}
+      crushed_mesh_3: {pose: null}
+      crushed_mesh_4: {color: [0.827, 0.074, 0.055]}
+      crushed_mesh_5: {color: [0.827, 0.074, 0.055]}
+      crushed_mesh_6: {color: [0.827, 0.074, 0.055]}
+      crushed_mesh_7: {color: [0.827, 0.074, 0.055]}
+      mesh_1: null
+      mesh_2: null
+      mesh_3: null
+      mesh_4: null
+      mesh_5: null
+      mesh_6: null
+      mesh_7: null

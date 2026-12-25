@@ -17,7 +17,7 @@
 #include "srf_simulator/config/world_config.hpp"
 #include "srf_simulator/render/scene_renderer.hpp"
 #include "srf_simulator/render/scene_source.hpp"
-#include "srf_simulator/robots/robotis/turtlebot3_manipulation/turtlebot3_manipulation.hpp"
+#include "srf_simulator/robots/arm_robot.hpp"
 #include "srf_simulator/world.hpp"
 
 namespace {
@@ -110,7 +110,7 @@ int run(int argc, char** argv) {
   WorldConfig config = WorldConfig::load(world_file, packages);
   if (!seed.empty()) config.seed = Seed::parse(seed);
   if (!physics_file.empty()) for (const auto& note : config.apply(PhysicsConfig::load(physics_file, packages))) std::printf("%s\n", note.c_str());
-  World world(config, [](const ObjectConfig& robot, const RobotConfig&) { return std::make_unique<robots::robotis::TurtleBot3Manipulation>(robot); }, library_generators());
+  World world(config, robots::make_robot);
   world.step(0.002);  // 첫 걸음에 물리 모델을 만든다: 재는 시간에서 뺀다
   const auto start = std::chrono::steady_clock::now();
   for (int i = 0; i < static_cast<int>(std::lround(seconds / 0.01)); ++i) world.step(0.01);

@@ -6,4 +6,59 @@ torsional_friction: 0.3    # m, 넓은 바닥의 접촉 반지름. 어림
 rolling_friction: 0.001
 restitution: 0.0           # 털썩 주저앉는다
 contact_time: 0.03         # s, 무르다. 어림
-generator: {name: jumbo_bag, side: 0.95, height: 0.9}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/jumbo_bag/mesh_1.obj, color: [0.818, 0.814, 0.771], texture: ../textures/woven.jpg, texture_size: 0.1, gloss: 0.12, roughness: 0.75, pose: {z: 0.45}}
+  mesh_2: {shape: mesh, mesh: meshes/jumbo_bag/mesh_2.obj, color: [0.58, 0.648, 0.699], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.6}
+  mesh_3: {shape: mesh, mesh: meshes/jumbo_bag/mesh_3.obj, color: [0.52, 0.379, 0.268], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.05}
+  mesh_4: {shape: mesh, mesh: meshes/jumbo_bag/mesh_4.obj, color: [0.735, 0.714, 0.692], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.6}
+  mesh_5: {shape: mesh, mesh: meshes/jumbo_bag/mesh_5.obj, color: [0.232, 0.387, 0.625], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.6}
+  mesh_6: {shape: mesh, mesh: meshes/jumbo_bag/mesh_6.obj, color: [0.38, 0.526, 0.399], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.6}
+  mesh_7: {shape: mesh, mesh: meshes/jumbo_bag/mesh_7.obj, color: [0.658, 0.197, 0.162], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.6}
+  mesh_8: {shape: mesh, mesh: meshes/jumbo_bag/mesh_8.obj, color: [0.1, 0.19, 0.4], texture: ../textures/fabric_3.jpg, texture_size: 0.1}
+  mesh_9: {shape: mesh, mesh: meshes/jumbo_bag/mesh_9.obj, color: [0.95, 0.95, 0.95], texture: ../textures/bag_print.jpg, gloss: 0.1, roughness: 0.7, pose: {z: 0.45}}
+  mesh_10: {shape: mesh, mesh: meshes/jumbo_bag/mesh_10.obj, color: [0.95, 0.95, 0.95], texture: ../textures/bag_print.jpg, gloss: 0.1, roughness: 0.7, pose: {z: 0.45, yaw: 3.14159}}
+  solid_1: {shape: box, size: [0.9215, 0.9215, 0.88], color: [0.818, 0.814, 0.771], visible: false, pose: {x: 0.01039, y: -0.00571}}
+  solid_2: {shape: cylinder, radius: 0.285, height: 0.13, color: [0.818, 0.814, 0.771], visible: false, pose: {x: 0.02078, y: -0.01142, z: 0.88}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/jumbo_bag/mesh_11.obj, color: [0.826, 0.821, 0.772]}
+      mesh_2: {mesh: meshes/jumbo_bag/mesh_12.obj, color: [0.554, 0.655, 0.71]}
+      mesh_3: {mesh: meshes/jumbo_bag/mesh_13.obj, color: [0.479, 0.366, 0.237]}
+      mesh_4: {mesh: meshes/jumbo_bag/mesh_14.obj, color: [0.772, 0.783, 0.751]}
+      mesh_5: {mesh: meshes/jumbo_bag/mesh_15.obj, color: [0.226, 0.385, 0.583]}
+      mesh_6: {mesh: meshes/jumbo_bag/mesh_16.obj, color: [0.333, 0.47, 0.347]}
+      mesh_7: {mesh: meshes/jumbo_bag/mesh_17.obj, color: [0.534, 0.153, 0.117]}
+      mesh_8: {mesh: meshes/jumbo_bag/mesh_18.obj}
+      mesh_9: {mesh: meshes/jumbo_bag/mesh_19.obj}
+      mesh_10: {mesh: meshes/jumbo_bag/mesh_20.obj}
+      solid_1: {color: [0.826, 0.821, 0.772], pose: {x: -0.001, y: -0.00873}}
+      solid_2: {color: [0.826, 0.821, 0.772], pose: {x: -0.00199, y: -0.01746}}
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/jumbo_bag/mesh_21.obj, color: [0.812, 0.817, 0.763]}
+      mesh_2: {mesh: meshes/jumbo_bag/mesh_22.obj, color: [0.643, 0.777, 0.83]}
+      mesh_3: {mesh: meshes/jumbo_bag/mesh_23.obj, color: [0.568, 0.412, 0.271]}
+      mesh_4: {mesh: meshes/jumbo_bag/mesh_24.obj, color: [0.718, 0.73, 0.7]}
+      mesh_5: {mesh: meshes/jumbo_bag/mesh_25.obj, color: [0.204, 0.377, 0.611]}
+      mesh_6: {mesh: meshes/jumbo_bag/mesh_26.obj, color: [0.364, 0.484, 0.35]}
+      mesh_7: {mesh: meshes/jumbo_bag/mesh_27.obj, color: [0.676, 0.206, 0.145]}
+      mesh_8: {mesh: meshes/jumbo_bag/mesh_28.obj}
+      mesh_9: {mesh: meshes/jumbo_bag/mesh_29.obj}
+      mesh_10: {mesh: meshes/jumbo_bag/mesh_30.obj}
+      solid_1: {color: [0.812, 0.817, 0.763], pose: {x: 0.00184, y: 0.0112}}
+      solid_2: {color: [0.812, 0.817, 0.763], pose: {x: 0.00367, y: 0.02241}}
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/jumbo_bag/mesh_31.obj, color: [0.891, 0.875, 0.817]}
+      mesh_2: {mesh: meshes/jumbo_bag/mesh_32.obj, color: [0.662, 0.76, 0.834]}
+      mesh_3: {mesh: meshes/jumbo_bag/mesh_33.obj, color: [0.554, 0.419, 0.282]}
+      mesh_4: {mesh: meshes/jumbo_bag/mesh_34.obj, color: [0.831, 0.831, 0.791]}
+      mesh_5: {mesh: meshes/jumbo_bag/mesh_35.obj, color: [0.174, 0.308, 0.495]}
+      mesh_6: {mesh: meshes/jumbo_bag/mesh_36.obj, color: [0.382, 0.545, 0.392]}
+      mesh_7: {mesh: meshes/jumbo_bag/mesh_37.obj, color: [0.563, 0.158, 0.133]}
+      mesh_8: {mesh: meshes/jumbo_bag/mesh_38.obj}
+      mesh_9: {mesh: meshes/jumbo_bag/mesh_39.obj}
+      mesh_10: {mesh: meshes/jumbo_bag/mesh_40.obj}
+      solid_1: {color: [0.891, 0.875, 0.817], pose: {x: 0.0023, y: -0.0111}}
+      solid_2: {color: [0.891, 0.875, 0.817], pose: {x: 0.0046, y: -0.02219}}

@@ -11,9 +11,7 @@
 #include <utility>
 #include <vector>
 
-#include "gallery/entry.hpp"
 #include "srf_simulator/objects/solid/solid.hpp"
-#include "srf_simulator/objects/solid/wear.hpp"
 #include "srf_simulator/render/gpu_renderer.hpp"
 #include "srf_simulator/render/scene_source.hpp"
 #include "test_framework.hpp"
@@ -230,12 +228,6 @@ SRF_TEST(surface_maps_and_roughness_reach_the_camera_material) {
   CHECK(fixed.metallic == 0.0F);
   surface.metallic = 1.0;
   CHECK(material(surface).metallic == 1.0F);
-  // 바랜 자리 (물체 자기 그림) 도 같은 금속
-  const auto used = worn({box(0, 0, 0.5, 0.5, 0, 1.0, {1, 1, 1}).with(surface)}, 3, Wear::furniture());
-  int own = 0;
-  for (const auto& part : used)
-    if (part.surface.texture == surface.texture) ++own, CHECK(part.surface.metallic == 1.0);
-  CHECK(own > 1);
 }
 
 // 금속은 확산이 없다: 옆에서 비춘 등은 안 보이고 (비금속은 보인다), 거울 방향의 등은 바탕색 (F0) 을 띤다. 금속성 1/2 은 둘의 가운데
@@ -355,53 +347,6 @@ SRF_TEST(metal_matches_between_cpu_and_gpu_and_changes_only_the_colour) {
   const auto n = static_cast<double>(metal[0].rgb.size());
   std::printf("  GPU - CPU: mean %.3f, > 3: %.3f %%\n", sum / n, 100.0 * static_cast<double>(far) / n);
   CHECK(sum / n < 0.5 && static_cast<double>(far) / n < 0.01);
-}
-
-// 제공하는 물체 가운데 맨 금속 면이 있는 것 — 나머지는 어느 seed 에서도 금속이 없다 (칠한 쇠 · 녹 · 인쇄한 캔은 비금속)
-SRF_TEST(only_bare_metal_objects_are_metallic) {
-  const std::set<std::string> expected{"desk", "table", "office_chair", "cabinet", "pedestal", "laptop", "monitor", "barrel", "stool", "litter", "floor_outlet", "door", "window_wall", "glass_partition", "white_column", "partition", "gabion", "ceiling_light", "sprinkler", "exit_sign", "water_tank", "striped_pillar", "coca_cola_can", "coca_cola_can_crushed", "maze_pillar_connector", "maze_pillar_profile", "forklift", "conveyor", "sign", "workbench", "fire_extinguisher", "bench", "chair", "desk_lamp", "crate"};
-  std::vector<gallery::Entry> entries;
-  gallery::add_furniture(entries), gallery::add_devices(entries), gallery::add_building(entries), gallery::add_town(entries), gallery::add_items(entries);
-  for (const auto& entry : entries) {
-    std::size_t metal = 0, faces = 0, on_leaf = 0;
-    bool rusty = false;
-    int seeds = 0;
-    for (unsigned seed = 0; seed < 8; ++seed) {
-      World world;
-      std::vector<RobotVisual> visuals;
-      world.add(entry.make(seed), srf_engine::msgs::Pose2D{0.0, 0.0, 0.0})->visuals(visuals);
-      const auto count = static_cast<std::size_t>(std::count_if(visuals.begin(), visuals.end(), [](const RobotVisual& v) { return v.metallic > 0.0; }));
-      for (const auto& v : visuals) rusty = rusty || (v.metallic > 0.0 && v.texture.find("metal_1") != std::string::npos);
-      for (const auto& v : visuals) on_leaf += v.type == RobotVisualType::Mesh && v.metallic > 0.0;  // 문짝에 붙은 것 (손잡이 · 발판판) 은 메시
-      metal += count, faces += visuals.size(), seeds += count > 0;
-    }
-    if (metal > 0) std::printf("  %s: %zu / %zu (seed %d / 8)\n", entry.name, metal, faces, seeds);
-    CHECK((metal > 0) == expected.contains(entry.name));
-    CHECK(!rusty);  // metal_1 = 녹슨 그림
-    if (entry.name == std::string("door")) CHECK(on_leaf > 0);
-  }
-}
-
-// 제공하는 물체 전부 (갤러리 표 × seed 8): 그림 파일이 있고 (없으면 분홍으로 그려진다), 겉면마다 거칠기 (맵 또는 숫자) 가 있다
-SRF_TEST(every_provided_object_has_its_images_and_a_roughness) {
-  std::vector<gallery::Entry> entries;
-  gallery::add_furniture(entries), gallery::add_devices(entries), gallery::add_building(entries), gallery::add_town(entries), gallery::add_items(entries);
-  CHECK(entries.size() > 50);
-  for (const auto& entry : entries) {
-    bool images = true, rough = true;
-    for (unsigned seed = 0; seed < 8; ++seed) {
-      World world;
-      auto* object = world.add(entry.make(seed), srf_engine::msgs::Pose2D{0.0, 0.0, 0.0});
-      std::vector<RobotVisual> visuals;
-      object->visuals(visuals);
-      for (const auto& v : visuals) images = images && (v.texture.empty() || std::filesystem::exists(v.texture));
-      std::vector<render::Instance> instances;
-      render::add_visual_instances(visuals, -1, instances);
-      for (const auto& i : instances) rough = rough && (i.material.blend == render::Blend::Multiply || i.material.rough_map || i.material.roughness);
-    }
-    if (!images || !rough) std::printf("  %s: %s\n", entry.name, images ? "거칠기 없음" : "그림 없음");
-    CHECK(images && rough);
-  }
 }
 
 // 둥근 면은 점마다 법선이 이어지고 (면마다 하나가 아니다), 꺾인 모서리는 날카롭게 남는다

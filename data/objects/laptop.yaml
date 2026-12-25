@@ -1,4 +1,59 @@
 # 열린 노트북: 둥근 알루미늄 몸체 · 검은 자판 · 덮개 (seed 로 덮개 각도 · 놓인 방향 · 화면 켜짐). 몸체 · 덮개가 부딪히고 광선에 맞는다. 화면이 +x 쪽을 본다
 body_type: dynamic
 mass: 1.5
-generator: {name: laptop}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/laptop/mesh_1.obj, color: [0.749, 0.763, 0.789], texture: ../textures/brushed_metal.jpg, texture_size: 0.3, gloss: 0.7, metallic: 1, pose: {z: 0.007, yaw: 0.31675}}
+  mesh_2: {shape: mesh, mesh: meshes/laptop/mesh_2.obj, color: [0.749, 0.763, 0.789], texture: ../textures/brushed_metal.jpg, texture_size: 0.3, gloss: 0.7, metallic: 1, pose: {x: -0.14036, y: -0.04601, z: 0.12234, pitch: -0.25866, yaw: 0.31675}}
+  mesh_3: {shape: mesh, mesh: meshes/laptop/mesh_3.obj, color: [0.92, 0.92, 0.92], texture: ../textures/screen_3.png, gloss: 0.6, roughness: 0.4, emission: 0.85, pose: {x: -0.13623, y: -0.04465, z: 0.12349, pitch: -0.25866, yaw: 0.31675}}
+  solid_1: {shape: box, size: [0.008, 0.34313, 0.22], color: [0.749, 0.763, 0.789], visible: false, pose: {x: -0.14036, y: -0.04601, z: 0.01234, pitch: -0.25866, yaw: 0.31675}}
+  mesh_4: {shape: mesh, mesh: meshes/laptop/mesh_4.obj, color: [0.927, 0.948, 0.952], texture: ../textures/keyboard.png, gloss: 0.3, pose: {x: -0.03458, y: -0.01134, z: 0.0148, pitch: -1.5708, yaw: 0.31675}}
+  mesh_5: {shape: mesh, mesh: meshes/laptop/mesh_5.obj, color: [0.712, 0.717, 0.736], texture: ../textures/brushed_metal.jpg, texture_size: 0.3, gloss: 0.4, metallic: 1, pose: {x: 0.07608, y: 0.02494, z: 0.0144, yaw: 0.31675}}
+  mesh_6: {shape: mesh, mesh: meshes/laptop/mesh_6.obj, color: [0.749, 0.763, 0.789], texture: ../textures/brushed_metal.jpg, texture_size: 0.3, gloss: 0.7, metallic: 1}
+  mesh_7: {shape: mesh, mesh: meshes/laptop/mesh_7.obj, color: [0.07, 0.07, 0.07], texture: ../textures/rubber.jpg, texture_size: 0.1, gloss: 0.1}
+  mesh_8: {shape: mesh, mesh: meshes/laptop/mesh_8.obj, color: [0.05, 0.05, 0.06], roughness: 0.6}
+  mesh_9: {shape: mesh, mesh: meshes/laptop/mesh_9.obj, color: [0.02, 0.02, 0.03], roughness: 0.1, pose: {x: -0.1616, y: -0.05297, z: 0.2248, pitch: -0.25866, yaw: 0.31675}}
+  solid_2: {shape: box, size: [0.23915, 0.34313, 0.014], color: [0.749, 0.763, 0.789], visible: false, pose: {yaw: 0.31675}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/laptop/mesh_10.obj, color: [0.808, 0.819, 0.852], pose: {yaw: 0.02974}}
+      mesh_2: {mesh: meshes/laptop/mesh_11.obj, color: [0.808, 0.819, 0.852], pose: {x: -0.1546, y: -0.0046, z: 0.11886, pitch: -0.36241, yaw: 0.02974}}
+      box_1: {shape: box, size: [0.0012, 0.044, 0.018], color: [0.9, 0.25, 0.2], texture: ../textures/plastic.jpg, texture_size: 0.2, gloss: 0.6, collides: false, pose: {x: -0.16953, y: -0.00504, z: 0.13628, pitch: -0.36241, yaw: 0.02974}}
+      mesh_3: {mesh: meshes/laptop/mesh_12.obj, pose: {x: -0.1504, y: -0.00447, z: 0.12045, pitch: -0.36241, yaw: 0.02974}}
+      solid_1: {size: [0.008, 0.33193, 0.22], color: [0.808, 0.819, 0.852], pose: {x: -0.1546, y: -0.0046, z: 0.00886, pitch: -0.36241, yaw: 0.02974}}
+      mesh_4: {mesh: meshes/laptop/mesh_13.obj, color: [0.966, 0.981, 0.998], pose: {x: -0.03519, y: -0.00105, yaw: 0.02974}}
+      mesh_5: {mesh: meshes/laptop/mesh_14.obj, color: [0.723, 0.738, 0.763], pose: {x: 0.07742, y: 0.0023, yaw: 0.02974}}
+      mesh_6: {mesh: meshes/laptop/mesh_15.obj, color: [0.808, 0.819, 0.852]}
+      mesh_7: {mesh: meshes/laptop/mesh_16.obj}
+      mesh_8: {mesh: meshes/laptop/mesh_17.obj}
+      mesh_9: {pose: {x: -0.18716, y: -0.00557, z: 0.21773, pitch: -0.36241, yaw: 0.02974}}
+      solid_2: {size: [0.23135, 0.33193, 0.014], color: [0.808, 0.819, 0.852], pose: {yaw: 0.02974}}
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/laptop/mesh_18.obj, color: [0.783, 0.796, 0.823], pose: {yaw: 0.06057}}
+      mesh_2: {mesh: meshes/laptop/mesh_19.obj, color: [0.783, 0.796, 0.823], pose: {x: -0.16025, y: -0.00972, z: 0.11481, pitch: -0.45495, yaw: 0.06057}}
+      box_1: {shape: box, size: [0.0012, 0.044, 0.018], color: [0.2, 0.6, 0.9], texture: ../textures/plastic.jpg, texture_size: 0.2, gloss: 0.6, collides: false, pose: {x: -0.17754, y: -0.01077, z: 0.13074, pitch: -0.45495, yaw: 0.06057}}
+      mesh_3: {mesh: meshes/laptop/mesh_20.obj, color: [0.03, 0.035, 0.04], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.95, roughness: 0.05, pose: {x: -0.15622, y: -0.00947, z: 0.11679, pitch: -0.45495, yaw: 0.06057}, emission: null}
+      solid_1: {size: [0.008, 0.322, 0.22], color: [0.783, 0.796, 0.823], pose: {x: -0.16025, y: -0.00972, z: 0.00481, pitch: -0.45495, yaw: 0.06057}}
+      mesh_4: {mesh: meshes/laptop/mesh_21.obj, color: [1, 1, 1], pose: {x: -0.03409, y: -0.00207, yaw: 0.06057}}
+      mesh_5: {mesh: meshes/laptop/mesh_22.obj, color: [0.783, 0.796, 0.823], gloss: 0.7, pose: null}
+      mesh_6: {mesh: meshes/laptop/mesh_23.obj, color: [0.07, 0.07, 0.07], texture: ../textures/rubber.jpg, texture_size: 0.1, gloss: 0.1, metallic: null}
+      mesh_7: {mesh: meshes/laptop/mesh_24.obj, color: [0.05, 0.05, 0.06], roughness: 0.6, texture: null, texture_size: null, gloss: null}
+      mesh_8: {mesh: meshes/laptop/mesh_9.obj, color: [0.02, 0.02, 0.03], roughness: 0.1, pose: {x: -0.20213, y: -0.01226, z: 0.21103, pitch: -0.45495, yaw: 0.06057}}
+      box_2: {shape: box, size: [0.014, 0.003, 0.004], color: [0.08, 0.08, 0.09], collides: false, pose: {x: -0.05843, y: -0.16484, z: 0.005, yaw: 0.06057}}
+      solid_2: {size: [0.22443, 0.322, 0.014], color: [0.783, 0.796, 0.823], pose: {yaw: 0.06057}}
+      mesh_9: null
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/laptop/mesh_25.obj, color: [0.28, 0.296, 0.321], pose: {z: 0.009, yaw: -0.23668}, metallic: null}
+      mesh_2: {mesh: meshes/laptop/mesh_26.obj, color: [0.28, 0.296, 0.321], pose: {x: -0.13444, y: 0.03243, z: 0.12832, pitch: -0.1748, yaw: -0.23668}, metallic: null}
+      mesh_3: {mesh: meshes/laptop/mesh_27.obj, texture: ../textures/screen_1.png, pose: {x: -0.13014, y: 0.03139, z: 0.12911, pitch: -0.1748, yaw: -0.23668}}
+      solid_1: {size: [0.008, 0.34196, 0.22], color: [0.28, 0.296, 0.321], pose: {x: -0.13444, y: 0.03243, z: 0.01832, pitch: -0.1748, yaw: -0.23668}}
+      mesh_4: {mesh: meshes/laptop/mesh_28.obj, color: [0.855, 0.873, 0.883], pose: {x: -0.03526, y: 0.0085, z: 0.0188, yaw: -0.23668}}
+      mesh_5: {mesh: meshes/laptop/mesh_29.obj, color: [0.723, 0.74, 0.751], pose: {x: 0.07757, y: -0.01871, z: 0.0184, yaw: -0.23668}, metallic: null}
+      mesh_6: {mesh: meshes/laptop/mesh_30.obj, color: [0.28, 0.296, 0.321], metallic: null}
+      mesh_7: {mesh: meshes/laptop/mesh_31.obj}
+      mesh_8: {mesh: meshes/laptop/mesh_32.obj}
+      mesh_9: {pose: {x: -0.14792, y: 0.03568, z: 0.23328, pitch: -0.1748, yaw: -0.23668}}
+      box_1: {shape: box, size: [0.014, 0.003, 0.004], color: [0.08, 0.08, 0.09], collides: false, pose: {x: -0.11061, y: -0.14921, z: 0.007, yaw: -0.23668}}
+      solid_2: {size: [0.23834, 0.34196, 0.018], color: [0.28, 0.296, 0.321], pose: {yaw: -0.23668}}

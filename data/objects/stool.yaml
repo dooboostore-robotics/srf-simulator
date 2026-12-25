@@ -1,3 +1,60 @@
 # 둥근 의자 (보라 가죽 방석 · 세 다리나 네 다리). 앉는 판과 다리에 부딪히고 광선에 맞는다
 body_type: static
-generator: {name: stool, radius: 0.2, height: 0.45}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/stool/mesh_1.obj, color: [0.533, 0.252, 0.642], texture: ../textures/leather_2.jpg, texture_size: 0.4, gloss: 0.2, pose: {z: 0.42}}
+  mesh_2: {shape: mesh, mesh: meshes/stool/mesh_2.obj, color: [0.384, 0.181, 0.462], texture: ../textures/leather_2.jpg, texture_size: 0.4, gloss: 0.2, pose: {z: 0.438}}
+  solid_1: {shape: cylinder, radius: 0.2, height: 0.03, color: [0.533, 0.252, 0.642], visible: false, pose: {z: 0.42}}
+  solid_2: {shape: cylinder, radius: 0.008, height: 0.42, color: [0.702, 0.701, 0.733], visible: false, pose: {x: 0.11357, y: -0.08187}}
+  solid_3: {shape: cylinder, radius: 0.008, height: 0.42, color: [0.702, 0.701, 0.733], visible: false, pose: {x: 0.02825, y: 0.13712}}
+  solid_4: {shape: cylinder, radius: 0.008, height: 0.42, color: [0.702, 0.701, 0.733], visible: false, pose: {x: -0.12832, y: -0.05598}}
+  solid_5: {shape: box, size: [0.21152, 0.012, 0.012], color: [0.702, 0.701, 0.733], visible: false, pose: {x: 0.07091, y: 0.02763, z: 0.129, yaw: 1.9423}}
+  solid_6: {shape: box, size: [0.22374, 0.012, 0.012], color: [0.702, 0.701, 0.733], visible: false, pose: {x: -0.05004, y: 0.04057, z: 0.129, yaw: -2.25211}}
+  solid_7: {shape: box, size: [0.21894, 0.012, 0.012], color: [0.702, 0.701, 0.733], visible: false, pose: {x: -0.00738, y: -0.06892, z: 0.129, yaw: -0.10663}}
+  mesh_3: {shape: mesh, mesh: meshes/stool/mesh_3.obj, color: [0.702, 0.701, 0.733], texture: ../textures/metal_3.jpg, texture_size: 0.2, gloss: 0.5, metallic: 1}
+  mesh_4: {shape: mesh, mesh: meshes/stool/mesh_4.obj, color: [0.08, 0.08, 0.08], texture: ../textures/rubber.jpg, texture_size: 0.1, gloss: 0.1}
+  mesh_5: {shape: mesh, mesh: meshes/stool/mesh_5.obj, color: [0.14, 0.14, 0.15], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.3}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/stool/mesh_6.obj, color: [0.536, 0.235, 0.622], texture: ../textures/leather_1.jpg}
+      mesh_2: {mesh: meshes/stool/mesh_7.obj, color: [0.386, 0.169, 0.448], texture: ../textures/leather_1.jpg}
+      solid_1: {color: [0.536, 0.235, 0.622]}
+      solid_2: {color: [0.726, 0.735, 0.757], pose: {x: 0.09132, y: 0.10612}}
+      solid_3: {color: [0.726, 0.735, 0.757], pose: {x: -0.10863, y: 0.08832}}
+      solid_4: {color: [0.726, 0.735, 0.757], pose: {x: -0.10262, y: -0.09523}}
+      solid_5: {shape: cylinder, radius: 0.008, height: 0.42, color: [0.726, 0.735, 0.757], pose: {x: 0.10177, y: -0.09614, z: null, yaw: null}, size: null}
+      solid_6: {size: [0.18066, 0.012, 0.012], color: [0.726, 0.735, 0.757], pose: {x: -0.00865, y: 0.09722, yaw: -3.05281}}
+      solid_7: {size: [0.16528, 0.012, 0.012], color: [0.726, 0.735, 0.757], pose: {x: -0.10562, y: -0.00346, yaw: -1.53808}}
+      solid_8: {shape: box, size: [0.18395, 0.012, 0.012], color: [0.726, 0.735, 0.757], visible: false, pose: {x: -0.00043, y: -0.09569, z: 0.129, yaw: -0.00445}}
+      solid_9: {shape: box, size: [0.18227, 0.012, 0.012], color: [0.726, 0.735, 0.757], visible: false, pose: {x: 0.09654, y: 0.00499, z: 0.129, yaw: 1.62241}}
+      mesh_3: {mesh: meshes/stool/mesh_8.obj, color: [0.726, 0.735, 0.757]}
+      mesh_4: {mesh: meshes/stool/mesh_9.obj}
+      mesh_5: {mesh: meshes/stool/mesh_10.obj}
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/stool/mesh_11.obj, color: [0.509, 0.228, 0.604], texture: ../textures/leather_3.jpg, pose: {z: 0.435}}
+      solid_1: {shape: box, size: [0.28, 0.28, 0.03], color: [0.509, 0.228, 0.604], radius: null, height: null}
+      solid_2: {color: [0.723, 0.731, 0.74], pose: {x: -0.12718, y: -0.05853}}
+      solid_3: {color: [0.723, 0.731, 0.74], pose: {x: 0.117, y: -0.07688}}
+      solid_4: {color: [0.723, 0.731, 0.74], pose: {x: 0.01658, y: 0.13901}}
+      mesh_2: {mesh: meshes/stool/mesh_12.obj, color: [0.723, 0.731, 0.74], texture: ../textures/metal_3.jpg, texture_size: 0.2, gloss: 0.5, metallic: 1, pose: null}
+      mesh_3: {mesh: meshes/stool/mesh_13.obj, color: [0.08, 0.08, 0.08], texture: ../textures/rubber.jpg, texture_size: 0.1, gloss: 0.1, metallic: null}
+      mesh_4: {mesh: meshes/stool/mesh_14.obj, color: [0.14, 0.14, 0.15], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.3}
+      solid_5: null
+      solid_6: null
+      solid_7: null
+      mesh_5: null
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/stool/mesh_15.obj, color: [0.575, 0.258, 0.665]}
+      mesh_2: {mesh: meshes/stool/mesh_16.obj, color: [0.414, 0.186, 0.478]}
+      solid_1: {color: [0.575, 0.258, 0.665]}
+      solid_2: {color: [0.69, 0.688, 0.716], pose: {x: -0.06609, y: 0.12342}}
+      solid_3: {color: [0.69, 0.688, 0.716], pose: {x: -0.06387, y: -0.12458}}
+      solid_4: {color: [0.69, 0.688, 0.716], pose: {x: 0.14, y: 0.00078}}
+      solid_5: {size: [0.22321, 0.012, 0.012], color: [0.69, 0.688, 0.716], pose: {x: -0.06498, y: -0.00058, yaw: -1.56187}}
+      solid_6: {size: [0.2154, 0.012, 0.012], color: [0.69, 0.688, 0.716], pose: {x: 0.03806, y: -0.0619, yaw: 0.55131}}
+      solid_7: {size: [0.21583, 0.012, 0.012], color: [0.69, 0.688, 0.716], pose: {x: 0.03696, y: 0.0621, yaw: 2.60479}}
+      mesh_3: {mesh: meshes/stool/mesh_17.obj, color: [0.69, 0.688, 0.716]}
+      mesh_4: {mesh: meshes/stool/mesh_18.obj}
+      mesh_5: {mesh: meshes/stool/mesh_19.obj}

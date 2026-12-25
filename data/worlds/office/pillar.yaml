@@ -1,0 +1,34 @@
+# pillar_0.18_2.6 (크기 m)
+body_type: static
+parts:
+  cylinder_1: {shape: cylinder, radius: 0.18, height: 2.6, color: [0.82, 0.82, 0.8], texture: ../../textures/plaster_wall.jpg, texture_size: 1.2, gloss: 0.08}
+one_of:
+  shape_2:
+    parts:
+      solid_1: {shape: cylinder, radius: 0.17595, height: 0.65, color: [0.82, 0.82, 0.8], visible: false}
+      solid_2: {shape: cylinder, radius: 0.16785, height: 0.65, color: [0.82, 0.82, 0.8], visible: false, pose: {z: 0.65}}
+      solid_3: {shape: cylinder, radius: 0.15975, height: 0.65, color: [0.82, 0.82, 0.8], visible: false, pose: {z: 1.3}}
+      solid_4: {shape: cylinder, radius: 0.15165, height: 0.65, color: [0.82, 0.82, 0.8], visible: false, pose: {z: 1.95}}
+      mesh_1: {shape: mesh, mesh: meshes/pillar_1.obj, color: [0.82, 0.82, 0.8], texture: ../../textures/plaster_wall.jpg, texture_size: 1.2, gloss: 0.08}
+      box_1: {shape: box, size: [0.3672, 0.3672, 0.1], color: [0.35, 0.35, 0.36], texture: ../../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.3}
+      cylinder_1: {radius: 0.1854, height: 0.07, color: [0.9, 0.9, 0.88], collides: false, pose: {z: 2.53}}
+      mark_1: {shape: box, size: [0.0004, 0.02403, 0.02686], color: [0.256, 0.256, 0.263], texture: ../../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.1842, y: -0.11871, z: 0.01684}}
+      mark_2: {shape: box, size: [0.00904, 0.00904, 0.009], color: [0.21, 0.21, 0.216], texture: ../../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.01234, y: -0.18044, z: 0.0914}}
+  shape_3:
+    parts:
+      solid_1: {shape: cylinder, radius: 0.17595, height: 0.65, color: [0.82, 0.82, 0.8], visible: false}
+      solid_2: {shape: cylinder, radius: 0.16785, height: 0.65, color: [0.82, 0.82, 0.8], visible: false, pose: {z: 0.65}}
+      solid_3: {shape: cylinder, radius: 0.15975, height: 0.65, color: [0.82, 0.82, 0.8], visible: false, pose: {z: 1.3}}
+      solid_4: {shape: cylinder, radius: 0.15165, height: 0.65, color: [0.82, 0.82, 0.8], visible: false, pose: {z: 1.95}}
+      mesh_1: {shape: mesh, mesh: meshes/pillar_1.obj, color: [0.82, 0.82, 0.8], texture: ../../textures/plaster_wall.jpg, texture_size: 1.2, gloss: 0.08}
+      box_1: {shape: box, size: [0.3672, 0.3672, 0.1], color: [0.35, 0.35, 0.36], texture: ../../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.3}
+      mark_1: {shape: box, size: [0.00451, 0.00451, 0.00473], color: [0.192, 0.192, 0.198], texture: ../../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.17044, y: -0.18202, z: 0.09567}}
+      cylinder_1: null
+  shape_4:
+    parts:
+      solid_1: {shape: cylinder, radius: 0.17595, height: 0.65, color: [0.82, 0.82, 0.8], visible: false}
+      solid_2: {shape: cylinder, radius: 0.16785, height: 0.65, color: [0.82, 0.82, 0.8], visible: false, pose: {z: 0.65}}
+      solid_3: {shape: cylinder, radius: 0.15975, height: 0.65, color: [0.82, 0.82, 0.8], visible: false, pose: {z: 1.3}}
+      solid_4: {shape: cylinder, radius: 0.15165, height: 0.65, color: [0.82, 0.82, 0.8], visible: false, pose: {z: 1.95}}
+      mesh_1: {shape: mesh, mesh: meshes/pillar_1.obj, color: [0.82, 0.82, 0.8], texture: ../../textures/plaster_wall.jpg, texture_size: 1.2, gloss: 0.08}
+      cylinder_1: {radius: 0.1872, height: 0.1, color: [0.35, 0.35, 0.36], texture: ../../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.3, collides: false}

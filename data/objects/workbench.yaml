@@ -6,4 +6,61 @@ torsional_friction: 0.01
 rolling_friction: 0.001
 restitution: 0.1
 contact_time: 0.008
-generator: {name: workbench, depth: 0.7, width: 1.4, height: 0.9}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/workbench/mesh_1.obj, color: [0.697, 0.531, 0.346], texture: ../textures/wood_4.jpg, texture_size: 0.7, gloss: 0.2, pose: {z: 0.88}}
+  solid_1: {shape: box, size: [0.7, 1.4, 0.04], color: [0.697, 0.531, 0.346], visible: false, pose: {z: 0.86}}
+  solid_2: {shape: box, size: [0.04, 0.04, 0.86], color: [0.151, 0.206, 0.333], visible: false, pose: {x: -0.3, y: -0.64}}
+  solid_3: {shape: box, size: [0.04, 0.04, 0.86], color: [0.151, 0.206, 0.333], visible: false, pose: {x: -0.3, y: 0.64}}
+  solid_4: {shape: box, size: [0.04, 0.04, 0.86], color: [0.151, 0.206, 0.333], visible: false, pose: {x: 0.3, y: -0.64}}
+  solid_5: {shape: box, size: [0.04, 0.04, 0.86], color: [0.151, 0.206, 0.333], visible: false, pose: {x: 0.3, y: 0.64}}
+  solid_6: {shape: box, size: [0.6, 1.28, 0.046], color: [0.151, 0.206, 0.333], visible: false, pose: {z: 0.2}}
+  solid_7: {shape: box, size: [0.16, 0.12, 0.115], color: [0.12, 0.13, 0.14], visible: false, pose: {x: 0.27, y: 0.52, z: 0.9}}
+  solid_8: {shape: box, size: [0.22, 0.45, 0.19], color: [0.12, 0.13, 0.14], visible: false, pose: {x: -0.10909, y: -0.12571, z: 0.9}}
+  mesh_2: {shape: mesh, mesh: meshes/workbench/mesh_2.obj, color: [0.151, 0.206, 0.333], texture: ../textures/metal_2.jpg, texture_size: 0.6, gloss: 0.4, contrast: 0.3}
+  mesh_3: {shape: mesh, mesh: meshes/workbench/mesh_3.obj, color: [0.68, 0.69, 0.7], texture: ../textures/brushed_metal.jpg, texture_size: 0.15, gloss: 0.6, metallic: 1}
+  mesh_4: {shape: mesh, mesh: meshes/workbench/mesh_4.obj, color: [0.12, 0.13, 0.14], texture: ../textures/metal_2.jpg, texture_size: 0.6, gloss: 0.4, contrast: 0.3}
+  mesh_5: {shape: mesh, mesh: meshes/workbench/mesh_5.obj, color: [0.089, 0.098, 0.112], texture: ../textures/metal_2.jpg, texture_size: 0.6, gloss: 0.4, contrast: 0.3}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {color: [0.707, 0.54, 0.348]}
+      solid_1: {color: [0.707, 0.54, 0.348]}
+      solid_2: {color: [0.13, 0.191, 0.314]}
+      solid_3: {color: [0.13, 0.191, 0.314]}
+      solid_4: {color: [0.13, 0.191, 0.314]}
+      solid_5: {color: [0.13, 0.191, 0.314]}
+      solid_6: {color: [0.13, 0.191, 0.314]}
+      solid_7: {pose: {y: -0.52}}
+      solid_8: {pose: {x: -0.03233, y: 0.12416}}
+      mesh_2: {color: [0.13, 0.191, 0.314]}
+      mesh_3: {mesh: meshes/workbench/mesh_6.obj}
+      mesh_4: {mesh: meshes/workbench/mesh_7.obj}
+      mesh_5: {mesh: meshes/workbench/mesh_8.obj, color: [0.632, 0.065, 0.048]}
+  shape_3:
+    parts:
+      mesh_1: {color: [0.691, 0.537, 0.34], texture: ../textures/wood_1.jpg}
+      solid_1: {color: [0.691, 0.537, 0.34]}
+      solid_2: {color: [0.127, 0.205, 0.281]}
+      solid_3: {color: [0.127, 0.205, 0.281]}
+      solid_4: {color: [0.127, 0.205, 0.281]}
+      solid_5: {color: [0.127, 0.205, 0.281]}
+      solid_6: {color: [0.127, 0.205, 0.281]}
+      solid_8: {pose: {x: -0.01712, y: -0.15996}}
+      mesh_2: {color: [0.127, 0.205, 0.281]}
+      mesh_3: {mesh: meshes/workbench/mesh_9.obj}
+      mesh_5: {mesh: meshes/workbench/mesh_10.obj, color: [0.114, 0.111, 0.121]}
+  shape_4:
+    parts:
+      mesh_1: {color: [0.772, 0.579, 0.365], texture: ../textures/wood_1.jpg}
+      solid_1: {color: [0.772, 0.579, 0.365]}
+      solid_2: {color: [0.141, 0.199, 0.327]}
+      solid_3: {color: [0.141, 0.199, 0.327]}
+      solid_4: {color: [0.141, 0.199, 0.327]}
+      solid_5: {color: [0.141, 0.199, 0.327]}
+      solid_6: {color: [0.141, 0.199, 0.327]}
+      solid_7: {pose: {y: -0.52}}
+      solid_8: {pose: {x: -0.08227, y: 0.29442}}
+      mesh_2: {color: [0.141, 0.199, 0.327]}
+      mesh_3: {mesh: meshes/workbench/mesh_11.obj}
+      mesh_4: {mesh: meshes/workbench/mesh_7.obj}
+      mesh_5: {mesh: meshes/workbench/mesh_12.obj, color: [0.648, 0.058, 0.057]}

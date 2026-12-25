@@ -1,0 +1,14 @@
+# Universal Robots UR5e 를 움직이는 법. 모터: MuJoCo Menagerie universal_robots_ur5e 의 값
+body: {link: base_link, radius: 0.15, height: 0.5, friction: 0.9}
+arm:
+  joints:
+    shoulder_pan: {gain: 2000, speed_gain: 400, max_force: 150, armature: 0.1}
+    shoulder_lift: {gain: 2000, speed_gain: 400, max_force: 150, armature: 0.1}
+    elbow: {gain: 2000, speed_gain: 400, max_force: 150, armature: 0.1}
+    wrist_1: {gain: 500, speed_gain: 100, max_force: 28, armature: 0.1}
+    wrist_2: {gain: 500, speed_gain: 100, max_force: 28, armature: 0.1}
+    wrist_3: {gain: 500, speed_gain: 100, max_force: 28, armature: 0.1}
+  profile_speed: 3.14                    # rad/s, UR 의 관절 최고 속도 (180°/s)
+  profile_acceleration: 10.0             # rad/s². 어림
+  hand_speed: 0.8
+  tool: tool

@@ -1,4 +1,16 @@
-# 코카-콜라 250ml 캔 (빈 캔, 떠 있는 물체 — 집고 밀 수 있다). 실측: 지름 52.5 mm, 높이 133 mm (찌그러진 것 110 mm).
+# 코카-콜라 250ml 캔 (빈 캔, 떠 있는 물체 — 집고 밀 수 있다). 실측: 지름 52.5 mm, 높이 133 mm. 길이 m, 무게 kg
+# parts = 보통 모양 (seed 0, seed 를 안 적었을 때). one_of = seed 1 – 5 의 모양: 거기서 다른 칸만 적는다 (몸통 · 라벨이 보이는 쪽 · 따개가 향한 쪽)
 body_type: dynamic
 mass: 0.013
-generator: {name: coca_cola_can, crushed: false, brand: true}   # brand: false = 상표 없는 우리 그림 (번호가 셋 가운데 고른다)
+parts:
+  body: {shape: mesh, mesh: meshes/coca_cola_can/body.obj, color: [1, 1, 1], texture: ../textures/coca_cola_250ml_wrap.jpg, gloss: 1.3, roughness: 0.27, pose: {z: 0.004, yaw: 5.22}}
+  top: {shape: mesh, mesh: meshes/coca_cola_can/top.obj, color: [0.55, 0.56, 0.58], texture: ../textures/brushed_metal.jpg, texture_size: 0.05, gloss: 0.75, metallic: 1, pose: {yaw: 2.61}}   # 목 · 테 · 따개
+  lid: {shape: mesh, mesh: meshes/coca_cola_can/lid.obj, color: [0.95, 0.95, 0.96], texture: ../textures/coca_cola_250ml_lid.jpg, gloss: 1, roughness: 0.27, pose: {z: 0.1272, yaw: 3.21}}
+  bottom: {shape: mesh, mesh: meshes/coca_cola_can/bottom.obj, color: [1, 1, 1], texture: ../textures/coca_cola_250ml_bottom.jpg, gloss: 1.2, roughness: 0.27}
+  solid: {shape: cylinder, radius: 0.02625, height: 0.133, visible: false}   # 부딪히는 모양
+one_of:
+  shape_2: {parts: {body: {pose: {yaw: 3.45}}, top: {mesh: meshes/coca_cola_can/top_no_tab.obj, pose: {yaw: -0.25}}, lid: {pose: {yaw: 0.35}}}}
+  shape_3: {parts: {body: {mesh: meshes/coca_cola_can/body_dented_1.obj, pose: {yaw: 1.87}}, top: {pose: {yaw: 0.46}}, lid: {pose: {yaw: 1.06}}}}
+  shape_4: {parts: {body: {pose: {yaw: 5.04}}, top: {pose: {yaw: 0.58}}, lid: {pose: {yaw: 1.18}}}}
+  shape_5: {parts: {body: {mesh: meshes/coca_cola_can/body_dented_2.obj, pose: {yaw: 1.58}}, top: {pose: {yaw: -0.7}}, lid: {pose: {yaw: -0.1}}}}
+  shape_6: {parts: {body: {mesh: meshes/coca_cola_can/body_dented_3.obj, pose: {yaw: 6.07}}, top: {pose: {yaw: -3.06}}, lid: {pose: {yaw: -2.46}}}}

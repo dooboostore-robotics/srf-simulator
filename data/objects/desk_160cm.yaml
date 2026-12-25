@@ -1,0 +1,111 @@
+# 책상, 폭 1.6 m. 나머지는 desk.yaml 그대로
+extends: desk.yaml
+parts:
+  mesh_1: {mesh: meshes/desk/160cm_mesh_58.obj}
+  solid_1: {size: [1.6, 0.8, 0.025]}
+  box_1: {size: [1.58, 0.0016, 0.021]}
+  box_2: {size: [1.58, 0.0016, 0.021]}
+  box_3: {pose: {x: -0.8008}}
+  box_4: {pose: {x: 0.8008}}
+  mesh_2: {mesh: meshes/desk/160cm_mesh_59.obj}
+  mesh_3: {mesh: meshes/desk/160cm_mesh_60.obj}
+  mesh_4: {mesh: meshes/desk/160cm_mesh_61.obj}
+  solid_2: {pose: {x: -0.72}}
+  mesh_5: {mesh: meshes/desk/160cm_mesh_62.obj}
+  mesh_6: {mesh: meshes/desk/160cm_mesh_63.obj}
+  mesh_7: {mesh: meshes/desk/160cm_mesh_64.obj}
+  solid_3: {pose: {x: 0.72}}
+  mesh_8: {mesh: meshes/desk/160cm_mesh_65.obj}
+  mesh_9: {mesh: meshes/desk/160cm_mesh_66.obj}
+  mesh_10: {mesh: meshes/desk/160cm_mesh_67.obj}
+  mesh_11: {pose: {x: -0.40408}}
+  mesh_12: {pose: {x: -0.43711}}
+  sphere_1: {pose: {x: -0.43711}}
+  mesh_13: {pose: {x: -0.43711}}
+  mesh_14: {mesh: meshes/desk/160cm_mesh_68.obj}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/desk/160cm_mesh_69.obj}
+      solid_1: {size: [1.6, 0.8, 0.03]}
+      box_1: {size: [1.58, 0.0016, 0.026]}
+      box_2: {size: [1.58, 0.0016, 0.026]}
+      box_5: {size: [0.8, 0.1, 0.05]}
+      mesh_2: {mesh: meshes/desk/160cm_mesh_70.obj}
+      mesh_3: {pose: {x: -0.72}}
+      mesh_4: {pose: {x: -0.72}}
+      solid_3: {pose: {x: -0.72}}
+      mesh_5: {pose: {x: -0.72}}
+      box_6: {pose: {x: -0.72}}
+      mesh_6: {pose: {x: -0.72}}
+      mesh_7: {pose: {x: 0.72}}
+      solid_4: {pose: {x: 0.72}}
+      mesh_8: {pose: {x: 0.72}}
+      solid_5: {pose: {x: 0.72}}
+      mesh_9: {pose: {x: 0.72}}
+      box_7: {pose: {x: 0.72}}
+      mesh_10: {pose: {x: 0.72}}
+      mesh_11: {mesh: meshes/desk/160cm_mesh_71.obj}
+      mesh_12: {mesh: meshes/desk/160cm_mesh_72.obj}
+      mesh_13: {mesh: meshes/desk/160cm_mesh_73.obj}
+      mesh_14: {pose: {x: 0.50271}}
+      mesh_15: {mesh: meshes/desk/160cm_mesh_74.obj}
+      mesh_16: {pose: {x: -0.23657}}
+      mesh_17: {mesh: meshes/desk/160cm_mesh_75.obj}
+      mesh_18: {mesh: meshes/desk/160cm_mesh_76.obj}
+      mesh_19: {pose: {x: 0.61915}}
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/desk/160cm_mesh_77.obj}
+      solid_1: {size: [1.6, 0.8, 0.03]}
+      box_1: {size: [1.58, 0.0016, 0.026]}
+      box_2: {size: [1.58, 0.0016, 0.026]}
+      mesh_2: {pose: {x: -0.75}}
+      solid_2: {pose: {x: -0.75}}
+      mesh_3: {pose: {x: 0.75}}
+      solid_3: {pose: {x: 0.75}}
+      mesh_4: {mesh: meshes/desk/160cm_mesh_78.obj}
+      mesh_5: {mesh: meshes/desk/160cm_mesh_79.obj}
+      mesh_6: {mesh: meshes/desk/160cm_mesh_80.obj}
+      mesh_7: {mesh: meshes/desk/160cm_mesh_81.obj}
+      mesh_8: {mesh: meshes/desk/160cm_mesh_82.obj}
+      mesh_9: {pose: {x: 0.34713}}
+      mesh_10: {mesh: meshes/desk/160cm_mesh_83.obj}
+      mesh_11: {pose: {x: 0.464}}
+      mesh_12: {mesh: meshes/desk/160cm_mesh_84.obj}
+      mesh_13: {mesh: meshes/desk/160cm_mesh_85.obj}
+      mesh_14: {pose: {x: 0.12974}}
+      mesh_15: {mesh: meshes/desk/160cm_mesh_86.obj}
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/desk/160cm_mesh_87.obj}
+      solid_1: {size: [1.6, 0.8, 0.03]}
+      box_1: {size: [1.58, 0.0016, 0.026]}
+      box_2: {size: [1.58, 0.0016, 0.026]}
+      mesh_2: {pose: {x: -0.53}}
+      solid_2: {pose: {x: -0.53}}
+      mesh_3: {pose: {x: -0.53}}
+      solid_3: {pose: {x: -0.53}}
+      mesh_4: {pose: {x: -0.53}}
+      box_5: {pose: {x: -0.53}}
+      box_6: {pose: {x: -0.53}}
+      mesh_5: {mesh: meshes/desk/160cm_mesh_88.obj}
+      mesh_6: {pose: {x: -0.53}}
+      box_7: {pose: {x: -0.53}}
+      box_8: {pose: {x: -0.53}}
+      mesh_7: {mesh: meshes/desk/160cm_mesh_89.obj}
+      mesh_8: {pose: {x: -0.53}}
+      box_9: {pose: {x: -0.53}}
+      box_10: {pose: {x: -0.53}}
+      mesh_9: {mesh: meshes/desk/160cm_mesh_90.obj}
+      mesh_10: {mesh: meshes/desk/160cm_mesh_91.obj}
+      mesh_11: {mesh: meshes/desk/160cm_mesh_92.obj}
+      mesh_12: {mesh: meshes/desk/160cm_mesh_93.obj}
+      solid_4: {pose: {x: 0.72}}
+      mesh_13: {mesh: meshes/desk/160cm_mesh_94.obj}
+      mesh_14: {mesh: meshes/desk/160cm_mesh_95.obj}
+      mesh_15: {mesh: meshes/desk/160cm_mesh_96.obj}
+      mesh_16: {pose: {x: -0.33107}}
+      mesh_17: {mesh: meshes/desk/160cm_mesh_97.obj}
+      mesh_18: {pose: {x: 0.30992}}
+      mesh_19: {mesh: meshes/desk/160cm_mesh_98.obj}

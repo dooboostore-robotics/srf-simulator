@@ -1,6 +1,7 @@
 #include "srf_simulator/robots/urdf_robot_visualizer.hpp"
 #include "srf_simulator/roughness.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <functional>
 #include <utility>
@@ -48,14 +49,14 @@ UrdfRobotVisualizer::UrdfRobotVisualizer(std::string urdf_text)
     : robot_(srf_engine::parse_urdf(urdf_text)) {}
 
 std::vector<RobotVisual> UrdfRobotVisualizer::visuals(
-    const msgs::Pose2D& base, const std::map<std::string, double>& joints) const {
+    const msgs::Pose2D& base, const std::map<std::string, double>& joints, double z) const {
   std::map<std::string, std::vector<const srf_engine::UrdfJoint*>> children;
   for (const auto& joint : robot_.joints) {
     children[joint.parent].push_back(&joint);
   }
 
   std::map<std::string, msgs::Transform> links;
-  links[robot_.root] = msgs::Transform{{base.x, base.y, 0.0}, math::from_yaw(base.theta)};
+  links[robot_.root] = msgs::Transform{{base.x, base.y, z}, math::from_yaw(base.theta)};
   const std::function<void(const std::string&)> visit = [&](const std::string& parent) {
     const auto found = children.find(parent);
     if (found == children.end()) {
@@ -84,7 +85,8 @@ std::vector<RobotVisual> UrdfRobotVisualizer::visuals(
     if (found == links.end()) {
       continue;
     }
-    for (const auto& visual : link.visuals) {
+    const bool only_meshes = std::all_of(link.visuals.begin(), link.visuals.end(), [](const auto& visual) { return visual.geometry.type == srf_engine::UrdfGeometryType::Mesh; });
+    for (const auto& visual : only_meshes ? link.collisions : link.visuals) {
       if (visual.geometry.type == srf_engine::UrdfGeometryType::None ||
           visual.geometry.type == srf_engine::UrdfGeometryType::Mesh) {
         continue;
@@ -106,10 +108,8 @@ std::vector<RobotVisual> UrdfRobotVisualizer::visuals(
         part.length = visual.geometry.length;
         part.sides = 24;
       } else if (visual.geometry.type == srf_engine::UrdfGeometryType::Sphere) {
-        part.type = RobotVisualType::Cylinder;
+        part.type = RobotVisualType::Sphere;
         part.radius = visual.geometry.radius;
-        part.length = visual.geometry.radius * 2.0;
-        part.sides = 16;
       } else {
         continue;
       }

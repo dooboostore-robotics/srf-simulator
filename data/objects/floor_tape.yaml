@@ -1,2 +1,114 @@
 body_type: static
-generator: {name: floor_tape, width: 2.4, depth: 2.0}
+contact_shadow: none
+parts:
+  mark_1: {shape: box, size: [2.4, 0.012, 0.0008], color: [0.715, 0.158, 0.121], collides: false, sensed: false, pose: {x: 1.2, z: 0.0006}}
+  mark_2: {shape: box, size: [2.4, 0.012, 0.0008], color: [0.715, 0.158, 0.121], collides: false, sensed: false, pose: {x: 1.2, y: 2, z: 0.0006}}
+  mark_3: {shape: box, size: [0.012, 2, 0.0008], color: [0.715, 0.158, 0.121], collides: false, sensed: false, pose: {y: 1, z: 0.0006}}
+  mark_4: {shape: box, size: [0.012, 2, 0.0008], color: [0.715, 0.158, 0.121], collides: false, sensed: false, pose: {x: 2.4, y: 1, z: 0.0006}}
+  mark_5: {shape: box, size: [2.34, 0.012, 0.0008], color: [0.715, 0.158, 0.121], collides: false, sensed: false, pose: {x: 1.2, y: 0.03, z: 0.0006}}
+  mark_6: {shape: box, size: [2.34, 0.012, 0.0008], color: [0.715, 0.158, 0.121], collides: false, sensed: false, pose: {x: 1.2, y: 1.97, z: 0.0006}}
+  mark_7: {shape: box, size: [0.012, 1.94, 0.0008], color: [0.715, 0.158, 0.121], collides: false, sensed: false, pose: {x: 0.03, y: 1, z: 0.0006}}
+  mark_8: {shape: box, size: [0.012, 1.94, 0.0008], color: [0.715, 0.158, 0.121], collides: false, sensed: false, pose: {x: 2.37, y: 1, z: 0.0006}}
+one_of:
+  shape_2:
+    parts:
+      mark_1: {size: [0.2, 0.012, 0.0008], color: [0.845, 0.702, 0.147], pose: {x: 0.1}}
+      mark_2: {size: [0.2, 0.012, 0.0008], color: [0.845, 0.702, 0.147], pose: {x: 0.4, y: null}}
+      mark_3: {size: [0.2, 0.012, 0.0008], color: [0.845, 0.702, 0.147], pose: {x: 0.7, y: null}}
+      mark_4: {size: [0.2, 0.012, 0.0008], color: [0.845, 0.702, 0.147], pose: {x: 1, y: null}}
+      mark_5: {size: [0.2, 0.012, 0.0008], color: [0.845, 0.702, 0.147], pose: {x: 1.3, y: null}}
+      mark_6: {size: [0.2, 0.012, 0.0008], color: [0.845, 0.702, 0.147], pose: {x: 1.6, y: null}}
+      mark_7: {size: [0.2, 0.012, 0.0008], color: [0.845, 0.702, 0.147], pose: {x: 1.9, y: null}}
+      mark_8: {size: [0.2, 0.012, 0.0008], color: [0.845, 0.702, 0.147], pose: {x: 2.2, y: null}}
+      mark_9: {shape: box, size: [0.2, 0.012, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {x: 0.1, y: 2, z: 0.0006}}
+      mark_10: {shape: box, size: [0.2, 0.012, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {x: 0.4, y: 2, z: 0.0006}}
+      mark_11: {shape: box, size: [0.2, 0.012, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {x: 0.7, y: 2, z: 0.0006}}
+      mark_12: {shape: box, size: [0.2, 0.012, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {x: 1, y: 2, z: 0.0006}}
+      mark_13: {shape: box, size: [0.2, 0.012, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {x: 1.3, y: 2, z: 0.0006}}
+      mark_14: {shape: box, size: [0.2, 0.012, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {x: 1.6, y: 2, z: 0.0006}}
+      mark_15: {shape: box, size: [0.2, 0.012, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {x: 1.9, y: 2, z: 0.0006}}
+      mark_16: {shape: box, size: [0.2, 0.012, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {x: 2.2, y: 2, z: 0.0006}}
+      mark_17: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {y: 0.1, z: 0.0006}}
+      mark_18: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {y: 0.4, z: 0.0006}}
+      mark_19: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {y: 0.7, z: 0.0006}}
+      mark_20: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {y: 1, z: 0.0006}}
+      mark_21: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {y: 1.3, z: 0.0006}}
+      mark_22: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {y: 1.6, z: 0.0006}}
+      mark_23: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {y: 1.9, z: 0.0006}}
+      mark_24: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {x: 2.4, y: 0.1, z: 0.0006}}
+      mark_25: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {x: 2.4, y: 0.4, z: 0.0006}}
+      mark_26: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {x: 2.4, y: 0.7, z: 0.0006}}
+      mark_27: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {x: 2.4, y: 1, z: 0.0006}}
+      mark_28: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {x: 2.4, y: 1.3, z: 0.0006}}
+      mark_29: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {x: 2.4, y: 1.6, z: 0.0006}}
+      mark_30: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.845, 0.702, 0.147], collides: false, sensed: false, pose: {x: 2.4, y: 1.9, z: 0.0006}}
+  shape_3:
+    parts:
+      mark_1: {size: [0.2, 0.012, 0.0008], color: [0.858, 0.701, 0.148], pose: {x: 0.1}}
+      mark_2: {size: [0.2, 0.012, 0.0008], color: [0.858, 0.701, 0.148], pose: {x: 0.4, y: null}}
+      mark_3: {size: [0.2, 0.012, 0.0008], color: [0.858, 0.701, 0.148], pose: {x: 0.7, y: null}}
+      mark_4: {size: [0.2, 0.012, 0.0008], color: [0.858, 0.701, 0.148], pose: {x: 1, y: null}}
+      mark_5: {size: [0.2, 0.012, 0.0008], color: [0.858, 0.701, 0.148], pose: {x: 1.3, y: null}}
+      mark_6: {size: [0.2, 0.012, 0.0008], color: [0.858, 0.701, 0.148], pose: {x: 1.6, y: null}}
+      mark_7: {size: [0.2, 0.012, 0.0008], color: [0.858, 0.701, 0.148], pose: {x: 1.9, y: null}}
+      mark_8: {size: [0.2, 0.012, 0.0008], color: [0.858, 0.701, 0.148], pose: {x: 2.2, y: null}}
+      mark_9: {shape: box, size: [0.2, 0.012, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {x: 0.1, y: 2, z: 0.0006}}
+      mark_10: {shape: box, size: [0.2, 0.012, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {x: 0.4, y: 2, z: 0.0006}}
+      mark_11: {shape: box, size: [0.2, 0.012, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {x: 0.7, y: 2, z: 0.0006}}
+      mark_12: {shape: box, size: [0.2, 0.012, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {x: 1, y: 2, z: 0.0006}}
+      mark_13: {shape: box, size: [0.2, 0.012, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {x: 1.3, y: 2, z: 0.0006}}
+      mark_14: {shape: box, size: [0.2, 0.012, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {x: 1.6, y: 2, z: 0.0006}}
+      mark_15: {shape: box, size: [0.2, 0.012, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {x: 1.9, y: 2, z: 0.0006}}
+      mark_16: {shape: box, size: [0.2, 0.012, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {x: 2.2, y: 2, z: 0.0006}}
+      mark_17: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {y: 0.1, z: 0.0006}}
+      mark_18: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {y: 0.4, z: 0.0006}}
+      mark_19: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {y: 0.7, z: 0.0006}}
+      mark_20: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {y: 1, z: 0.0006}}
+      mark_21: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {y: 1.3, z: 0.0006}}
+      mark_22: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {y: 1.6, z: 0.0006}}
+      mark_23: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {y: 1.9, z: 0.0006}}
+      mark_24: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {x: 2.4, y: 0.1, z: 0.0006}}
+      mark_25: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {x: 2.4, y: 0.4, z: 0.0006}}
+      mark_26: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {x: 2.4, y: 0.7, z: 0.0006}}
+      mark_27: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {x: 2.4, y: 1, z: 0.0006}}
+      mark_28: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {x: 2.4, y: 1.3, z: 0.0006}}
+      mark_29: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {x: 2.4, y: 1.6, z: 0.0006}}
+      mark_30: {shape: box, size: [0.012, 0.2, 0.0008], color: [0.858, 0.701, 0.148], collides: false, sensed: false, pose: {x: 2.4, y: 1.9, z: 0.0006}}
+  shape_4:
+    parts:
+      mark_1: {size: [0.35, 0.012, 0.0008], color: [0.459, 0.455, 0.384], pose: {x: 0.175}}
+      mark_2: {size: [0.35, 0.012, 0.0008], color: [0.459, 0.455, 0.384], pose: {x: 0.7, y: null}}
+      mark_3: {size: [0.35, 0.012, 0.0008], color: [0.459, 0.455, 0.384], pose: {x: 1.225, y: null}}
+      mark_4: {size: [0.35, 0.012, 0.0008], color: [0.459, 0.455, 0.384], pose: {x: 1.75, y: null}}
+      mark_5: {size: [0.3, 0.012, 0.0008], color: [0.459, 0.455, 0.384], pose: {x: 2.25, y: null}}
+      mark_6: {size: [0.35, 0.012, 0.0008], color: [0.459, 0.455, 0.384], pose: {x: 0.175, y: 2}}
+      mark_7: {size: [0.35, 0.012, 0.0008], color: [0.459, 0.455, 0.384], pose: {x: 0.7, y: 2}}
+      mark_8: {size: [0.35, 0.012, 0.0008], color: [0.459, 0.455, 0.384], pose: {x: 1.225, y: 2}}
+      mark_9: {shape: box, size: [0.35, 0.012, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 1.75, y: 2, z: 0.0006}}
+      mark_10: {shape: box, size: [0.3, 0.012, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 2.25, y: 2, z: 0.0006}}
+      mark_11: {shape: box, size: [0.012, 0.35, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {y: 0.175, z: 0.0006}}
+      mark_12: {shape: box, size: [0.012, 0.35, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {y: 0.7, z: 0.0006}}
+      mark_13: {shape: box, size: [0.012, 0.35, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {y: 1.225, z: 0.0006}}
+      mark_14: {shape: box, size: [0.012, 0.35, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {y: 1.75, z: 0.0006}}
+      mark_15: {shape: box, size: [0.012, 0.35, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 2.4, y: 0.175, z: 0.0006}}
+      mark_16: {shape: box, size: [0.012, 0.35, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 2.4, y: 0.7, z: 0.0006}}
+      mark_17: {shape: box, size: [0.012, 0.35, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 2.4, y: 1.225, z: 0.0006}}
+      mark_18: {shape: box, size: [0.012, 0.35, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 2.4, y: 1.75, z: 0.0006}}
+      mark_19: {shape: box, size: [0.35, 0.012, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 0.205, y: 0.03, z: 0.0006}}
+      mark_20: {shape: box, size: [0.35, 0.012, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 0.73, y: 0.03, z: 0.0006}}
+      mark_21: {shape: box, size: [0.35, 0.012, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 1.255, y: 0.03, z: 0.0006}}
+      mark_22: {shape: box, size: [0.35, 0.012, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 1.78, y: 0.03, z: 0.0006}}
+      mark_23: {shape: box, size: [0.24, 0.012, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 2.25, y: 0.03, z: 0.0006}}
+      mark_24: {shape: box, size: [0.35, 0.012, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 0.205, y: 1.97, z: 0.0006}}
+      mark_25: {shape: box, size: [0.35, 0.012, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 0.73, y: 1.97, z: 0.0006}}
+      mark_26: {shape: box, size: [0.35, 0.012, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 1.255, y: 1.97, z: 0.0006}}
+      mark_27: {shape: box, size: [0.35, 0.012, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 1.78, y: 1.97, z: 0.0006}}
+      mark_28: {shape: box, size: [0.24, 0.012, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 2.25, y: 1.97, z: 0.0006}}
+      mark_29: {shape: box, size: [0.012, 0.35, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 0.03, y: 0.205, z: 0.0006}}
+      mark_30: {shape: box, size: [0.012, 0.35, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 0.03, y: 0.73, z: 0.0006}}
+      mark_31: {shape: box, size: [0.012, 0.35, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 0.03, y: 1.255, z: 0.0006}}
+      mark_32: {shape: box, size: [0.012, 0.35, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 0.03, y: 1.78, z: 0.0006}}
+      mark_33: {shape: box, size: [0.012, 0.35, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 2.37, y: 0.205, z: 0.0006}}
+      mark_34: {shape: box, size: [0.012, 0.35, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 2.37, y: 0.73, z: 0.0006}}
+      mark_35: {shape: box, size: [0.012, 0.35, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 2.37, y: 1.255, z: 0.0006}}
+      mark_36: {shape: box, size: [0.012, 0.35, 0.0008], color: [0.459, 0.455, 0.384], collides: false, sensed: false, pose: {x: 2.37, y: 1.78, z: 0.0006}}

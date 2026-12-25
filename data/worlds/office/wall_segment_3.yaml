@@ -1,0 +1,18 @@
+# wall_segment_3.485_0.1_2.6_0.005 (크기 m)
+body_type: static
+contact_shadow: edge
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/wall_segment_3_1.obj, color: [0.861, 0.847, 0.811], texture: ../../textures/plaster_1.jpg, texture_size: 2, gloss: 0.08, scanned: true}
+  mesh_2: {shape: mesh, mesh: meshes/wall_segment_3_2.obj, color: [0.85, 0.85, 0.84], texture: ../../textures/plastic_4.jpg, texture_size: 0.5, gloss: 0.3, scanned: true}
+  mesh_3: {shape: mesh, mesh: meshes/wall_segment_3_3.obj, color: [0.586, 0.442, 0.299], texture: ../../textures/wood_3.jpg, texture_size: 1.2, gloss: 0.3}
+  mesh_4: {shape: mesh, mesh: meshes/wall_segment_3_4.obj, color: [0.7, 0.55, 0.4], texture: ../../textures/wood_2.jpg, texture_size: 1.2, gloss: 0.3}
+  mesh_5: {shape: mesh, mesh: meshes/wall_segment_3_5.obj, color: [0.6, 0.6, 0.58], roughness: 0.52}
+  mesh_6: {shape: mesh, mesh: meshes/wall_segment_3_6.obj, color: [0.591, 0.447, 0.295], texture: ../../textures/wood_2.jpg, texture_size: 1.2, gloss: 0.3}
+  mesh_7: {shape: mesh, mesh: meshes/wall_segment_3_7.obj, color: [0.7, 0.55, 0.4], texture: ../../textures/wood_1.jpg, texture_size: 1.2, gloss: 0.3}
+  mesh_8: {shape: mesh, mesh: meshes/wall_segment_3_8.obj, color: [1, 1, 1], texture: ../../textures/plaster_3.jpg, texture_size: 0.6, gloss: 0.05}
+  mesh_9: {shape: mesh, mesh: meshes/wall_segment_3_9.obj, color: [1, 1, 1], texture: ../../textures/plaster_2.jpg, texture_size: 0.6, gloss: 0.05}
+  mesh_10: {shape: mesh, mesh: meshes/wall_segment_3_10.obj, color: [0.645, 0.635, 0.608], texture: ../../textures/plaster_1.jpg, texture_size: 2, gloss: 0.048}
+  mesh_11: {shape: mesh, mesh: meshes/wall_segment_3_11.obj, color: [0.889, 0.875, 0.838], texture: ../../textures/plaster_1.jpg, texture_size: 2, gloss: 0.048}
+  mesh_12: {shape: mesh, mesh: meshes/wall_segment_3_12.obj, color: [0.569, 0.56, 0.537], texture: ../../textures/plaster_1.jpg, texture_size: 2, gloss: 0.048}
+  mesh_13: {shape: mesh, mesh: meshes/wall_segment_3_13.obj, color: [0.433, 0.433, 0.428], texture: ../../textures/plastic_4.jpg, texture_size: 0.5, gloss: 0.18}
+  solid_1: {shape: box, size: [3.485, 0.1, 2.6], color: [0.861, 0.847, 0.811], texture: ../../textures/plaster_1.jpg, texture_size: 2, gloss: 0.08, visible: false}

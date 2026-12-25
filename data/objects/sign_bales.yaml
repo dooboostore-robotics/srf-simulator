@@ -1,0 +1,7 @@
+# 표지판 bales, 폭 3.0 m. 나머지는 sign.yaml 그대로
+extends: sign.yaml
+parts:
+  mesh_1: {mesh: meshes/sign/bales_mesh_13.obj, pose: {z: 0.375}}
+  mesh_2: {mesh: meshes/sign/bales_mesh_15.obj}
+  solid_1: {size: [0.008, 3, 0.75]}
+  mesh_3: {mesh: meshes/sign/bales_mesh_14.obj, texture: ../textures/sign_bales.png, pose: {z: 0.375}}

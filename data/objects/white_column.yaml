@@ -1,3 +1,32 @@
 # 흰 기둥 (칠한 콘크리트): seed 로 단면 (둥근 · 여덟모 · 네모) · 아래 받침 (걸레받이 띠 · 받침 덩이 · 없음) · 위 주두 · 긁힘 · 벗겨진 칠이 다르다
 body_type: static
-generator: {name: white_column, level: 2.9}
+parts:
+  cylinder_1: {shape: cylinder, radius: 0.125, height: 2.9, color: [0.951, 0.944, 0.933], texture: ../textures/plaster_wall.jpg, texture_size: 0.8, gloss: 0.12}
+  mesh_1: {shape: mesh, mesh: meshes/white_column/mesh_1.obj, color: [1, 1, 1], texture: ../textures/plaster_2.jpg, texture_size: 0.3, gloss: 0.05, pose: {x: 0.09978, y: -0.07611, z: 0.58217, yaw: 5.63155}}
+one_of:
+  shape_2:
+    parts:
+      solid_1: {shape: cylinder, radius: 0.11548, height: 2.9, color: [0.943, 0.937, 0.93], visible: false}
+      mesh_1: {mesh: meshes/white_column/mesh_2.obj, color: [0.943, 0.937, 0.93], texture: ../textures/plaster_wall.jpg, texture_size: 0.8, gloss: 0.12, pose: null}
+      box_1: {shape: box, size: [0.27, 0.27, 0.09], color: [0.893, 0.891, 0.87], texture: ../textures/concrete_1.jpg, gloss: 0.1}
+      mesh_2: {shape: mesh, mesh: meshes/white_column/mesh_3.obj, color: [0.943, 0.937, 0.93], texture: ../textures/plaster_wall.jpg, texture_size: 0.8, gloss: 0.12}
+      mesh_3: {shape: mesh, mesh: meshes/white_column/mesh_4.obj, color: [1, 1, 1], texture: ../textures/plaster_2.jpg, texture_size: 0.3, gloss: 0.05, pose: {x: 0.03338, y: -0.11108, z: 0.20521, yaw: 5.00432}}
+      mesh_4: {shape: mesh, mesh: meshes/white_column/mesh_5.obj, color: [1, 1, 1], texture: ../textures/plaster_3.jpg, texture_size: 0.3, gloss: 0.05, pose: {x: 0.08266, y: -0.08136, z: 0.51147, yaw: 5.50574}}
+      mesh_5: {shape: mesh, mesh: meshes/white_column/mesh_6.obj, color: [1, 1, 1], texture: ../textures/plaster_3.jpg, texture_size: 0.3, gloss: 0.05, pose: {x: 0.01539, y: 0.11496, z: 0.61574, yaw: 1.43772}}
+      mark_1: {shape: box, size: [0.0004, 0.02403, 0.02686], color: [0.653, 0.651, 0.636], texture: ../textures/concrete_1.jpg, gloss: 0.06, collides: false, sensed: false, pose: {x: 0.1356, y: -0.08508, z: 0.01454}}
+      mark_2: {shape: box, size: [0.00904, 0.00904, 0.009], color: [0.535, 0.534, 0.521], texture: ../textures/concrete_1.jpg, gloss: 0.06, collides: false, sensed: false, pose: {x: 0.0089, y: -0.13184, z: 0.0814}}
+      cylinder_1: null
+  shape_3:
+    parts:
+      solid_1: {shape: cylinder, radius: 0.11548, height: 2.9, color: [0.984, 0.983, 0.971], visible: false}
+      mesh_1: {mesh: meshes/white_column/mesh_2.obj, color: [0.984, 0.983, 0.971], texture: ../textures/plaster_wall.jpg, texture_size: 0.8, gloss: 0.12, pose: null}
+      box_1: {shape: box, size: [0.27, 0.27, 0.09], color: [0.893, 0.894, 0.875], texture: ../textures/concrete_1.jpg, gloss: 0.1}
+      mesh_2: {shape: mesh, mesh: meshes/white_column/mesh_7.obj, color: [1, 1, 1], texture: ../textures/plaster_2.jpg, texture_size: 0.3, gloss: 0.05, pose: {x: 0.10002, y: 0.05873, z: 0.55387, yaw: 0.53092}}
+      mesh_3: {shape: mesh, mesh: meshes/white_column/mesh_8.obj, color: [1, 1, 1], texture: ../textures/plaster_2.jpg, texture_size: 0.3, gloss: 0.05, pose: {x: -0.08157, y: -0.08245, z: 0.76362, yaw: 3.93238}}
+      cylinder_1: null
+  shape_4:
+    parts:
+      solid_1: {shape: cylinder, radius: 0.11548, height: 2.9, color: [0.937, 0.936, 0.927], visible: false}
+      mesh_1: {mesh: meshes/white_column/mesh_2.obj, color: [0.937, 0.936, 0.927], texture: ../textures/plaster_wall.jpg, texture_size: 0.8, gloss: 0.12, pose: null}
+      mesh_2: {shape: mesh, mesh: meshes/white_column/mesh_9.obj, color: [0.816, 0.828, 0.85], texture: ../textures/metal_3.jpg, texture_size: 0.2, gloss: 0.55, metallic: 1}
+      cylinder_1: null

@@ -1,0 +1,5 @@
+# acoustic_ceiling_22_14_2.9 (크기 m)
+body_type: static
+contact_shadow: none
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/acoustic_ceiling_1.obj, color: [0.999, 1, 1], texture: ../../textures/plaster_ceiling.jpg, overhead: true}

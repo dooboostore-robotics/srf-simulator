@@ -120,8 +120,7 @@ class World {
   explicit World(double gravity = 9.81, double ground_friction = 0.3);
   // 설정에서 (3D 물리를 켠다). objects 를 각자의 클래스에 그대로 넘긴다. 로봇 (config.robots 가 가리키는 물건) 의 클래스는 앱마다 달라 만드는 함수를 받는다: 로봇이 있는데 없으면 std::runtime_error
   using MakeRobot = std::function<std::unique_ptr<SimulatorRobot>(const ObjectConfig& body, const RobotConfig& robot)>;
-  //   generators = 파일의 generator 가 부르는 표 (library_generators() 에 앱의 것을 더해). 파일이 부르는데 없으면 std::runtime_error
-  explicit World(const WorldConfig& config, const MakeRobot& make_robot = {}, Generators generators = {});
+  explicit World(const WorldConfig& config, const MakeRobot& make_robot = {});
   // 도는 중에 (시뮬레이션 스레드): 이름으로 견줘 없는 물건은 더하고, 사라진 것은 치우고, 나머지는 그 물건의 apply. 코드로 놓은 것 (이름 없음) 은 건드리지 않는다.
   //   true = 다음 걸음에 물리 모델을 다시 만든다 (모양 · 크기 · body_type · 더하기 · 빼기. 관절 상태는 이어진다). 로봇을 더하거나 빼는 것은 못 한다
   bool apply(const WorldConfig& config);
@@ -175,14 +174,12 @@ class World {
 
   double gravity_;
   double ground_friction_;
-  void check_tree(const ObjectConfig& config, const std::string& above) const;  // 아무것도 바꾸기 전에: 표에 있는 generator 인가
-  [[nodiscard]] std::uint32_t number(const ObjectConfig& config, const std::string& full, const Solid* parent) const;  // generator 에 줄 수
+  [[nodiscard]] std::uint32_t number(const ObjectConfig& config, const std::string& full, const Solid* parent) const;  // one_of 에서 고를 수
   Solid* add_tree(const ObjectConfig& config, Solid* parent);
   bool apply_tree(const ObjectConfig& config, Solid* parent);
 
   std::string path_;          // 설정을 읽은 파일
   std::optional<Seed> seed_;
-  Generators generators_;
   LightingConfig lighting_;
   std::vector<RobotConfig> robots_;
   SurfacePhysics ground_physics_, wall_physics_;

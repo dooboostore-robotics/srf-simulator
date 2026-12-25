@@ -10,19 +10,19 @@
 #include <mujoco/mjxmacro.h>
 
 #include "srf_simulator/config/world_config.hpp"
-#include "srf_simulator/robots/robotis/turtlebot3_manipulation/turtlebot3_manipulation.hpp"
+#include "srf_simulator/robots/arm_robot.hpp"
 #include "srf_simulator/world.hpp"
 #include "test_framework.hpp"
 
 using namespace srf_simulator;
-using Robot = robots::robotis::TurtleBot3Manipulation;
+using Robot = robots::ArmRobot;
 
 namespace {
 
 const Packages kPackages = with_simulator_package({});
 
-std::unique_ptr<SimulatorRobot> make(const ObjectConfig& body, const RobotConfig&) {
-  auto robot = std::make_unique<Robot>(body);
+std::unique_ptr<SimulatorRobot> make(const ObjectConfig& body, const RobotConfig& config) {
+  auto robot = std::make_unique<Robot>(body, config);
   robot->set_manual_arm(false);
   return robot;
 }

@@ -1,3 +1,19 @@
 # 천장 연기 감지기 (천장): 흰 몸체 + 빨간 LED (스스로 빛남). seed 로 모양 (돔 · 사각 · 키 큰 원통 + 통풍 띠) · LED 개수 · 바랜 정도가 다르다
 body_type: static
-generator: {name: smoke_detector, level: 2.9}
+contact_shadow: none
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/smoke_detector/mesh_1.obj, color: [0.932, 0.91, 0.847], texture: ../textures/plastic_1.jpg, texture_size: 0.1, gloss: 0.35, overhead: true, pose: {z: 2.9}}
+  sphere_1: {shape: sphere, radius: 0.004, color: [1, 0.1, 0.05], emission: 1, collides: false, overhead: true, pose: {z: 2.849}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/smoke_detector/mesh_2.obj, color: [0.917, 0.896, 0.843], pose: {z: 2.88}}
+      sphere_1: {pose: {x: 0.03, z: 2.853}}
+      mesh_2: {shape: mesh, mesh: meshes/smoke_detector/mesh_3.obj, color: [0.9, 0.9, 0.88], texture: ../textures/plastic_1.jpg, texture_size: 0.1, gloss: 0.35, overhead: true, pose: {z: 2.86}}
+      sphere_2: {shape: sphere, radius: 0.003, color: [0.2, 1, 0.3], emission: 1, collides: false, overhead: true, pose: {x: -0.03, z: 2.854}}
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/smoke_detector/mesh_2.obj, color: [0.997, 0.985, 0.919], pose: {z: 2.88}}
+      sphere_1: {pose: {x: 0.03, z: 2.853}}
+      sphere_2: {shape: sphere, radius: 0.003, color: [0.2, 1, 0.3], emission: 1, collides: false, overhead: true, pose: {x: -0.03, z: 2.854}}
+  shape_4: {parts: {mesh_1: {mesh: meshes/smoke_detector/mesh_2.obj, color: [0.905, 0.894, 0.838], pose: {z: 2.88}}, sphere_1: {pose: {x: 0.03, z: 2.853}}}}

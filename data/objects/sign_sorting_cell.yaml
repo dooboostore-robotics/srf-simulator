@@ -1,0 +1,7 @@
+# 표지판 sorting_cell, 폭 4.2 m. 나머지는 sign.yaml 그대로
+extends: sign.yaml
+parts:
+  mesh_1: {mesh: meshes/sign/sorting_cell_mesh_19.obj, pose: {z: 0.525}}
+  mesh_2: {mesh: meshes/sign/sorting_cell_mesh_21.obj}
+  solid_1: {size: [0.008, 4.2, 1.05]}
+  mesh_3: {mesh: meshes/sign/sorting_cell_mesh_20.obj, texture: ../textures/sign_sorting_cell.png, pose: {z: 0.525}}

@@ -1,0 +1,103 @@
+# 문: 미닫이 (고정 판 + 레일: 안 움직인다). 벽 개구부 (폭 0.95 · 높이 2.1 · 벽 두께 0.12 m) 에 맞춘 문틀 (고정) + 문짝. 원점 = 개구부 바닥 가운데, 폭이 x 방향. seed 로 마감 · 손잡이 · 유리가 다르다
+body_type: static
+parts:
+  mark_1: {shape: box, size: [0.99, 0.024, 0.03], color: [0.78, 0.8, 0.82], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, collides: false, sensed: false, pose: {z: 2.06}}
+  box_1: {shape: box, size: [0.06, 0.14, 2.15], color: [0.609, 0.456, 0.321], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {x: -0.505}}
+  box_2: {shape: box, size: [0.06, 0.14, 2.15], color: [0.609, 0.456, 0.321], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {x: 0.505}}
+  box_3: {shape: box, size: [1.07, 0.14, 0.05], color: [0.609, 0.456, 0.321], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 2.1}}
+  mark_2: {shape: box, size: [0.024, 0.008, 2.12], color: [0.5, 0.5, 0.5], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, collides: false, sensed: false, pose: {x: -0.505, y: -0.072, z: 0.02}}
+  mark_3: {shape: box, size: [0.024, 0.008, 2.12], color: [0.5, 0.5, 0.5], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, collides: false, sensed: false, pose: {x: 0.505, y: -0.072, z: 0.02}}
+  mark_4: {shape: box, size: [0.024, 0.008, 2.12], color: [0.5, 0.5, 0.5], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, collides: false, sensed: false, pose: {x: -0.505, y: 0.072, z: 0.02}}
+  mark_5: {shape: box, size: [0.024, 0.008, 2.12], color: [0.5, 0.5, 0.5], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, collides: false, sensed: false, pose: {x: 0.505, y: 0.072, z: 0.02}}
+  box_4: {shape: box, size: [0.93, 0.036, 2.095], color: [0.91, 0.864, 0.822], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.35, pose: {z: 0.005}}
+  mark_6: {shape: box, size: [0.0004, 0.08405, 0.08144], color: [0.642, 0.481, 0.338], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.5354, y: -0.01138, z: 0.10789}}
+  mark_7: {shape: box, size: [0.06, 0.02568, 0.0002], color: [0.635, 0.476, 0.335], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.505, y: 0.00267, z: 2.1504, yaw: 1.19281}}
+  mark_8: {shape: box, size: [0.00969, 0.00969, 0.0063], color: [0.304, 0.228, 0.16], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.49119, y: 0.06661, z: 2.1441}}
+  mark_9: {shape: box, size: [0.00832, 0.00832, 0.00933], color: [0.333, 0.249, 0.175], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.52504, y: -0.06709, z: 2.14107}}
+  mark_10: {shape: box, size: [0.01005, 0.01005, 0.01235], color: [0.368, 0.276, 0.194], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.3988, y: -0.06648, z: 2.13805}}
+  mark_11: {shape: box, size: [0.14252, 0.0004, 0.09432], color: [0.941, 0.893, 0.85], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.21, collides: false, sensed: false, pose: {x: -0.06566, y: 0.0184, z: 1.02912}}
+  mark_12: {shape: box, size: [0.07291, 0.0004, 0.07218], color: [0.952, 0.904, 0.86], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.21, collides: false, sensed: false, pose: {x: -0.0842, y: 0.0184, z: 0.97415}}
+  mark_13: {shape: box, size: [0.03628, 0.0004, 0.03622], color: [0.706, 0.67, 0.637], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.21, collides: false, sensed: false, pose: {x: 0.30481, y: 0.0186, z: 0.6251}}
+  mark_14: {shape: box, size: [0.03532, 0.0004, 0.01876], color: [0.706, 0.67, 0.637], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.21, collides: false, sensed: false, pose: {x: -0.32132, y: 0.0186, z: 1.55103}}
+  mark_15: {shape: box, size: [0.04867, 0.0004, 0.03005], color: [0.706, 0.67, 0.637], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.21, collides: false, sensed: false, pose: {x: 0.31097, y: 0.0186, z: 1.3076}}
+  mark_16: {shape: box, size: [0.08215, 0.0004, 0.05221], color: [0.917, 0.87, 0.829], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.21, collides: false, sensed: false, pose: {x: 0.18291, y: -0.0184, z: 0.85535}}
+  mark_17: {shape: box, size: [0.12887, 0.0004, 0.15262], color: [0.879, 0.834, 0.794], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.21, collides: false, sensed: false, pose: {x: 0.30467, y: -0.0184, z: 1.22933}}
+  mark_18: {shape: box, size: [0.05874, 0.0004, 0.06245], color: [0.635, 0.602, 0.573], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.21, collides: false, sensed: false, pose: {x: 0.06515, y: -0.0186, z: 1.59641}}
+  mark_19: {shape: box, size: [0.00568, 0.00568, 0.00449], color: [0.491, 0.466, 0.444], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.21, collides: false, sensed: false, pose: {x: -0.45852, y: -0.01601, z: 2.09591}}
+  mark_20: {shape: box, size: [0.00302, 0.00302, 0.00328], color: [0.421, 0.432, 0.443], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.42, metallic: 1, collides: false, sensed: false, pose: {x: -0.49394, y: 0.00727, z: 2.08712}}
+one_of:
+  shape_2:
+    parts:
+      box_1: {color: [0.59, 0.432, 0.314]}
+      box_2: {color: [0.59, 0.432, 0.314]}
+      box_3: {color: [0.59, 0.432, 0.314]}
+      mark_2: {color: [0.59, 0.432, 0.314], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, metallic: null}
+      mark_3: {color: [0.59, 0.432, 0.314], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, metallic: null}
+      mark_4: {color: [0.59, 0.432, 0.314], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, metallic: null}
+      mark_5: {color: [0.59, 0.432, 0.314], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, metallic: null}
+      box_4: {color: [0.922, 0.864, 0.82], texture: ../textures/wood_3.jpg}
+      mark_6: {size: [0.0004, 0.06071, 0.03911], color: [0.579, 0.424, 0.309], pose: {x: -0.4746, y: -0.01463, z: 0.03568}}
+      mark_7: {size: [0.0004, 0.112, 0.06661], color: [0.537, 0.393, 0.286], pose: {x: -0.5354, y: 0.00006, z: 0.75245, yaw: null}}
+      mark_8: {size: [0.0004, 0.04757, 0.03488], color: [0.458, 0.335, 0.244], pose: {x: -0.5356, y: 0.01581, z: 1.0791}}
+      mark_9: {size: [0.0004, 0.03889, 0.0308], color: [0.458, 0.335, 0.244], pose: {x: -0.5356, y: 0.04748, z: 0.33983}}
+      mark_10: {size: [0.0065, 0.0065, 0.0054], color: [0.335, 0.245, 0.178], pose: {x: -0.5142, y: 0.06772, z: 2.145}}
+      mark_11: {size: [0.0004, 0.05538, 0.03635], color: [0.39, 0.285, 0.208], texture: ../textures/wood_4.jpg, gloss: 0.18, pose: {x: 0.5356, y: 0.00685, z: 0.00025}}
+      mark_12: {size: [0.00587, 0.00587, 0.00602], color: [0.367, 0.268, 0.195], texture: ../textures/wood_4.jpg, gloss: 0.18, pose: {x: 0.51094, y: 0.06795, z: 2.14438}}
+      mark_13: {size: [0.0118, 0.0118, 0.00871], color: [0.314, 0.23, 0.167], texture: ../textures/wood_4.jpg, gloss: 0.18, pose: {x: 0.53087, y: -0.03119, z: 2.14169}}
+      mark_14: {size: [0.06179, 0.0004, 0.03189], color: [0.987, 0.925, 0.878], texture: ../textures/wood_3.jpg, pose: {x: 0.40732, y: 0.0184, z: 0.18308}}
+      mark_15: {size: [0.14029, 0.0004, 0.11331], color: [0.867, 0.813, 0.771], texture: ../textures/wood_3.jpg, pose: {x: 0.16057, y: -0.0184, z: 1.6435}}
+      mark_16: {size: [0.11947, 0.0004, 0.10282], color: [0.837, 0.784, 0.744], texture: ../textures/wood_3.jpg, pose: {x: 0.15465, z: 0.42303}}
+      mark_17: {size: [0.06869, 0.0004, 0.06421], color: [0.598, 0.56, 0.532], texture: ../textures/wood_3.jpg, pose: {x: 0.20449, y: -0.0186, z: 0.53828}}
+      mark_18: {size: [0.00882, 0.00882, 0.01081], color: [0.453, 0.425, 0.403], texture: ../textures/wood_3.jpg, pose: {x: -0.46191, y: 0.00428, z: 2.08959}}
+      mark_19: {size: [0.0068, 0.0068, 0.00881], color: [0.464, 0.476, 0.488], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.42, metallic: 1, pose: {x: -0.36067, y: -0.00962, z: 2.08159}}
+      mark_20: null
+  shape_3:
+    parts:
+      box_1: {color: [0.603, 0.445, 0.324], texture: ../textures/wood_1.jpg}
+      box_2: {color: [0.603, 0.445, 0.324], texture: ../textures/wood_1.jpg}
+      box_3: {color: [0.603, 0.445, 0.324], texture: ../textures/wood_1.jpg}
+      mark_2: {color: [0.603, 0.445, 0.324], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.3, metallic: null}
+      mark_3: {color: [0.603, 0.445, 0.324], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.3, metallic: null}
+      mark_4: {color: [0.603, 0.445, 0.324], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.3, metallic: null}
+      mark_5: {color: [0.603, 0.445, 0.324], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.3, metallic: null}
+      box_4: {color: [0.989, 0.936, 0.881], texture: ../textures/wood_3.jpg}
+      mark_6: {size: [0.0004, 0.08879, 0.10058], color: [0.569, 0.42, 0.306], texture: ../textures/wood_1.jpg, pose: {x: 0.5354, y: 0.02189, z: 0.99495}}
+      mark_7: {size: [0.0004, 0.112, 0.08173], color: [0.589, 0.435, 0.317], texture: ../textures/wood_1.jpg, pose: {x: 0.4746, y: -0.01186, z: 0.2736, yaw: null}}
+      mark_8: {size: [0.0111, 0.0111, 0.01518], color: [0.366, 0.27, 0.197], texture: ../textures/wood_1.jpg, pose: {x: 0.53111, y: -0.04375, z: 2.13522}}
+      mark_9: {size: [0.1469, 0.0004, 0.11123], color: [0.897, 0.848, 0.799], texture: ../textures/wood_3.jpg, gloss: 0.21, pose: {x: -0.24069, y: 0.0184, z: 1.65144}}
+      mark_10: {size: [0.14645, 0.0004, 0.16844], color: [0.933, 0.883, 0.831], texture: ../textures/wood_3.jpg, gloss: 0.21, pose: {x: -0.2046, y: 0.0184, z: 1.17104}}
+      mark_11: {size: [0.05518, 0.0004, 0.05319], color: [0.707, 0.668, 0.629], texture: ../textures/wood_3.jpg, pose: {x: -0.4073, y: 0.0186, z: 0.79844}}
+      mark_12: {size: [0.05271, 0.0004, 0.033], color: [0.707, 0.668, 0.629], texture: ../textures/wood_3.jpg, pose: {x: 0.04832, y: 0.0186, z: 0.94296}}
+      mark_13: {size: [0.09848, 0.0004, 0.06919], color: [0.879, 0.831, 0.783], texture: ../textures/wood_3.jpg, pose: {x: 0.32903, y: -0.0184, z: 1.41323}}
+      mark_14: {size: [0.16985, 0.0004, 0.10543], color: [0.956, 0.904, 0.851], texture: ../textures/wood_3.jpg, pose: {x: 0.0744, y: -0.0184, z: 0.85516}}
+      mark_15: {size: [0.0517, 0.0004, 0.04504], color: [0.639, 0.604, 0.569], texture: ../textures/wood_3.jpg, pose: {x: 0.20961, y: -0.0186, z: 0.74435}}
+      mark_16: {size: [0.06536, 0.0004, 0.03951], color: [0.639, 0.604, 0.569], texture: ../textures/wood_3.jpg, pose: {x: -0.18987, y: -0.0186, z: 1.54307}}
+      mark_17: {size: [0.06954, 0.0004, 0.04661], color: [0.639, 0.604, 0.569], texture: ../textures/wood_3.jpg, pose: {x: 0.40654, y: -0.0186, z: 0.11724}}
+      mark_18: {size: [0.00875, 0.00875, 0.01111], color: [0.542, 0.513, 0.483], texture: ../textures/wood_3.jpg, pose: {x: -0.39787, y: -0.01494, z: 2.08929}}
+      mark_19: {size: [0.0068, 0.0068, 0.00564], color: [0.425, 0.436, 0.447], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.42, metallic: 1, pose: {x: -0.18984, y: -0.00962, z: 2.08476}}
+      mark_20: null
+  shape_4:
+    parts:
+      box_1: {color: [0.92, 0.92, 0.9], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.4}
+      box_2: {color: [0.92, 0.92, 0.9], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.4}
+      box_3: {color: [0.92, 0.92, 0.9], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.4}
+      box_4: {color: [0.903, 0.909, 0.884], texture: ../textures/plastic_1.jpg, gloss: 0.4, texture_size: null}
+      mark_2: {size: [0.0004, 0.02985, 0.02254], color: [0.69, 0.69, 0.675], texture: ../textures/plastic_1.jpg, gloss: 0.24, pose: {x: -0.4744, y: 0.04807, z: 0.75627}, metallic: null}
+      mark_3: {size: [0.00871, 0.00871, 0.0089], color: [0.419, 0.419, 0.41], texture: ../textures/plastic_1.jpg, gloss: 0.24, pose: {x: -0.53195, y: -0.01031, z: 2.1415}, metallic: null}
+      mark_4: {size: [0.0004, 0.10517, 0.10218], color: [0.823, 0.823, 0.805], texture: ../textures/plastic_1.jpg, gloss: 0.24, pose: {x: 0.4746, y: -0.00283, z: 0.33276}, metallic: null}
+      mark_5: {size: [0.00747, 0.00747, 0.00722], color: [0.495, 0.495, 0.484], texture: ../textures/plastic_1.jpg, gloss: 0.24, pose: {x: -0.53239, y: -0.01569, z: 2.14318}, metallic: null}
+      mark_6: {size: [0.00436, 0.00436, 0.00536], color: [0.473, 0.473, 0.463], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.24, pose: {x: 0.53347, y: -0.05152, z: 2.14504}}
+      mark_7: {size: [0.09233, 0.0004, 0.08712], color: [0.958, 0.964, 0.938], texture: ../textures/plastic_1.jpg, gloss: 0.24, pose: {x: -0.41407, y: 0.0184, z: 1.23825, yaw: null}, texture_size: null}
+      mark_8: {size: [0.06323, 0.0004, 0.04674], color: [0.863, 0.869, 0.845], texture: ../textures/plastic_1.jpg, gloss: 0.24, pose: {x: 0.26831, y: 0.0184, z: 0.54491}, texture_size: null}
+      mark_9: {size: [0.04782, 0.0004, 0.03799], color: [0.596, 0.6, 0.583], texture: ../textures/plastic_1.jpg, gloss: 0.24, pose: {x: -0.16029, y: 0.0186, z: 0.01392}, texture_size: null}
+      mark_10: {size: [0.04736, 0.0004, 0.05551], color: [0.596, 0.6, 0.583], texture: ../textures/plastic_1.jpg, gloss: 0.24, pose: {x: -0.3769, y: 0.0186, z: 0.18581}, texture_size: null}
+      mark_11: {size: [0.02823, 0.0004, 0.01694], color: [0.596, 0.6, 0.583], texture: ../textures/plastic_1.jpg, gloss: 0.24, pose: {x: 0.13243, y: 0.0186, z: 0.12578}, texture_size: null}
+      mark_12: {size: [0.09467, 0.0004, 0.05448], color: [0.875, 0.881, 0.857], texture: ../textures/plastic_1.jpg, gloss: 0.24, pose: {x: -0.04738, y: -0.0184, z: 1.81928}, texture_size: null}
+      mark_13: {size: [0.0079, 0.0079, 0.00662], color: [0.537, 0.54, 0.525], texture: ../textures/plastic_1.jpg, gloss: 0.24, pose: {x: 0.34204, y: 0.01524, z: 2.09378}, texture_size: null}
+      mark_14: {size: [0.0068, 0.0068, 0.00782], color: [0.378, 0.388, 0.398], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.42, metallic: 1, pose: {x: -0.49262, y: 0.00336, z: 2.08258}}
+      mark_15: null
+      mark_16: null
+      mark_17: null
+      mark_18: null
+      mark_19: null
+      mark_20: null

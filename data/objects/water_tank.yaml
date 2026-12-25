@@ -1,3 +1,73 @@
 # 옥상 물탱크 (고정): 몸통 모양 4 가지 (seed) — 둥근 통 (받침 다리 넷) · 높은 통 (사각 받침 · 사다리) · 공 (다리 셋) · 눕힌 통 (받침 둘).
 body_type: static
-generator: {name: water_tank, radius: 0.5, height: 1.2}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/water_tank/mesh_1.obj, color: [0.191, 0.565, 0.569], texture: ../textures/plastic_1.jpg, texture_size: 0.6, gloss: 0.3}
+  solid_1: {shape: cylinder, radius: 0.45, height: 1.2, color: [0.2, 0.6, 0.6], visible: false}
+  cylinder_1: {shape: cylinder, radius: 0.03, height: 0.144, color: [0.45, 0.45, 0.47], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.24749, y: 0.24749}}
+  cylinder_2: {shape: cylinder, radius: 0.03, height: 0.144, color: [0.45, 0.45, 0.47], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: -0.24749, y: 0.24749}}
+  cylinder_3: {shape: cylinder, radius: 0.03, height: 0.144, color: [0.45, 0.45, 0.47], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: -0.24749, y: -0.24749}}
+  cylinder_4: {shape: cylinder, radius: 0.03, height: 0.144, color: [0.45, 0.45, 0.47], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.24749, y: -0.24749}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/water_tank/mesh_2.obj, color: [0.761, 0.781, 0.808], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.6, metallic: 1}
+      solid_1: {radius: 0.5, color: [0.75, 0.77, 0.8]}
+      cylinder_1: {height: 0.3, pose: {x: -0.35, y: -0.35}}
+      cylinder_2: {height: 0.3, pose: {x: -0.35, y: 0.35}}
+      cylinder_3: {height: 0.3, pose: {x: 0.35, y: -0.35}}
+      cylinder_4: {height: 0.3, pose: {x: 0.35, y: 0.35}}
+      box_1: {shape: box, size: [0.024, 0.024, 1.08], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, y: -0.12}}
+      box_2: {shape: box, size: [0.024, 0.024, 1.08], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, y: 0.12}}
+      box_3: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.15429}}
+      box_4: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.30857}}
+      box_5: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.46286}}
+      box_6: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.61714}}
+      box_7: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.77143}}
+      box_8: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.92571}}
+      mark_1: {shape: box, size: [0.00515, 0.00515, 0.00593], color: [0.151, 0.151, 0.162], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3, collides: false, sensed: false, pose: {x: 0.5302, y: 0.12005, z: 1.07447}}
+      mark_2: {shape: box, size: [0.0058, 0.0058, 0.00621], color: [0.165, 0.165, 0.176], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3, collides: false, sensed: false, pose: {x: 0.51738, y: -0.11797, z: 0.47705}}
+      mark_3: {shape: box, size: [0.0004, 0.05323, 0.018], color: [0.328, 0.328, 0.35], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3, collides: false, sensed: false, pose: {x: 0.5324, y: 0.0123, z: 0.61722}}
+      mark_4: {shape: box, size: [0.024, 0.00972, 0.0002], color: [0.274, 0.274, 0.293], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3, collides: false, sensed: false, pose: {x: 0.52, y: -0.0592, z: 0.63754, yaw: 0.39044}}
+      mark_5: {shape: box, size: [0.0068, 0.0068, 0.00779], color: [0.16, 0.16, 0.171], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3, collides: false, sensed: false, pose: {x: 0.52107, y: 0.11762, z: 0.78403}}
+      mark_6: {shape: box, size: [0.0004, 0.03021, 0.018], color: [0.276, 0.276, 0.295], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3, collides: false, sensed: false, pose: {x: 0.5076, y: -0.01857, z: 0.92632}}
+      mark_7: {shape: box, size: [0.0068, 0.0068, 0.00619], color: [0.187, 0.187, 0.199], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3, collides: false, sensed: false, pose: {x: 0.51038, y: -0.03237, z: 0.93993}}
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/water_tank/mesh_3.obj, color: [0.773, 0.791, 0.814], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.6, metallic: 1}
+      solid_1: {radius: 0.5, color: [0.75, 0.77, 0.8]}
+      cylinder_1: {height: 0.3, pose: {x: -0.35, y: -0.35}}
+      cylinder_2: {height: 0.3, pose: {x: -0.35, y: 0.35}}
+      cylinder_3: {height: 0.3, pose: {x: 0.35, y: -0.35}}
+      cylinder_4: {height: 0.3, pose: {x: 0.35, y: 0.35}}
+      box_1: {shape: box, size: [0.024, 0.024, 1.08], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, y: -0.12}}
+      box_2: {shape: box, size: [0.024, 0.024, 1.08], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, y: 0.12}}
+      box_3: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.15429}}
+      box_4: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.30857}}
+      box_5: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.46286}}
+      box_6: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.61714}}
+      box_7: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.77143}}
+      box_8: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.92571}}
+      mark_1: {shape: box, size: [0.00541, 0.00541, 0.00341], color: [0.159, 0.159, 0.17], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3, collides: false, sensed: false, pose: {x: 0.53011, y: -0.00001, z: 0.17127}}
+      mark_2: {shape: box, size: [0.00583, 0.00583, 0.00735], color: [0.139, 0.139, 0.148], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3, collides: false, sensed: false, pose: {x: 0.52996, y: 0.0181, z: 0.32162}}
+      mark_3: {shape: box, size: [0.0004, 0.02795, 0.018], color: [0.307, 0.307, 0.327], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3, collides: false, sensed: false, pose: {x: 0.5324, y: 0.09718, z: 0.46439}}
+      mark_4: {shape: box, size: [0.0068, 0.0068, 0.00801], color: [0.144, 0.144, 0.153], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3, collides: false, sensed: false, pose: {x: 0.51797, y: -0.11762, z: 0.62953}}
+      mark_5: {shape: box, size: [0.00515, 0.00515, 0.00712], color: [0.184, 0.184, 0.196], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3, collides: false, sensed: false, pose: {x: 0.5302, y: 0.02115, z: 0.78471}}
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/water_tank/mesh_4.obj, color: [0.772, 0.795, 0.836], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.6, metallic: 1}
+      solid_1: {radius: 0.5, color: [0.75, 0.77, 0.8]}
+      cylinder_1: {height: 0.3, pose: {x: -0.35, y: -0.35}}
+      cylinder_2: {height: 0.3, pose: {x: -0.35, y: 0.35}}
+      cylinder_3: {height: 0.3, pose: {x: 0.35, y: -0.35}}
+      cylinder_4: {height: 0.3, pose: {x: 0.35, y: 0.35}}
+      box_1: {shape: box, size: [0.024, 0.024, 1.08], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, y: -0.12}}
+      box_2: {shape: box, size: [0.024, 0.024, 1.08], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, y: 0.12}}
+      box_3: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.15429}}
+      box_4: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.30857}}
+      box_5: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.46286}}
+      box_6: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.61714}}
+      box_7: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.77143}}
+      box_8: {shape: box, size: [0.024, 0.24, 0.02], color: [0.3, 0.3, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.52, z: 0.92571}}
+      mark_1: {shape: box, size: [0.0068, 0.0068, 0.0089], color: [0.149, 0.149, 0.159], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3, collides: false, sensed: false, pose: {x: 0.51683, y: 0.11762, z: 0.16578}}
+      mark_2: {shape: box, size: [0.00608, 0.00608, 0.00418], color: [0.191, 0.191, 0.204], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3, collides: false, sensed: false, pose: {x: 0.52987, y: -0.09842, z: 0.32479}}
+      mark_3: {shape: box, size: [0.0068, 0.0068, 0.00718], color: [0.177, 0.177, 0.189], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3, collides: false, sensed: false, pose: {x: 0.52362, y: -0.11762, z: 0.47608}}

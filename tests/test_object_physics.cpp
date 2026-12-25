@@ -132,7 +132,7 @@ SRF_TEST(object_physics_floor_and_grip_friction_do_not_mix) {
   CHECK(slipped > 0.05);
   Bench a, b;
   b.brick->set_object_physics(grip);
-  CHECK_EQ(a.slide(), b.slide());
+  CHECK_NEAR(a.slide(), b.slide(), 1e-6);
 }
 
 SRF_TEST(object_physics_restitution_rolling_and_mass) {

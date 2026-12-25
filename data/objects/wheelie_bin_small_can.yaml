@@ -1,0 +1,45 @@
+# 작은 수거함 (폭 0.6 · 깊이 0.5 · 높이 0.64 m, 뚜껑 없음): 캔 (노랑). 나머지는 wheelie_bin.yaml 그대로
+extends: wheelie_bin.yaml
+objects: {lid: null}
+parts:
+  solid_1: {radius: 0.0576, pose: {x: -0.15, y: -0.105}}
+  solid_2: {radius: 0.0576, pose: {x: -0.15, y: 0.105}}
+  solid_3: {radius: 0.0576, pose: {x: 0.15, y: -0.105}}
+  solid_4: {radius: 0.0576, pose: {x: 0.15, y: 0.105}}
+  mesh_1: {mesh: meshes/wheelie_bin/small_plastic_mesh_12.obj}
+  mesh_2: {mesh: meshes/wheelie_bin/small_plastic_mesh_13.obj, texture: ../textures/label_can.png, pose: {y: -0.2121, z: 0.39209}}
+  mesh_3: {mesh: meshes/wheelie_bin/small_plastic_mesh_10.obj, color: [0.738, 0.473, 0.046]}
+  mesh_4: {mesh: meshes/wheelie_bin/small_plastic_mesh_11.obj}
+  solid_5: {size: [0.1, 0.44, 0.4698], color: [0.738, 0.473, 0.046], pose: {x: -0.25, z: 0.1502}}
+  solid_6: {size: [0.4, 0.1, 0.4698], color: [0.738, 0.473, 0.046], pose: {y: -0.19, z: 0.1502}}
+  solid_7: {size: [0.1, 0.44, 0.4698], color: [0.738, 0.473, 0.046], pose: {x: 0.25, z: 0.1502}}
+  solid_8: {size: [0.4, 0.1, 0.4698], color: [0.738, 0.473, 0.046], pose: {y: 0.19, z: 0.1502}}
+  solid_9: {size: [0.4, 0.3, 0.04], color: [0.738, 0.473, 0.046], pose: {z: 0.1502}}
+one_of:
+  shape_2:
+    parts:
+      mesh_3: {color: [0.685, 0.444, 0.041]}
+      mesh_4: {mesh: meshes/wheelie_bin/small_plastic_mesh_14.obj}
+      solid_5: {color: [0.685, 0.444, 0.041]}
+      solid_6: {color: [0.685, 0.444, 0.041]}
+      solid_7: {color: [0.685, 0.444, 0.041]}
+      solid_8: {color: [0.685, 0.444, 0.041]}
+      solid_9: {color: [0.685, 0.444, 0.041]}
+  shape_3:
+    parts:
+      mesh_3: {color: [0.655, 0.445, 0.022]}
+      mesh_4: {mesh: meshes/wheelie_bin/small_plastic_mesh_15.obj}
+      solid_5: {color: [0.655, 0.445, 0.022]}
+      solid_6: {color: [0.655, 0.445, 0.022]}
+      solid_7: {color: [0.655, 0.445, 0.022]}
+      solid_8: {color: [0.655, 0.445, 0.022]}
+      solid_9: {color: [0.655, 0.445, 0.022]}
+  shape_4:
+    parts:
+      mesh_3: {color: [0.724, 0.464, 0.04]}
+      mesh_4: {mesh: meshes/wheelie_bin/small_plastic_mesh_16.obj}
+      solid_5: {color: [0.724, 0.464, 0.04]}
+      solid_6: {color: [0.724, 0.464, 0.04]}
+      solid_7: {color: [0.724, 0.464, 0.04]}
+      solid_8: {color: [0.724, 0.464, 0.04]}
+      solid_9: {color: [0.724, 0.464, 0.04]}

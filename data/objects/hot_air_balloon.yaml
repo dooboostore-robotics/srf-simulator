@@ -1,0 +1,29 @@
+# 열기구 (떠 있는 장식, 반지름 0.7 m): 부딪히지도 센서에 보이지도 않는다. 원점 = 풍선 가운데, pose.z = 그 높이 (1.6 m 는 넘어야 바구니가 땅에 안 닿는다). seed 로 옆모양 · 그림 · 바구니가 다르다
+body_type: static
+pose: {z: 3.55}
+contact_shadow: none
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/hot_air_balloon/mesh_1.obj, color: [1, 1, 1], texture: ../textures/balloon_3.png, gloss: 0.3, roughness: 0.67, sensed: false}
+  mesh_2: {shape: mesh, mesh: meshes/hot_air_balloon/mesh_2.obj, color: [0.82, 0.62, 0.42], texture: ../textures/wood_2.jpg, texture_size: 0.3, sensed: false, pose: {z: -1.03}}
+  mark_1: {shape: cylinder, radius: 0.004, height: 0.27, color: [0.35, 0.28, 0.2], roughness: 0.67, collides: false, sensed: false, pose: {x: 0.10607, y: 0.10607, z: -0.81}}
+  mark_2: {shape: cylinder, radius: 0.004, height: 0.27, color: [0.35, 0.28, 0.2], roughness: 0.67, collides: false, sensed: false, pose: {x: -0.10607, y: 0.10607, z: -0.81}}
+  mark_3: {shape: cylinder, radius: 0.004, height: 0.27, color: [0.35, 0.28, 0.2], roughness: 0.67, collides: false, sensed: false, pose: {x: -0.10607, y: -0.10607, z: -0.81}}
+  mark_4: {shape: cylinder, radius: 0.004, height: 0.27, color: [0.35, 0.28, 0.2], roughness: 0.67, collides: false, sensed: false, pose: {x: 0.10607, y: -0.10607, z: -0.81}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/hot_air_balloon/mesh_3.obj, texture: ../textures/balloon_2.png}
+      mark_1: {shape: box, size: [0.32, 0.32, 0.22], color: [0.82, 0.62, 0.42], texture: ../textures/wood_3.jpg, texture_size: 0.3, pose: {z: -1.17, x: null, y: null}, radius: null, height: null, roughness: null}
+      mark_2: {pose: {x: 0.11314, y: 0.11314, z: -0.95}}
+      mark_3: {pose: {x: -0.11314, y: 0.11314, z: -0.95}}
+      mark_4: {pose: {x: -0.11314, y: -0.11314, z: -0.95}}
+      mark_5: {shape: cylinder, radius: 0.004, height: 0.27, color: [0.35, 0.28, 0.2], roughness: 0.67, collides: false, sensed: false, pose: {x: 0.11314, y: -0.11314, z: -0.95}}
+      mesh_2: null
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/hot_air_balloon/mesh_3.obj, color: [0.985, 0.989, 0.981], texture: ../textures/balloon_2.png}
+      mesh_2: {pose: {z: -1.17}}
+      mark_1: {pose: {z: -0.95}}
+      mark_2: {pose: {z: -0.95}}
+      mark_3: {pose: {z: -0.95}}
+      mark_4: {pose: {z: -0.95}}

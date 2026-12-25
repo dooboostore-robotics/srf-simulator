@@ -6,4 +6,39 @@ torsional_friction: 0.3    # m. 어림
 rolling_friction: 0.001
 restitution: 0.1
 contact_time: 0.008
-generator: {name: pallet, length: 1.1, width: 1.1}
+parts:
+  solid_1: {shape: box, size: [1.1, 0.09, 0.129], color: [0.792, 0.596, 0.427], visible: false, pose: {y: -0.5}}
+  solid_2: {shape: box, size: [1.1, 0.09, 0.129], color: [0.792, 0.596, 0.427], visible: false}
+  solid_3: {shape: box, size: [1.1, 0.09, 0.129], color: [0.792, 0.596, 0.427], visible: false, pose: {y: 0.5}}
+  mesh_1: {shape: mesh, mesh: meshes/pallet/mesh_1.obj, color: [0.792, 0.596, 0.427], texture: ../textures/wood_3.jpg, texture_size: 0.5, gloss: 0.05}
+  mesh_2: {shape: mesh, mesh: meshes/pallet/mesh_2.obj, color: [0.634, 0.489, 0.367], texture: ../textures/wood_3.jpg, texture_size: 0.4, gloss: 0.03}
+  mesh_3: {shape: mesh, mesh: meshes/pallet/mesh_3.obj, color: [0.4, 0.38, 0.36], texture: ../textures/metal_2.jpg, texture_size: 0.1, gloss: 0.4}
+  solid_4: {shape: box, size: [1.1, 1.1, 0.021], color: [0.792, 0.596, 0.427], visible: false, pose: {z: 0.129}}
+one_of:
+  shape_2:
+    parts:
+      solid_1: {color: [0.727, 0.554, 0.397]}
+      solid_2: {color: [0.727, 0.554, 0.397]}
+      solid_3: {color: [0.727, 0.554, 0.397]}
+      mesh_1: {mesh: meshes/pallet/mesh_4.obj, color: [0.727, 0.554, 0.397]}
+      mesh_2: {mesh: meshes/pallet/mesh_5.obj, color: [0.582, 0.454, 0.342]}
+      mesh_3: {mesh: meshes/pallet/mesh_6.obj}
+      solid_4: {color: [0.727, 0.554, 0.397]}
+  shape_3:
+    parts:
+      solid_1: {color: [0.688, 0.549, 0.354]}
+      solid_2: {color: [0.688, 0.549, 0.354]}
+      solid_3: {color: [0.688, 0.549, 0.354]}
+      mesh_1: {mesh: meshes/pallet/mesh_7.obj, color: [0.688, 0.549, 0.354]}
+      mesh_2: {mesh: meshes/pallet/mesh_8.obj, color: [0.55, 0.45, 0.304]}
+      mesh_3: {mesh: meshes/pallet/mesh_9.obj}
+      solid_4: {color: [0.688, 0.549, 0.354]}
+  shape_4:
+    parts:
+      solid_1: {color: [0.776, 0.585, 0.418]}
+      solid_2: {color: [0.776, 0.585, 0.418]}
+      solid_3: {color: [0.776, 0.585, 0.418]}
+      mesh_1: {mesh: meshes/pallet/mesh_10.obj, color: [0.776, 0.585, 0.418]}
+      mesh_2: {mesh: meshes/pallet/mesh_11.obj, color: [0.62, 0.479, 0.359]}
+      mesh_3: {mesh: meshes/pallet/mesh_12.obj}
+      solid_4: {color: [0.776, 0.585, 0.418]}

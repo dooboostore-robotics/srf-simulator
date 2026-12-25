@@ -1,3 +1,15 @@
 # 천장 매입 스피커 (천장). seed 로 둥근 · 정사각 테와 그릴 무늬 (고리 · 십자 살 · 가운데 점) 가 다르다
 body_type: static
-generator: {name: ceiling_speaker, level: 2.9}
+contact_shadow: none
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/ceiling_speaker/mesh_1.obj, color: [0.961, 0.958, 0.951], texture: ../textures/plastic_1.jpg, texture_size: 0.1, gloss: 0.35, overhead: true, pose: {z: 2.894}}
+  mesh_2: {shape: mesh, mesh: meshes/ceiling_speaker/mesh_2.obj, color: [0.88, 0.88, 0.88], texture: ../textures/metal_2.jpg, texture_size: 0.03, gloss: 0.4, overhead: true, pose: {z: 2.888}}
+  mesh_3: {shape: mesh, mesh: meshes/ceiling_speaker/mesh_3.obj, texture: ../textures/metal_2.jpg, texture_size: 0.03, gloss: 0.4, overhead: true, pose: {z: 2.898}}
+one_of:
+  shape_2: {parts: {mesh_1: {color: [0.931, 0.935, 0.92]}, mesh_3: null}}
+  shape_3: {parts: {mesh_1: {mesh: meshes/ceiling_speaker/mesh_4.obj, color: [0.931, 0.935, 0.924], pose: {z: 2.9}}, mesh_2: {mesh: meshes/ceiling_speaker/mesh_5.obj, pose: {z: 2.9}}, mesh_3: null}}
+  shape_4:
+    parts:
+      mesh_1: {color: [0.909, 0.902, 0.892]}
+      box_1: {shape: box, size: [0.17, 0.012, 0.008], color: [0.5, 0.5, 0.52], collides: false, overhead: true, pose: {z: 2.88}}
+      box_2: {shape: box, size: [0.17, 0.012, 0.008], color: [0.5, 0.5, 0.52], collides: false, overhead: true, pose: {z: 2.88, yaw: 1.5708}}

@@ -1,0 +1,7 @@
+# 표지판 can, 폭 0.9 m. 나머지는 sign.yaml 그대로
+extends: sign.yaml
+parts:
+  mesh_1: {mesh: meshes/sign/can_mesh_25.obj, pose: {z: 0.1125}}
+  mesh_2: {mesh: meshes/sign/can_mesh_27.obj}
+  solid_1: {size: [0.008, 0.9, 0.225]}
+  mesh_3: {mesh: meshes/sign/can_mesh_26.obj, texture: ../textures/sign_can.png, pose: {z: 0.1125}}

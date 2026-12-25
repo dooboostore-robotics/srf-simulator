@@ -1,3 +1,13 @@
-# 러그 (바닥에 깔린 천, 화면에만): 남색 테두리 · 베이지 · 빨강 고리 무늬 한 장 (rug.png) 이 판 전체에 한 번. 평평한 바닥에 깐다. 물결 바닥 (wavy_floor) 위에는 generator 에 wavy: true 와 floor_x · floor_y (바닥 가운데에서 본 러그 자리, m; 둘 다 yaw 0)
+# 러그 (바닥에 깔린 천, 화면에만): 남색 테두리 · 베이지 · 빨강 고리 무늬 한 장 (rug.png) 이 판 전체에 한 번. 평평한 바닥에 깐다.
 body_type: static
-generator: {name: rug, length: 1.6, width: 1.0, wavy: false, floor_x: 0.0, floor_y: 0.0}
+contact_shadow: none
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/rug/mesh_1.obj, color: [0.94, 0.894, 0.795], texture: ../textures/rug.png}
+  box_1: {shape: box, size: [1.6, 0.035, 0.0015], color: [0.344, 0.291, 0.479], roughness: 0.67, collides: false, pose: {y: 0.4825, z: 0.004}}
+  box_2: {shape: box, size: [1.6, 0.035, 0.0015], color: [0.344, 0.291, 0.479], roughness: 0.67, collides: false, pose: {y: -0.4825, z: 0.004}}
+  box_3: {shape: box, size: [0.035, 1, 0.0015], color: [0.344, 0.291, 0.479], roughness: 0.67, collides: false, pose: {x: 0.7825, z: 0.004}}
+  box_4: {shape: box, size: [0.035, 1, 0.0015], color: [0.344, 0.291, 0.479], roughness: 0.67, collides: false, pose: {x: -0.7825, z: 0.004}}
+one_of:
+  shape_2: {parts: {mesh_1: {color: [0.989, 0.985, 0.985]}, box_1: {color: [0.381, 0.351, 0.525]}, box_2: {color: [0.381, 0.351, 0.525]}, box_3: {color: [0.381, 0.351, 0.525]}, box_4: {color: [0.381, 0.351, 0.525]}}}
+  shape_3: {parts: {mesh_1: {mesh: meshes/rug/mesh_2.obj, color: [1, 1, 1]}, box_1: null, box_2: null, box_3: null, box_4: null}}
+  shape_4: {parts: {mesh_1: {color: [0.937, 0.814, 0.817]}, box_1: {color: [0.395, 0.312, 0.463]}, box_2: {color: [0.395, 0.312, 0.463]}, box_3: {color: [0.395, 0.312, 0.463]}, box_4: {color: [0.395, 0.312, 0.463]}}}

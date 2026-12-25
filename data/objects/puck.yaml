@@ -1,0 +1,9 @@
+# 퍽 (납작한 원기둥, 지름 12 cm): 밀면 미끄러진다
+shape: cylinder
+radius: 0.06
+height: 0.04
+color: [0.9, 0.2, 0.2]
+roughness: 0.4
+body_type: dynamic
+mass: 0.16
+friction: 0.3

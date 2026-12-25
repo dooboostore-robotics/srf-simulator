@@ -1,0 +1,7 @@
+# 표지판 extinguisher, 폭 0.34 m. 나머지는 sign.yaml 그대로
+extends: sign.yaml
+parts:
+  mesh_1: {mesh: meshes/sign/extinguisher_mesh_4.obj, pose: {z: 0.0425}}
+  mesh_2: {mesh: meshes/sign/extinguisher_mesh_6.obj}
+  solid_1: {size: [0.008, 0.34, 0.085]}
+  mesh_3: {mesh: meshes/sign/extinguisher_mesh_5.obj, texture: ../textures/sign_extinguisher.png, pose: {z: 0.0425}}

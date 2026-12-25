@@ -1,0 +1,29 @@
+# wavy_floor_2.5_4floor_2_1.6_0.25_0.5 (크기 m)
+body_type: static
+pose: {z: 0.006}   # 가장 낮은 자리도 세상의 바닥 (z = 0) 위에 있게: 아니면 흰 바닥이 뚫고 보인다
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/wavy_floor_1_2.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_2: {shape: mesh, mesh: meshes/wavy_floor_1_1.obj, color: [1, 1, 1], texture: ../../textures/floor_2.jpg, texture_size: 1.6, gloss: 0.25}
+  mesh_3: {shape: mesh, mesh: meshes/wavy_floor_1_3.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_4: {shape: mesh, mesh: meshes/wavy_floor_1_4.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_5: {shape: mesh, mesh: meshes/wavy_floor_1_5.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_6: {shape: mesh, mesh: meshes/wavy_floor_1_6.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+contact_shadow: none
+one_of:
+  shape_2: {parts: {mesh_3: {mesh: meshes/wavy_floor_1_7.obj}, mesh_4: null, mesh_5: null, mesh_6: null}}
+  shape_3:
+    parts:
+      mesh_2: {color: [0.992, 0.995, 0.991]}
+      mesh_3: {mesh: meshes/wavy_floor_1_7.obj}
+      mesh_4: {mesh: meshes/wavy_floor_1_3.obj}
+      mesh_5: {mesh: meshes/wavy_floor_1_4.obj}
+      mesh_6: {mesh: meshes/wavy_floor_1_5.obj}
+      mesh_7: {shape: mesh, mesh: meshes/wavy_floor_1_6.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  shape_4:
+    parts:
+      mesh_3: {mesh: meshes/wavy_floor_1_8.obj}
+      mesh_4: {mesh: meshes/wavy_floor_1_9.obj}
+      mesh_5: {mesh: meshes/wavy_floor_1_3.obj}
+      mesh_6: {mesh: meshes/wavy_floor_1_4.obj}
+      mesh_7: {shape: mesh, mesh: meshes/wavy_floor_1_5.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+      mesh_8: {shape: mesh, mesh: meshes/wavy_floor_1_6.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}

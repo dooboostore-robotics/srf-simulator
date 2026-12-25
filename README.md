@@ -11,33 +11,35 @@ English · [한국어](README_KO.md)
 | Rooms ready to use | Robots ready to use | The same program |
 |---|---|---|
 | <img src="docs/images/front/room.jpg" width="250" alt="A brick room with two robots"> | <img src="docs/images/front/arms.jpg" width="250" alt="A robot with three arms"> | <img src="docs/images/front/camera.jpg" width="250" alt="Color and depth image of the simulated camera"> |
-| Offices, a classroom, a town, a maze. A seed changes the details of the offices and the classroom, so each test can run in a slightly different room. | TurtleBot3 with or without its arm, UR arms, a drone, or your own from a URDF or a few lines of C++. Physics by MuJoCo. | Simulated lidar, IMU, cameras and wheels take the place of the drivers. Your navigation and mapping code does not change. |
+| Offices, a classroom, a town, a maze. A seed changes the look of the furniture and the things in them, so each test can run in a slightly different room. | TurtleBot3 with or without its arm, UR arms, a drone, or your own from a URDF or a few lines of C++. Physics by MuJoCo. | Simulated lidar, IMU, cameras and wheels take the place of the drivers. Your navigation and mapping code does not change. |
 
 ## Try it: a robot in an office
 
 Put a TurtleBot3 in a furnished office, drive it for two seconds and read its lidar. It prints one line for each turn of the lidar; the noise differs in every run:
 
 ```text
-0.1 s: x = 26.01 m, 2.99 m free ahead
-0.2 s: x = 26.03 m, 2.96 m free ahead
-0.3 s: x = 26.05 m, 2.97 m free ahead
+0.1 s: x = 26.01 m, 3.02 m free ahead
+0.2 s: x = 26.03 m, 2.99 m free ahead
+0.3 s: x = 26.05 m, 2.96 m free ahead
 ```
 
 ```cpp
 #include <cstdio>
-#include "srf_simulator/robots/robotis/turtlebot3_waffle_pi/turtlebot3_waffle_pi.hpp"
-#include "srf_simulator/worlds/office_world.hpp"
+#include "srf_simulator/robots/wheeled_robot.hpp"
+#include "srf_simulator/world.hpp"
 
-using srf_simulator::robots::robotis::TurtleBot3WafflePi;
+using namespace srf_simulator;
 
 int main() {
-  srf_simulator::worlds::OfficeWorld office;  // 30 x 18 m, desks, chairs, doors, physics
-  auto body = std::make_unique<TurtleBot3WafflePi>(/*noisy*/ true);
+  const auto packages = with_simulator_package({});
+  World office(WorldConfig::load("package://srf_simulator/worlds/office.yaml", packages));  // 30 x 18 m, desks, chairs, doors, physics
+  auto body = std::make_unique<robots::WheeledRobot>(
+      ObjectConfig::load("package://srf_simulator/robots/turtlebot3_waffle_pi.yaml", packages),
+      RobotConfig::load("package://srf_simulator/robots/turtlebot3_waffle_pi_robot.yaml", packages), /*noisy*/ true);
   auto& robot = *body;
   office.add(std::move(body), srf_engine::msgs::Pose2D{26.0, 8.0, 0.0});
   robot.set_scan_callback([&](const srf_engine::msgs::LaserScan& scan) {
-    std::printf("%.1f s: x = %.2f m, %.2f m free ahead\n",
-                office.time(), robot.pose.x, scan.ranges[0]);
+    std::printf("%.1f s: x = %.2f m, %.2f m free ahead\n", office.time(), robot.pose.x, scan.ranges[0]);
   });
 
   srf_engine::msgs::Twist forward;
@@ -139,7 +141,7 @@ You should see `100% tests passed, 0 tests failed out of 1` (`srf_simulator_test
 ./build/srf_simulator --duration 20
 ```
 
-It logs the map (`지도: 101x139 (5.1 x 7.0 m …)`), the robot model and `Simulator: noisy=true, pucks=11, nodes=6`, and two windows open: the truth view (the world as it really is) and the Qt viewer (only what the robot publishes: map, noisy scan, EKF pose, URDF). The TurtleBot drives in a circle through the maze and the demo exits after 20 s. Without `--duration` it runs until you close it and you drive with W/A/S/D. Add `--port 9000` to let the [web viewer](https://github.com/dooboostore-robotics/srf-viz#getting-started) or the [srf command](https://github.com/dooboostore-robotics/srf#getting-started) attach (all options: `--help` and [Running the demo](#running-the-demo--srf_simulator)).
+It logs the map (`지도: 101x139 (5.1 x 7.0 m …)`), the robot model and `Simulator: noisy=true, objects=32, nodes=6`, and two windows open: the truth view (the world as it really is) and the Qt viewer (only what the robot publishes: map, noisy scan, EKF pose, URDF). The TurtleBot drives in a circle through the maze and the demo exits after 20 s. Without `--duration` it runs until you close it and you drive with W/A/S/D. Add `--port 9000` to let the [web viewer](https://github.com/dooboostore-robotics/srf-viz#getting-started) or the [srf command](https://github.com/dooboostore-robotics/srf#getting-started) attach (all options: `--help` and [Running the demo](#running-the-demo--srf_simulator)).
 
 On a machine without a display (SSH, a container) Qt can draw off screen:
 
@@ -182,29 +184,38 @@ target_link_libraries(my_sim PRIVATE srf_simulator::assets srf_simulator::qt)   
 
 `GIT_TAG main` follows the latest commit; pin a commit hash for reproducible builds. How to build your own world and robot: [Extending](#extending--your-own-world-and-robot).
 
-**Built-in office objects** (`srf_simulator::assets`): desks, office chairs, monitors, laptops, desk lamps, pedestals,
-walls, columns, doors, window walls, ceiling fixtures, plants, litter and more, one class per folder under
-`include/srf_simulator/objects/<name>/`. Each takes a seed, so every instance differs a little (shape, colour,
-small items, wear). They are built on `Solid` (`objects/solid/`): parts that collide in MuJoCo, curved display meshes,
+**Built-in objects** are files, `data/objects/<name>.yaml` (`srf_simulator_world --objects` lists them): desks, office chairs, monitors,
+laptops, walls, doors, window walls, plants, litter, machines, people and more. A file says the shape, weight and physics; there is no C++ class per object. One class, `Solid`
+(`objects/solid/`), makes any of them: parts that collide in MuJoCo, curved display meshes (`data/objects/meshes`, OBJ),
 contact shadows, and surfaces from `data/textures` (CC0 material maps from ambientCG with normal and roughness maps,
-plus images drawn by `make_generated.py`, which also draws the maps of brick, tiles, grass, rug, keyboard …; see `data/textures/LICENSE.md`). Free objects (furniture) can be moved in the truth
-view; objects with mass 0 (`is_static`: walls, floor, ceiling) cannot. Parts with `sensed = false` are drawn only (wear marks, scratches): no MuJoCo geom, no lidar or depth hits.
+plus images drawn by `make_generated.py`, which also draws the maps of brick, tiles, grass, rug, keyboard …; see `data/textures/LICENSE.md`). `body_type: dynamic` objects can be moved in the truth
+view; `static` ones (walls, floor, ceiling) cannot. Parts with `sensed: false` are drawn only (wear marks, scratches): no lidar or depth hits. All fields: [Configuration files](docs/config.md).
+
+```yaml
+# my_world.yaml
+seed: 7                      # objects without a seed of their own pick their shape from this and their name
+objects:
+  desk:  {extends: package://srf_simulator/objects/desk.yaml, pose: {x: 2.0, y: 1.0}}
+  chair: {extends: package://srf_simulator/objects/office_chair.yaml, pose: {x: 2.0, y: 0.3, yaw: 1.57}}
+```
+
+The same from code, one object at a time:
 
 ```cpp
-#include "srf_simulator/objects/desk/desk.hpp"
-#include "srf_simulator/objects/office_chair/office_chair.hpp"
+#include "srf_simulator/objects/solid/solid.hpp"
 
+const auto packages = with_simulator_package({});
 world.enable_physics();  // objects are MuJoCo bodies
-world.add(std::make_unique<srf_simulator::Desk>(1.6, 0.8, std::array<double, 3>{0.95, 0.95, 0.94}, /*seed*/ 7), srf_engine::msgs::Pose2D{2.0, 1.0, 0.0});
-world.add(std::make_unique<srf_simulator::OfficeChair>(0.45, /*seed*/ 8), srf_engine::msgs::Pose2D{2.0, 0.3, 1.57});
+auto desk = ObjectConfig::load("package://srf_simulator/objects/desk.yaml", packages);
+desk.seed = Seed{2};  // the second entry of one_of; leave it out for the desk as written
+world.add(std::make_unique<Solid>(desk), srf_engine::msgs::Pose2D{2.0, 1.0, 0.0});
 ```
 
 **Recycling items and maze parts** (same library, measured from the real objects and textured with our own photos):
-`CocaColaCan` (250 ml, crushed variant), `PokemonSodaBottle` (220 ml pentagonal PET, labeled or bare, see-through
-plastic, optional drink level), `EmongCarton` (190 ml milk carton, choco or matcha, crushed variant) and `AcrylicWall`
-(glossy acrylic maze panel), `CardboardBox` (corrugated obstacle box), `RecyclingBin` (white bin, open front, AprilTag inside), `AprilTag`,
-`MazePillar` (blue connector where panels meet, aluminum profile at a free end) and
-`build_acrylic_maze()` (wall centerlines → panels, pillars and their collision boxes, the recycling maze rule). Every surface is closed (can dome and lid, bottle foot and cap, carton bottom and top),
+`coca_cola_can.yaml` and `coca_cola_can_crushed.yaml` (250 ml), `pokemon_soda_bottle.yaml`, `_bare`, `_crushed` (220 ml pentagonal PET, see-through
+plastic), `emong_carton_choco.yaml` and `emong_carton_matcha.yaml`, each with `_crushed` (190 ml milk carton), `acrylic_wall.yaml`
+(glossy acrylic maze panel), `cardboard_box.yaml` and `_crushed` (corrugated obstacle box), `recycling_bin.yaml` (white bin, open front, AprilTag inside),
+`maze_pillar.yaml` (blue connector where panels meet, aluminum profile at a free end). Every surface is closed (can dome and lid, bottle foot and cap, carton bottom and top),
 checked by the `builtin_objects_are_closed_top_and_bottom` test. The carpet floor texture is `carpet_floor`.
 Transparent surfaces use `Surface::opacity` / `RobotVisual::opacity` or a texture with alpha.
 
@@ -228,13 +239,8 @@ images (GPU and CPU) and in the 3D windows, not by the CPU (QPainter) window, wh
 for pixel; depth, ids and lidar never change, and `surface_maps = false` leaves it out too. A real depth camera often loses depth on shiny metal; the
 simulator does not model that. `only_bare_metal_objects_are_metallic` lists the provided objects that have metal parts.
 
-**Every object takes a seed** and two instances with different seeds are never the same shape: besides colour and
-layout, `worn()` (`objects/solid/wear.hpp`) adds per-seed use marks — faded patches and grime in the object's own
-texture, chipped or torn edges, dents on curved meshes — tuned per kind (`Wear::furniture()`, `architecture()`,
-`metal()`, `plastic()`, `soft()`, `acrylic()`, `item()`, `cardboard()`). Items deform the way the real ones do: cans fold
-in a diamond (Yoshimura) pattern when crushed and get V-shaped dents, PET bottles flatten with sharp transverse
-creases, cartons and boxes fold along straight crease lines (`mesh::creased`). Seeded randomness comes from
-`srf_engine::Random` (`srf-engine/include/srf_engine/util/random.hpp`); `Variation` adds colour and material picks.
+**A seed picks a shape.** The `one_of` of an object file holds its other shapes (a dented can, a chair of another colour, wear marks). `seed: 0` is the object as written, 1 the first entry of `one_of`.
+An object without a `seed` picks from the `seed` of the world and its own name, and uses 0 when the world has none. Robots have none. Details: [Several shapes](docs/config.md#several-shapes-one_of-and-seed).
 
 ### 8. Troubleshooting
 
@@ -264,7 +270,7 @@ flowchart TB
     POST["tasks queued<br/>with post()<br/>(e.g. move<br/>a puck)"] --> STEP["World::step(dt)<br/>① tick()<br/>② collisions<br/>③ push out<br/>of walls"]
     STEP --> LIS["listeners<br/>set the clock<br/>record a snapshot"]
   end
-  subgraph ROBOT["TurtleBot3WafflePi (SimulatorRobot)"]
+  subgraph ROBOT["WheeledRobot (SimulatorRobot)"]
     TICK["tick()<br/>diff drive<br/>lidar 10 Hz<br/>IMU 100 Hz<br/>(+ noise)"]
   end
   STEP -.-> TICK
@@ -310,8 +316,7 @@ Inside an srf workspace, srf's own build picks this repo up automatically when i
 | Option | Default | Meaning |
 |---|---|---|
 | `--port PORT` | off | Listen on `0.0.0.0:PORT` via PeerNetwork. The [web viewer](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/web.md), [srf command](https://github.com/dooboostore-robotics/srf/blob/main/docs/srf-cli.md) and [TUI](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/tui.md) connect here |
-| `--pucks N` | 10 | Number of pucks to scatter (plus one separate thin graspable cylinder) |
-| `--seed N` | 42 | Random seed for puck placement and noise |
+| `--seed N` | 42 | Random seed for the look of the objects and for the noise |
 | `--no-noise` | (noise on) | Turn off sensor noise |
 | `--zoom DIST` | — | Camera distance for both views |
 | `--duration SEC` | infinite | Exit after this time |
@@ -364,7 +369,7 @@ Time comes from `SimulatedTimeSource`. The world time becomes the engine clock a
 
 | Sensor | Implementation | Noise (`noisy=true`) |
 |---|---|---|
-| Lidar (LDS-01) | `World::ray_distances()` — ray casts against wall boxes + cylinder objects that span the sensor height; with `enable_physics()` against the real 3D shapes. 360 beams, 10 Hz, 0.12–3.5 m, mount x=-0.064 m · height 0.132 m (`TurtleBot3Manipulation`: x=-0.024 m, 0.122 m, to make room for the arm) | range σ 0.01 m, 1% dropout |
+| Lidar (LDS-01) | `World::ray_distances()` — ray casts against wall boxes + cylinder objects that span the sensor height; with `enable_physics()` against the real 3D shapes. 360 beams, 10 Hz, 0.12–3.5 m, mount x=-0.064 m · height 0.132 m (`turtlebot3_manipulation`: x=-0.024 m, 0.122 m, to make room for the arm) | range σ 0.01 m, 1% dropout |
 | IMU (MPU-9250) | Body angular velocity and acceleration, 100 Hz | gyro σ 0.01 + bias 0.005 + bias random walk, accel σ 0.05 + bias 0.02 |
 | Wheel encoders | Wheel angle → `joint_states` | 4096-tick quantization, left/right slip σ 0.05, scale -1% / +1.5% (none of these with `enable_physics()`: there the angle is exact and the wheels slip by contact) |
 | 3D lidar | `sensors/lidar_3d.hpp` (`SimulatedLidar3d`), an extra plugin for a physics world: `PointCloud2`, defaults from the Livox Mid-360 data sheet (20 000 rays, 10 Hz, 0.1–40 m) | range σ 0.02 m |
@@ -414,15 +419,10 @@ classDiagram
   }
   World "1" o-- "*" WorldObject
   WorldObject <|-- SimulatorRobot
-  SimulatorRobot <|-- TurtleBot3WafflePi
-  WorldObject <|-- Puck
-  WorldObject <|-- BoxObstacle
-  WorldObject <|-- CylinderObstacle
-  World <|-- MazeWorld
-  World <|-- RoomWorld
-  World <|-- OfficeWorld
-  World <|-- CoworkingWorld
-  World <|-- ClassroomWorld
+  SimulatorRobot <|-- WheeledRobot
+  WheeledRobot <|-- ArmRobot
+  SimulatorRobot <|-- FlyingRobot
+  WorldObject <|-- Solid
   Simulator --> World
   Simulator --> SimulationRunner
   Simulator --> SnapshotStore
@@ -442,9 +442,9 @@ classDiagram
 | CMake target | Contents | Depends on |
 |---|---|---|
 | `srf_simulator::srf_simulator` | World / Runner / Snapshot / Simulator, MuJoCo physics | `srf_engine::srf_engine` (no Qt) |
-| `srf_simulator::assets` | `worlds::` (see [Building a world](#building-a-world)), office and recycling objects, Puck, Box/CylinderObstacle, TurtleBot3WafflePi, UR arm builder, Drone, RobotBuilder, URDF export | `srf_simulator::srf_simulator` |
+| `srf_simulator::assets` | `Solid` and the files under `data/` (objects, worlds), WheeledRobot, FlyingRobot, RobotBuilder, URDF export | `srf_simulator::srf_simulator` |
 | `srf_simulator::render` | 3D scene renderer (truth view and robot cameras) | `srf_simulator::srf_simulator`, Qt6 Gui |
-| `srf_simulator::robots` | OpenManipulatorX, TurtleBot3Manipulation, ArmCollision | `srf_simulator::assets` + `srf_simulator::render` (Qt6) |
+| `srf_simulator::robots` | Arm, ArmRobot, ArmCollision | `srf_simulator::assets` + `srf_simulator::render` (Qt6) |
 | `srf_simulator::qt` | SimulatorWindow (truth view) | Qt6 Widgets |
 | `srf_simulator::scene` | SceneWindow (3D truth window), when Qt6 OpenGLWidgets is found | `srf_simulator::render`, Qt6 Widgets / OpenGL |
 | `srf_simulator` | Demo app | the above + `srf_viz::qt`, `srf_localization`, `SRF_BUILD_EXAMPLES=ON` |
@@ -453,24 +453,41 @@ classDiagram
 
 ### Building a world
 
-```cpp
-#include "srf_simulator/world.hpp"
-#include "srf_simulator/objects/obstacle/obstacle.hpp"
+A world is a YAML file:
 
-class MyWorld final : public srf_simulator::World {
- public:
-  MyWorld() {
-    add_wall({0.0,  2.0, 2.0, 0.025, 0.25});   // center_x, center_y, half_x, half_y, height
-    add_wall({0.0, -2.0, 2.0, 0.025, 0.25});
-    add(std::make_unique<srf_simulator::CylinderObstacle>(0.15, 0.4, std::array{0.9, 0.3, 0.3}),
-        srf_engine::msgs::Pose2D{1.0, 0.5, 0.0});
-  }
-};
+```yaml
+# corridor.yaml
+gravity: 9.81
+objects:
+  wall_left:  {body_type: static, shape: box, size: [4.0, 0.05, 0.25], color: [0.9, 0.9, 0.9], pose: {y: 2.0}}
+  wall_right: {body_type: static, shape: box, size: [4.0, 0.05, 0.25], color: [0.9, 0.9, 0.9], pose: {y: -2.0}}
+  barrel:     {extends: package://srf_simulator/objects/barrel.yaml, pose: {x: 1.0, y: 0.5}}
 ```
 
-Ready-made worlds (`srf_simulator::worlds::`): `MazeWorld(puck_count, seed, wall_waviness)` (4.48 × 6.37 m maze + pucks), `RoomWorld(width, height, wall_height, wall_thickness)` (empty rectangular room), `OfficeWorld(seed, wall_waviness)` (30 × 18 m office: corridor, open desk area, two meeting rooms, four rooms to the north; the seed changes the finish and waviness of every wall, sets each wall line a few mm out of square and decides which doorways get a hinged door and how far it stands open), `CoworkingWorld(seed, wall_waviness)` (22 × 14 m coworking office, 2.9 m ceiling; the seed changes the shape, colour and props of every object), `ClassroomWorld(seed, wall_waviness)` (11 × 17 m cluttered classroom, 2.9 m ceiling, size and walking path taken from real hand-held camera recordings, with one long bare wall; the seed moves the furniture, picks the door's place and opening and the number of lockers). OfficeWorld, CoworkingWorld and ClassroomWorld are built only from `objects/` and turn physics on. Fixed ones, with physics too: `ArenaWorld()` (4.8 × 4.4 m acrylic maze on carpet), `BrickRoomWorld()` (5 × 4 m brick room), `TownWorld()` (12 × 12 m crossroads with houses and a hot-air balloon), `RecyclingFacilityWorld(layout)` (2.4 × 2.0 m acrylic maze with three bins). World files, loaded with `WorldConfig::load`: `data/worlds/recycling-plant.yaml` (24 × 14 m sorting plant: a running conveyor with sorters, a forklift and walking workers, bales, a robot cell).
+```cpp
+World world(WorldConfig::load("corridor.yaml", with_simulator_package({})));   // physics on
+```
 
-`wall_waviness` (m, default 0 = flat) bends the wall faces like real plaster: bows 1–4 m long plus small bumps, never more than that far from the ideal plane and zero at the wall ends so joints stay closed (`objects/wall_segment/wall_waviness.hpp`). `WallWaviness::kFinishedWall` (5 mm) is the DIN 18202 table 3 limit for finished walls. Cameras and 3D lidar rays see the bent face; collisions keep the straight box. The 2D rays of a world without physics (`MazeWorld`) still hit the straight box.
+Look at it without a window: `srf_simulator_world corridor.yaml --picture corridor.png`. Everything a file can say: [Configuration files](docs/config.md). A world without physics is still built in code: `World world; world.add_wall({0.0, 2.0, 2.0, 0.025, 0.25});` (center_x, center_y, half_x, half_y, height).
+
+Ready-made worlds, `package://srf_simulator/worlds/<name>.yaml`:
+
+| World | What it is |
+|---|---|
+| `maze` | 4.48 × 6.37 m maze with pucks |
+| `room` | empty rectangular room |
+| `office` | 30 × 18 m office: corridor, open desk area, two meeting rooms, four rooms to the north |
+| `coworking` | 22 × 14 m coworking office, 2.9 m ceiling |
+| `classroom` | 11 × 17 m cluttered classroom, size and walking path taken from real hand-held camera recordings, one long bare wall |
+| `arena` | 4.8 × 4.4 m acrylic maze on carpet |
+| `blue-maze`, `blue-maze-2` | acrylic mazes with blue connectors |
+| `brick-room` | 5 × 4 m brick room |
+| `town` | 12 × 12 m crossroads with houses and a hot-air balloon |
+| `recycling-facility` | 2.4 × 2.0 m acrylic maze with three bins |
+| `recycling-plant` | 24 × 14 m sorting plant: a running conveyor with sorters, a forklift and walking workers, bales, a robot cell |
+| `cabinet` | a cabinet with drawers and a door on joints |
+
+A `seed` in the world changes what the objects look like, not where they stand or how far a door is open. To move something, write a file that `extends` the world and gives only the new `pose`.
 
 ### Building a robot
 
@@ -517,21 +534,28 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 
 ## Ready-made robots
 
-| Class (`kind()`) | What it simulates |
-|---|---|
-| `robots::robotis::TurtleBot3WafflePi` (`turtlebot3_waffle_pi`) | ROBOTIS TurtleBot3 Waffle Pi: differential drive, LDS lidar, IMU, wheel encoders, a `CameraMount` for the Pi camera (see [Sensors](#sensors)). In a physics world (`World::enable_physics`) its body is built from its URDF and driven by wheel velocity motors; otherwise it moves kinematically |
-| `robots::robotis::OpenManipulatorX` | ROBOTIS OpenMANIPULATOR-X, a part mounted on another robot: 4 position motors with the firmware's trapezoid profile, a force-limited two-finger gripper, self-collision checking from the robot's SRDF (`ArmCollision`), grasp detection (both fingers touching) |
-| `robots::robotis::TurtleBot3Manipulation` (`turtlebot3_manipulation`) | `TurtleBot3WafflePi` + `OpenManipulatorX`. No RealSense: a robot with more sensors derives from it and passes its own copy of the URDF / SRDF |
-| `robots::universal_robots::build_ur_arm` (UR5e, UR3e) | A 6-axis UR arm built in code with `RobotBuilder` (arm only, ending at the tool flange; tools such as a gripper are added by the robot that mounts it) |
-| `Drone` (`drone`) | Follows a body-frame `Twist` (`linear.x/y/z`, `angular.z`) with a 0.3 s time constant. Climbs to `hover_altitude` (default 0.3 m); `linear.z` moves the target height (0–10 m, 0.5 m/s). Flies over walls and objects lower than itself. No roll, pitch or thrust. The only sensor is its odometry (`set_odom_callback`, 50 Hz, drifts when `noisy`) |
+A robot is two files in `data/robots/`: `<name>.yaml` is its body (URDF, weight and friction of its links), `<name>_robot.yaml` says how the body moves (wheel size, motors, sensors, arm). Three classes run any of them:
 
-The demo app uses `TurtleBot3WafflePi` only. `World::push_out(x, y, radius, bottom)` skips walls no higher than `bottom`. An exception thrown inside a runner step is printed to stderr and the simulation keeps running.
+| Class | What it simulates |
+|---|---|
+| `robots::WheeledRobot` | Differential drive, lidar, IMU, wheel encoders, a `CameraMount` for a camera (see [Sensors](#sensors)). In a physics world (`World::enable_physics`) its body is built from its URDF and driven by wheel velocity motors; otherwise it moves kinematically |
+| `robots::ArmRobot` | `WheeledRobot` + an arm: position motors with a trapezoid profile, a force-limited two-finger gripper, self-collision checking from the SRDF (`ArmCollision`), grasp detection (both fingers touching). Without `drive` it is an arm fixed to the floor |
+| `robots::FlyingRobot` | Follows a body-frame `Twist` (`linear.x/y/z`, `angular.z`) with a 0.3 s time constant. Climbs to `altitude`; `linear.z` moves the target height (0–10 m, 0.5 m/s). Flies over walls and objects lower than itself. No roll, pitch or thrust. The only sensor is its odometry (`set_odom_callback`, 50 Hz, drifts when `noisy`) |
+
+| Files | Robot |
+|---|---|
+| `turtlebot3_waffle_pi` | ROBOTIS TurtleBot3 Waffle Pi |
+| `turtlebot3_manipulation` | Waffle Pi + OpenMANIPULATOR-X. No RealSense: a robot with more sensors derives from `ArmRobot` and passes its own copy of the URDF / SRDF |
+| `ur5e`, `ur3e` | 6-axis UR arms without a tool. The motor gains of the UR3e are estimates |
+| `drone` | srf's simple drone |
+
+The demo app uses `turtlebot3_waffle_pi` only. `World::push_out(x, y, radius, bottom)` skips walls no higher than `bottom`. An exception thrown inside a runner step is printed to stderr and the simulation keeps running.
 
 Shared helpers in `srf_simulator::robots`: `RobotBuilder` (builds a robot body in MuJoCo from bodies, geoms, hinges, slides and motors), `ArmCollision` (self-collision check from a URDF + SRDF), `export_urdf()` (writes a built body as URDF text) and `UrdfRobotVisualizer` (draws a URDF's visuals in the truth view).
 
 ### Robot descriptions (URDF)
 
-`data/robots/<maker>/<ROS package>/` holds the descriptions of the robots srf-simulator provides: `robotis/turtlebot3_description` (Waffle Pi, meshes), `robotis/open_manipulator_x_description` (arm, meshes), `robotis/turtlebot3_manipulation_description` (the combination of the two, plus an SRDF), `universal_robots/ur_description` (UR5e, UR3e; generated from the code body by `tools/generate_robot_urdfs.cpp`, CMake target `srf_simulator_generate_robot_urdfs`), `drone_description`.
+`data/robots/<maker>/<ROS package>/` holds the descriptions of the robots srf-simulator provides: `robotis/turtlebot3_description` (Waffle Pi, meshes), `robotis/open_manipulator_x_description` (arm, meshes), `robotis/turtlebot3_manipulation_description` (the combination of the two, plus an SRDF), `universal_robots/ur_description` (UR5e, UR3e), `drone_description`.
 They are a service, a starting point: the simulator does not claim they match any real robot. An app copies the one it starts from into its own folder and changes it for its robot (sensors, brackets, limits). `package://` meshes of stock parts are still found here (`resolve_package_path`). `robot_description(relative)` and `robots_directory()` give the files.
 
 ## Measured
@@ -541,9 +565,6 @@ They are a service, a starting point: the simulator does not claim they match an
 | What | Measured |
 |---|---|
 | camera image, GPU against CPU renderer | mean difference 0.001 of 255 levels; at most 0.002 % of the pixels differ by more than 3 |
-| wall with `wall_waviness` 5 mm | bends at most 4.9 mm; gap under a 0.1 / 1 / 4 m straightedge 0.3 / 4.5 / 8.2 mm |
-| the same wall seen by a depth camera, plane fit | 0.90 mm RMS off the plane (formula 0.86 mm); with 10 mm waviness 1.71 mm (formula 1.71 mm) |
-| 3D lidar rays on the bent wall | at most 0.49 mm from the formula |
 
 ## Caveats and limits
 
@@ -566,10 +587,10 @@ They are a service, a starting point: the simulator does not claim they match an
 
 - `include/srf_simulator/` — `world.hpp`, `physics.hpp`, `robot.hpp`, `runner.hpp`, `snapshot.hpp`, `simulator.hpp`, `sim_plugin.hpp`, `simulator_window.hpp`, `sensors/`, `mounts/`
 - `src/` — implementation, mirroring `include/srf_simulator/` (`window/simulator_window.cpp` is the Qt truth view)
-- `src/worlds/`, `src/objects/`, `src/robots/` (`robotis/`, `universal_robots/`, `drone/`) — ready-made assets · `data/robots/` — robot descriptions (URDF, SRDF, meshes)
+- `data/objects/`, `data/worlds/`, `data/robots/` — ready-made objects, worlds and robots (YAML, meshes, URDF, SRDF) · `src/config/` reads them, `src/objects/solid/` and `src/robots/` run them
 - `examples/demo/` — `srf_simulator` demo (`main.cpp`, `robot_bridge_node.*`, `map_publisher_node.*`)
-- `tests/test_sim.cpp` (core, robots), `test_lidar_3d.cpp`, `test_phone_imu.cpp`, `test_surface_maps.cpp`, `test_wall_waviness.cpp`, `test_variation_*.cpp` (objects)
-- `tools/` — `generate_robot_urdfs.cpp` (target `srf_simulator_generate_robot_urdfs`), `object_gallery.cpp` (target `srf_simulator_object_gallery`: pictures of the provided objects), `world.cpp` (target `srf_simulator_world`: runs a world file without a window)
+- `tests/test_sim.cpp` (core, robots), `test_lidar_3d.cpp`, `test_phone_imu.cpp`, `test_surface_maps.cpp`, `test_config.cpp`, `test_library.cpp` (every file under `data/`), `test_seed.cpp`
+- `tools/` — `object_gallery.cpp` (target `srf_simulator_object_gallery`: pictures of the provided objects), `world.cpp` (target `srf_simulator_world`: runs a world file without a window)
 
 ## Layout
 
@@ -578,8 +599,8 @@ include/srf_simulator/   public headers (namespace srf_simulator)
 src/                     implementation, same tree as include/
 examples/demo/           srf_simulator demo app
 tests/                   unit tests
-tools/                   URDF generator, object gallery
-data/                    non-code assets (robot descriptions, textures)
+tools/                   run a world without a window, object gallery
+data/                    objects, worlds and robots (YAML, meshes, textures)
 docs/                    architecture, images
 ```
 

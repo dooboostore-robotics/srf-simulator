@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The drawn ground ended 20 m from the origin: in the east 9 m of `office` cameras and depth sensors saw no floor. It reaches 50 m now.
+- `town`, `brick-room`, `office`, `coworking`, `classroom`, `maze` and `room` were drawn too bright (white pavement, neon grass) by `srf_simulator_world`: they have a `lighting` of their own. Application windows still use the light the application sets.
+- The CPU truth view painted contact shadows as white plates.
+- Small wheelie bins: the label was tilted the wrong way and half inside the bin. Crushed cartons showed white gaps at the corners. `reception_counter`: trim floated in front of the counter in three shapes. The object gallery draws objects made from a URDF.
 - Soft objects (`flex`) held 1 – 2 times the friction written: contacts on the shell pushed the object harder than the robot pressed (MuJoCo 3.3.0) and pad edges caught on the faces between the layers of the shell. `Physics::step` corrects both; `grip_friction: 0.5` now slips at 0.49 – 0.55. The class values of `stiffness` are lower to keep the same dents.
 - `restitution` is the measured rebound now, for boxes, cylinders and balls (0.2 – 0.8 within 0.04 when dropped from 0.3 m or more; it used to give 0.39 for 0.3 and 0.14 for 0). An object with `restitution` and no `contact_time` gets a contact time of 0.005 s.
 - Two cameras on one robot: the second took the first one's callback and the first stayed dark. `CameraMount::set_camera_callback(camera, callback)` and `CameraClock::set(camera, callback)` now take the camera that asks, each has its own callback, and an empty one detaches only that camera. Robots with their own mount pass the new argument on.
@@ -25,6 +29,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Breaking: objects, worlds and robots are files, not classes.** All object classes (`Desk`, `OfficeChair`, `CocaColaCan`, `Puck`, `BoxObstacle`, …), world classes (`worlds::OfficeWorld`, `MazeWorld`, …) and robot classes (`robotis::TurtleBot3WafflePi`, `robotis::TurtleBot3Manipulation`, `robotis::OpenManipulatorX`, `Drone`, `universal_robots::build_ur_arm`) are gone. Use `Solid(ObjectConfig::load("package://srf_simulator/objects/<name>.yaml", with_simulator_package({})))`, `World(WorldConfig::load("package://srf_simulator/worlds/<name>.yaml", …))` and `robots::WheeledRobot` · `ArmRobot` · `FlyingRobot` with `data/robots/<name>.yaml` and `<name>_robot.yaml`. `Solid::put`, `config()` and `apply` move and change an object; `World::find` and `World::remove` replace lists kept by the world classes.
+- **Breaking: `generator` in object files and `library_generators()` are gone.** Sizes that a generator took freely are the sizes in the files; write another file with `extends` for another size. `{crushed: true}`, `{brand: false}`, `{wavy: true}` … are files of their own (`*_crushed.yaml`, `plain_*.yaml`, …).
+- **Breaking: `wall_waviness` is gone** with the wall classes, and a world's seed no longer moves furniture or opens doors: it picks shapes only.
+- `one_of` holds the other shapes of an object: seed 0 is the object as written, 1 the first entry. An entry says only what differs, `null` takes a part away. Without a seed on the object and on the world every object is as written.
+- `srf_simulator` (demo) has no `--pucks`: the maze is `worlds/maze.yaml`. `srf_simulator_generate_robot_urdfs` is gone; the URDF files are the source.
 - `srf_simulator` opens its port with `--port PORT` (was `--server PORT`).
 - `OfficeWorld`: a partition stood in the desks beside it, now 0.24 m further away. `CoworkingWorld`: the wall above a door was in the door leaf, now it starts at 2.15 m. Recordings, maps and scores of these two worlds made before cannot be compared with new ones.
 - `ClassroomWorld`: the floor outlets moved 0.45 m back, behind the chairs; `CoworkingWorld`: floor outlets moved by up to 0.21 m and paired monitors stand 0.1 m further apart. The lids and monitors collide now and stood inside a chair or each other. Maps and recordings of these two worlds made before differ there.
@@ -41,24 +50,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `one_of` in object files: an object can vary without C++; `seed` picks the shape. Curved shapes are OBJ meshes in `data/objects/meshes`.
+- Worlds as files: `arena`, `brick-room`, `classroom`, `coworking`, `maze`, `office`, `recycling-facility`, `room`, `town`.
+- Robot files: `body`, `drive`, `lidar`, `imu`, `arm`, `fly`, `noise`. `belt` (a top that carries what lies on it), `joint.stiffness`, `joint.walk` and `joint.idle` (legs, arms and wheels that move with the way covered or with time), `density` and `scanned` on parts.
 - `data/worlds/recycling-plant.yaml`: a 24 × 14 m recycling plant, and its objects: `worker`, `jumbo_bag`, `pallet`, `box_stack`, `pallet_boxes`, `bale`, `steel_column`, `bollard`, `roller_shutter`, `sign`, `hopper`, `baler`, `wheelie_bin`, `mesh_cage`, `workbench`, `fire_extinguisher`, `sorting_basket`.
 - `path` in object files: the object goes along points and waits for robots. `articulated: false`: joints inside an object are set stiff. `recycle` on the conveyor belt.
 - `srf_simulator_world --view x,y,z,x,y,z --fov <degrees>`, and it prints how much faster than real time the world ran.
-- `office_chair.yaml` is a base, a seat that swivels and five casters that turn and roll; the C++ class still makes one piece. An object written directly inside a generated object without a `seed` has the seed of that object.
+- `office_chair.yaml` is a base, a seat that swivels and five casters that turn and roll. An object written directly inside an object with `one_of` has the seed of that object.
 - `forklift` (forks raised by a joint, wheels that roll and steer, brake on) and `conveyor` (its belt carries what lies on it by friction, `speed`) as object files, and `fittings.hpp`: bolts, tyres, rims, feet, tubes and cushions shared by objects.
 - `about: {source, license}` in object files: where an imported model comes from.
-- `soft` in object files: the object gives way when a robot presses it, and a dent stays beyond `yield`. Values for the can, the bottle and the carton come with their classes; `Solid::soft_defaults()`, `kept_after()` and `dented()` are the places to override. Objects without `soft` do not change.
-- `generator` in object files: the shape comes from code instead of `parts`, and every library object except the hot-air balloon has a file, `data/objects/<name>.yaml` (73). `World(config, make_robot, library_generators())` takes the table; an application adds its own. `seed: <number> | random` on the world and on an object picks the variant, and a saved world contains the generator and the seed, not meshes.
+- `soft` in object files: the object gives way when a robot presses it, and a dent stays beyond `yield`. Values for the can, the bottle and the carton are in `*_soft.yaml`; `Solid::kept_after()` and `dented()` are the places to override. Objects without `soft` do not change.
 - Saving a config starts from the text of the file it was read from and changes only the lines whose value differs, so comments and one-line `{…}` notation stay, also under another name. New files are written the way people write them: short maps on one line, no quotes where none are needed. `load` of `WorldConfig` · `ObjectConfig` · `PhysicsConfig` can read texts that are not saved yet (`texts`).
 - `metallic` (0 – 1, default 0) on `render::Material`, `RobotVisual` and `Surface`, and `SolidPart::metal()`: no diffuse light, reflection in the colour of the metal, of the lamps and of the sky and ground light. Drawn by camera images (GPU and CPU), the truth views and `SimulatorWindow`.
 - `smooth_normals(Mesh&, crease)`: vertex normals joined across seams and separate triangles, kept apart at edges sharper than the crease angle. `SolidPart::rough(value)`.
 - `make_generated.py --maps` draws the normal and roughness maps of the generated images and of our cardboard and carpet photos.
 - `roughness` (0 smooth – 1 rough) on `render::Material`, `RobotVisual` and `Surface`: one value for a whole surface where there is no roughness map.
 - Motor torque can be switched off: `ArmMount::set_arm_torque` and `DriveMount::set_wheel_torque` (ignored by default), done by `TurtleBot3WafflePi` and `TurtleBot3Manipulation` with `Physics::enable_actuator`. The limp arm sags and can be moved by hand; switched on again it holds the pose it is in.
-- `ClassroomWorld(seed, wall_waviness)`: an 11 × 17 m cluttered classroom with one long bare wall, modelled on real hand-held camera recordings.
 - `CameraMount::base_tilt()`: roll and pitch of a hand-held body (level by default), next to `base_pose()` and `base_height()`.
 - `sensors/phone_imu.hpp` (`PhoneImu`): the IMU of a phone fixed to any robot with a `CameraMount` — turn rate, acceleration and orientation from its true motion, MEMS noise, the phone's own clock and the delay to the computer. Used by the simulated phones of iphone-srf and android-srf.
-- Wall waviness (`WallWaviness`, `WallSegment(…, seed, waviness)`, `OfficeWorld` · `CoworkingWorld` · `MazeWorld` `wall_waviness`): seeded bends and bumps in the wall faces, seen by cameras and 3D lidar rays. `OfficeWorld` takes a seed: walls slightly out of square, hinged doors standing open. `Door` constructor with an explicit style and open angle.
 - Simulator split out of the srf repository as its own repository (`include/`, `src/`, `examples/`, `tests/`, `data/`); it builds against srf-engine found next to it or through `-DSRF_ENGINE_DIR`.
 - Simulator core (`srf::simulator`): `World`, `SimulationRunner` at a fixed rate, immutable snapshots for display, simulation speed control and simulated time.
 - 3D rigid-body physics with MuJoCo 3.3 (contacts, friction, joints, motors); downloaded and built when it is not installed.

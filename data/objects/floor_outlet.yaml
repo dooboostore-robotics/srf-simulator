@@ -1,3 +1,47 @@
 # 바닥 콘센트 박스와 거기서 책상으로 가는 전선: 바닥에 박힌 금속 덮개 (가끔 뚜껑이 열려 13 cm 로 서 있고 플러그가 꽂혀 있다). 선 뚜껑은 부딪히고, 전선은 7 mm 라 바퀴가 넘으니 화면에만
 body_type: static
-generator: {name: floor_outlet, target_x: 0.8, target_y: 0.0, desk_height: 0.75}
+contact_shadow: none
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/floor_outlet/mesh_1.obj, color: [0.787, 0.786, 0.819], texture: ../textures/metal_3.jpg, texture_size: 0.2, gloss: 0.6, metallic: 1, pose: {z: 0.003}}
+  box_1: {shape: box, size: [0.002, 0.014, 0.0006], color: [0.08, 0.08, 0.09], collides: false, pose: {x: -0.018, z: 0.0065}}
+  box_2: {shape: box, size: [0.003, 0.003, 0.0006], color: [0.08, 0.08, 0.09], collides: false, pose: {x: -0.018, z: 0.0065}}
+  box_3: {shape: box, size: [0.002, 0.014, 0.0006], color: [0.08, 0.08, 0.09], collides: false, pose: {x: 0.018, z: 0.0065}}
+  box_4: {shape: box, size: [0.003, 0.003, 0.0006], color: [0.08, 0.08, 0.09], collides: false, pose: {x: 0.018, z: 0.0065}}
+  mesh_2: {shape: mesh, mesh: meshes/floor_outlet/mesh_2.obj, color: [0.787, 0.786, 0.819], texture: ../textures/metal_4.jpg, texture_size: 0.2, gloss: 0.6, metallic: 1, pose: {x: -0.085, z: 0.063, pitch: -0.4}}
+  solid_1: {shape: box, size: [0.004, 0.18, 0.14], color: [0.787, 0.786, 0.819], visible: false, pose: {x: -0.085, z: -0.007, pitch: -0.4}}
+  box_5: {shape: box, size: [0.14, 0.14, 0.0025], color: [0.12, 0.12, 0.13], collides: false, pose: {z: 0.002}}
+  mesh_3: {shape: mesh, mesh: meshes/floor_outlet/mesh_3.obj, color: [0.05, 0.05, 0.06], texture: ../textures/rubber.jpg, texture_size: 0.05, gloss: 0.3}
+  mesh_4: {shape: mesh, mesh: meshes/floor_outlet/mesh_4.obj, color: [0.05, 0.05, 0.06], pose: {x: -0.02, y: -0.015, z: 0.018}}
+  mesh_5: {shape: mesh, mesh: meshes/floor_outlet/mesh_5.obj, color: [0.92, 0.92, 0.9], texture: ../textures/rubber.jpg, texture_size: 0.05, gloss: 0.3}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/floor_outlet/mesh_6.obj, color: [0.754, 0.758, 0.791]}
+      mesh_2: {mesh: meshes/floor_outlet/mesh_7.obj, color: [0.05, 0.05, 0.06], texture: ../textures/rubber.jpg, texture_size: 0.05, gloss: 0.3, metallic: null, pose: null}
+      mesh_3: {mesh: meshes/floor_outlet/mesh_8.obj, color: [0.92, 0.92, 0.9]}
+      solid_1: null
+      box_5: null
+      mesh_4: null
+      mesh_5: null
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/floor_outlet/mesh_9.obj, color: [0.733, 0.75, 0.757], texture: ../textures/metal_4.jpg}
+      box_1: {pose: {x: null}}
+      box_2: {pose: {x: null}}
+      mesh_2: {mesh: meshes/floor_outlet/mesh_10.obj, color: [0.05, 0.05, 0.06], texture: ../textures/rubber.jpg, texture_size: 0.05, gloss: 0.3, metallic: null, pose: null}
+      mesh_3: {mesh: meshes/floor_outlet/mesh_11.obj, color: [0.92, 0.92, 0.9]}
+      box_3: null
+      box_4: null
+      solid_1: null
+      box_5: null
+      mesh_4: null
+      mesh_5: null
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/floor_outlet/mesh_12.obj, color: [0.779, 0.78, 0.813], texture: ../textures/metal_4.jpg, pose: {z: 0.004}}
+      mesh_2: {mesh: meshes/floor_outlet/mesh_13.obj, color: [0.05, 0.05, 0.06], texture: ../textures/rubber.jpg, texture_size: 0.05, gloss: 0.3, metallic: null, pose: null}
+      mesh_3: {mesh: meshes/floor_outlet/mesh_14.obj, color: [0.92, 0.92, 0.9]}
+      mesh_4: {mesh: meshes/floor_outlet/mesh_15.obj, color: [0.4, 0.4, 0.42], texture: ../textures/rubber.jpg, texture_size: 0.05, gloss: 0.3, pose: null}
+      solid_1: null
+      box_5: null
+      mesh_5: null

@@ -1,6 +1,7 @@
 #include <QApplication>
 #include <QTimer>
 
+#include <cmath>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -18,10 +19,10 @@
 #include "srf_localization/nodes/ekf_node.hpp"
 #include "srf_tf/nodes/robot_state_publisher_node.hpp"
 #include "srf_engine/qos.hpp"
-#include "srf_simulator/robots/robotis/turtlebot3_waffle_pi/turtlebot3_waffle_pi.hpp"
+#include "srf_simulator/config/world_config.hpp"
+#include "srf_simulator/robots/arm_robot.hpp"
 #include "srf_simulator/simulator.hpp"
 #include "srf_simulator/simulator_window.hpp"
-#include "srf_simulator/worlds/maze_world.hpp"
 #include "srf_engine/time/time.hpp"
 #include "srf_viz/qt/viz_window.hpp"
 
@@ -55,6 +56,19 @@ std::vector<bool> ekf_config(std::initializer_list<int> enabled) {
   return config;
 }
 
+// 라이다 높이에서 보이는 붙박이 상자 = 지도의 벽
+std::vector<srf_simulator::Wall> walls_of(const srf_simulator::Physics& physics, double height = 0.132) {
+  const mjModel* m = physics.model();
+  const mjData* d = physics.data();
+  std::vector<srf_simulator::Wall> out;
+  for (int g = 0; g < m->ngeom; ++g) {
+    const mjtNum *size = m->geom_size + 3 * g, *at = d->geom_xpos + 3 * g, *turn = d->geom_xmat + 9 * g;
+    if (m->geom_type[g] != mjGEOM_BOX || m->body_weldid[m->geom_bodyid[g]] != 0 || at[2] - size[2] > height || at[2] + size[2] < height) continue;
+    out.push_back({.center_x = at[0], .center_y = at[1], .half_x = size[0], .half_y = size[1], .height = at[2] + size[2], .yaw = std::atan2(turn[3], turn[0])});
+  }
+  return out;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -64,12 +78,11 @@ int main(int argc, char** argv) {
   if (args.help()) {
     std::cout << "usage: srf_simulator [--screenshot PATH] [--screenshot-sim PATH]\n"
                  "                       [--duration SEC] [--headless] [--no-noise]\n"
-                 "                       [--pucks N] [--seed N] [--zoom DIST] [--port PORT]\n";
+                 "                       [--seed N] [--zoom DIST] [--port PORT]\n";
     return 0;
   }
   const bool headless = args.flag("--headless");
   const bool noisy = !args.flag("--no-noise");
-  const int pucks = args.get("--pucks", 10);
   const std::uint32_t seed = args.get("--seed", std::uint32_t{42});
   double duration = args.get("--duration", 0.0);
   const double zoom = args.get("--zoom", 0.0);
@@ -95,9 +108,12 @@ int main(int argc, char** argv) {
     std::printf("[srf] peer listen: 0.0.0.0:%d\n", static_cast<int>(peer->port()));
   }
 
-  auto world = std::make_unique<srf_simulator::worlds::MazeWorld>(pucks, seed);
-  auto robot_holder = std::make_unique<srf_simulator::robots::robotis::TurtleBot3WafflePi>(noisy, seed);
-  auto* robot = static_cast<srf_simulator::robots::robotis::TurtleBot3WafflePi*>(
+  auto config = srf_simulator::WorldConfig::load("package://srf_simulator/worlds/maze.yaml", srf_simulator::with_simulator_package({}));
+  config.seed = srf_simulator::Seed{seed, false};
+  auto world = std::make_unique<srf_simulator::World>(config);
+  const auto drive = srf_simulator::RobotConfig::load("package://srf_simulator/robots/turtlebot3_waffle_pi_robot.yaml", srf_simulator::with_simulator_package({}));
+  auto robot_holder = std::make_unique<srf_simulator::robots::WheeledRobot>(drive, SRF_SIMULATOR_URDF, noisy, seed);
+  auto* robot = static_cast<srf_simulator::robots::WheeledRobot*>(
       world->add(std::move(robot_holder)));
 
   const std::string urdf = read_text(SRF_SIMULATOR_URDF);
@@ -105,7 +121,8 @@ int main(int argc, char** argv) {
     std::cerr << "URDF를 읽지 못했다: " << SRF_SIMULATOR_URDF << "\n";
     return 1;
   }
-  srf_simulator::MapPublisherNode map_publisher(app.context(), world->walls());
+  world->step(0.002);  // 첫 걸음에 물리 모델을 만든다
+  srf_simulator::MapPublisherNode map_publisher(app.context(), walls_of(*world->physics()));
   srf_simulator::RobotBridgeNode bridge(app.context(), *robot);
   srf_tf::RobotStatePublisherNode robot_state(
       app.context(), "robot_state_publisher",
@@ -114,8 +131,8 @@ int main(int argc, char** argv) {
       app.context(), "diff_drive_odometry",
       std::map<std::string, srf_engine::ParamValue>{
           {"publish_tf", false},
-          {"wheel_radius", srf_simulator::robots::robotis::TurtleBot3WafflePi::kWheelRadius},
-          {"wheel_separation", srf_simulator::robots::robotis::TurtleBot3WafflePi::kWheelSeparation}});
+          {"wheel_radius", drive.drive->wheel_radius},
+          {"wheel_separation", drive.drive->wheel_separation}});
   srf_localization::EkfNode ekf(
       app.context(), "ekf_filter_node",
       std::map<std::string, srf_engine::ParamValue>{
@@ -126,7 +143,7 @@ int main(int argc, char** argv) {
           {"publish_tf", true}});
 
   srf_simulator::Simulator simulator(app.context(), *world, *robot);
-  srf_simulator::SimulatorWindow sim_window(world->walls(), simulator.snapshots(), bridge);
+  srf_simulator::SimulatorWindow sim_window({}, simulator.snapshots(), bridge);
   srf_viz::qt::VizWindow window(app.context());
   window.set_fixed_frame("map");
   if (zoom > 0.0) {
@@ -139,8 +156,8 @@ int main(int argc, char** argv) {
   window.move(780, 20);
   sim_window.show();
   window.show();
-  bridge.logger().info("Simulator: noisy=%s, pucks=%zu, nodes=%zu",
-                       noisy ? "true" : "false", world->pucks().size(),
+  bridge.logger().info("Simulator: noisy=%s, objects=%zu, nodes=%zu",
+                       noisy ? "true" : "false", world->objects().size(),
                        app.context().node_names().size());
 
   const auto send_twist = [&bridge](double linear, double angular) {

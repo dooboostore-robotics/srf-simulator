@@ -1,0 +1,5 @@
+# 카펫 4.4 × 4 m, 굴곡 ±4.4 mm (실제 카메라의 깊이로 잰 바닥에 맞춘 것)
+body_type: static
+contact_shadow: none
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/carpet_floor_1.obj, color: [0.39, 0.42, 0.42], texture: ../../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, sensed: false}

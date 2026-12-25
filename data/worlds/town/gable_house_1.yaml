@@ -1,0 +1,211 @@
+# gable_house_2_1.4_1_0.5 (크기 m)
+body_type: static
+parts:
+  box_1: {shape: box, size: [2.006, 1.406, 0.12], color: [0.45, 0.45, 0.45], texture: ../../textures/concrete_2.jpg, gloss: 0.05, collides: false}
+  solid_1: {shape: box, size: [2.2, 1.6, 0.5], color: [0.7, 0.3, 0.25], visible: false, pose: {z: 1}}
+  box_2: {shape: box, size: [0.44, 0.044, 0.44], color: [0.95, 0.95, 0.93], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.3, collides: false, pose: {x: -0.45, y: 0.704, z: 0.45}}
+  box_3: {shape: box, size: [0.44, 0.044, 0.44], color: [0.95, 0.95, 0.93], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.3, collides: false, pose: {x: 0.45, y: 0.704, z: 0.45}}
+  box_4: {shape: box, size: [0.064, 0.42, 0.44], color: [0.95, 0.95, 0.93], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.3, collides: false, pose: {x: -1.004, z: 0.45}}
+  box_5: {shape: box, size: [0.064, 0.42, 0.44], color: [0.95, 0.95, 0.93], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.3, collides: false, pose: {x: 1.004, z: 0.45}}
+  box_6: {shape: box, size: [2, 1.4, 1], color: [1, 0.857, 0.684], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.08}
+  box_7: {shape: box, size: [0.44, 0.044, 0.44], color: [0.95, 0.95, 0.93], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.3, collides: false, pose: {x: -0.45, y: -0.704, z: 0.45}}
+  box_8: {shape: box, size: [0.4, 0.024, 0.36], color: [0.437, 0.586, 0.694], texture: ../../textures/plastic_4.jpg, texture_size: 0.5, gloss: 0.8, roughness: 0.05, collides: false, pose: {x: -0.45, y: -0.704, z: 0.49}}
+  box_9: {shape: box, size: [0.4, 0.024, 0.36], color: [0.444, 0.598, 0.72], texture: ../../textures/plastic_4.jpg, texture_size: 0.5, gloss: 0.8, roughness: 0.05, collides: false, pose: {x: -0.45, y: 0.704, z: 0.49}}
+  box_10: {shape: box, size: [0.4, 0.024, 0.36], color: [0.469, 0.626, 0.752], texture: ../../textures/plastic_4.jpg, texture_size: 0.5, gloss: 0.8, roughness: 0.05, collides: false, pose: {x: 0.45, y: 0.704, z: 0.49}}
+  box_11: {shape: box, size: [0.024, 0.4, 0.36], color: [0.45, 0.593, 0.715], texture: ../../textures/plastic_4.jpg, texture_size: 0.5, gloss: 0.8, roughness: 0.05, collides: false, pose: {x: -1.004, z: 0.49}}
+  box_12: {shape: box, size: [0.024, 0.4, 0.36], color: [0.453, 0.614, 0.742], texture: ../../textures/plastic_4.jpg, texture_size: 0.5, gloss: 0.8, roughness: 0.05, collides: false, pose: {x: 1.004, z: 0.49}}
+  box_13: {shape: box, size: [0.24, 0.024, 0.3], color: [0.42, 0.26, 0.16], texture: ../../textures/wood_2.jpg, texture_size: 0.5, gloss: 0.2, collides: false, pose: {x: 0.45, y: -0.705}}
+  mesh_1: {shape: mesh, mesh: meshes/gable_house_1_1.obj, color: [0.739, 0.744, 0.774], texture: ../../textures/roof_tile.png, texture_size: 0.3, gloss: 0.1}
+  mesh_2: {shape: mesh, mesh: meshes/gable_house_1_2.obj, color: [0.85, 0.75, 0.7], texture: ../../textures/roof_tile.png, texture_size: 0.3, gloss: 0.1}
+  mesh_3: {shape: mesh, mesh: meshes/gable_house_1_3.obj, color: [1, 0.857, 0.684], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.08}
+  mark_1: {shape: box, size: [0.0004, 0.17179, 0.1729], color: [0.91, 0.779, 0.622], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: 1.0004, y: -0.39036, z: 0.11834}}
+  mark_2: {shape: box, size: [0.0004, 0.17228, 0.18369], color: [1, 0.902, 0.72], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: -1.0004, y: -0.13889, z: 0.58103}}
+  mark_3: {shape: box, size: [0.0004, 0.03558, 0.03887], color: [0.731, 0.626, 0.5], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: -1.0006, y: -0.66585, z: 0.03423}}
+  mark_4: {shape: box, size: [0.0004, 0.07063, 0.05112], color: [0.731, 0.626, 0.5], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: -1.0006, y: -0.0926, z: 0.50591}}
+  mark_5: {shape: box, size: [0.06823, 0.0004, 0.04287], color: [0.939, 0.804, 0.642], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: -0.43702, y: 0.7004, z: 0.84375}}
+  mark_6: {shape: box, size: [0.0725, 0.0004, 0.05052], color: [1, 0.922, 0.736], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: -0.22741, y: -0.7004, z: 0.76423}}
+  mark_7: {shape: box, size: [0.05532, 0.0004, 0.03104], color: [0.696, 0.596, 0.476], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: -0.03798, y: -0.7006, z: 0.53778}}
+  mark_8: {shape: box, size: [0.06616, 0.0004, 0.05774], color: [0.696, 0.596, 0.476], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: 0.85358, y: -0.7006, z: 0.37043}}
+  mark_9: {shape: box, size: [0.06681, 0.0004, 0.07089], color: [0.696, 0.596, 0.476], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: 0.87643, y: -0.7006, z: 0.03035}}
+  mark_10: {shape: box, size: [0.20359, 0.0985, 0.0002], color: [1, 0.917, 0.732], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: -0.78564, y: -0.26713, z: 1.0004, yaw: 0.11963}}
+  mark_11: {shape: box, size: [0.09144, 0.0712, 0.0002], color: [0.718, 0.615, 0.491], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: 0.57742, y: -0.25346, z: 1.0006, yaw: 1.49662}}
+  mark_12: {shape: box, size: [0.00676, 0.00676, 0.00623], color: [0.59, 0.505, 0.403], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: 0.99763, y: 0.2679, z: 0.99417}}
+  mark_13: {shape: box, size: [0.00868, 0.00868, 0.00819], color: [0.501, 0.429, 0.343], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: -0.06547, y: 0.69696, z: 0.99221}}
+  mark_14: {shape: box, size: [0.01057, 0.01057, 0.01015], color: [0.622, 0.533, 0.425], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: 0.82487, y: 0.6963, z: 0.99025}}
+  mark_15: {shape: box, size: [0.01122, 0.01122, 0.01134], color: [0.621, 0.532, 0.424], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: -0.99607, y: 0.45693, z: 0.98906}}
+  mark_16: {shape: box, size: [0.13197, 0.11213, 0.0002], color: [0.407, 0.407, 0.407], texture: ../../textures/concrete_2.jpg, gloss: 0.03, collides: false, sensed: false, pose: {x: 0.71268, y: 0.60846, z: 0.1204, yaw: 0.25194}}
+  mark_17: {shape: box, size: [0.04227, 0.02287, 0.0002], color: [0.308, 0.308, 0.308], texture: ../../textures/concrete_2.jpg, gloss: 0.03, collides: false, sensed: false, pose: {x: -0.04646, y: 0.62898, z: 0.1206, yaw: 1.34228}}
+  mark_18: {shape: box, size: [0.00773, 0.00773, 0.00673], color: [0.235, 0.235, 0.235], texture: ../../textures/concrete_2.jpg, gloss: 0.03, collides: false, sensed: false, pose: {x: 1.00029, y: 0.45222, z: 0.11367}}
+  mark_19: {shape: box, size: [0.00883, 0.00883, 0.00846], color: [0.249, 0.249, 0.249], texture: ../../textures/concrete_2.jpg, gloss: 0.03, collides: false, sensed: false, pose: {x: 0.13265, y: 0.69991, z: 0.11194}}
+  mark_20: {shape: box, size: [0.00596, 0.00596, 0.00514], color: [0.284, 0.284, 0.284], texture: ../../textures/concrete_2.jpg, gloss: 0.03, collides: false, sensed: false, pose: {x: -1.00091, y: 0.60851, z: 0.11526}}
+  mark_21: {shape: box, size: [0.00848, 0.00848, 0.01113], color: [0.29, 0.29, 0.29], texture: ../../textures/concrete_2.jpg, gloss: 0.03, collides: false, sensed: false, pose: {x: -1.00003, y: -0.25106, z: 0.10927}}
+  mark_22: {shape: box, size: [0.0995, 0.0004, 0.0636], color: [0.399, 0.535, 0.633], texture: ../../textures/plastic_4.jpg, texture_size: 0.5, gloss: 0.48, roughness: 0.05, collides: false, sensed: false, pose: {x: -0.30882, y: -0.6916, z: 0.6785}}
+  mark_23: {shape: box, size: [0.06701, 0.0004, 0.04279], color: [0.593, 0.593, 0.581], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.60532, y: 0.7266, z: 0.70653}}
+  mark_24: {shape: box, size: [0.0464, 0.0004, 0.04114], color: [0.593, 0.593, 0.581], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.6165, y: 0.7266, z: 0.76113}}
+  mark_25: {shape: box, size: [0.03897, 0.0004, 0.04603], color: [0.593, 0.593, 0.581], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.28712, y: 0.7266, z: 0.49077}}
+  mark_26: {shape: box, size: [0.00568, 0.00568, 0.00612], color: [0.593, 0.593, 0.581], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.4339, y: 0.68399, z: 0.88428}}
+  mark_27: {shape: box, size: [0.13544, 0.0004, 0.09132], color: [0.473, 0.631, 0.758], texture: ../../textures/plastic_4.jpg, texture_size: 0.5, gloss: 0.48, roughness: 0.05, collides: false, sensed: false, pose: {x: 0.40492, y: 0.7164, z: 0.64256}}
+  mark_28: {shape: box, size: [0.0004, 0.07033, 0.04947], color: [0.701, 0.701, 0.686], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.9714, y: -0.04239, z: 0.74418}}
+  mark_29: {shape: box, size: [0.0004, 0.04426, 0.05193], color: [0.751, 0.751, 0.736], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, pose: {x: -1.0366, y: -0.02668, z: 0.74221}}
+  mark_30: {shape: box, size: [0.0004, 0.0611, 0.06119], color: [0.751, 0.751, 0.736], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, pose: {x: -1.0366, y: 0.03345, z: 0.50565}}
+  mark_31: {shape: box, size: [0.0384, 0.0004, 0.03167], color: [0.621, 0.621, 0.608], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, pose: {x: -1.00992, y: -0.2106, z: 0.71682}}
+  mark_32: {shape: box, size: [0.02636, 0.0004, 0.02757], color: [0.621, 0.621, 0.608], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, pose: {x: -1.00307, y: -0.2106, z: 0.45015}}
+  mark_33: {shape: box, size: [0.0384, 0.0004, 0.03163], color: [0.621, 0.621, 0.608], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, pose: {x: -1.00363, y: -0.2106, z: 0.78349}}
+  mark_34: {shape: box, size: [0.0068, 0.0068, 0.00691], color: [0.222, 0.293, 0.353], texture: ../../textures/plastic_4.jpg, texture_size: 0.5, gloss: 0.48, roughness: 0.05, collides: false, sensed: false, pose: {x: -1.00769, y: 0.19762, z: 0.84349}}
+  mark_35: {shape: box, size: [0.0004, 0.10628, 0.09476], color: [0.872, 0.872, 0.854], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.9716, y: -0.14083, z: 0.77471}}
+  mark_36: {shape: box, size: [0.0068, 0.0068, 0.0059], color: [0.267, 0.361, 0.436], texture: ../../textures/plastic_4.jpg, texture_size: 0.5, gloss: 0.48, roughness: 0.05, collides: false, sensed: false, pose: {x: 1.01362, y: -0.02156, z: 0.8445}}
+one_of:
+  shape_2:
+    parts:
+      box_6: {color: [0.973, 0.947, 0.927], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.05}
+      box_7: {pose: {x: 0.45}}
+      box_8: {color: [0.437, 0.584, 0.686], pose: {x: 0.45}}
+      box_9: {color: [0.443, 0.592, 0.716]}
+      box_10: {color: [0.44, 0.591, 0.704]}
+      box_11: {color: [0.459, 0.609, 0.723]}
+      box_12: {color: [0.464, 0.627, 0.746]}
+      box_13: {pose: {x: -0.45}}
+      mesh_1: {mesh: meshes/gable_house_1_4.obj, color: [0.986, 0.98, 0.98]}
+      mark_1: {size: [0.0004, 0.06071, 0.03911], color: [0.955, 0.93, 0.911], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {y: -0.24718, z: 0.01624}}
+      mark_2: {size: [0.0004, 0.09148, 0.05382], color: [0.871, 0.848, 0.831], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: 1.0004, y: 0.26545, z: 0.31415}}
+      mark_3: {size: [0.0004, 0.03408, 0.0276], color: [0.689, 0.671, 0.657], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: 1.0006, y: -0.19819, z: 0.28991}}
+      mark_4: {size: [0.0004, 0.0497, 0.05073], color: [0.689, 0.671, 0.657], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: 1.0006, y: -0.00761, z: 0.28201}}
+      mark_5: {size: [0.0004, 0.09447, 0.05312], color: [1, 1, 0.984], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: -1.0004, y: 0.28667, z: 0.52291}}
+      mark_6: {size: [0.0004, 0.04268, 0.03382], color: [0.736, 0.717, 0.702], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: -1.0006, y: -0.25631, z: 0.57605}}
+      mark_7: {size: [0.0004, 0.06649, 0.04139], color: [0.736, 0.717, 0.702], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: -1.0006, y: -0.03156, z: 0.93399}}
+      mark_8: {size: [0.13669, 0.0004, 0.15999], color: [0.908, 0.884, 0.866], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: -0.92519, y: 0.7004, z: 0.57859}}
+      mark_9: {size: [0.04536, 0.0004, 0.02295], color: [0.616, 0.6, 0.588], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: -0.5357, y: 0.7006, z: 0.0432}}
+      mark_10: {size: [0.05425, 0.0004, 0.05078], color: [0.616, 0.6, 0.588], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: -0.47399, y: 0.7006, z: 0.34677, yaw: null}}
+      mark_11: {size: [0.15782, 0.0004, 0.08654], color: [0.937, 0.913, 0.894], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: -0.51495, y: -0.7004, z: 0.01699, yaw: null}}
+      mark_12: {size: [0.16113, 0.16069, 0.0002], color: [1, 1, 1], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: 0.66309, y: 0.33473, z: 1.0004, yaw: -0.5392}}
+      mark_13: {size: [0.00726, 0.00726, 0.00921], color: [0.525, 0.512, 0.501], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: -0.0538, y: -0.69746, z: 0.99119}}
+      mark_14: {size: [0.01099, 0.01099, 0.01239], color: [0.507, 0.494, 0.483], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: 0.99615, y: -0.01303, z: 0.98801}}
+      mark_15: {size: [0.00648, 0.00648, 0.00519], color: [0.556, 0.541, 0.53], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: -0.99773, y: 0.65075, z: 0.99521}}
+      mark_16: {size: [0.00526, 0.00526, 0.00603], color: [0.517, 0.503, 0.493], texture: ../../textures/brick.png, texture_size: 0.6, pose: {x: 0.99816, y: 0.64952, z: 0.99437, yaw: null}}
+      mark_17: {size: [0.15065, 0.0004, 0.108], color: [0.396, 0.396, 0.396], pose: {x: -0.48901, y: 0.7034, z: 0.00215, yaw: null}}
+      mark_18: {size: [0.22729, 0.19761, 0.0002], color: [0.418, 0.418, 0.418], pose: {x: 0.44852, y: 0.27475, z: 0.1204, yaw: -0.42131}}
+      mark_19: {size: [0.09412, 0.04939, 0.0002], color: [0.483, 0.483, 0.483], pose: {x: 0.03085, y: -0.41777, z: 0.1204, yaw: 1.13012}}
+      mark_20: {size: [0.06932, 0.04241, 0.0002], color: [0.286, 0.286, 0.286], pose: {x: 0.7076, y: 0.32474, z: 0.1206, yaw: 0.86305}}
+      mark_21: {size: [0.01046, 0.01046, 0.00702], color: [0.21, 0.21, 0.21], pose: {x: -0.42219, y: 0.69934, z: 0.11338}}
+      mark_22: {size: [0.00937, 0.00937, 0.01095], color: [0.26, 0.26, 0.26], texture: ../../textures/concrete_2.jpg, gloss: 0.03, pose: {x: 0.99972, y: -0.33742, z: 0.10945}, texture_size: null, roughness: null}
+      mark_23: {size: [0.00377, 0.00377, 0.00319], color: [0.217, 0.217, 0.217], texture: ../../textures/concrete_2.jpg, gloss: 0.03, pose: {x: -0.92096, y: 0.70168, z: 0.11721}, texture_size: null}
+      mark_24: {size: [0.00926, 0.00926, 0.00676], color: [0.249, 0.249, 0.249], texture: ../../textures/concrete_2.jpg, gloss: 0.03, pose: {x: -0.99976, y: -0.66244, z: 0.11364}, texture_size: null}
+      mark_25: {size: [0.0068, 0.0068, 0.00908], color: [0.272, 0.364, 0.428], texture_size: 0.5, gloss: 0.48, roughness: 0.05, pose: {x: 0.51109, y: -0.69438, z: 0.84132}}
+      mark_26: {size: [0.0068, 0.0068, 0.00844], color: [0.283, 0.377, 0.457], texture_size: 0.5, gloss: 0.48, roughness: 0.05, pose: {x: -0.25238, y: 0.69929, z: 0.84196}}
+      mark_27: {size: [0.10034, 0.0004, 0.08843], color: [0.492, 0.662, 0.788], pose: {x: 0.35892, y: 0.6916, z: 0.55502}}
+      mark_28: {size: [0.0004, 0.18913, 0.10418], color: [0.958, 0.958, 0.938], pose: {x: -1.0364, y: -0.04183, z: 0.64798}}
+      mark_29: {size: [0.0068, 0.0068, 0.00944], color: [0.264, 0.351, 0.416], texture_size: 0.5, gloss: 0.48, roughness: 0.05, pose: {x: -1.00377, y: 0.19762, z: 0.84096}}
+      mark_30: {size: [0.0004, 0.06345, 0.03425], color: [0.987, 0.987, 0.966], pose: {x: 1.0364, y: 0.00141, z: 0.47574}}
+      mark_31: {size: [0.0004, 0.03571, 0.01895], color: [0.325, 0.439, 0.522], texture_size: 0.5, gloss: 0.48, roughness: 0.05, pose: {x: 0.9914, y: -0.14308, z: 0.6218}}
+      mark_32: {size: [0.0004, 0.04995, 0.04052], color: [0.325, 0.439, 0.522], texture_size: 0.5, gloss: 0.48, roughness: 0.05, pose: {x: 0.9914, y: 0.14409, z: 0.6587}}
+      mesh_2: null
+      mesh_3: null
+      mark_33: null
+      mark_34: null
+      mark_35: null
+      mark_36: null
+  shape_3:
+    parts:
+      box_6: {color: [0.969, 0.944, 0.916], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.05}
+      box_7: {pose: {x: 0.45}}
+      box_8: {color: [0.454, 0.608, 0.723], pose: {x: 0.45}}
+      box_9: {color: [0.449, 0.604, 0.71]}
+      box_10: {color: [0.464, 0.613, 0.739]}
+      box_11: {color: [0.455, 0.596, 0.713]}
+      box_12: {color: [0.457, 0.6, 0.73]}
+      box_13: {size: [0.05, 0.016, 0.36], color: [0.2, 0.35, 0.25], texture: ../../textures/plastic_2.jpg, texture_size: 0.3, pose: {x: 0.22, y: -0.708, z: 0.45}}
+      box_14: {shape: box, size: [0.05, 0.016, 0.36], color: [0.2, 0.35, 0.25], texture: ../../textures/plastic_2.jpg, texture_size: 0.3, gloss: 0.2, collides: false, pose: {x: 0.68, y: -0.708, z: 0.45}}
+      box_15: {shape: box, size: [0.24, 0.024, 0.3], color: [0.42, 0.26, 0.16], texture: ../../textures/wood_2.jpg, texture_size: 0.5, gloss: 0.2, collides: false, pose: {x: -0.45, y: -0.705}}
+      box_16: {shape: box, size: [0.4, 0.16, 0.02], color: [0.85, 0.85, 0.8], texture: ../../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4, collides: false, pose: {x: -0.45, y: -0.75, z: 0.36}}
+      cylinder_1: {shape: cylinder, radius: 0.015, height: 0.36, color: [0.85, 0.85, 0.8], roughness: 0.52, collides: false, pose: {x: -0.64, y: -0.8}}
+      cylinder_2: {shape: cylinder, radius: 0.015, height: 0.36, color: [0.85, 0.85, 0.8], roughness: 0.52, collides: false, pose: {x: -0.26, y: -0.8}}
+      mesh_1: {mesh: meshes/gable_house_1_4.obj, color: [0.915, 0.818, 0.772]}
+      mark_1: {size: [0.0004, 0.08658, 0.0523], color: [0.969, 0.943, 0.916], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {y: -0.12071, z: 0.24907}}
+      mark_2: {size: [0.0004, 0.13297, 0.08212], color: [0.967, 0.941, 0.914], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {y: 0.39484, z: 0.08031}}
+      mark_3: {size: [0.0004, 0.02587, 0.01867], color: [0.606, 0.59, 0.573], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {y: -0.13561, z: 0.88829}}
+      mark_4: {size: [0.07462, 0.0004, 0.04899], color: [1, 1, 0.998], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: 0.4783, y: 0.7004, z: 0.14931}}
+      mark_5: {size: [0.02724, 0.0004, 0.01706], color: [0.731, 0.711, 0.691], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: -0.95915, y: 0.7006, z: 0.42462}}
+      mark_6: {size: [0.15622, 0.0004, 0.08404], color: [1, 1, 0.992], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: -0.86851, z: 0.63466}}
+      mark_7: {size: [0.07108, 0.0004, 0.08033], color: [0.741, 0.721, 0.701], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: 0.72545, z: 0.27402}}
+      mark_8: {size: [0.11576, 0.0796, 0.0002], color: [1, 1, 0.976], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: -0.08382, y: 0.12011, z: 1.0004, yaw: -0.14443}}
+      mark_9: {size: [0.04075, 0.03218, 0.0002], color: [0.646, 0.629, 0.611], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: 0.88708, y: 0.59561, z: 1.0006, yaw: 0.28646}}
+      mark_10: {size: [0.01173, 0.01173, 0.01004], color: [0.534, 0.52, 0.505], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: -0.9959, y: 0.3175, z: 0.99036, yaw: null}}
+      mark_11: {size: [0.01119, 0.01119, 0.01265], color: [0.544, 0.529, 0.514], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: -0.92075, y: 0.69608, z: 0.98775, yaw: null}}
+      mark_12: {size: [0.00838, 0.00838, 0.00809], color: [0.481, 0.468, 0.454], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: -0.99707, y: -0.68361, z: 0.99231}}
+      mark_13: {size: [0.00524, 0.00524, 0.0069], color: [0.492, 0.479, 0.465], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: -0.92603, y: 0.69816, z: 0.9935}}
+      mark_14: {size: [0.13759, 0.0004, 0.108], color: [0.408, 0.408, 0.408], texture: ../../textures/concrete_2.jpg, gloss: 0.03, pose: {x: 0.61527, y: 0.7034, z: 0.01104}, texture_size: null}
+      mark_15: {size: [0.17943, 0.17643, 0.0002], color: [0.404, 0.404, 0.404], texture: ../../textures/concrete_2.jpg, gloss: 0.03, pose: {x: 0.04766, y: -0.12739, z: 0.1204, yaw: 0.0672}, texture_size: null}
+      mark_16: {size: [0.04878, 0.03622, 0.0002], color: [0.307, 0.307, 0.307], pose: {x: 0.36205, y: -0.23223, z: 0.1206, yaw: -1.30808}}
+      mark_17: {size: [0.00742, 0.00742, 0.00773], color: [0.203, 0.203, 0.203], pose: {x: 0.14989, y: 0.7004, z: 0.11267, yaw: null}}
+      mark_18: {size: [0.00751, 0.00751, 0.01045], color: [0.274, 0.274, 0.274], pose: {x: -0.75064, y: -0.70037, z: 0.10995}}
+      mark_19: {size: [0.00907, 0.00907, 0.00887], color: [0.271, 0.271, 0.271], pose: {x: -0.4228, y: 0.69983, z: 0.11153}}
+      mark_20: {size: [0.00962, 0.00962, 0.01253], color: [0.278, 0.278, 0.278], pose: {x: 0.99963, y: 0.06239, z: 0.10787}}
+      mark_21: {size: [0.00603, 0.00603, 0.00556], color: [0.52, 0.52, 0.509], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.18, pose: {x: 0.39661, y: -0.68411, z: 0.88484}}
+      mark_22: {size: [0.05017, 0.0004, 0.03364], color: [0.282, 0.378, 0.45], pose: {x: 0.39791, y: -0.7166, z: 0.56809}}
+      mark_23: {size: [0.00568, 0.00568, 0.00448], color: [0.486, 0.486, 0.476], pose: {x: -0.66801, y: 0.69505, z: 0.88592}}
+      mark_24: {size: [0.00341, 0.00341, 0.00433], color: [0.553, 0.553, 0.542], pose: {x: 0.23119, y: 0.6924, z: 0.88607}}
+      mark_25: {size: [0.13479, 0.0004, 0.08782], color: [0.432, 0.57, 0.688], texture_size: 0.5, gloss: 0.48, roughness: 0.05, pose: {x: 0.50527, y: 0.7164, z: 0.52743}}
+      mark_26: {size: [0.0068, 0.0068, 0.0063], color: [0.281, 0.371, 0.448], texture_size: 0.5, gloss: 0.48, roughness: 0.05, pose: {x: 0.25238, y: 0.70738, z: 0.8441}}
+      mark_27: {size: [0.00597, 0.00597, 0.00443], color: [0.517, 0.517, 0.506], texture_size: 0.3, gloss: 0.18, pose: {x: -1.01734, y: -0.20791, z: 0.88597}, roughness: null}
+      mark_28: {size: [0.0004, 0.19175, 0.13739], color: [0.414, 0.542, 0.649], texture_size: 0.5, gloss: 0.48, roughness: 0.05, pose: {x: -0.9916, y: 0.01721, z: 0.54415}}
+      mark_29: {size: [0.0004, 0.10973, 0.06362], color: [0.425, 0.558, 0.68], texture_size: 0.5, gloss: 0.48, roughness: 0.05, pose: {x: 1.0164, y: 0.0194, z: 0.66921}}
+      mark_30: {size: [0.00515, 0.00515, 0.00353], color: [0.29, 0.38, 0.463], texture_size: 0.5, gloss: 0.48, roughness: 0.05, pose: {x: 0.9938, y: -0.17454, z: 0.84687}}
+      mesh_2: null
+      mesh_3: null
+      mark_31: null
+      mark_32: null
+      mark_33: null
+      mark_34: null
+      mark_35: null
+      mark_36: null
+  shape_4:
+    parts:
+      box_6: {color: [1, 0.853, 0.688], texture: ../../textures/plaster_1.jpg}
+      box_8: {color: [0.454, 0.598, 0.719]}
+      box_9: {color: [0.456, 0.593, 0.72]}
+      box_10: {color: [0.468, 0.612, 0.736]}
+      box_11: {color: [0.445, 0.589, 0.705]}
+      box_12: {color: [0.452, 0.606, 0.723]}
+      box_13: {size: [0.05, 0.016, 0.36], color: [0.2, 0.35, 0.25], texture: ../../textures/plastic_2.jpg, texture_size: 0.3, pose: {x: -0.68, y: -0.708, z: 0.45}}
+      box_14: {shape: box, size: [0.05, 0.016, 0.36], color: [0.2, 0.35, 0.25], texture: ../../textures/plastic_2.jpg, texture_size: 0.3, gloss: 0.2, collides: false, pose: {x: -0.22, y: -0.708, z: 0.45}}
+      box_15: {shape: box, size: [0.24, 0.024, 0.3], color: [0.42, 0.26, 0.16], texture: ../../textures/wood_2.jpg, texture_size: 0.5, gloss: 0.2, collides: false, pose: {x: 0.45, y: -0.705}}
+      box_16: {shape: box, size: [0.2, 0.2, 0.7], color: [0.7, 0.4, 0.32], texture: ../../textures/brick.png, texture_size: 0.4, gloss: 0.05, collides: false, pose: {x: -0.5, y: 0.315, z: 1}}
+      mesh_1: {mesh: meshes/gable_house_1_4.obj, color: [0.766, 0.763, 0.79]}
+      mark_1: {size: [0.0004, 0.0669, 0.03916], color: [0.96, 0.819, 0.661], texture: ../../textures/plaster_1.jpg, pose: {y: 0.25322, z: 0.86498}}
+      mark_2: {size: [0.0004, 0.06992, 0.04285], color: [0.71, 0.606, 0.489], texture: ../../textures/plaster_1.jpg, pose: {x: 1.0006, y: 0.28494, z: 0.9328}}
+      mark_3: {size: [0.0004, 0.17113, 0.11324], color: [0.927, 0.791, 0.638], texture: ../../textures/plaster_1.jpg, pose: {x: -1.0004, y: 0.47485, z: 0.23301}}
+      mark_4: {size: [0.0004, 0.0362, 0.03921], color: [0.709, 0.605, 0.488], texture: ../../textures/plaster_1.jpg, pose: {y: 0.0947, z: 0.54498}}
+      mark_5: {size: [0.0004, 0.03775, 0.02177], color: [0.709, 0.605, 0.488], texture: ../../textures/plaster_1.jpg, pose: {x: -1.0006, y: -0.58845, z: 0.87513}}
+      mark_6: {size: [0.0004, 0.0321, 0.03382], color: [0.709, 0.605, 0.488], texture: ../../textures/plaster_1.jpg, pose: {x: -1.0006, y: 0.28382, z: 0.51787}}
+      mark_7: {size: [0.13224, 0.0004, 0.0889], color: [0.969, 0.827, 0.667], texture: ../../textures/plaster_1.jpg, pose: {x: 0.89684, y: 0.7004, z: 0.01215}}
+      mark_8: {size: [0.18815, 0.0004, 0.1111], color: [1, 0.883, 0.713], texture: ../../textures/plaster_1.jpg, pose: {x: -0.82334, y: -0.7004, z: 0.79961}}
+      mark_9: {size: [0.04783, 0.0004, 0.05697], color: [0.81, 0.691, 0.558], texture: ../../textures/plaster_1.jpg, pose: {x: 0.58104, z: 0.61015}}
+      mark_10: {size: [0.0673, 0.0004, 0.03871], color: [0.81, 0.691, 0.558], texture: ../../textures/plaster_1.jpg, pose: {x: 0.11983, y: -0.7006, z: 0.65342, yaw: null}}
+      mark_11: {size: [0.03951, 0.0004, 0.04205], color: [0.81, 0.691, 0.558], texture: ../../textures/plaster_1.jpg, pose: {x: -0.36638, y: -0.7006, z: 0.73051, yaw: null}}
+      mark_12: {size: [0.08022, 0.03236, 0.0002], color: [1, 0.88, 0.711], texture: ../../textures/plaster_1.jpg, pose: {x: -0.48967, y: 0.33745, z: 1.0004, yaw: 0.71217}}
+      mark_13: {size: [0.05894, 0.04228, 0.0002], color: [0.773, 0.66, 0.532], texture: ../../textures/plaster_1.jpg, pose: {x: 0.60087, y: -0.21217, z: 1.0006, yaw: 0.78736}}
+      mark_14: {size: [0.00747, 0.00747, 0.00611], color: [0.576, 0.492, 0.397], texture: ../../textures/plaster_1.jpg, pose: {x: 0.92515, y: 0.69739, z: 0.99429}}
+      mark_15: {size: [0.01194, 0.01194, 0.00927], color: [0.468, 0.399, 0.322], texture: ../../textures/plaster_1.jpg, pose: {x: 0.90904, y: 0.69582, z: 0.99113}}
+      mark_16: {size: [0.00882, 0.00882, 0.01205], color: [0.515, 0.439, 0.354], texture: ../../textures/plaster_1.jpg, texture_size: 2, gloss: 0.048, pose: {x: 0.99691, y: -0.02767, z: 0.98835, yaw: null}}
+      mark_17: {size: [0.0077, 0.0077, 0.00528], color: [0.636, 0.542, 0.438], texture: ../../textures/plaster_1.jpg, texture_size: 2, gloss: 0.048, pose: {x: -0.11257, y: 0.69731, z: 0.99512, yaw: null}}
+      mark_18: {size: [0.1007, 0.07171, 0.0002], color: [0.461, 0.461, 0.461], pose: {x: 0.7425, y: 0.01783, z: 0.1204, yaw: 0.17737}}
+      mark_19: {size: [0.09626, 0.05655, 0.0002], color: [0.36, 0.36, 0.36], pose: {x: 0.61742, y: 0.24452, z: 0.1206, yaw: -0.10116}}
+      mark_20: {size: [0.00811, 0.00811, 0.00908], color: [0.203, 0.203, 0.203], pose: {x: 1.00016, y: 0.00611, z: 0.11132}}
+      mark_21: {size: [0.00539, 0.00539, 0.00485], color: [0.226, 0.226, 0.226], pose: {x: 1.00111, y: -0.11146, z: 0.11555}}
+      mark_22: {size: [0.00971, 0.00971, 0.01121], color: [0.219, 0.219, 0.219], texture: ../../textures/concrete_2.jpg, gloss: 0.03, pose: {x: -0.9996, y: -0.47672, z: 0.10919}, texture_size: null, roughness: null}
+      mark_23: {size: [0.01194, 0.01194, 0.01508], color: [0.209, 0.209, 0.209], texture: ../../textures/concrete_2.jpg, gloss: 0.03, pose: {x: 0.01244, y: 0.69882, z: 0.10532}, texture_size: null}
+      mark_24: {size: [0.01025, 0.01025, 0.0114], color: [0.608, 0.608, 0.595], pose: {x: -0.66641, y: -0.7049, z: 0.879}}
+      mark_25: {size: [0.0068, 0.0068, 0.0074], color: [0.258, 0.339, 0.408], texture_size: 0.5, gloss: 0.48, roughness: 0.05, pose: {x: -0.47123, y: -0.69438, z: 0.843}}
+      mark_26: {size: [0.00685, 0.00685, 0.00917], color: [0.565, 0.565, 0.553], pose: {x: -0.57232, y: 0.7236, z: 0.88123}}
+      mark_27: {size: [0.15782, 0.0004, 0.09787], color: [0.479, 0.626, 0.754], pose: {x: 0.49535, y: 0.6916, z: 0.5935}}
+      mark_28: {size: [0.0068, 0.0068, 0.00735], color: [0.266, 0.347, 0.418], texture_size: 0.5, gloss: 0.48, roughness: 0.05, pose: {x: 0.64762, y: 0.70647, z: 0.84305}}
+      mark_29: {size: [0.0004, 0.07807, 0.06877], color: [0.896, 0.896, 0.877], pose: {x: -0.9716, y: 0.01385, z: 0.48895}}
+      mark_30: {size: [0.01072, 0.01072, 0.00788], color: [0.523, 0.523, 0.512], pose: {x: -1.03225, y: -0.08443, z: 0.88252}}
+      mark_31: {size: [0.00412, 0.00412, 0.00315], color: [0.59, 0.59, 0.578], pose: {x: 1.03456, y: -0.1114, z: 0.88725}}
+      mark_32: {size: [0.0068, 0.0068, 0.00791], color: [0.204, 0.273, 0.326], texture_size: 0.5, gloss: 0.48, roughness: 0.05, pose: {x: 1.01362, y: 0.02202, z: 0.84249}}
+      mark_33: {size: [0.0052, 0.0052, 0.00521], color: [0.125, 0.219, 0.157], texture: ../../textures/plastic_2.jpg, gloss: 0.12, pose: {x: -0.24318, y: -0.7101, z: 0.80519}}
+      mark_34: {size: [0.08302, 0.0004, 0.07211], color: [0.776, 0.443, 0.355], texture: ../../textures/brick.png, texture_size: 0.4, gloss: 0.03, pose: {x: -0.45325, y: 0.2146, z: 1.33746}, roughness: null}
+      mesh_2: null
+      mesh_3: null
+      mark_35: null
+      mark_36: null

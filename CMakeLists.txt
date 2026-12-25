@@ -94,7 +94,7 @@ add_library(srf_simulator_core STATIC
   src/object_physics.cpp
   src/mesh/mesh_io.cpp
   src/config/config.cpp
-  src/config/generator.cpp
+  src/config/seed.cpp
   src/objects/solid/mover.cpp
   src/objects/solid/soft_shell.cpp
   src/objects/solid/solid.cpp
@@ -115,15 +115,13 @@ target_link_libraries(srf_simulator_core PUBLIC srf_engine::srf_engine Threads::
 target_compile_features(srf_simulator_core PUBLIC cxx_std_20)
 target_compile_options(srf_simulator_core PRIVATE -Wall -Wextra -Wpedantic)
 
-# 바로 쓸 수 있는 월드/오브젝트/ROS 어댑터. 앱은 필요한 것만 골라 쓰거나
-# 자기 월드/로봇을 만들어 Simulator에 직접 넣으면 된다.
+# 바로 쓸 수 있는 로봇. 물건 · 월드는 data/ 의 설정 파일이다
 add_library(srf_simulator_assets STATIC
-  src/robots/robotis/turtlebot3_waffle_pi/turtlebot3_waffle_pi.cpp
-  src/robots/drone/drone.cpp
+  src/robots/wheeled_robot.cpp
+  src/robots/flying_robot.cpp
   src/robots/urdf_robot_visualizer.cpp
   src/robots/robot_builder.cpp
   src/robots/urdf_export.cpp
-  src/robots/universal_robots/ur_arm.cpp
 )
 add_library(srf_simulator::assets ALIAS srf_simulator_assets)
 target_include_directories(srf_simulator_assets
@@ -132,15 +130,6 @@ target_include_directories(srf_simulator_assets
     $<INSTALL_INTERFACE:include>
 )
 target_link_libraries(srf_simulator_assets PUBLIC srf_simulator::srf_simulator)
-# 사무실 물건 (책상 · 의자 · 벽 · 조명 …): 물건마다 폴더 하나 (include/srf_simulator/objects/<이름>/, src/objects/<이름>/).
-#   seed 로 모양 · 색 · 소품이 조금씩 다르고, 겉면 그림은 data/textures (CC0, LICENSE.md) 를 쓴다
-file(GLOB _srf_simulator_object_sources CONFIGURE_DEPENDS src/objects/*/*.cpp)
-list(FILTER _srf_simulator_object_sources EXCLUDE REGEX "/objects/(solid/(mover|soft_shell|solid|texture_path)|urdf/urdf_object)\\.cpp$")  # 물건의 바탕은 core (World 가 설정에서 만든다)
-# 월드: 월드마다 파일 하나 (include/srf_simulator/worlds/<이름>.hpp, src/worlds/<이름>.cpp) — 목록 없이 GLOB
-file(GLOB _srf_simulator_world_sources CONFIGURE_DEPENDS src/worlds/*.cpp)
-target_sources(srf_simulator_assets PRIVATE ${_srf_simulator_world_sources})
-target_sources(srf_simulator_assets PRIVATE ${_srf_simulator_object_sources})
-target_compile_definitions(srf_simulator_assets PRIVATE SRF_SIMULATOR_TEXTURES="${CMAKE_CURRENT_SOURCE_DIR}/data/textures")
 target_compile_features(srf_simulator_assets PUBLIC cxx_std_20)
 target_compile_options(srf_simulator_assets PRIVATE -Wall -Wextra -Wpedantic)
 
@@ -178,16 +167,14 @@ if(Qt6_FOUND)
   #   robotis/open_manipulator_x · robotis/turtlebot3_manipulation
   add_library(srf_simulator_robots STATIC
     src/robots/arm_collision.cpp
-    src/robots/robotis/open_manipulator_x/open_manipulator_x.cpp
-    src/robots/robotis/turtlebot3_manipulation/turtlebot3_manipulation.cpp)
+    src/robots/arm.cpp
+    src/robots/arm_robot.cpp)
   add_library(srf_simulator::robots ALIAS srf_simulator_robots)
   target_link_libraries(srf_simulator_robots PUBLIC srf_simulator_assets srf_simulator_render)
   target_compile_features(srf_simulator_robots PUBLIC cxx_std_20)
   target_compile_options(srf_simulator_robots PRIVATE -Wall -Wextra -Wpedantic)
   # 오브젝트 갤러리: 같은 오브젝트를 seed 별로 나란히 그린 사진 (seed 마다 형태가 달라지는지 눈으로 본다)
-  file(GLOB _srf_simulator_gallery_sources CONFIGURE_DEPENDS tools/gallery/*.cpp)
-  add_executable(srf_simulator_object_gallery tools/object_gallery.cpp ${_srf_simulator_gallery_sources})
-  target_include_directories(srf_simulator_object_gallery PRIVATE tools)
+  add_executable(srf_simulator_object_gallery tools/object_gallery.cpp)
   target_link_libraries(srf_simulator_object_gallery PRIVATE srf_simulator::assets srf_simulator_render Qt6::Gui)
   target_compile_options(srf_simulator_object_gallery PRIVATE -Wall -Wextra -Wpedantic)
   add_executable(srf_simulator_world tools/world.cpp)
@@ -299,23 +286,18 @@ endif()
 # Tests use the engine's test framework (srf-engine/tests).
 if((SRF_SIMULATOR_BUILD_TESTS OR SRF_BUILD_TESTS) AND TARGET srf_simulator::render)  # 시험은 render 가 있어야 (Pi 크로스 빌드엔 Qt · GL 없음)
   enable_testing()
-  file(GLOB _srf_simulator_test_sources CONFIGURE_DEPENDS tests/test_*.cpp)  # 시험 파일마다 SRF_TEST (그룹별 변화 시험 test_variation_<그룹>.cpp)
+  file(GLOB _srf_simulator_test_sources CONFIGURE_DEPENDS tests/test_*.cpp)  # 시험 파일마다 SRF_TEST
   add_executable(srf_simulator_tests
     ${_srf_simulator_test_sources}
-    ${_srf_simulator_gallery_sources}  # 제공하는 물체의 표 (물체 전부를 도는 시험)
     ${SRF_ENGINE_SOURCE_DIR}/tests/test_main.cpp
   )
-  target_include_directories(srf_simulator_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests tools)
+  target_include_directories(srf_simulator_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests)
   target_link_libraries(srf_simulator_tests PRIVATE srf_simulator::assets srf_simulator::render srf_simulator::robots srf_localization::srf_localization)
   target_compile_definitions(srf_simulator_tests PRIVATE
     SRF_SIMULATOR_URDF="${CMAKE_CURRENT_SOURCE_DIR}/data/robots/robotis/turtlebot3_description/urdf/turtlebot3_waffle_pi.urdf"
   )
   target_compile_options(srf_simulator_tests PRIVATE -Wall -Wextra -Wpedantic)
   add_test(NAME srf_simulator_tests COMMAND srf_simulator_tests)
-  # 코드로 쌓은 로봇 몸 (진실) 에서 URDF 를 뽑아 data/robots/ 에 쓰는 도구 (UR5e · UR3e). 서비스로 주는 파일 — 실제 로봇과 다를 수 있다
-  add_executable(srf_simulator_generate_robot_urdfs tools/generate_robot_urdfs.cpp)
-  target_link_libraries(srf_simulator_generate_robot_urdfs PRIVATE srf_simulator::assets)
-  target_compile_definitions(srf_simulator_generate_robot_urdfs PRIVATE SRF_SIMULATOR_ROBOTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/robots")
 endif()
 
 install(TARGETS srf_simulator_core srf_simulator_assets ARCHIVE DESTINATION lib)

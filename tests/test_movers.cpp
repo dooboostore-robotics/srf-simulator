@@ -7,7 +7,7 @@
 #include "srf_simulator/config/world_config.hpp"
 #include "srf_simulator/objects/solid/solid.hpp"
 #include "srf_simulator/physics.hpp"
-#include "srf_simulator/robots/robotis/turtlebot3_manipulation/turtlebot3_manipulation.hpp"
+#include "srf_simulator/robots/arm_robot.hpp"
 #include "srf_simulator/world.hpp"
 #include "test_framework.hpp"
 
@@ -22,7 +22,7 @@ const std::string kRobots = "robots:\n  one: {extends: package://srf_simulator/r
 const std::string kPath = "/tmp/srf_test_movers.yaml";  // 글만 넘긴다
 
 World world_of(const std::string& yaml) {
-  return World(WorldConfig::load(kPath, kPackages, {{kPath, yaml}}), [](const ObjectConfig& robot, const RobotConfig&) { return std::make_unique<robots::robotis::TurtleBot3Manipulation>(robot); }, library_generators());
+  return World(WorldConfig::load(kPath, kPackages, {{kPath, yaml}}), robots::make_robot);
 }
 
 bool finite(World& world) {
@@ -96,7 +96,9 @@ SRF_TEST(mover_squeezing_a_robot_against_a_wall_never_throws_it) {  // 앞을 �
 }
 
 SRF_TEST(conveyor_recycle_brings_things_back_but_not_from_a_robot) {
-  const std::string line = "  line: {extends: " + kObjects + "conveyor.yaml, generator: {length: 3.0, width: 0.6}, objects: {belt: {generator: {length: 3.0, width: 0.6, recycle: true}}}}\n"                           "  crate: {body_type: dynamic, mass: 1, shape: box, size: [0.5, 0.2, 0.2], pose: {x: 0.8, z: 0.862}}\n";
+  const std::string line = "  line:\n    body_type: static\n    shape: box\n    size: [3.0, 0.7, 0.8]\n    objects:\n      belt:\n        body_type: dynamic\n        mass: 11\n        friction: 0.5\n        pose: {z: 0.83}\n        shape: box\n        size: [3.0, 0.6, 0.03]\n"
+                           "        joint: {type: prismatic, axis: [1, 0, 0], limit: {lower: -1, upper: 1}}\n        belt: {speed: 0.35, recycle: true}\n"
+                           "  crate: {body_type: dynamic, mass: 1, shape: box, size: [0.5, 0.2, 0.2], pose: {x: 0.8, z: 0.862}}\n";
   World free = world_of("objects:\n" + line), held = world_of("objects:\n" + line + "  stand: {body_type: static, shape: box, size: [0.6, 0.6, 0.85], pose: {x: 1.92}}\n  robot: " + kRobot + "{x: 5}}\n" + kRobots);
   free.step(0.002), held.step(0.002);
   held.physics()->place(held.find("robot")->body, {1.74, 0.0, 0.852, {0.0, 0.0, 0.0, 1.0}});  // 벨트 끝의 받침 위, 앞이 상자 쪽
@@ -132,4 +134,28 @@ SRF_TEST(articulated_false_is_one_stiff_body_and_as_quick) {
   std::printf("  의자 20 개, 10 ms 걸음: 굳힘 %.2f ms (자유도 %d · 접촉 %d), 관절 %.2f ms (자유도 %d · 접촉 %d)\n", took[0], freedoms[0], contacts[0], took[1], freedoms[1], contacts[1]);
   CHECK_EQ(120, freedoms[0]);
   CHECK(took[0] < 0.5 * took[1]);
+}
+
+// 걷는 사람: 팔다리 관절이 간 거리 (walk) 로 흔들리고, 서면 idle 로 돌아간다. 문: 용수철 (stiffness) 이 position 으로 되돌린다
+SRF_TEST(joints_walk_idle_and_spring_back) {
+  World world = world_of("objects:\n  one: {extends: " + kObjects + "worker.yaml, path: {points: [{x: 0, y: 0}, {x: 3, y: 0}], speed: 1.0}}\n"
+                         "  door: {body_type: static, shape: box, size: [0.1, 0.1, 2], pose: {y: 5}, objects: {leaf: {body_type: dynamic, mass: 20, shape: box, size: [0.04, 0.9, 1.9], pose: {y: 0.55, z: 0.05}, joint: {type: revolute, axis: [0, 0, 1], limit: {lower: -2, upper: 2}, damping: 6, stiffness: 8, position: 0.4}}}}\n");
+  std::string leg;
+  for (const auto& object : world.objects()) if (const auto* solid = dynamic_cast<const Solid*>(object.get()); solid != nullptr && solid->config().joint && solid->config().joint->walk) leg = solid->name;
+  CHECK(!leg.empty());
+  world.step(0.01);
+  const int door = mj_name2id(world.physics()->model(), mjOBJ_BODY, dynamic_cast<const Solid*>(world.find("door/leaf"))->body.c_str());
+  const int hinge = world.physics()->model()->jnt_qposadr[world.physics()->model()->body_jntadr[door]];
+  CHECK_NEAR(0.4, world.physics()->data()->qpos[hinge], 0.02);
+  world.physics()->data()->qpos[hinge] = 1.4;  // 밀어 연다
+  double low = 10.0, high = -10.0;
+  for (int i = 0; i < 1200; ++i) {
+    world.step(0.01);
+    const int body = world.physics()->body(dynamic_cast<const Solid*>(world.find(leg))->body);
+    const double angle = world.physics()->data()->qpos[world.physics()->model()->jnt_qposadr[world.physics()->model()->body_jntadr[body]]];
+    low = std::min(low, angle), high = std::max(high, angle);
+  }
+  std::printf("  %s: %.2f – %.2f rad, 문 %.2f rad\n", leg.c_str(), low, high, world.physics()->data()->qpos[hinge]);
+  CHECK(high - low > 0.3);
+  CHECK_NEAR(0.4, world.physics()->data()->qpos[hinge], 0.05);
 }

@@ -1,6 +1,7 @@
 # 서랍장 둘: 하나는 돌려 놓고 연 채로 (서랍 안에 캔), 하나는 가운데 서랍을 뺐다
 ground: {friction: 0.6}
 lighting: {key: 0.87, fill: 0.25}
+seed: 0   # 물건마다 이 숫자와 이름으로 모양 (one_of) 을 고른다. 지우면 모두 one_of 밖의 모양
 objects:
   floor: {extends: package://srf_simulator/objects/floor.yaml, size: [3.0, 2.4, 0.003]}
   cabinet_3: {extends: package://srf_simulator/objects/two_drawers.yaml, pose: {x: -0.9, yaw: -1.5708}, objects: {drawer_1: {joint: {position: 0.2}}}}  # URDF 로 된 것

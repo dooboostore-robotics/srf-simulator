@@ -6,17 +6,9 @@
 #include "srf_simulator/config/world_config.hpp"
 #include "srf_simulator/objects/solid/solid.hpp"
 #include "srf_simulator/physics.hpp"
-#include "srf_simulator/robots/robotis/turtlebot3_manipulation/turtlebot3_manipulation.hpp"
+#include "srf_simulator/render/scene_source.hpp"
+#include "srf_simulator/robots/arm_robot.hpp"
 #include "srf_simulator/world.hpp"
-#include "srf_simulator/worlds/arena_world.hpp"
-#include "srf_simulator/worlds/brick_room_world.hpp"
-#include "srf_simulator/worlds/classroom_world.hpp"
-#include "srf_simulator/worlds/coworking_world.hpp"
-#include "srf_simulator/worlds/maze_world.hpp"
-#include "srf_simulator/worlds/office_world.hpp"
-#include "srf_simulator/worlds/recycling_facility_world.hpp"
-#include "srf_simulator/worlds/room_world.hpp"
-#include "srf_simulator/worlds/town_world.hpp"
 #include "test_framework.hpp"
 
 namespace {
@@ -54,24 +46,30 @@ void settles(const std::string& name, World& world) {
   CHECK_EQ(0, pushed);
 }
 
-template <class Made, class... Options>
-void built(const std::string& name, Options... options) {
-  Made world(options...);
-  settles(name, world);
-}
-
 }  // namespace
 
 SRF_TEST(default_worlds_place_nothing_inside_another) {
-  using namespace worlds;
-  built<ArenaWorld>("arena"), built<BrickRoomWorld>("brick_room"), built<ClassroomWorld>("classroom"), built<CoworkingWorld>("coworking");
-  built<MazeWorld>("maze", 10, 42U, 0.0), built<OfficeWorld>("office"), built<RecyclingFacilityWorld>("recycling_facility"), built<RoomWorld>("room"), built<TownWorld>("town");
   const auto packages = with_simulator_package({});
   for (const auto& file : std::filesystem::directory_iterator(packages.at("srf_simulator") + "/worlds")) {
     if (file.path().extension() != ".yaml") continue;
     auto config = WorldConfig::load(file.path().string(), packages);
     if (!config.seed) config.seed = Seed::parse("1");
-    World world(config, [](const ObjectConfig& robot, const RobotConfig&) { return std::make_unique<robots::robotis::TurtleBot3Manipulation>(robot); }, library_generators());
+    World world(config, robots::make_robot);
     settles(file.path().stem().string(), world);
+  }
+}
+
+// 카메라 · 깊이 센서가 보는 바닥 판이 모든 물건 밑에 있다 (사무실은 x = 29 m 까지 간다)
+SRF_TEST(the_drawn_ground_reaches_under_every_object) {
+  const auto packages = with_simulator_package({});
+  for (const auto& file : std::filesystem::directory_iterator(packages.at("srf_simulator") + "/worlds")) {
+    if (file.path().extension() != ".yaml") continue;
+    World world(WorldConfig::load(file.path().string(), packages), robots::make_robot);
+    std::vector<render::Instance> ground;
+    render::add_basic_world_instances(World(), ground);  // 빈 월드의 장면 = 바닥뿐
+    CHECK_EQ(std::size_t{1}, ground.size());
+    double reach = 0.0;
+    for (const auto& triangle : ground[0].mesh->positions) for (const auto& at : triangle) reach = std::max(reach, static_cast<double>(at.x));
+    for (const auto& object : world.objects()) CHECK(std::max(std::abs(object->pose.x), std::abs(object->pose.y)) < reach - 2.0);
   }
 }

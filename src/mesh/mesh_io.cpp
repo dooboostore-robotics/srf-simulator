@@ -7,8 +7,10 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <mutex>
 #include <sstream>
 #include <stdexcept>
+#include <tuple>
 
 namespace srf_simulator {
 
@@ -108,6 +110,15 @@ Mesh read_obj(const std::string& data) {
 }  // namespace
 
 std::shared_ptr<const Mesh> load_mesh(const std::string& path, double scale) {
+  // 쓰는 데가 있는 동안은 한 벌만: 캔 열셋이 같은 파일을 열세 번 읽지 않는다. 고친 파일 (시각이 다르다) 은 새로 읽는다
+  static std::mutex mutex;
+  static std::map<std::tuple<std::string, double, std::filesystem::file_time_type>, std::weak_ptr<const Mesh>> loaded;
+  std::error_code missing;
+  const auto written = std::filesystem::last_write_time(path, missing);
+  if (missing) throw std::runtime_error("메시 파일이 없다: " + path);
+  const std::lock_guard<std::mutex> lock(mutex);
+  auto& known = loaded[{path, scale, written}];
+  if (auto mesh = known.lock()) return mesh;
   std::ifstream file(path, std::ios::binary);
   if (!file) throw std::runtime_error("메시 파일이 없다: " + path);
   const std::string data((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
@@ -121,7 +132,9 @@ std::shared_ptr<const Mesh> load_mesh(const std::string& path, double scale) {
   }
   if (mesh.indices.empty()) throw std::runtime_error("메시에 삼각형이 없다: " + path);
   for (auto& p : mesh.positions) for (auto& value : p) value = static_cast<float>(value * scale);
-  return std::make_shared<const Mesh>(std::move(mesh));
+  auto out = std::make_shared<const Mesh>(std::move(mesh));
+  known = out;
+  return out;
 }
 
 void save_obj(const Mesh& mesh, const std::string& path) {

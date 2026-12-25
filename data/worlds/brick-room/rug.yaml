@@ -1,0 +1,14 @@
+# rug_1_0.7_1_0.3 (크기 m)
+body_type: static
+pose: {z: 0.008}   # 가장 낮은 자리도 세상의 바닥 (z = 0) 위에 있게: 아니면 흰 바닥이 뚫고 보인다
+contact_shadow: none
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/rug_1.obj, color: [0.94, 0.894, 0.795], texture: ../../textures/rug.png}
+  box_1: {shape: box, size: [1, 0.035, 0.0015], color: [0.344, 0.291, 0.479], roughness: 0.67, collides: false, pose: {y: 0.3325, z: 0.004}}
+  box_2: {shape: box, size: [1, 0.035, 0.0015], color: [0.344, 0.291, 0.479], roughness: 0.67, collides: false, pose: {y: -0.3325, z: 0.004}}
+  box_3: {shape: box, size: [0.035, 0.7, 0.0015], color: [0.344, 0.291, 0.479], roughness: 0.67, collides: false, pose: {x: 0.4825, z: 0.004}}
+  box_4: {shape: box, size: [0.035, 0.7, 0.0015], color: [0.344, 0.291, 0.479], roughness: 0.67, collides: false, pose: {x: -0.4825, z: 0.004}}
+one_of:
+  shape_2: {parts: {mesh_1: {color: [0.989, 0.985, 0.985]}, box_1: {color: [0.381, 0.351, 0.525]}, box_2: {color: [0.381, 0.351, 0.525]}, box_3: {color: [0.381, 0.351, 0.525]}, box_4: {color: [0.381, 0.351, 0.525]}}}
+  shape_3: {parts: {mesh_1: {mesh: meshes/rug_2.obj, color: [1, 1, 1]}, box_1: null, box_2: null, box_3: null, box_4: null}}
+  shape_4: {parts: {mesh_1: {color: [0.937, 0.814, 0.817]}, box_1: {color: [0.395, 0.312, 0.463]}, box_2: {color: [0.395, 0.312, 0.463]}, box_3: {color: [0.395, 0.312, 0.463]}, box_4: {color: [0.395, 0.312, 0.463]}}}

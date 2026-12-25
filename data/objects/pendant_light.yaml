@@ -1,3 +1,21 @@
 # 책상 줄 위에 매단 긴 LED 펜던트 조명: 와이어 둘 · 둥근 알루미늄 몸통 · 아래 빛나는 확산판, 아래로 빛을 낸다 (길이 x). seed 로 높이 · 기울기가 조금 다르고 가끔 꺼져 있다 (천장)
 body_type: static
-generator: {name: pendant_light, length: 1.6, level: 2.9, hang: 0.8}
+lights: {light_1: {position: [-0.4, 0, 2.03155], color: [1, 0.97, 0.9], intensity: 2.5, range: 5}, light_2: {position: [0.4, 0, 2.03155], color: [1, 0.97, 0.9], intensity: 2.5, range: 5}}
+contact_shadow: none
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/pendant_light/mesh_1.obj, color: [0.25, 0.25, 0.27], texture: ../textures/metal_3.jpg, texture_size: 0.3, gloss: 0.6, overhead: true}
+  mesh_2: {shape: mesh, mesh: meshes/pendant_light/mesh_2.obj, color: [1, 0.98, 0.94], emission: 1, overhead: true}
+  cylinder_1: {shape: cylinder, radius: 0.0015, height: 0.74345, color: [0.3, 0.3, 0.3], texture: ../textures/rubber.jpg, texture_size: 0.05, gloss: 0.3, collides: false, overhead: true, pose: {x: -0.64, z: 2.15655}}
+  mesh_3: {shape: mesh, mesh: meshes/pendant_light/mesh_3.obj, color: [0.25, 0.25, 0.27], texture: ../textures/plastic_3.jpg, texture_size: 0.1, gloss: 0.4, overhead: true, pose: {x: -0.64, z: 2.9}}
+  cylinder_2: {shape: cylinder, radius: 0.0015, height: 0.74345, color: [0.3, 0.3, 0.3], texture: ../textures/rubber.jpg, texture_size: 0.05, gloss: 0.3, collides: false, overhead: true, pose: {x: 0.64, z: 2.15655}}
+  mesh_4: {shape: mesh, mesh: meshes/pendant_light/mesh_3.obj, color: [0.25, 0.25, 0.27], texture: ../textures/plastic_3.jpg, texture_size: 0.1, gloss: 0.4, overhead: true, pose: {x: 0.64, z: 2.9}}
+one_of:
+  shape_2:
+    lights: {light_1: {position: [0, 0, 1.98921]}, light_2: null}
+    parts:
+      cylinder_1: {height: 0.78579, pose: {z: 2.11421, x: null}}
+      mesh_1: {mesh: meshes/pendant_light/mesh_4.obj, texture: ../textures/plastic_3.jpg, texture_size: 0.1, gloss: 0.4, pose: {z: 2.9}}
+      mesh_2: {mesh: meshes/pendant_light/mesh_5.obj, color: [0.25, 0.25, 0.27], texture: ../textures/metal_3.jpg, texture_size: 0.3, gloss: 0.6, pose: {z: 2.08921}, emission: null}
+      cylinder_2: {radius: 0.288, height: 0.004, color: [1, 0.98, 0.94], emission: 1, pose: {z: 1.97721, x: null}, texture: null, texture_size: null, gloss: null}
+      mesh_3: null
+      mesh_4: null

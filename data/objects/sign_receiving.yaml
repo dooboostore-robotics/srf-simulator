@@ -1,0 +1,7 @@
+# 표지판 receiving, 폭 2.4 m. 나머지는 sign.yaml 그대로
+extends: sign.yaml
+parts:
+  mesh_1: {mesh: meshes/sign/receiving_mesh_7.obj, pose: {z: 0.3}}
+  mesh_2: {mesh: meshes/sign/receiving_mesh_9.obj}
+  solid_1: {size: [0.008, 2.4, 0.6]}
+  mesh_3: {mesh: meshes/sign/receiving_mesh_8.obj, texture: ../textures/sign_receiving.png, pose: {z: 0.3}}

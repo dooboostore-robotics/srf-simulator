@@ -1,0 +1,20 @@
+# 남양 에몽 190ml 우유팩: 말차에몽. 나머지는 emong_carton_choco.yaml 그대로
+extends: emong_carton_choco.yaml
+parts:
+  mesh_1: {texture: ../textures/matcha_emong_190ml_front.jpg}
+  mesh_2: {texture: ../textures/matcha_emong_190ml_front.jpg}
+  mesh_3: {texture: ../textures/matcha_emong_190ml_side.jpg}
+  mesh_4: {texture: ../textures/matcha_emong_190ml_side.jpg}
+  box_2: {color: [0.331, 0.448, 0.225]}
+  mesh_5: {texture: ../textures/matcha_emong_190ml_top.jpg}
+  box_3: {color: [0.314, 0.425, 0.214]}
+  mesh_6: {color: [0.562, 0.761, 0.383]}
+  solid_1: {color: [0.331, 0.448, 0.225]}
+one_of:
+  shape_2: {parts: {box_2: {color: [0.326, 0.448, 0.214]}, box_3: {color: [0.309, 0.426, 0.203]}, mesh_6: {color: [0.553, 0.762, 0.364]}, solid_1: {color: [0.326, 0.448, 0.214]}}}
+  shape_3: {parts: {box_2: {color: [0.339, 0.456, 0.229]}, box_3: {color: [0.322, 0.433, 0.217]}, mesh_6: {color: [0.576, 0.774, 0.389]}, solid_1: {color: [0.339, 0.456, 0.229]}}}
+  shape_4: {parts: {box_2: {color: [0.322, 0.438, 0.217]}, box_3: {color: [0.306, 0.416, 0.206]}, mesh_6: {color: [0.548, 0.744, 0.369]}, solid_1: {color: [0.322, 0.438, 0.217]}}}
+  shape_5: {parts: {box_2: {color: [0.336, 0.463, 0.229]}, box_3: {color: [0.32, 0.44, 0.218]}, mesh_6: {color: [0.572, 0.788, 0.389]}, solid_1: {color: [0.336, 0.463, 0.229]}}}
+  shape_6: {parts: {box_2: {color: [0.328, 0.447, 0.221]}, box_3: {color: [0.312, 0.424, 0.21]}, mesh_6: {color: [0.558, 0.759, 0.376]}, solid_1: {color: [0.328, 0.447, 0.221]}}}
+  shape_7: {parts: {box_2: {color: [0.322, 0.443, 0.214]}, box_3: {color: [0.306, 0.421, 0.204]}, mesh_6: {color: [0.548, 0.752, 0.364]}, solid_1: {color: [0.322, 0.443, 0.214]}}}
+  shape_8: {parts: {box_2: {color: [0.316, 0.443, 0.212]}, box_3: {color: [0.3, 0.42, 0.201]}, mesh_6: {color: [0.537, 0.752, 0.36]}, solid_1: {color: [0.316, 0.443, 0.212]}}}

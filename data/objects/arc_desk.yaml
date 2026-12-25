@@ -1,4 +1,239 @@
 # 곡선 벤치 책상 (사진): 한 판으로 이어진 둥근 모서리 곡선 상판 + 일정 간격 A자 다리. 호의 원점이 오브젝트 자리, 반지름 radius, 각 from ~ to (도)
 body_type: dynamic
 mass: 120
-generator: {name: arc_desk, radius: 5.0, from_deg: 25, to_deg: 155, depth: 0.8}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/arc_desk/mesh_1.obj, color: [0.953, 0.956, 0.946], texture: ../textures/plastic_1.jpg, texture_size: 0.6, gloss: 0.45}
+  mesh_2: {shape: mesh, mesh: meshes/arc_desk/mesh_2.obj, color: [0.92, 0.92, 0.93], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.5}
+  solid_1: {shape: box, size: [0.8, 0.74845, 0.025], color: [0.953, 0.956, 0.946], visible: false, pose: {x: 4.37045, y: 2.42882, z: 0.725, yaw: 0.50724}}
+  solid_2: {shape: box, size: [0.8, 0.74845, 0.025], color: [0.953, 0.956, 0.946], visible: false, pose: {x: 3.98331, y: 3.02213, z: 0.725, yaw: 0.64904}}
+  solid_3: {shape: box, size: [0.8, 0.74845, 0.025], color: [0.953, 0.956, 0.946], visible: false, pose: {x: 3.5162, y: 3.55476, z: 0.725, yaw: 0.79085}}
+  solid_4: {shape: box, size: [0.8, 0.74845, 0.025], color: [0.953, 0.956, 0.946], visible: false, pose: {x: 2.9785, y: 4.01604, z: 0.725, yaw: 0.93266}}
+  solid_5: {shape: box, size: [0.8, 0.74845, 0.025], color: [0.953, 0.956, 0.946], visible: false, pose: {x: 2.381, y: 4.39669, z: 0.725, yaw: 1.07447}}
+  solid_6: {shape: box, size: [0.8, 0.74845, 0.025], color: [0.953, 0.956, 0.946], visible: false, pose: {x: 1.7357, y: 4.68907, z: 0.725, yaw: 1.21628}}
+  solid_7: {shape: box, size: [0.8, 0.74845, 0.025], color: [0.953, 0.956, 0.946], visible: false, pose: {x: 1.05556, y: 4.88731, z: 0.725, yaw: 1.35808}}
+  solid_8: {shape: box, size: [0.8, 0.74845, 0.025], color: [0.953, 0.956, 0.946], visible: false, pose: {x: 0.35422, y: 4.98744, z: 0.725, yaw: 1.49989}}
+  solid_9: {shape: box, size: [0.8, 0.74845, 0.025], color: [0.953, 0.956, 0.946], visible: false, pose: {x: -0.35422, y: 4.98744, z: 0.725, yaw: 1.6417}}
+  solid_10: {shape: box, size: [0.8, 0.74845, 0.025], color: [0.953, 0.956, 0.946], visible: false, pose: {x: -1.05556, y: 4.88731, z: 0.725, yaw: 1.78351}}
+  solid_11: {shape: box, size: [0.8, 0.74845, 0.025], color: [0.953, 0.956, 0.946], visible: false, pose: {x: -1.7357, y: 4.68907, z: 0.725, yaw: 1.92532}}
+  solid_12: {shape: box, size: [0.8, 0.74845, 0.025], color: [0.953, 0.956, 0.946], visible: false, pose: {x: -2.381, y: 4.39669, z: 0.725, yaw: 2.06712}}
+  solid_13: {shape: box, size: [0.8, 0.74845, 0.025], color: [0.953, 0.956, 0.946], visible: false, pose: {x: -2.9785, y: 4.01604, z: 0.725, yaw: 2.20893}}
+  solid_14: {shape: box, size: [0.8, 0.74845, 0.025], color: [0.953, 0.956, 0.946], visible: false, pose: {x: -3.5162, y: 3.55476, z: 0.725, yaw: 2.35074}}
+  solid_15: {shape: box, size: [0.8, 0.74845, 0.025], color: [0.953, 0.956, 0.946], visible: false, pose: {x: -3.98331, y: 3.02213, z: 0.725, yaw: 2.49255}}
+  solid_16: {shape: box, size: [0.8, 0.74845, 0.025], color: [0.953, 0.956, 0.946], visible: false, pose: {x: -4.37045, y: 2.42882, z: 0.725, yaw: 2.63436}}
+  mesh_3: {shape: mesh, mesh: meshes/arc_desk/mesh_3.obj, color: [0.15, 0.15, 0.16], texture: ../textures/plastic_4.jpg, texture_size: 0.2, gloss: 0.3}
+  mesh_4: {shape: mesh, mesh: meshes/arc_desk/mesh_4.obj, color: [0.92, 0.92, 0.93], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.5}
+  mesh_5: {shape: mesh, mesh: meshes/arc_desk/mesh_5.obj, color: [0.1, 0.1, 0.1], texture: ../textures/rubber.jpg, texture_size: 0.1, gloss: 0.1}
+  mesh_6: {shape: mesh, mesh: meshes/arc_desk/mesh_6.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_3.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_7: {shape: mesh, mesh: meshes/arc_desk/mesh_7.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_8: {shape: mesh, mesh: meshes/arc_desk/mesh_8.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_3.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_9: {shape: mesh, mesh: meshes/arc_desk/mesh_9.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_10: {shape: mesh, mesh: meshes/arc_desk/mesh_10.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_3.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_11: {shape: mesh, mesh: meshes/arc_desk/mesh_11.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_12: {shape: mesh, mesh: meshes/arc_desk/mesh_12.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_13: {shape: mesh, mesh: meshes/arc_desk/mesh_13.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_14: {shape: mesh, mesh: meshes/arc_desk/mesh_14.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_15: {shape: mesh, mesh: meshes/arc_desk/mesh_15.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_3.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_16: {shape: mesh, mesh: meshes/arc_desk/mesh_16.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_3.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_17: {shape: mesh, mesh: meshes/arc_desk/mesh_17.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_18: {shape: mesh, mesh: meshes/arc_desk/mesh_18.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_19: {shape: mesh, mesh: meshes/arc_desk/mesh_19.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_3.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_20: {shape: mesh, mesh: meshes/arc_desk/mesh_20.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_3.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_21: {shape: mesh, mesh: meshes/arc_desk/mesh_21.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_22: {shape: mesh, mesh: meshes/arc_desk/mesh_22.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_23: {shape: mesh, mesh: meshes/arc_desk/mesh_23.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_3.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_24: {shape: mesh, mesh: meshes/arc_desk/mesh_24.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_3.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_25: {shape: mesh, mesh: meshes/arc_desk/mesh_25.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_26: {shape: mesh, mesh: meshes/arc_desk/mesh_26.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_27: {shape: mesh, mesh: meshes/arc_desk/mesh_27.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_28: {shape: mesh, mesh: meshes/arc_desk/mesh_28.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_3.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_29: {shape: mesh, mesh: meshes/arc_desk/mesh_29.obj, color: [0.92, 0.92, 0.93], texture: ../textures/metal_3.jpg, texture_size: 0.3, gloss: 0.6}
+  solid_17: {shape: box, size: [0.7, 0.04, 0.725], color: [0.92, 0.92, 0.93], visible: false, pose: {x: 4.44341, y: 2.29261, yaw: 0.47633}}
+  solid_18: {shape: box, size: [0.7, 0.04, 0.725], color: [0.92, 0.92, 0.93], visible: false, pose: {x: 3.90252, y: 3.12576, yaw: 0.67533}}
+  solid_19: {shape: box, size: [0.7, 0.04, 0.725], color: [0.92, 0.92, 0.93], visible: false, pose: {x: 3.2076, y: 3.83553, yaw: 0.87432}}
+  solid_20: {shape: box, size: [0.7, 0.04, 0.725], color: [0.92, 0.92, 0.93], visible: false, pose: {x: 2.38608, y: 4.39393, yaw: 1.07331}}
+  solid_21: {shape: box, size: [0.7, 0.04, 0.725], color: [0.92, 0.92, 0.93], visible: false, pose: {x: 1.47039, y: 4.77891, yaw: 1.27231}}
+  solid_22: {shape: box, size: [0.7, 0.04, 0.725], color: [0.92, 0.92, 0.93], visible: false, pose: {x: 0.49666, y: 4.97527, yaw: 1.4713}}
+  solid_23: {shape: box, size: [0.7, 0.04, 0.725], color: [0.92, 0.92, 0.93], visible: false, pose: {x: -0.49666, y: 4.97527, yaw: 1.67029}}
+  solid_24: {shape: box, size: [0.7, 0.04, 0.725], color: [0.92, 0.92, 0.93], visible: false, pose: {x: -1.47039, y: 4.77891, yaw: 1.86929}}
+  solid_25: {shape: box, size: [0.7, 0.04, 0.725], color: [0.92, 0.92, 0.93], visible: false, pose: {x: -2.38608, y: 4.39393, yaw: 2.06828}}
+  solid_26: {shape: box, size: [0.7, 0.04, 0.725], color: [0.92, 0.92, 0.93], visible: false, pose: {x: -3.2076, y: 3.83553, yaw: 2.26727}}
+  solid_27: {shape: box, size: [0.7, 0.04, 0.725], color: [0.92, 0.92, 0.93], visible: false, pose: {x: -3.90252, y: 3.12576, yaw: 2.46627}}
+  solid_28: {shape: box, size: [0.7, 0.04, 0.725], color: [0.92, 0.92, 0.93], visible: false, pose: {x: -4.44341, y: 2.29261, yaw: 2.66526}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/arc_desk/mesh_30.obj, color: [0.953, 0.95, 0.941], texture: ../textures/plastic_4.jpg}
+      solid_1: {size: [0.8, 0.74845, 0.03], color: [0.953, 0.95, 0.941], pose: {z: 0.72}}
+      solid_2: {size: [0.8, 0.74845, 0.03], color: [0.953, 0.95, 0.941], pose: {z: 0.72}}
+      solid_3: {size: [0.8, 0.74845, 0.03], color: [0.953, 0.95, 0.941], pose: {z: 0.72}}
+      solid_4: {size: [0.8, 0.74845, 0.03], color: [0.953, 0.95, 0.941], pose: {z: 0.72}}
+      solid_5: {size: [0.8, 0.74845, 0.03], color: [0.953, 0.95, 0.941], pose: {z: 0.72}}
+      solid_6: {size: [0.8, 0.74845, 0.03], color: [0.953, 0.95, 0.941], pose: {z: 0.72}}
+      solid_7: {size: [0.8, 0.74845, 0.03], color: [0.953, 0.95, 0.941], pose: {z: 0.72}}
+      solid_8: {size: [0.8, 0.74845, 0.03], color: [0.953, 0.95, 0.941], pose: {z: 0.72}}
+      solid_9: {size: [0.8, 0.74845, 0.03], color: [0.953, 0.95, 0.941], pose: {z: 0.72}}
+      solid_10: {size: [0.8, 0.74845, 0.03], color: [0.953, 0.95, 0.941], pose: {z: 0.72}}
+      solid_11: {size: [0.8, 0.74845, 0.03], color: [0.953, 0.95, 0.941], pose: {z: 0.72}}
+      solid_12: {size: [0.8, 0.74845, 0.03], color: [0.953, 0.95, 0.941], pose: {z: 0.72}}
+      solid_13: {size: [0.8, 0.74845, 0.03], color: [0.953, 0.95, 0.941], pose: {z: 0.72}}
+      solid_14: {size: [0.8, 0.74845, 0.03], color: [0.953, 0.95, 0.941], pose: {z: 0.72}}
+      solid_15: {size: [0.8, 0.74845, 0.03], color: [0.953, 0.95, 0.941], pose: {z: 0.72}}
+      solid_16: {size: [0.8, 0.74845, 0.03], color: [0.953, 0.95, 0.941], pose: {z: 0.72}}
+      mesh_2: {mesh: meshes/arc_desk/mesh_31.obj, texture: ../textures/chipboard.jpg, texture_size: 0.6, gloss: 0.1, pose: {z: 0.3675}}
+      mesh_3: {mesh: meshes/arc_desk/mesh_32.obj}
+      solid_17: {size: [0.7, 0.04, 0.72]}
+      solid_18: {size: [0.7, 0.04, 0.72]}
+      solid_19: {size: [0.7, 0.04, 0.72]}
+      solid_20: {size: [0.7, 0.04, 0.72]}
+      solid_21: {size: [0.7, 0.04, 0.72]}
+      solid_22: {size: [0.7, 0.04, 0.72]}
+      solid_23: {size: [0.7, 0.04, 0.72]}
+      solid_24: {size: [0.7, 0.04, 0.72]}
+      solid_25: {size: [0.7, 0.04, 0.72]}
+      solid_26: {size: [0.7, 0.04, 0.72]}
+      solid_27: {size: [0.7, 0.04, 0.72]}
+      solid_28: {size: [0.7, 0.04, 0.72]}
+      mesh_4: null
+      mesh_5: null
+      mesh_6: null
+      mesh_7: null
+      mesh_8: null
+      mesh_9: null
+      mesh_10: null
+      mesh_11: null
+      mesh_12: null
+      mesh_13: null
+      mesh_14: null
+      mesh_15: null
+      mesh_16: null
+      mesh_17: null
+      mesh_18: null
+      mesh_19: null
+      mesh_20: null
+      mesh_21: null
+      mesh_22: null
+      mesh_23: null
+      mesh_24: null
+      mesh_25: null
+      mesh_26: null
+      mesh_27: null
+      mesh_28: null
+      mesh_29: null
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/arc_desk/mesh_33.obj, color: [0.943, 0.942, 0.933], texture: ../textures/plastic_4.jpg}
+      solid_1: {size: [0.8, 0.74845, 0.03], color: [0.943, 0.942, 0.933], pose: {z: 0.72}}
+      solid_2: {size: [0.8, 0.74845, 0.03], color: [0.943, 0.942, 0.933], pose: {z: 0.72}}
+      solid_3: {size: [0.8, 0.74845, 0.03], color: [0.943, 0.942, 0.933], pose: {z: 0.72}}
+      solid_4: {size: [0.8, 0.74845, 0.03], color: [0.943, 0.942, 0.933], pose: {z: 0.72}}
+      solid_5: {size: [0.8, 0.74845, 0.03], color: [0.943, 0.942, 0.933], pose: {z: 0.72}}
+      solid_6: {size: [0.8, 0.74845, 0.03], color: [0.943, 0.942, 0.933], pose: {z: 0.72}}
+      solid_7: {size: [0.8, 0.74845, 0.03], color: [0.943, 0.942, 0.933], pose: {z: 0.72}}
+      solid_8: {size: [0.8, 0.74845, 0.03], color: [0.943, 0.942, 0.933], pose: {z: 0.72}}
+      solid_9: {size: [0.8, 0.74845, 0.03], color: [0.943, 0.942, 0.933], pose: {z: 0.72}}
+      solid_10: {size: [0.8, 0.74845, 0.03], color: [0.943, 0.942, 0.933], pose: {z: 0.72}}
+      solid_11: {size: [0.8, 0.74845, 0.03], color: [0.943, 0.942, 0.933], pose: {z: 0.72}}
+      solid_12: {size: [0.8, 0.74845, 0.03], color: [0.943, 0.942, 0.933], pose: {z: 0.72}}
+      solid_13: {size: [0.8, 0.74845, 0.03], color: [0.943, 0.942, 0.933], pose: {z: 0.72}}
+      solid_14: {size: [0.8, 0.74845, 0.03], color: [0.943, 0.942, 0.933], pose: {z: 0.72}}
+      solid_15: {size: [0.8, 0.74845, 0.03], color: [0.943, 0.942, 0.933], pose: {z: 0.72}}
+      solid_16: {size: [0.8, 0.74845, 0.03], color: [0.943, 0.942, 0.933], pose: {z: 0.72}}
+      mesh_2: {mesh: meshes/arc_desk/mesh_34.obj, texture: ../textures/chipboard.jpg, texture_size: 0.6, gloss: 0.1, pose: {z: 0.3675}}
+      mesh_3: {mesh: meshes/arc_desk/mesh_35.obj}
+      solid_17: {size: [0.7, 0.04, 0.72]}
+      solid_18: {size: [0.7, 0.04, 0.72], pose: {x: 3.65862, y: 3.408, yaw: 0.74995}}
+      solid_19: {size: [0.7, 0.04, 0.72], pose: {x: 2.60163, y: 4.26984, yaw: 1.02356}}
+      solid_20: {size: [0.7, 0.04, 0.72], pose: {x: 1.35107, y: 4.814, yaw: 1.29718}}
+      solid_21: {size: [0.7, 0.04, 0.72], pose: {y: 5, yaw: 1.5708, x: null}}
+      solid_22: {size: [0.7, 0.04, 0.72], pose: {x: -1.35107, y: 4.814, yaw: 1.84441}}
+      solid_23: {size: [0.7, 0.04, 0.72], pose: {x: -2.60163, y: 4.26984, yaw: 2.11803}}
+      solid_24: {size: [0.7, 0.04, 0.72], pose: {x: -3.65862, y: 3.408, yaw: 2.39164}}
+      solid_25: {size: [0.7, 0.04, 0.72], pose: {x: -4.44341, y: 2.29261, yaw: 2.66526}}
+      mesh_4: null
+      mesh_5: null
+      mesh_6: null
+      mesh_7: null
+      mesh_8: null
+      mesh_9: null
+      mesh_10: null
+      mesh_11: null
+      mesh_12: null
+      mesh_13: null
+      mesh_14: null
+      mesh_15: null
+      mesh_16: null
+      mesh_17: null
+      mesh_18: null
+      mesh_19: null
+      mesh_20: null
+      mesh_21: null
+      mesh_22: null
+      mesh_23: null
+      mesh_24: null
+      mesh_25: null
+      mesh_26: null
+      mesh_27: null
+      mesh_28: null
+      mesh_29: null
+      solid_26: null
+      solid_27: null
+      solid_28: null
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/arc_desk/mesh_36.obj, color: [0.972, 0.972, 0.963], texture: ../textures/plastic_4.jpg}
+      mesh_2: {mesh: meshes/arc_desk/mesh_37.obj}
+      solid_1: {size: [0.8, 0.74845, 0.03], color: [0.972, 0.972, 0.963], pose: {z: 0.72}}
+      solid_2: {size: [0.8, 0.74845, 0.03], color: [0.972, 0.972, 0.963], pose: {z: 0.72}}
+      solid_3: {size: [0.8, 0.74845, 0.03], color: [0.972, 0.972, 0.963], pose: {z: 0.72}}
+      solid_4: {size: [0.8, 0.74845, 0.03], color: [0.972, 0.972, 0.963], pose: {z: 0.72}}
+      solid_5: {size: [0.8, 0.74845, 0.03], color: [0.972, 0.972, 0.963], pose: {z: 0.72}}
+      solid_6: {size: [0.8, 0.74845, 0.03], color: [0.972, 0.972, 0.963], pose: {z: 0.72}}
+      solid_7: {size: [0.8, 0.74845, 0.03], color: [0.972, 0.972, 0.963], pose: {z: 0.72}}
+      solid_8: {size: [0.8, 0.74845, 0.03], color: [0.972, 0.972, 0.963], pose: {z: 0.72}}
+      solid_9: {size: [0.8, 0.74845, 0.03], color: [0.972, 0.972, 0.963], pose: {z: 0.72}}
+      solid_10: {size: [0.8, 0.74845, 0.03], color: [0.972, 0.972, 0.963], pose: {z: 0.72}}
+      solid_11: {size: [0.8, 0.74845, 0.03], color: [0.972, 0.972, 0.963], pose: {z: 0.72}}
+      solid_12: {size: [0.8, 0.74845, 0.03], color: [0.972, 0.972, 0.963], pose: {z: 0.72}}
+      solid_13: {size: [0.8, 0.74845, 0.03], color: [0.972, 0.972, 0.963], pose: {z: 0.72}}
+      solid_14: {size: [0.8, 0.74845, 0.03], color: [0.972, 0.972, 0.963], pose: {z: 0.72}}
+      solid_15: {size: [0.8, 0.74845, 0.03], color: [0.972, 0.972, 0.963], pose: {z: 0.72}}
+      solid_16: {size: [0.8, 0.74845, 0.03], color: [0.972, 0.972, 0.963], pose: {z: 0.72}}
+      mesh_3: {mesh: meshes/arc_desk/mesh_38.obj}
+      mesh_4: {mesh: meshes/arc_desk/mesh_39.obj}
+      mesh_5: {mesh: meshes/arc_desk/mesh_40.obj}
+      mesh_6: {mesh: meshes/arc_desk/mesh_41.obj, texture: ../textures/metal_2.jpg}
+      mesh_7: {mesh: meshes/arc_desk/mesh_42.obj, texture: ../textures/metal_3.jpg}
+      mesh_8: {mesh: meshes/arc_desk/mesh_43.obj, texture: ../textures/metal_2.jpg}
+      mesh_9: {mesh: meshes/arc_desk/mesh_44.obj}
+      mesh_10: {mesh: meshes/arc_desk/mesh_45.obj}
+      mesh_11: {mesh: meshes/arc_desk/mesh_46.obj}
+      mesh_12: {mesh: meshes/arc_desk/mesh_47.obj}
+      mesh_13: {mesh: meshes/arc_desk/mesh_48.obj}
+      mesh_14: {mesh: meshes/arc_desk/mesh_49.obj, texture: ../textures/metal_3.jpg}
+      mesh_15: {mesh: meshes/arc_desk/mesh_50.obj, texture: ../textures/metal_2.jpg}
+      mesh_16: {mesh: meshes/arc_desk/mesh_51.obj}
+      mesh_17: {mesh: meshes/arc_desk/mesh_52.obj}
+      mesh_18: {mesh: meshes/arc_desk/mesh_53.obj}
+      mesh_19: {mesh: meshes/arc_desk/mesh_54.obj, texture: ../textures/metal_2.jpg}
+      mesh_20: {mesh: meshes/arc_desk/mesh_55.obj}
+      mesh_21: {mesh: meshes/arc_desk/mesh_56.obj, texture: ../textures/metal_3.jpg}
+      mesh_22: {mesh: meshes/arc_desk/mesh_57.obj}
+      mesh_23: {mesh: meshes/arc_desk/mesh_58.obj, texture: ../textures/metal_2.jpg}
+      mesh_24: {mesh: meshes/arc_desk/mesh_59.obj}
+      mesh_25: {mesh: meshes/arc_desk/mesh_60.obj}
+      mesh_26: {mesh: meshes/arc_desk/mesh_61.obj, texture: ../textures/metal_3.jpg}
+      mesh_27: {mesh: meshes/arc_desk/mesh_62.obj}
+      mesh_28: {mesh: meshes/arc_desk/mesh_63.obj, texture: ../textures/metal_2.jpg}
+      mesh_29: {mesh: meshes/arc_desk/mesh_64.obj, texture: ../textures/metal_2.jpg}
+      solid_17: {size: [0.7, 0.04, 0.72]}
+      solid_18: {size: [0.7, 0.04, 0.72]}
+      solid_19: {size: [0.7, 0.04, 0.72]}
+      solid_20: {size: [0.7, 0.04, 0.72]}
+      solid_21: {size: [0.7, 0.04, 0.72]}
+      solid_22: {size: [0.7, 0.04, 0.72]}
+      solid_23: {size: [0.7, 0.04, 0.72]}
+      solid_24: {size: [0.7, 0.04, 0.72]}
+      solid_25: {size: [0.7, 0.04, 0.72]}
+      solid_26: {size: [0.7, 0.04, 0.72]}
+      solid_27: {size: [0.7, 0.04, 0.72]}
+      solid_28: {size: [0.7, 0.04, 0.72]}

@@ -1,4 +1,80 @@
 # 철제 서류 캐비닛: 몸통 + 앞 (+x) 서랍 (2 ~ 5 단, seed) 또는 문 두 짝 · 손잡이 · 받침 (걸레받이 · 바퀴) · 잠금 · 열린 서랍 (seed)
 body_type: dynamic
 mass: 50
-generator: {name: cabinet, width: 0.6, depth: 1.0, height: 1.0}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/cabinet/mesh_1.obj, color: [0.78, 0.8, 0.817], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.45, pose: {z: 0.535}}
+  solid_1: {shape: box, size: [0.54, 1, 0.93], color: [0.78, 0.8, 0.817], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.45, visible: false, pose: {z: 0.07}}
+  mesh_2: {shape: mesh, mesh: meshes/cabinet/mesh_2.obj, color: [0.687, 0.711, 0.741], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.45, pose: {z: 0.994}}
+  box_1: {shape: box, size: [0.6, 1.01, 0.012], color: [0.65, 0.67, 0.7], collides: false, visible: false, pose: {z: 0.92}}
+  solid_2: {shape: cylinder, radius: 0.03, height: 0.07, color: [0.25, 0.25, 0.27], visible: false, pose: {x: -0.22, y: -0.45}}
+  solid_3: {shape: cylinder, radius: 0.03, height: 0.07, color: [0.25, 0.25, 0.27], visible: false, pose: {x: -0.22, y: 0.45}}
+  solid_4: {shape: cylinder, radius: 0.03, height: 0.07, color: [0.25, 0.25, 0.27], visible: false, pose: {x: 0.22, y: -0.45}}
+  solid_5: {shape: cylinder, radius: 0.03, height: 0.07, color: [0.25, 0.25, 0.27], visible: false, pose: {x: 0.22, y: 0.45}}
+  mesh_3: {shape: mesh, mesh: meshes/cabinet/mesh_3.obj, color: [0.844, 0.858, 0.875], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.45, pose: {x: 0.276, z: 0.23833}}
+  box_2: {shape: box, size: [0.012, 0.976, 0.29067], color: [0.844, 0.858, 0.875], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.45, collides: false, visible: false, pose: {x: 0.276, z: 0.093}}
+  mesh_4: {shape: mesh, mesh: meshes/cabinet/mesh_3.obj, color: [0.844, 0.858, 0.875], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.45, pose: {x: 0.276, z: 0.535}}
+  box_3: {shape: box, size: [0.012, 0.976, 0.29067], color: [0.844, 0.858, 0.875], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.45, collides: false, visible: false, pose: {x: 0.276, z: 0.38967}}
+  mesh_5: {shape: mesh, mesh: meshes/cabinet/mesh_3.obj, color: [0.844, 0.858, 0.875], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.45, pose: {x: 0.276, z: 0.83167}}
+  box_4: {shape: box, size: [0.012, 0.976, 0.29067], color: [0.844, 0.858, 0.875], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.45, collides: false, visible: false, pose: {x: 0.276, z: 0.68633}}
+  mesh_6: {shape: mesh, mesh: meshes/cabinet/mesh_4.obj, color: [0.05, 0.05, 0.06], roughness: 0.8}
+  mesh_7: {shape: mesh, mesh: meshes/cabinet/mesh_5.obj, color: [0.32, 0.33, 0.35], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.7, metallic: 1}
+  mesh_8: {shape: mesh, mesh: meshes/cabinet/mesh_6.obj, color: [0.08, 0.08, 0.08], texture: ../textures/rubber.jpg, texture_size: 0.05, gloss: 0.3}
+  mesh_9: {shape: mesh, mesh: meshes/cabinet/mesh_7.obj, color: [0.95, 0.94, 0.9], texture: ../textures/paper.jpg, texture_size: 0.1, gloss: 0.05}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/cabinet/mesh_8.obj, color: [0.767, 0.788, 0.808], pose: {z: 0.53}}
+      solid_1: {size: [0.54, 1, 0.94], color: [0.767, 0.788, 0.808], pose: {z: 0.06}}
+      mesh_2: {mesh: meshes/cabinet/mesh_9.obj, color: [0.698, 0.717, 0.75]}
+      box_1: {pose: {z: 0.93}}
+      mesh_3: {mesh: meshes/cabinet/mesh_10.obj, color: [0.25, 0.25, 0.27], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.4, pose: {z: 0.03, x: null}}
+      solid_2: {shape: box, size: [0.48, 0.94, 0.06], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.4, radius: null, height: null, pose: null}
+      mesh_4: {mesh: meshes/cabinet/mesh_11.obj, color: [0.845, 0.853, 0.876], pose: {z: 0.1925}}
+      box_2: {size: [0.012, 0.976, 0.219], color: [0.845, 0.853, 0.876], pose: {z: 0.083}}
+      mesh_5: {mesh: meshes/cabinet/mesh_11.obj, color: [0.845, 0.853, 0.876], pose: {z: 0.4175}}
+      box_3: {size: [0.012, 0.976, 0.219], color: [0.845, 0.853, 0.876], pose: {z: 0.308}}
+      mesh_6: {mesh: meshes/cabinet/mesh_11.obj, color: [0.845, 0.853, 0.876], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.45, pose: {x: 0.276, z: 0.6425}, roughness: null}
+      box_4: {size: [0.012, 0.976, 0.219], color: [0.845, 0.853, 0.876], pose: {z: 0.533}}
+      mesh_7: {mesh: meshes/cabinet/mesh_11.obj, color: [0.845, 0.853, 0.876], texture_size: 0.5, gloss: 0.45, pose: {x: 0.276, z: 0.8675}, metallic: null}
+      box_5: {shape: box, size: [0.012, 0.976, 0.219], color: [0.845, 0.853, 0.876], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.45, collides: false, visible: false, pose: {x: 0.276, z: 0.758}}
+      mesh_8: {mesh: meshes/cabinet/mesh_12.obj, color: [0.05, 0.05, 0.06], roughness: 0.8, texture: null, texture_size: null, gloss: null}
+      mesh_9: {mesh: meshes/cabinet/mesh_13.obj, color: [0.32, 0.33, 0.35], texture: ../textures/brushed_metal.jpg, gloss: 0.7, metallic: 1}
+      mesh_10: {shape: mesh, mesh: meshes/cabinet/mesh_14.obj, color: [0.95, 0.94, 0.9], texture: ../textures/paper.jpg, texture_size: 0.1, gloss: 0.05}
+      solid_3: null
+      solid_4: null
+      solid_5: null
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/cabinet/mesh_15.obj, color: [0.767, 0.785, 0.812], pose: {z: 0.53}}
+      solid_1: {size: [0.54, 1, 0.94], color: [0.767, 0.785, 0.812], pose: {z: 0.06}}
+      mesh_2: {mesh: meshes/cabinet/mesh_16.obj, color: [0.698, 0.719, 0.748]}
+      box_1: {pose: {z: 0.93}}
+      mesh_3: {mesh: meshes/cabinet/mesh_17.obj, color: [0.25, 0.25, 0.27], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.4, pose: {z: 0.03, x: null}}
+      solid_2: {shape: box, size: [0.48, 0.94, 0.06], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.4, radius: null, height: null, pose: null}
+      mesh_4: {mesh: meshes/cabinet/mesh_18.obj, color: [0.856, 0.866, 0.886], pose: {y: -0.25, z: 0.527}}
+      box_2: {size: [0.012, 0.488, 0.914], color: [0.856, 0.866, 0.886], pose: {y: -0.25, z: 0.07}}
+      mesh_5: {mesh: meshes/cabinet/mesh_18.obj, color: [0.856, 0.866, 0.886], pose: {y: 0.25, z: 0.527}}
+      box_3: {size: [0.012, 0.488, 0.914], color: [0.856, 0.866, 0.886], pose: {y: 0.25, z: 0.07}}
+      mesh_6: {mesh: meshes/cabinet/mesh_19.obj}
+      mesh_7: {mesh: meshes/cabinet/mesh_20.obj}
+      solid_3: null
+      solid_4: null
+      solid_5: null
+      box_4: null
+      mesh_8: null
+      mesh_9: null
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/cabinet/mesh_21.obj, color: [0.792, 0.81, 0.828]}
+      solid_1: {color: [0.792, 0.81, 0.828]}
+      mesh_2: {mesh: meshes/cabinet/mesh_22.obj, color: [0.696, 0.715, 0.748]}
+      mesh_3: {mesh: meshes/cabinet/mesh_23.obj, color: [0.833, 0.846, 0.864]}
+      box_2: {color: [0.833, 0.846, 0.864]}
+      mesh_4: {mesh: meshes/cabinet/mesh_23.obj, color: [0.833, 0.846, 0.864]}
+      box_3: {color: [0.833, 0.846, 0.864]}
+      mesh_5: {mesh: meshes/cabinet/mesh_23.obj, color: [0.833, 0.846, 0.864]}
+      box_4: {color: [0.833, 0.846, 0.864]}
+      mesh_6: {mesh: meshes/cabinet/mesh_24.obj}
+      mesh_7: {mesh: meshes/cabinet/mesh_25.obj}
+      mesh_8: {mesh: meshes/cabinet/mesh_26.obj}
+      mesh_9: {mesh: meshes/cabinet/mesh_27.obj}

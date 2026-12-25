@@ -1,3 +1,20 @@
 # 마을 바닥 (눈에만): 한 장 (town_ground.png) — 잔디 · 보도 · 아스팔트 길 · 노란 점선 · 건널목. 가운데가 원점, 위 = 북 (+y).
 body_type: static
-generator: {name: town_ground, width: 12.0, depth: 12.0}
+contact_shadow: none
+parts:
+  box_1: {shape: box, size: [12, 12, 0.043], color: [1, 1, 1], texture: ../textures/town_ground.png, texture_size: 12, collides: false, pose: {z: -0.04}}
+  cylinder_1: {shape: cylinder, radius: 0.37054, height: 0.002, color: [0.172, 0.199, 0.238], gloss: 1, collides: false, pose: {x: 3.19736, y: 2.57302, z: 0.003}}
+  cylinder_2: {shape: cylinder, radius: 0.3, height: 0.003, color: [0.4, 0.4, 0.42], texture: ../textures/metal_1.jpg, texture_size: 0.6, gloss: 0.5, collides: false, pose: {x: -4.18447, y: -4.01644, z: 0.003}}
+one_of:
+  shape_2:
+    parts:
+      cylinder_1: {radius: 0.44095, color: [0.178, 0.198, 0.231], pose: {x: 4.06586, y: -4.36437}}
+      cylinder_2: {radius: 0.33442, height: 0.002, color: [0.176, 0.198, 0.234], gloss: 1, pose: {x: -4.34777, y: 2.86324}, texture: null, texture_size: null}
+      cylinder_3: {shape: cylinder, radius: 0.35919, height: 0.002, color: [0.189, 0.205, 0.25], gloss: 1, collides: false, pose: {x: 4.07872, y: -2.67754, z: 0.003}}
+  shape_3:
+    parts:
+      box_1: {color: [0.996, 0.997, 0.995]}
+      cylinder_1: {radius: 0.42398, color: [0.181, 0.194, 0.238], pose: {x: -2.94092, y: -4.50516}}
+      cylinder_2: {radius: 0.34039, height: 0.002, color: [0.185, 0.197, 0.243], gloss: 1, pose: {x: 3.70445, y: -4.66191}, texture: null, texture_size: null}
+      cylinder_3: {shape: cylinder, radius: 0.34633, height: 0.002, color: [0.182, 0.202, 0.247], gloss: 1, collides: false, pose: {x: -4.9705, y: 2.00993, z: 0.003}}
+  shape_4: {parts: {cylinder_1: {radius: 0.39541, color: [0.183, 0.202, 0.245], pose: {x: 2.41983, y: 3.4496}}, cylinder_2: null}}

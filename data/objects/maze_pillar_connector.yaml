@@ -1,3 +1,41 @@
-# 아크릴 미로의 기둥 (고정, 한 변 size 의 사각 기둥, 판보다 5 mm 높다):
+# 아크릴 미로의 기둥 (고정, 한 변 4 cm 의 사각 기둥, 판보다 5 mm 높다):
 body_type: static
-generator: {name: maze_pillar, type: connector, size: 0.04, height: 0.305}
+contact_shadow: none
+parts:
+  box_1: {shape: box, size: [0.04, 0.04, 0.305], color: [0.087, 0.223, 0.95], texture: ../textures/plastic_1.jpg, texture_size: 0.05, gloss: 0.7}
+  cylinder_1: {shape: cylinder, radius: 0.0025, height: 0.0012, color: [0.62, 0.63, 0.65], texture: ../textures/brushed_metal.jpg, texture_size: 0.02, gloss: 1, metallic: 1, collides: false, pose: {x: 0.0206, z: 0.02964, pitch: 1.5708}}
+  cylinder_2: {shape: cylinder, radius: 0.0025, height: 0.0012, color: [0.62, 0.63, 0.65], texture: ../textures/brushed_metal.jpg, texture_size: 0.02, gloss: 1, metallic: 1, collides: false, pose: {x: 0.0206, z: 0.26635, pitch: 1.5708}}
+  cylinder_3: {shape: cylinder, radius: 0.0025, height: 0.0012, color: [0.62, 0.63, 0.65], texture: ../textures/brushed_metal.jpg, texture_size: 0.02, gloss: 1, metallic: 1, collides: false, pose: {x: -0.0206, z: 0.05781, pitch: 1.5708, yaw: 3.14159}}
+  cylinder_4: {shape: cylinder, radius: 0.0025, height: 0.0012, color: [0.62, 0.63, 0.65], texture: ../textures/brushed_metal.jpg, texture_size: 0.02, gloss: 1, metallic: 1, collides: false, pose: {x: -0.0206, z: 0.2504, pitch: 1.5708, yaw: 3.14159}}
+  cylinder_5: {shape: cylinder, radius: 0.0025, height: 0.0012, color: [0.62, 0.63, 0.65], texture: ../textures/brushed_metal.jpg, texture_size: 0.02, gloss: 1, metallic: 1, collides: false, pose: {y: 0.0206, z: 0.03289, pitch: 1.5708, yaw: 1.5708}}
+  cylinder_6: {shape: cylinder, radius: 0.0025, height: 0.0012, color: [0.62, 0.63, 0.65], texture: ../textures/brushed_metal.jpg, texture_size: 0.02, gloss: 1, metallic: 1, collides: false, pose: {y: 0.0206, z: 0.2695, pitch: 1.5708, yaw: 1.5708}}
+one_of:
+  shape_2:
+    parts:
+      box_1: {color: [0.08, 0.217, 0.928]}
+      cylinder_1: {pose: {z: 0.0442}}
+      cylinder_2: {pose: {z: 0.25292}}
+      cylinder_3: {pose: {y: 0.0206, z: 0.03959, yaw: 1.5708, x: null}}
+      cylinder_4: {pose: {y: 0.0206, z: 0.26976, yaw: 1.5708, x: null}}
+      mark_1: {shape: box, size: [0.0004, 0.02024, 0.01304], color: [0.078, 0.213, 0.911], texture: ../textures/plastic_1.jpg, texture_size: 0.05, gloss: 0.42, collides: false, sensed: false, pose: {x: 0.0204, y: -0.00365, z: 0.00494}}
+      cylinder_5: null
+      cylinder_6: null
+  shape_3:
+    parts:
+      box_1: {color: [0.08, 0.222, 0.903]}
+      cylinder_1: {pose: {z: 0.03016}}
+      cylinder_2: {pose: {z: 0.25186}}
+      cylinder_3: {pose: {z: 0.04579}}
+      cylinder_4: {pose: {z: 0.25222}}
+      cylinder_5: {pose: {z: 0.05639}}
+      cylinder_6: {pose: {z: 0.24452}}
+  shape_4:
+    parts:
+      box_1: {color: [0.083, 0.22, 0.946]}
+      cylinder_1: {pose: {y: 0.0206, z: 0.03455, yaw: 1.5708, x: null}}
+      cylinder_2: {pose: {y: 0.0206, z: 0.26387, yaw: 1.5708, x: null}}
+      cylinder_3: {pose: {y: -0.0206, z: 0.04161, yaw: -1.5708, x: null}}
+      cylinder_4: {pose: {y: -0.0206, z: 0.24676, yaw: -1.5708, x: null}}
+      mark_1: {shape: box, size: [0.00719, 0.00719, 0.00916], color: [0.041, 0.108, 0.462], texture: ../textures/plastic_1.jpg, texture_size: 0.05, gloss: 0.42, collides: false, sensed: false, pose: {x: -0.01748, y: 0.01197, z: 0.29624}}
+      cylinder_5: null
+      cylinder_6: null

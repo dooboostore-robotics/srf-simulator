@@ -1,3 +1,24 @@
 # 원목 마루 바닥 (눈에만 보인다: 물리의 바닥은 World 가 이미 가진다). seed 로 마루 종류 (srf-simulator data/textures/floor_N) 와 색 바램이 다르다
 body_type: static
-generator: {name: parquet_floor, width: 4.0, depth: 3.0}
+contact_shadow: none
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/parquet_floor/mesh_1.obj, color: [0.999, 0.98, 0.935], texture: ../textures/floor_4.jpg, gloss: 0.25}
+  mesh_2: {shape: mesh, mesh: meshes/parquet_floor/mesh_2.obj, color: [0.5, 0.38, 0.27], roughness: 0.67}
+one_of:
+  shape_2: {parts: {mesh_1: {mesh: meshes/parquet_floor/mesh_3.obj, color: [0.929, 0.903, 0.864], texture: ../textures/floor_2.jpg}, mesh_2: {mesh: meshes/parquet_floor/mesh_4.obj}}}
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/parquet_floor/mesh_5.obj, color: [0.945, 0.915, 0.879]}
+      mesh_2: {mesh: meshes/parquet_floor/mesh_4.obj}
+      box_1: {shape: box, size: [4, 0.12, 0.0034], color: [0.7, 0.55, 0.4], roughness: 0.67, collides: false, pose: {y: 1.44}}
+      box_2: {shape: box, size: [4, 0.12, 0.0034], color: [0.7, 0.55, 0.4], roughness: 0.67, collides: false, pose: {y: -1.44}}
+      box_3: {shape: box, size: [0.12, 3, 0.0034], color: [0.7, 0.55, 0.4], roughness: 0.67, collides: false, pose: {x: 1.94}}
+      box_4: {shape: box, size: [0.12, 3, 0.0034], color: [0.7, 0.55, 0.4], roughness: 0.67, collides: false, pose: {x: -1.94}}
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/parquet_floor/mesh_6.obj, color: [1, 0.972, 0.938], texture: ../textures/floor_2.jpg}
+      mesh_2: {mesh: meshes/parquet_floor/mesh_7.obj}
+      box_1: {shape: box, size: [4, 0.12, 0.0034], color: [0.7, 0.55, 0.4], roughness: 0.67, collides: false, pose: {y: 1.44}}
+      box_2: {shape: box, size: [4, 0.12, 0.0034], color: [0.7, 0.55, 0.4], roughness: 0.67, collides: false, pose: {y: -1.44}}
+      box_3: {shape: box, size: [0.12, 3, 0.0034], color: [0.7, 0.55, 0.4], roughness: 0.67, collides: false, pose: {x: 1.94}}
+      box_4: {shape: box, size: [0.12, 3, 0.0034], color: [0.7, 0.55, 0.4], roughness: 0.67, collides: false, pose: {x: -1.94}}

@@ -147,10 +147,8 @@ void WorldObject::sync(const Physics& physics) {
   orientation = p.q;
 }
 
-World::World(const WorldConfig& config, const MakeRobot& make_robot, Generators generators) : World(config.gravity) {
+World::World(const WorldConfig& config, const MakeRobot& make_robot) : World(config.gravity) {
   enable_physics();
-  generators_ = std::move(generators);
-  for (const auto& object : config.objects) check_tree(object, "");
   seed_ = settled(config.seed, {}, "월드");
   path_ = config.path, lighting_ = config.lighting, robots_ = config.robots;
   set_ground_physics(config.ground);
@@ -171,29 +169,19 @@ World::World(const WorldConfig& config, const MakeRobot& make_robot, Generators 
   }
 }
 
-void World::check_tree(const ObjectConfig& config, const std::string& above) const {
-  if (config.generator) check(generators_, *config.generator, above + config.name);
-  for (const auto& child : config.objects) check_tree(child, above + config.name + "/");
-}
-
 std::uint32_t World::number(const ObjectConfig& config, const std::string& full, const Solid* parent) const {
   // 한 물건의 조각들 (의자의 받침과 앉는 판: 부모의 파일에 바로 적은 것) 은 같은 번호로 크기 · 색을 맞춘다. 제 파일이 있는 것 (팔레트 위의 상자) 은 저마다 다르다
-  if (!config.seed && config.source.empty() && parent != nullptr && parent->config().generator) return parent->seed;
-  return config.seed ? *config.seed->number : seed_for(seed_ ? *seed_->number : 0U, full);
+  if (!config.seed && config.source.empty() && parent != nullptr && !parent->config().one_of.empty()) return parent->seed;
+  if (config.seed) return *config.seed->number;
+  return seed_ ? seed_for(*seed_->number, full) : 0U;  // 아무 데도 안 적었으면 one_of 밖의 모양
 }
 
 Solid* World::add_tree(const ObjectConfig& config, Solid* parent) {
   const std::string full = full_name(config, parent);
   ObjectConfig own = config;
   own.seed = settled(config.seed, {}, full);
-  std::unique_ptr<Solid> made;
-  if (own.generator) {
-    const std::uint32_t seed = number(own, full, parent);
-    made = generate(generators_, *own.generator, seed, full);
-    made->seed = seed;
-  } else {
-    made = std::make_unique<Solid>(std::vector<SolidPart>{}, 0.0);
-  }
+  auto made = std::make_unique<Solid>(std::vector<SolidPart>{}, 0.0);
+  made->seed = number(own, full, parent);
   made->adopt(own, parent);
   auto* solid = static_cast<Solid*>(add(std::move(made)));
   for (const auto& child : config.objects) add_tree(child, solid);
@@ -232,13 +220,10 @@ bool World::apply(const WorldConfig& config) {
     if (is_robot(object.get())) throw std::runtime_error("도는 중에 로봇을 뺄 수 없다: " + object->name);
     gone.push_back(object->name);
   }
-  const auto robots_of = [](const std::vector<RobotConfig>& robots) {
-    std::set<std::string> out;
-    for (const auto& robot : robots) out.insert(robot.name + "=" + robot.object + "," + robot.left + "," + robot.right);
-    return out;
-  };
-  if (robots_of(config.robots) != robots_of(robots_)) throw std::runtime_error("도는 중에 robots 를 더하거나 빼거나 object · drive 의 link 를 바꿀 수 없다");
-  for (const auto& object : config.objects) check_tree(object, "");
+  const bool same_robots = config.robots.size() == robots_.size() && std::all_of(config.robots.begin(), config.robots.end(), [&](const RobotConfig& next) {
+    return std::any_of(robots_.begin(), robots_.end(), [&](const RobotConfig& now) { return now.name == next.name && now.object == next.object && now.same_build(next); });
+  });
+  if (!same_robots) throw std::runtime_error("도는 중에 robots 를 더하거나 빼거나 object · drive · arm · 센서의 값을 바꿀 수 없다 (speed_ratio · current_ratio · 늦음은 된다)");
   seed_ = settled(config.seed, seed_, "월드");
   for (const auto& name : gone) remove(find(name)), rebuild = true;  // 부모와 함께 이미 치워졌으면 아무 일도 없다
   path_ = config.path, lighting_ = config.lighting;
@@ -264,8 +249,7 @@ bool World::apply_tree(const ObjectConfig& config, Solid* parent) {
   ObjectConfig own = config;
   const ObjectConfig now = solid->config();
   own.seed = settled(config.seed, now.seed, solid->name);
-  const auto text = [](const ObjectConfig& object) { return object.generator ? object.generator->name + object.generator->options.dump() : std::string(); };
-  if (text(own) != text(now) || (own.generator && number(own, solid->name, parent) != solid->seed)) {  // 만드는 클래스부터 다를 수 있다: 새로 만들고, 밀려난 자리는 이어 준다
+  if (!own.one_of.empty() && number(own, solid->name, parent) != solid->seed) {  // 다른 모양: 새로 만들고, 밀려난 자리는 이어 준다
     const bool stay = own.pose == solid->placed() && !(now.pose == own.pose);
     remove(solid);
     Solid* fresh = add_tree(own, parent);
@@ -340,7 +324,7 @@ WorldConfig World::config() const {
 }
 
 void SimulatorRobot::apply(const RobotConfig& next) {
-  if (!next.left.empty() || !next.right.empty() || next.physics != RobotPhysics{}) throw std::runtime_error("robots." + next.name + ": " + kind() + " 은 drive · 늦음 · 비율을 모른다");
+  if (next.physics != RobotPhysics{}) throw std::runtime_error("robots." + next.name + ": " + kind() + " 은 늦음 · 비율을 모른다");
 }
 
 bool SimulatorRobot::apply(const ObjectConfig& next) {

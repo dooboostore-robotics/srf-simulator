@@ -1,3 +1,124 @@
-# 문: 벽 개구부 (폭 width · 높이 door_height · 벽 두께 wall_thickness) 에 맞춘 문틀 (고정) + 문짝. 개구부 가운데가 오브젝트 자리, width 가 x 방향.
+# 문: 왼쪽 경첩 외여닫이. 벽 개구부 (폭 0.95 · 높이 2.1 · 벽 두께 0.12 m) 에 맞춘 문틀 (고정) + 문짝. 원점 = 개구부 바닥 가운데, 폭이 x 방향. seed 로 마감 · 손잡이 · 유리가 다르다
+# 로봇이 밀면 열리고, 도어클로저 (joint 의 stiffness · damping) 가 position 까지 천천히 되돌린다. 열어 두려면 문짝의 joint.position 을 적는다 (rad)
 body_type: static
-generator: {name: door, width: 0.95, height: 2.1, wall_thickness: 0.12}
+parts:
+  box_1: {shape: box, size: [0.06, 0.14, 2.15], color: [0.609, 0.456, 0.321], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {x: -0.505}}
+  box_2: {shape: box, size: [0.06, 0.14, 2.15], color: [0.609, 0.456, 0.321], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {x: 0.505}}
+  box_3: {shape: box, size: [1.07, 0.14, 0.05], color: [0.609, 0.456, 0.321], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 2.1}}
+  mark_1: {shape: box, size: [0.024, 0.008, 2.12], color: [0.5, 0.5, 0.5], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, collides: false, sensed: false, pose: {x: -0.505, y: -0.072, z: 0.02}}
+  mark_2: {shape: box, size: [0.024, 0.008, 2.12], color: [0.5, 0.5, 0.5], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, collides: false, sensed: false, pose: {x: 0.505, y: -0.072, z: 0.02}}
+  mark_3: {shape: box, size: [0.024, 0.008, 2.12], color: [0.5, 0.5, 0.5], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, collides: false, sensed: false, pose: {x: -0.505, y: 0.072, z: 0.02}}
+  mark_4: {shape: box, size: [0.024, 0.008, 2.12], color: [0.5, 0.5, 0.5], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, collides: false, sensed: false, pose: {x: 0.505, y: 0.072, z: 0.02}}
+  mark_5: {shape: box, size: [0.0004, 0.08405, 0.08144], color: [0.642, 0.481, 0.338], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.5354, y: -0.01138, z: 0.10789}}
+  mark_6: {shape: box, size: [0.06, 0.02568, 0.0002], color: [0.635, 0.476, 0.335], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.505, y: 0.00267, z: 2.1504, yaw: 1.19281}}
+  mark_7: {shape: box, size: [0.00969, 0.00969, 0.0063], color: [0.304, 0.228, 0.16], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.49119, y: 0.06661, z: 2.1441}}
+  mark_8: {shape: box, size: [0.00832, 0.00832, 0.00933], color: [0.333, 0.249, 0.175], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.52504, y: -0.06709, z: 2.14107}}
+  mark_9: {shape: box, size: [0.01005, 0.01005, 0.01235], color: [0.368, 0.276, 0.194], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.3988, y: -0.06648, z: 2.13805}}
+one_of:
+  shape_2:
+    parts:
+      box_1: {color: [0.59, 0.432, 0.314]}
+      box_2: {color: [0.59, 0.432, 0.314]}
+      box_3: {color: [0.59, 0.432, 0.314]}
+      mark_1: {color: [0.59, 0.432, 0.314], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, metallic: null}
+      mark_2: {color: [0.59, 0.432, 0.314], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, metallic: null}
+      mark_3: {color: [0.59, 0.432, 0.314], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, metallic: null}
+      mark_4: {color: [0.59, 0.432, 0.314], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, metallic: null}
+      mark_5: {size: [0.0004, 0.06071, 0.03911], color: [0.579, 0.424, 0.309], pose: {x: -0.4746, y: -0.01463, z: 0.03568}}
+      mark_6: {size: [0.0004, 0.112, 0.06661], color: [0.537, 0.393, 0.286], pose: {x: -0.5354, y: 0.00006, z: 0.75245, yaw: null}}
+      mark_7: {size: [0.0004, 0.04757, 0.03488], color: [0.458, 0.335, 0.244], pose: {x: -0.5356, y: 0.01581, z: 1.0791}}
+      mark_8: {size: [0.0004, 0.03889, 0.0308], color: [0.458, 0.335, 0.244], pose: {x: -0.5356, y: 0.04748, z: 0.33983}}
+      mark_9: {size: [0.0065, 0.0065, 0.0054], color: [0.335, 0.245, 0.178], pose: {x: -0.5142, y: 0.06772, z: 2.145}}
+      mark_10: {shape: box, size: [0.0004, 0.05538, 0.03635], color: [0.39, 0.285, 0.208], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.5356, y: 0.00685, z: 0.00025}}
+      mark_11: {shape: box, size: [0.00587, 0.00587, 0.00602], color: [0.367, 0.268, 0.195], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.51094, y: 0.06795, z: 2.14438}}
+      mark_12: {shape: box, size: [0.0118, 0.0118, 0.00871], color: [0.314, 0.23, 0.167], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.53087, y: -0.03119, z: 2.14169}}
+  shape_3:
+    parts:
+      box_1: {color: [0.603, 0.445, 0.324], texture: ../textures/wood_1.jpg}
+      box_2: {color: [0.603, 0.445, 0.324], texture: ../textures/wood_1.jpg}
+      box_3: {color: [0.603, 0.445, 0.324], texture: ../textures/wood_1.jpg}
+      mark_1: {color: [0.603, 0.445, 0.324], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.3, metallic: null}
+      mark_2: {color: [0.603, 0.445, 0.324], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.3, metallic: null}
+      mark_3: {color: [0.603, 0.445, 0.324], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.3, metallic: null}
+      mark_4: {color: [0.603, 0.445, 0.324], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.3, metallic: null}
+      mark_5: {size: [0.0004, 0.08879, 0.10058], color: [0.569, 0.42, 0.306], texture: ../textures/wood_1.jpg, pose: {x: 0.5354, y: 0.02189, z: 0.99495}}
+      mark_6: {size: [0.0004, 0.112, 0.08173], color: [0.589, 0.435, 0.317], texture: ../textures/wood_1.jpg, pose: {x: 0.4746, y: -0.01186, z: 0.2736, yaw: null}}
+      mark_7: {size: [0.0111, 0.0111, 0.01518], color: [0.366, 0.27, 0.197], texture: ../textures/wood_1.jpg, pose: {x: 0.53111, y: -0.04375, z: 2.13522}}
+      mark_8: null
+      mark_9: null
+  shape_4:
+    parts:
+      box_1: {color: [0.92, 0.92, 0.9], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.4}
+      box_2: {color: [0.92, 0.92, 0.9], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.4}
+      box_3: {color: [0.92, 0.92, 0.9], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.4}
+      mark_1: {size: [0.0004, 0.02985, 0.02254], color: [0.69, 0.69, 0.675], texture: ../textures/plastic_1.jpg, gloss: 0.24, pose: {x: -0.4744, y: 0.04807, z: 0.75627}, metallic: null}
+      mark_2: {size: [0.00871, 0.00871, 0.0089], color: [0.419, 0.419, 0.41], texture: ../textures/plastic_1.jpg, gloss: 0.24, pose: {x: -0.53195, y: -0.01031, z: 2.1415}, metallic: null}
+      mark_3: {size: [0.0004, 0.10517, 0.10218], color: [0.823, 0.823, 0.805], texture: ../textures/plastic_1.jpg, gloss: 0.24, pose: {x: 0.4746, y: -0.00283, z: 0.33276}, metallic: null}
+      mark_4: {size: [0.00747, 0.00747, 0.00722], color: [0.495, 0.495, 0.484], texture: ../textures/plastic_1.jpg, gloss: 0.24, pose: {x: -0.53239, y: -0.01569, z: 2.14318}, metallic: null}
+      mark_5: {size: [0.00436, 0.00436, 0.00536], color: [0.473, 0.473, 0.463], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.24, pose: {x: 0.53347, y: -0.05152, z: 2.14504}}
+      mark_6: null
+      mark_7: null
+      mark_8: null
+      mark_9: null
+objects:
+  leaf:
+    body_type: dynamic
+    mass: 22               # kg. 어림
+    pose: {x: -0.45, z: 0.005}
+    joint: {type: revolute, axis: [0, 0, 1], limit: {lower: 0.0, upper: 1.7}, damping: 6.0, stiffness: 4.0}
+    parts:
+      solid_1: {shape: box, size: [0.913, 0.04, 2.095], visible: false, pose: {x: 0.4565}}
+      mesh_1: {shape: mesh, mesh: meshes/door/leaf_mesh_1.obj, color: [0.91, 0.864, 0.822], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.35, pose: {x: 0.4565, z: 1.0475}}
+      mesh_2: {shape: mesh, mesh: meshes/door/leaf_mesh_2.obj, color: [0.819, 0.777, 0.74], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.35, pose: {x: 0.2739, y: -0.0215, z: 0.56565}}
+      mesh_3: {shape: mesh, mesh: meshes/door/leaf_mesh_2.obj, color: [0.819, 0.777, 0.74], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.35, pose: {x: 0.2739, y: -0.0215, z: 1.52935}}
+      mesh_4: {shape: mesh, mesh: meshes/door/leaf_mesh_2.obj, color: [0.819, 0.777, 0.74], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.35, pose: {x: 0.6391, y: -0.0215, z: 0.56565}}
+      mesh_5: {shape: mesh, mesh: meshes/door/leaf_mesh_2.obj, color: [0.819, 0.777, 0.74], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.35, pose: {x: 0.6391, y: -0.0215, z: 1.52935}}
+      mesh_6: {shape: mesh, mesh: meshes/door/leaf_mesh_2.obj, color: [0.819, 0.777, 0.74], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.35, pose: {x: 0.2739, y: 0.0215, z: 0.56565}}
+      mesh_7: {shape: mesh, mesh: meshes/door/leaf_mesh_2.obj, color: [0.819, 0.777, 0.74], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.35, pose: {x: 0.2739, y: 0.0215, z: 1.52935}}
+      mesh_8: {shape: mesh, mesh: meshes/door/leaf_mesh_2.obj, color: [0.819, 0.777, 0.74], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.35, pose: {x: 0.6391, y: 0.0215, z: 0.56565}}
+      mesh_9: {shape: mesh, mesh: meshes/door/leaf_mesh_2.obj, color: [0.819, 0.777, 0.74], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.35, pose: {x: 0.6391, y: 0.0215, z: 1.52935}}
+      mesh_10: {shape: mesh, mesh: meshes/door/leaf_mesh_3.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: {x: 0.843, y: -0.022, z: 1}}
+      mesh_11: {shape: mesh, mesh: meshes/door/leaf_mesh_3.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: {x: 0.843, y: 0.022, z: 1}}
+    contact_shadow: none
+    one_of:
+      shape_2:
+        parts:
+          mesh_1: {mesh: meshes/door/leaf_mesh_4.obj, color: [0.75, 0.87, 0.92], opacity: 0.3, roughness: 0.05, texture: null, texture_size: null, gloss: null}
+          mesh_2: {mesh: meshes/door/leaf_mesh_5.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: {x: 0.4565, z: 0.03, y: null}}
+          mesh_3: {mesh: meshes/door/leaf_mesh_5.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: {x: 0.4565, z: 2.065, y: null}}
+          mesh_4: {mesh: meshes/door/leaf_mesh_6.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: {x: 0.03, z: 1.0475, y: null}}
+          mesh_5: {mesh: meshes/door/leaf_mesh_6.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: {x: 0.883, z: 1.0475, y: null}}
+          mesh_6: {mesh: meshes/door/leaf_mesh_7.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: {x: 0.843, y: -0.04, z: 1}}
+          mesh_7: {mesh: meshes/door/leaf_mesh_8.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: {x: 0.843, y: 0.04, z: 1}}
+          mesh_8: null
+          mesh_9: null
+          mesh_10: null
+          mesh_11: null
+      shape_3:
+        parts:
+          mesh_1: {mesh: meshes/door/leaf_mesh_4.obj, color: [0.75, 0.87, 0.92], opacity: 0.3, roughness: 0.05, texture: null, texture_size: null, gloss: null}
+          mesh_2: {mesh: meshes/door/leaf_mesh_5.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: {x: 0.4565, z: 0.03, y: null}}
+          mesh_3: {mesh: meshes/door/leaf_mesh_5.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: {x: 0.4565, z: 2.065, y: null}}
+          mesh_4: {mesh: meshes/door/leaf_mesh_6.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: {x: 0.03, z: 1.0475, y: null}}
+          mesh_5: {mesh: meshes/door/leaf_mesh_6.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: {x: 0.883, z: 1.0475, y: null}}
+          mesh_6: {mesh: meshes/door/leaf_mesh_9.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: null}
+          mesh_7: {mesh: meshes/door/leaf_mesh_10.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: {x: 0.843, y: -0.024, z: 1}}
+          mesh_8: {mesh: meshes/door/leaf_mesh_11.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: null}
+          mesh_9: {mesh: meshes/door/leaf_mesh_10.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: {x: 0.843, y: 0.024, z: 1}}
+          mesh_10: null
+          mesh_11: null
+      shape_4:
+        parts:
+          mesh_1: {color: [0.903, 0.909, 0.884], texture: ../textures/plastic_1.jpg, gloss: 0.4, texture_size: null}
+          mesh_2: {color: [0.812, 0.818, 0.795], texture: ../textures/plastic_1.jpg, gloss: 0.4, texture_size: null}
+          mesh_3: {color: [0.812, 0.818, 0.795], texture: ../textures/plastic_1.jpg, gloss: 0.4, texture_size: null}
+          mesh_4: {color: [0.812, 0.818, 0.795], texture: ../textures/plastic_1.jpg, gloss: 0.4, texture_size: null}
+          mesh_5: {color: [0.812, 0.818, 0.795], texture: ../textures/plastic_1.jpg, gloss: 0.4, texture_size: null}
+          mesh_6: {color: [0.812, 0.818, 0.795], texture: ../textures/plastic_1.jpg, gloss: 0.4, texture_size: null}
+          mesh_7: {color: [0.812, 0.818, 0.795], texture: ../textures/plastic_1.jpg, gloss: 0.4, texture_size: null}
+          mesh_8: {color: [0.812, 0.818, 0.795], texture: ../textures/plastic_1.jpg, gloss: 0.4, texture_size: null}
+          mesh_9: {color: [0.812, 0.818, 0.795], texture: ../textures/plastic_1.jpg, gloss: 0.4, texture_size: null}
+          mesh_10: {mesh: meshes/door/leaf_mesh_7.obj, pose: {y: -0.04}}
+          mesh_11: {mesh: meshes/door/leaf_mesh_12.obj, pose: {x: 0.4565, y: -0.0212, z: 0.16}}
+          mesh_12: {shape: mesh, mesh: meshes/door/leaf_mesh_8.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: {x: 0.843, y: 0.04, z: 1}}
+          mesh_13: {shape: mesh, mesh: meshes/door/leaf_mesh_12.obj, color: [0.8, 0.81, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.85, metallic: 1, pose: {x: 0.4565, y: 0.0212, z: 0.16}}

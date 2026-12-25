@@ -1,4 +1,93 @@
 # 바퀴 달린 3단 서랍 수납장 (둥근 모서리): seed 로 서랍 하나가 덜 닫혀 있거나, 흠집 · 색 바램이 다르다. 밀면 움직인다. 서랍 앞면이 +x
 body_type: dynamic
 mass: 12
-generator: {name: pedestal}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/pedestal/mesh_1.obj, color: [0.98, 0.972, 0.97], texture: ../textures/plastic_1.jpg, texture_size: 0.5, gloss: 0.4, pose: {z: 0.325}}
+  solid_1: {shape: box, size: [0.36, 0.5, 0.55], color: [0.98, 0.972, 0.97], visible: false, pose: {z: 0.05}}
+  mesh_2: {shape: mesh, mesh: meshes/pedestal/mesh_2.obj, color: [0.875, 0.878, 0.891], texture: ../textures/plastic.jpg, texture_size: 0.5, gloss: 0.45, pose: {x: 0.186, z: 0.1325}}
+  sphere_1: {shape: sphere, radius: 0.012, color: [0.12, 0.12, 0.13], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.19, z: 0.1205}}
+  mesh_3: {shape: mesh, mesh: meshes/pedestal/mesh_2.obj, color: [0.875, 0.878, 0.891], texture: ../textures/plastic.jpg, texture_size: 0.5, gloss: 0.45, pose: {x: 0.186, z: 0.2575}}
+  sphere_2: {shape: sphere, radius: 0.012, color: [0.12, 0.12, 0.13], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.19, z: 0.2455}}
+  mesh_4: {shape: mesh, mesh: meshes/pedestal/mesh_2.obj, color: [0.875, 0.878, 0.891], texture: ../textures/plastic.jpg, texture_size: 0.5, gloss: 0.45, pose: {x: 0.186, z: 0.3825}}
+  sphere_3: {shape: sphere, radius: 0.012, color: [0.12, 0.12, 0.13], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.19, z: 0.3705}}
+  mesh_5: {shape: mesh, mesh: meshes/pedestal/mesh_2.obj, color: [0.875, 0.878, 0.891], texture: ../textures/plastic.jpg, texture_size: 0.5, gloss: 0.45, pose: {x: 0.186, z: 0.5075}}
+  sphere_4: {shape: sphere, radius: 0.012, color: [0.12, 0.12, 0.13], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.19, z: 0.4955}}
+  mesh_6: {shape: mesh, mesh: meshes/pedestal/mesh_3.obj, color: [0.7, 0.7, 0.72], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.7, metallic: 1}
+  solid_2: {shape: sphere, radius: 0.025, color: [0.12, 0.12, 0.13], visible: false, pose: {x: -0.16, y: -0.21}}
+  solid_3: {shape: sphere, radius: 0.025, color: [0.12, 0.12, 0.13], visible: false, pose: {x: -0.16, y: 0.21}}
+  solid_4: {shape: sphere, radius: 0.025, color: [0.12, 0.12, 0.13], visible: false, pose: {x: 0.16, y: -0.21}}
+  solid_5: {shape: sphere, radius: 0.025, color: [0.12, 0.12, 0.13], visible: false, pose: {x: 0.16, y: 0.21}}
+  mesh_7: {shape: mesh, mesh: meshes/pedestal/mesh_4.obj, color: [0.12, 0.12, 0.13], texture: ../textures/rubber.jpg, texture_size: 0.05, gloss: 0.1}
+  mesh_8: {shape: mesh, mesh: meshes/pedestal/mesh_5.obj, color: [0.3, 0.3, 0.32], texture: ../textures/plastic_4.jpg, texture_size: 0.2, gloss: 0.4}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/pedestal/mesh_6.obj, color: [0.953, 0.95, 0.948], pose: {z: 0.33}}
+      solid_1: {size: [0.36, 0.5, 0.54], color: [0.953, 0.95, 0.948], pose: {z: 0.06}}
+      mesh_2: {mesh: meshes/pedestal/mesh_7.obj, color: [0.88, 0.882, 0.892], pose: {z: 0.16333}}
+      mesh_3: {mesh: meshes/pedestal/mesh_8.obj, color: [0.55, 0.56, 0.58], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.8, metallic: 1, pose: null}
+      mesh_4: {mesh: meshes/pedestal/mesh_7.obj, color: [0.88, 0.882, 0.892], pose: {z: 0.33}}
+      mesh_5: {mesh: meshes/pedestal/mesh_9.obj, color: [0.55, 0.56, 0.58], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.8, metallic: 1, pose: null}
+      mesh_6: {mesh: meshes/pedestal/mesh_7.obj, color: [0.88, 0.882, 0.892], texture: ../textures/plastic.jpg, texture_size: 0.5, gloss: 0.45, pose: {x: 0.186, z: 0.49667}, metallic: null}
+      mesh_7: {mesh: meshes/pedestal/mesh_10.obj, color: [0.55, 0.56, 0.58], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.8, metallic: 1}
+      mesh_8: {mesh: meshes/pedestal/mesh_11.obj, color: [0.7, 0.7, 0.72], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.7, metallic: 1}
+      box_1: {shape: box, size: [0.34, 0.44, 0.06], color: [0.12, 0.12, 0.13], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.4}
+      mark_1: {shape: box, size: [0.0004, 0.0253, 0.0163], color: [0.118, 0.118, 0.128], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.24, collides: false, sensed: false, pose: {x: 0.1704, y: -0.07654, z: 0.00074}}
+      mark_2: {shape: box, size: [0.0004, 0.06366, 0.03786], color: [0.109, 0.109, 0.118], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.24, collides: false, sensed: false, pose: {x: -0.1704, y: 0.00076, z: 0.008}}
+      mark_3: {shape: box, size: [0.0004, 0.01982, 0.01453], color: [0.093, 0.093, 0.101], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.24, collides: false, sensed: false, pose: {x: -0.1706, y: 0.07189, z: 0.0232}}
+      mark_4: {shape: box, size: [0.0004, 0.0162, 0.01284], color: [0.093, 0.093, 0.101], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.24, collides: false, sensed: false, pose: {x: -0.1706, y: 0.19899, z: 0.00756}}
+      mark_5: {shape: box, size: [0.0065, 0.0065, 0.0054], color: [0.068, 0.068, 0.074], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.24, collides: false, sensed: false, pose: {x: -0.06402, y: 0.21772, z: 0.055}}
+      mark_6: {shape: box, size: [0.0075, 0.0075, 0.0104], color: [0.07, 0.07, 0.075], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.24, collides: false, sensed: false, pose: {x: 0.16738, y: -0.13818, z: 0.05}}
+      mark_7: {shape: box, size: [0.00823, 0.00823, 0.00544], color: [0.055, 0.055, 0.059], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.24, collides: false, sensed: false, pose: {x: -0.12103, y: -0.21712, z: 0.05496}}
+      mark_8: {shape: box, size: [0.01118, 0.01118, 0.00968], color: [0.069, 0.069, 0.075], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.24, collides: false, sensed: false, pose: {x: 0.16609, y: 0.16156, z: 0.05072}}
+      mark_9: {shape: box, size: [0.00447, 0.00447, 0.00493], color: [0.06, 0.06, 0.065], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.24, collides: false, sensed: false, pose: {x: 0.16844, y: -0.15415, z: 0.05547}}
+      sphere_1: null
+      sphere_2: null
+      sphere_3: null
+      sphere_4: null
+      solid_2: null
+      solid_3: null
+      solid_4: null
+      solid_5: null
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/pedestal/mesh_12.obj, color: [0.936, 0.94, 0.922], pose: {z: 0.33}}
+      solid_1: {size: [0.36, 0.5, 0.54], color: [0.936, 0.94, 0.922], pose: {z: 0.06}}
+      mesh_2: {mesh: meshes/pedestal/mesh_13.obj, color: [0.871, 0.88, 0.886], pose: {z: 0.1425}}
+      sphere_1: {pose: {z: 0.1305}}
+      mesh_3: {mesh: meshes/pedestal/mesh_13.obj, color: [0.871, 0.88, 0.886], pose: {z: 0.2675}}
+      sphere_2: {pose: {z: 0.2555}}
+      mesh_4: {mesh: meshes/pedestal/mesh_13.obj, color: [0.871, 0.88, 0.886], pose: {z: 0.3925}}
+      sphere_3: {pose: {z: 0.3805}}
+      mesh_5: {mesh: meshes/pedestal/mesh_13.obj, color: [0.871, 0.88, 0.886], pose: {z: 0.5175}}
+      sphere_4: {pose: {z: 0.5055}}
+      mesh_6: {mesh: meshes/pedestal/mesh_14.obj}
+      box_1: {shape: box, size: [0.34, 0.44, 0.06], color: [0.12, 0.12, 0.13], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.4}
+      mark_1: {shape: box, size: [0.00451, 0.00451, 0.00473], color: [0.066, 0.066, 0.071], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.24, collides: false, sensed: false, pose: {x: -0.1575, y: -0.21842, z: 0.05567}}
+      mark_2: {shape: box, size: [0.00335, 0.00335, 0.00254], color: [0.065, 0.065, 0.07], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.24, collides: false, sensed: false, pose: {x: 0.07595, y: 0.21883, z: 0.05786}}
+      mark_3: {shape: box, size: [0.00665, 0.00665, 0.00797], color: [0.059, 0.059, 0.064], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.24, collides: false, sensed: false, pose: {x: 0.16767, y: 0.15799, z: 0.05243}}
+      mark_4: {shape: box, size: [0.00583, 0.00583, 0.00735], color: [0.056, 0.056, 0.06], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.24, collides: false, sensed: false, pose: {x: 0.16796, y: 0.03395, z: 0.05305}}
+      solid_2: null
+      solid_3: null
+      solid_4: null
+      solid_5: null
+      mesh_7: null
+      mesh_8: null
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/pedestal/mesh_15.obj, color: [0.974, 0.968, 0.966], texture: ../textures/plastic_4.jpg}
+      solid_1: {color: [0.974, 0.968, 0.966]}
+      mesh_2: {mesh: meshes/pedestal/mesh_16.obj, color: [0.919, 0.915, 0.922], pose: {z: 0.195}}
+      box_1: {shape: box, size: [0.004, 0.1, 0.012], color: [0.12, 0.12, 0.13], collides: false, pose: {x: 0.18, z: 0.189}}
+      mesh_3: {mesh: meshes/pedestal/mesh_16.obj, color: [0.919, 0.915, 0.922], pose: {z: 0.445}}
+      box_2: {shape: box, size: [0.004, 0.1, 0.012], color: [0.12, 0.12, 0.13], collides: false, pose: {x: 0.18, z: 0.439}}
+      mesh_4: {mesh: meshes/pedestal/mesh_17.obj, color: [0.7, 0.7, 0.72], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.7, metallic: 1, pose: null}
+      box_3: {shape: box, size: [0.10911, 0.0012, 0.004], color: [0.55, 0.55, 0.55], collides: false, pose: {x: -0.04278, y: 0.2505, z: 0.2404}}
+      mesh_5: {mesh: meshes/pedestal/mesh_18.obj, color: [0.12, 0.12, 0.13], texture: ../textures/rubber.jpg, texture_size: 0.05, gloss: 0.1, pose: null}
+      mesh_6: {mesh: meshes/pedestal/mesh_19.obj, color: [0.3, 0.3, 0.32], texture: ../textures/plastic_4.jpg, texture_size: 0.2, gloss: 0.4, metallic: null}
+      sphere_1: null
+      sphere_2: null
+      sphere_3: null
+      sphere_4: null
+      mesh_7: null
+      mesh_8: null

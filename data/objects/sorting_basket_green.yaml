@@ -1,0 +1,38 @@
+# 분류 바구니: 초록. 나머지는 sorting_basket.yaml 그대로
+extends: sorting_basket.yaml
+parts:
+  solid_1: {color: [0.073, 0.31, 0.116]}
+  solid_2: {color: [0.073, 0.31, 0.116]}
+  solid_3: {color: [0.073, 0.31, 0.116]}
+  solid_4: {color: [0.073, 0.31, 0.116]}
+  solid_5: {color: [0.073, 0.31, 0.116]}
+  mesh_1: {color: [0.073, 0.31, 0.116]}
+  mesh_2: {color: [0.018, 0.078, 0.029]}
+one_of:
+  shape_2:
+    parts:
+      solid_1: {color: [0.06, 0.294, 0.109]}
+      solid_2: {color: [0.06, 0.294, 0.109]}
+      solid_3: {color: [0.06, 0.294, 0.109]}
+      solid_4: {color: [0.06, 0.294, 0.109]}
+      solid_5: {color: [0.06, 0.294, 0.109]}
+      mesh_1: {color: [0.06, 0.294, 0.109]}
+      mesh_2: {color: [0.015, 0.073, 0.027]}
+  shape_3:
+    parts:
+      solid_1: {color: [0.06, 0.301, 0.092]}
+      solid_2: {color: [0.06, 0.301, 0.092]}
+      solid_3: {color: [0.06, 0.301, 0.092]}
+      solid_4: {color: [0.06, 0.301, 0.092]}
+      solid_5: {color: [0.06, 0.301, 0.092]}
+      mesh_1: {color: [0.06, 0.301, 0.092]}
+      mesh_2: {color: [0.015, 0.075, 0.023]}
+  shape_4:
+    parts:
+      solid_1: {color: [0.065, 0.304, 0.112]}
+      solid_2: {color: [0.065, 0.304, 0.112]}
+      solid_3: {color: [0.065, 0.304, 0.112]}
+      solid_4: {color: [0.065, 0.304, 0.112]}
+      solid_5: {color: [0.065, 0.304, 0.112]}
+      mesh_1: {color: [0.065, 0.304, 0.112]}
+      mesh_2: {color: [0.016, 0.076, 0.028]}

@@ -1,4 +1,51 @@
 # 흰 접수대: 둥근 모서리 몸체 + 원목 상판 (seed 로 크기 · 색 · 앞면 흠집)
 body_type: dynamic
 mass: 80
-generator: {name: reception_counter, length: 3.0, depth: 0.6}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/reception_counter/mesh_1.obj, color: [0.983, 0.977, 0.973], texture: ../textures/plastic.jpg, gloss: 0.3, pose: {z: 0.565}}
+  solid_1: {shape: box, size: [3, 0.6, 1.09], color: [0.983, 0.977, 0.973], visible: false}
+  mesh_2: {shape: mesh, mesh: meshes/reception_counter/mesh_2.obj, color: [0.966, 0.892, 0.828], texture: ../textures/wood_4.jpg, gloss: 0.45, pose: {z: 1.07}}
+  mesh_3: {shape: mesh, mesh: meshes/reception_counter/mesh_3.obj, color: [0.16, 0.16, 0.17], texture: ../textures/plastic_4.jpg, texture_size: 0.4, gloss: 0.3}
+  mesh_4: {shape: mesh, mesh: meshes/reception_counter/mesh_4.obj, color: [0.35, 0.35, 0.36]}
+  box_1: {shape: box, size: [0.08965, 0.0012, 0.0149], color: [0.6, 0.6, 0.6], collides: false, pose: {x: 0.78018, y: -0.3005, z: 0.07328}}
+  box_2: {shape: box, size: [0.13066, 0.0012, 0.02488], color: [0.6, 0.6, 0.6], collides: false, pose: {x: 0.44491, y: -0.3005, z: 0.12101}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/reception_counter/mesh_5.obj, color: [0.962, 0.96, 0.956], pose: {y: 0.15}}
+      solid_1: {size: [3, 0.3, 1.09], color: [0.962, 0.96, 0.956], pose: {y: 0.15}}
+      mesh_2: {mesh: meshes/reception_counter/mesh_6.obj, color: [0.972, 0.897, 0.829], pose: {y: 0.15}}
+      mesh_3: {mesh: meshes/reception_counter/mesh_7.obj, color: [0.962, 0.96, 0.956], texture: ../textures/plastic.jpg, pose: {x: -1.35, z: 0.565}, texture_size: null}
+      solid_2: {shape: box, size: [0.3, 0.6, 1.09], color: [0.962, 0.96, 0.956], visible: false, pose: {x: -1.35}}
+      mesh_4: {mesh: meshes/reception_counter/mesh_8.obj, color: [0.972, 0.897, 0.829], texture: ../textures/wood_4.jpg, gloss: 0.45, pose: {x: -1.35, z: 1.07}}
+      mesh_5: {shape: mesh, mesh: meshes/reception_counter/mesh_9.obj, color: [0.16, 0.16, 0.17], texture: ../textures/plastic_4.jpg, texture_size: 0.4, gloss: 0.3}
+      mesh_6: {shape: mesh, mesh: meshes/reception_counter/mesh_10.obj, color: [0.35, 0.35, 0.36]}
+      box_1: {size: [0.11965, 0.0012, 0.03136], pose: {y: -0.0009, x: 0.59943, z: 0.0763}}
+      box_2: null
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/reception_counter/mesh_11.obj, color: [0.949, 0.952, 0.937], pose: {y: 0.15}}
+      solid_1: {size: [3, 0.3, 1.09], color: [0.949, 0.952, 0.937], pose: {y: 0.15}}
+      mesh_2: {mesh: meshes/reception_counter/mesh_12.obj, color: [0.961, 0.894, 0.822], texture: ../textures/wood_3.jpg, pose: {y: 0.15}}
+      mesh_3: {mesh: meshes/reception_counter/mesh_13.obj, color: [0.949, 0.952, 0.937], texture: ../textures/plastic.jpg, pose: {x: 1.35, z: 0.565}, texture_size: null}
+      solid_2: {shape: box, size: [0.3, 0.6, 1.09], color: [0.949, 0.952, 0.937], visible: false, pose: {x: 1.35}}
+      mesh_4: {mesh: meshes/reception_counter/mesh_14.obj, color: [0.961, 0.894, 0.822], texture: ../textures/wood_3.jpg, gloss: 0.45, pose: {x: 1.35, z: 1.07}}
+      mesh_5: {shape: mesh, mesh: meshes/reception_counter/mesh_15.obj, color: [0.16, 0.16, 0.17], texture: ../textures/plastic_4.jpg, texture_size: 0.4, gloss: 0.3}
+      mesh_6: {shape: mesh, mesh: meshes/reception_counter/mesh_16.obj, color: [0.961, 0.894, 0.822], texture: ../textures/wood.jpg, texture_size: 0.6, gloss: 0.35}
+      box_1: {size: [0.04845, 0.0012, 0.02653], pose: {y: -0.0009, x: 0.92909, z: 0.16347}}
+      box_2: {size: [0.0786, 0.0012, 0.02718], pose: {y: -0.0009, x: 0.69426, z: 0.14039}}
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/reception_counter/mesh_17.obj, color: [0.978, 0.973, 0.97], pose: {y: 0.15}}
+      solid_1: {size: [3, 0.3, 1.09], color: [0.978, 0.973, 0.97], pose: {y: 0.15}}
+      mesh_2: {mesh: meshes/reception_counter/mesh_18.obj, color: [1, 0.94, 0.863], texture: ../textures/wood_1.jpg, pose: {y: 0.15}}
+      mesh_3: {mesh: meshes/reception_counter/mesh_19.obj, color: [0.978, 0.973, 0.97], texture: ../textures/plastic.jpg, pose: {x: -1.35, z: 0.565}, texture_size: null}
+      solid_2: {shape: box, size: [0.3, 0.6, 1.09], color: [0.978, 0.973, 0.97], visible: false, pose: {x: -1.35}}
+      mesh_4: {mesh: meshes/reception_counter/mesh_20.obj, color: [1, 0.94, 0.863], texture: ../textures/wood_1.jpg, gloss: 0.45, pose: {x: -1.35, z: 1.07}}
+      mesh_5: {shape: mesh, mesh: meshes/reception_counter/mesh_19.obj, color: [0.978, 0.973, 0.97], texture: ../textures/plastic.jpg, gloss: 0.3, pose: {x: 1.35, z: 0.565}}
+      solid_3: {shape: box, size: [0.3, 0.6, 1.09], color: [0.978, 0.973, 0.97], visible: false, pose: {x: 1.35}}
+      mesh_6: {shape: mesh, mesh: meshes/reception_counter/mesh_20.obj, color: [1, 0.94, 0.863], texture: ../textures/wood_1.jpg, gloss: 0.45, pose: {x: 1.35, z: 1.07}}
+      mesh_7: {shape: mesh, mesh: meshes/reception_counter/mesh_21.obj, color: [0.16, 0.16, 0.17], texture: ../textures/plastic_4.jpg, texture_size: 0.4, gloss: 0.3}
+      mesh_8: {shape: mesh, mesh: meshes/reception_counter/mesh_22.obj, color: [1, 0.94, 0.863], texture: ../textures/wood.jpg, texture_size: 0.6, gloss: 0.35}
+      box_1: {size: [0.13213, 0.0012, 0.01728], pose: {y: -0.0009, x: -0.24171, z: 0.11696}}
+      box_2: {size: [0.08774, 0.0012, 0.02821], pose: {y: -0.0009, x: 0.6603, z: 0.09482}}

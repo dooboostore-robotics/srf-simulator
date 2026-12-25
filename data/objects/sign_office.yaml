@@ -1,0 +1,7 @@
+# 표지판 office, 폭 1.4 m. 나머지는 sign.yaml 그대로
+extends: sign.yaml
+parts:
+  mesh_1: {mesh: meshes/sign/office_mesh_28.obj, pose: {z: 0.175}}
+  mesh_2: {mesh: meshes/sign/office_mesh_30.obj}
+  solid_1: {size: [0.008, 1.4, 0.35]}
+  mesh_3: {mesh: meshes/sign/office_mesh_29.obj, texture: ../textures/sign_office.png, pose: {z: 0.175}}

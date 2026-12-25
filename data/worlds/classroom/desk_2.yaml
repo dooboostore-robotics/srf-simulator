@@ -1,0 +1,122 @@
+# desk_1.9_0.6 (크기 m)
+body_type: dynamic
+mass: 35
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/desk_2_1.obj, color: [0.966, 0.964, 0.956], texture: ../../textures/plastic_1.jpg, texture_size: 0.6, gloss: 0.45, pose: {z: 0.7375}}
+  solid_1: {shape: box, size: [1.9, 0.6, 0.025], color: [0.95, 0.95, 0.94], visible: false, pose: {z: 0.725}}
+  box_1: {shape: box, size: [1.88, 0.0016, 0.021], color: [0.859, 0.858, 0.847], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {y: -0.3008, z: 0.727}}
+  box_2: {shape: box, size: [1.88, 0.0016, 0.021], color: [0.859, 0.858, 0.847], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {y: 0.3008, z: 0.727}}
+  box_3: {shape: box, size: [0.0016, 0.58, 0.021], color: [0.859, 0.858, 0.847], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: -0.9508, z: 0.727}}
+  box_4: {shape: box, size: [0.0016, 0.58, 0.021], color: [0.859, 0.858, 0.847], texture: ../../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.9508, z: 0.727}}
+  mesh_2: {shape: mesh, mesh: meshes/desk_2_2.obj, color: [0.92, 0.92, 0.93], texture: ../../textures/metal_4.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_3: {shape: mesh, mesh: meshes/desk_2_3.obj, color: [0.92, 0.92, 0.93], texture: ../../textures/metal_4.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_4: {shape: mesh, mesh: meshes/desk_2_4.obj, color: [0.92, 0.92, 0.93], texture: ../../textures/metal_4.jpg, texture_size: 0.3, gloss: 0.6}
+  solid_2: {shape: box, size: [0.04, 0.48, 0.725], color: [0.92, 0.92, 0.93], visible: false, pose: {x: -0.87}}
+  mesh_5: {shape: mesh, mesh: meshes/desk_2_5.obj, color: [0.92, 0.92, 0.93], texture: ../../textures/metal_4.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_6: {shape: mesh, mesh: meshes/desk_2_6.obj, color: [0.92, 0.92, 0.93], texture: ../../textures/metal_4.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_7: {shape: mesh, mesh: meshes/desk_2_7.obj, color: [0.92, 0.92, 0.93], texture: ../../textures/metal_4.jpg, texture_size: 0.3, gloss: 0.6}
+  solid_3: {shape: box, size: [0.04, 0.48, 0.725], color: [0.92, 0.92, 0.93], visible: false, pose: {x: 0.87}}
+  mesh_8: {shape: mesh, mesh: meshes/desk_2_8.obj, color: [0.2, 0.2, 0.21], texture: ../../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+  mesh_9: {shape: mesh, mesh: meshes/desk_2_9.obj, color: [0.1, 0.1, 0.1], texture: ../../textures/rubber.jpg, texture_size: 0.1, gloss: 0.15}
+  mesh_10: {shape: mesh, mesh: meshes/desk_2_10.obj, color: [0.6, 0.61, 0.63], texture: ../../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.7, metallic: 1}
+  mesh_11: {shape: mesh, mesh: meshes/desk_1_11.obj, color: [0.55, 0.42, 0.3], roughness: 0.63, pose: {x: -0.5051, y: 0.05134, z: 0.7502}}
+  mesh_12: {shape: mesh, mesh: meshes/desk_1_12.obj, color: [0.92, 0.92, 0.9], texture: ../../textures/plastic.jpg, texture_size: 0.2, gloss: 0.4, pose: {x: -0.53798, y: -0.07142, z: 0.75}}
+  sphere_1: {shape: sphere, radius: 0.07, color: [0.45, 0.85, 0.4], collides: false, visible: false, pose: {x: -0.53798, y: -0.07142, z: 0.83}}
+  mesh_13: {shape: mesh, mesh: meshes/desk_1_13.obj, color: [0.2, 0.14, 0.1], texture: ../../textures/soil.jpg, texture_size: 0.1, pose: {x: -0.53798, y: -0.07142, z: 0.831}}
+  mesh_14: {shape: mesh, mesh: meshes/desk_2_11.obj, color: [0.405, 0.663, 0.32], texture: ../../textures/leaves.jpg, texture_size: 0.25, gloss: 0.1}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/desk_2_12.obj, color: [0.962, 0.964, 0.955], pose: {z: 0.735}}
+      solid_1: {size: [1.9, 0.6, 0.03], pose: {z: 0.72}}
+      box_1: {size: [1.88, 0.0016, 0.026], color: [0.86, 0.86, 0.849], pose: {z: 0.722}}
+      box_2: {size: [1.88, 0.0016, 0.026], color: [0.86, 0.86, 0.849], pose: {z: 0.722}}
+      box_3: {size: [0.0016, 0.58, 0.026], color: [0.86, 0.86, 0.849], pose: {z: 0.722}}
+      box_4: {size: [0.0016, 0.58, 0.026], color: [0.86, 0.86, 0.849], pose: {z: 0.722}}
+      box_5: {shape: box, size: [0.95, 0.1, 0.05], color: [0.92, 0.92, 0.93], collides: false, visible: false, pose: {y: 0.23, z: 0.66}}
+      mesh_2: {mesh: meshes/desk_2_13.obj, color: [0.75, 0.76, 0.78]}
+      mesh_3: {mesh: meshes/desk_1_17.obj, pose: {x: -0.87, y: -0.25, z: 0.36}}
+      solid_2: {size: [0.036, 0.036, 0.72], texture: ../../textures/metal_4.jpg, texture_size: 0.3, gloss: 0.6, pose: {y: -0.25}}
+      mesh_4: {mesh: meshes/desk_1_17.obj, pose: {x: -0.87, y: 0.25, z: 0.36}}
+      solid_3: {size: [0.036, 0.036, 0.72], texture: ../../textures/metal_4.jpg, texture_size: 0.3, gloss: 0.6, pose: {x: -0.87, y: 0.25}}
+      mesh_5: {mesh: meshes/desk_2_14.obj, pose: {x: -0.87, z: 0.03}}
+      box_6: {shape: box, size: [0.024, 0.5, 0.02], color: [0.92, 0.92, 0.93], texture: ../../textures/metal_4.jpg, texture_size: 0.3, gloss: 0.6, collides: false, visible: false, pose: {x: -0.87, z: 0.02}}
+      mesh_6: {mesh: meshes/desk_2_15.obj, pose: {x: -0.87, z: 0.705}}
+      mesh_7: {mesh: meshes/desk_1_17.obj, pose: {x: 0.87, y: -0.25, z: 0.36}}
+      solid_4: {shape: box, size: [0.036, 0.036, 0.72], color: [0.92, 0.92, 0.93], texture: ../../textures/metal_4.jpg, texture_size: 0.3, gloss: 0.6, visible: false, pose: {x: 0.87, y: -0.25}}
+      mesh_8: {mesh: meshes/desk_1_17.obj, color: [0.92, 0.92, 0.93], texture: ../../textures/metal_4.jpg, texture_size: 0.3, gloss: 0.6, pose: {x: 0.87, y: 0.25, z: 0.36}}
+      solid_5: {shape: box, size: [0.036, 0.036, 0.72], color: [0.92, 0.92, 0.93], texture: ../../textures/metal_4.jpg, texture_size: 0.3, gloss: 0.6, visible: false, pose: {x: 0.87, y: 0.25}}
+      mesh_9: {mesh: meshes/desk_2_14.obj, color: [0.92, 0.92, 0.93], texture: ../../textures/metal_4.jpg, texture_size: 0.3, gloss: 0.6, pose: {x: 0.87, z: 0.03}}
+      box_7: {shape: box, size: [0.024, 0.5, 0.02], color: [0.92, 0.92, 0.93], texture: ../../textures/metal_4.jpg, texture_size: 0.3, gloss: 0.6, collides: false, visible: false, pose: {x: 0.87, z: 0.02}}
+      mesh_10: {mesh: meshes/desk_2_15.obj, color: [0.92, 0.92, 0.93], texture: ../../textures/metal_4.jpg, texture_size: 0.3, gloss: 0.6, pose: {x: 0.87, z: 0.705}, metallic: null}
+      mesh_11: {mesh: meshes/desk_2_16.obj, color: [0.2, 0.2, 0.21], texture: ../../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4, roughness: null, pose: null}
+      mesh_12: {mesh: meshes/desk_2_17.obj, color: [0.1, 0.1, 0.1], texture: ../../textures/rubber.jpg, texture_size: 0.1, gloss: 0.15, pose: null}
+      mesh_13: {mesh: meshes/desk_2_18.obj, color: [0.647, 0.181, 0.151], texture: ../../textures/plastic_1.jpg, gloss: 0.6, pose: null}
+      mesh_14: {mesh: meshes/desk_1_23.obj, color: [0.16, 0.08, 0.04], roughness: 0.15, pose: {x: 0.61872, y: -0.09911, z: 0.825}, texture: null, texture_size: null, gloss: null}
+      mesh_15: {shape: mesh, mesh: meshes/desk_2_19.obj, color: [0.731, 0.81, 1], texture: ../../textures/leather_1.jpg, texture_size: 0.15, gloss: 0.2}
+      mesh_16: {shape: mesh, mesh: meshes/desk_1_25.obj, color: [0.95, 0.93, 0.87], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.05, pose: {x: -0.29116, y: -0.07645, z: 0.758, yaw: -0.18227}}
+      mesh_17: {shape: mesh, mesh: meshes/desk_2_20.obj, color: [0.12, 0.12, 0.14], texture: ../../textures/plastic_1.jpg, texture_size: 0.1, gloss: 0.4}
+      mesh_18: {shape: mesh, mesh: meshes/desk_2_21.obj, color: [1, 0.371, 0.195], texture: ../../textures/plastic_1.jpg, texture_size: 0.1, gloss: 0.6}
+      mesh_19: {shape: mesh, mesh: meshes/desk_1_23.obj, color: [0.16, 0.08, 0.04], roughness: 0.15, pose: {x: 0.76203, y: -0.03505, z: 0.825}}
+      sphere_1: null
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/desk_2_22.obj, color: [0.94, 0.939, 0.933], texture: ../../textures/plastic_4.jpg, pose: {z: 0.735}}
+      solid_1: {size: [1.9, 0.6, 0.03], pose: {z: 0.72}}
+      box_1: {size: [1.88, 0.0016, 0.026], color: [0.853, 0.854, 0.843], pose: {z: 0.722}}
+      box_2: {size: [1.88, 0.0016, 0.026], color: [0.853, 0.854, 0.843], pose: {z: 0.722}}
+      box_3: {size: [0.0016, 0.58, 0.026], color: [0.853, 0.854, 0.843], pose: {z: 0.722}}
+      box_4: {size: [0.0016, 0.58, 0.026], color: [0.853, 0.854, 0.843], pose: {z: 0.722}}
+      mesh_2: {mesh: meshes/desk_2_23.obj, color: [0.958, 0.959, 0.951], texture: ../../textures/plastic_4.jpg, texture_size: 0.6, gloss: 0.45, pose: {x: -0.9, z: 0.36}}
+      solid_2: {size: [0.025, 0.54, 0.72], color: [0.958, 0.959, 0.951], texture: ../../textures/plastic_4.jpg, texture_size: 0.6, gloss: 0.45, pose: {x: -0.9}}
+      mesh_3: {mesh: meshes/desk_2_23.obj, color: [0.949, 0.947, 0.938], texture: ../../textures/plastic_4.jpg, texture_size: 0.6, gloss: 0.45, pose: {x: 0.9, z: 0.36}}
+      solid_3: {size: [0.025, 0.54, 0.72], color: [0.949, 0.947, 0.938], texture: ../../textures/plastic_4.jpg, texture_size: 0.6, gloss: 0.45, pose: {x: 0.9}}
+      mesh_4: {mesh: meshes/desk_2_24.obj, color: [0.955, 0.952, 0.941], texture: ../../textures/plastic_4.jpg, texture_size: 0.6, gloss: 0.45, pose: {y: 0.18, z: 0.55}}
+      mesh_5: {mesh: meshes/desk_2_25.obj, color: [0.2, 0.2, 0.21], texture: ../../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+      mesh_6: {mesh: meshes/desk_2_26.obj, color: [0.1, 0.1, 0.1], texture: ../../textures/rubber.jpg, texture_size: 0.1, gloss: 0.15}
+      mesh_7: {mesh: meshes/desk_2_27.obj, color: [0.6, 0.61, 0.63], texture: ../../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.7, metallic: 1}
+      mesh_8: {mesh: meshes/desk_2_28.obj, color: [0.636, 0.269, 0.16], texture_size: 0.1, gloss: 0.6}
+      mesh_9: {mesh: meshes/desk_1_35.obj, color: [0.16, 0.08, 0.04], roughness: 0.15, pose: {x: 0.42724, y: -0.06912, z: 0.825}, texture: null, texture_size: null, gloss: null}
+      mesh_10: {mesh: meshes/desk_2_29.obj, color: [0.636, 0.753, 1], texture: ../../textures/leather_1.jpg, texture_size: 0.15, gloss: 0.2, metallic: null}
+      mesh_11: {mesh: meshes/desk_1_37.obj, color: [0.95, 0.93, 0.87], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.05, pose: {x: 0.57108, y: -0.0898, z: 0.758, yaw: 0.36514}, roughness: null}
+      mesh_12: {mesh: meshes/desk_2_30.obj, color: [0.12, 0.12, 0.14], texture: ../../textures/plastic_1.jpg, texture_size: 0.1, pose: null}
+      mesh_13: {mesh: meshes/desk_2_31.obj, color: [0.454, 0.582, 0.83], texture: ../../textures/leather_1.jpg, texture_size: 0.15, gloss: 0.2, pose: null}
+      mesh_14: {mesh: meshes/desk_1_37.obj, color: [0.95, 0.93, 0.87], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.05, pose: {x: 0.15968, y: -0.05892, z: 0.758, yaw: 0.41512}}
+      mesh_15: {shape: mesh, mesh: meshes/desk_2_32.obj, color: [0.12, 0.12, 0.14], texture: ../../textures/plastic_1.jpg, texture_size: 0.1, gloss: 0.4}
+      sphere_1: null
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/desk_2_33.obj, color: [0.962, 0.962, 0.951], pose: {z: 0.735}}
+      solid_1: {size: [1.9, 0.6, 0.03], pose: {z: 0.72}}
+      box_1: {size: [1.88, 0.0016, 0.026], color: [0.843, 0.844, 0.834], pose: {z: 0.722}}
+      box_2: {size: [1.88, 0.0016, 0.026], color: [0.843, 0.844, 0.834], pose: {z: 0.722}}
+      box_3: {size: [0.0016, 0.58, 0.026], color: [0.843, 0.844, 0.834], pose: {z: 0.722}}
+      box_4: {size: [0.0016, 0.58, 0.026], color: [0.843, 0.844, 0.834], pose: {z: 0.722}}
+      mesh_2: {mesh: meshes/desk_1_42.obj, texture: ../../textures/plastic_1.jpg, texture_size: 0.6, gloss: 0.45, pose: {x: -0.68, z: 0.4}}
+      solid_2: {size: [0.38, 0.54, 0.64], pose: {x: -0.68, z: 0.08}}
+      mesh_3: {mesh: meshes/desk_1_43.obj, color: [0.12, 0.12, 0.13], texture: ../../textures/plastic_1.jpg, gloss: 0.4, pose: {x: -0.68, z: 0.04}}
+      solid_3: {size: [0.34, 0.5, 0.08], color: [0.12, 0.12, 0.13], texture: ../../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.68}}
+      mesh_4: {mesh: meshes/desk_1_44.obj, color: [0.928, 0.927, 0.944], texture: ../../textures/plastic.jpg, texture_size: 0.5, gloss: 0.45, pose: {x: -0.68, y: -0.274, z: 0.18667}}
+      box_5: {shape: box, size: [0.37, 0.008, 0.19333], color: [0.928, 0.927, 0.944], collides: false, visible: false, pose: {x: -0.68, y: -0.274, z: 0.09}}
+      box_6: {shape: box, size: [0.1, 0.012, 0.012], color: [0.55, 0.56, 0.58], collides: false, visible: false, pose: {x: -0.68, y: -0.282, z: 0.22933}}
+      mesh_5: {mesh: meshes/desk_2_34.obj, color: [0.55, 0.56, 0.58], texture: ../../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.8, metallic: 1}
+      mesh_6: {mesh: meshes/desk_1_44.obj, color: [0.928, 0.927, 0.944], texture: ../../textures/plastic.jpg, texture_size: 0.5, gloss: 0.45, pose: {x: -0.68, y: -0.274, z: 0.4}}
+      box_7: {shape: box, size: [0.37, 0.008, 0.19333], color: [0.928, 0.927, 0.944], collides: false, visible: false, pose: {x: -0.68, y: -0.274, z: 0.30333}}
+      box_8: {shape: box, size: [0.1, 0.012, 0.012], color: [0.55, 0.56, 0.58], collides: false, visible: false, pose: {x: -0.68, y: -0.282, z: 0.44267}}
+      mesh_7: {mesh: meshes/desk_2_35.obj, color: [0.55, 0.56, 0.58], texture: ../../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.8, metallic: 1}
+      mesh_8: {mesh: meshes/desk_1_44.obj, color: [0.928, 0.927, 0.944], texture: ../../textures/plastic.jpg, texture_size: 0.5, gloss: 0.45, pose: {x: -0.68, y: -0.274, z: 0.61333}}
+      box_9: {shape: box, size: [0.37, 0.008, 0.19333], color: [0.928, 0.927, 0.944], collides: false, visible: false, pose: {x: -0.68, y: -0.274, z: 0.51667}}
+      box_10: {shape: box, size: [0.1, 0.012, 0.012], color: [0.55, 0.56, 0.58], collides: false, visible: false, pose: {x: -0.68, y: -0.282, z: 0.656}}
+      mesh_9: {mesh: meshes/desk_2_36.obj, color: [0.55, 0.56, 0.58], texture: ../../textures/brushed_metal.jpg, gloss: 0.8, metallic: 1}
+      mesh_10: {mesh: meshes/desk_2_37.obj, color: [0.92, 0.92, 0.93], texture: ../../textures/metal_3.jpg, texture_size: 0.3, gloss: 0.6, metallic: null}
+      mesh_11: {mesh: meshes/desk_2_38.obj, color: [0.92, 0.92, 0.93], texture: ../../textures/metal_3.jpg, texture_size: 0.3, gloss: 0.6, roughness: null, pose: null}
+      mesh_12: {mesh: meshes/desk_2_39.obj, color: [0.92, 0.92, 0.93], texture: ../../textures/metal_3.jpg, texture_size: 0.3, gloss: 0.6, pose: null}
+      solid_4: {shape: box, size: [0.04, 0.48, 0.72], color: [0.92, 0.92, 0.93], visible: false, pose: {x: 0.87}}
+      mesh_13: {mesh: meshes/desk_2_40.obj, color: [0.2, 0.2, 0.21], texture: ../../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4, pose: null}
+      mesh_14: {mesh: meshes/desk_2_41.obj, color: [0.1, 0.1, 0.1], texture: ../../textures/rubber.jpg, texture_size: 0.1, gloss: 0.15}
+      mesh_15: {shape: mesh, mesh: meshes/desk_2_42.obj, color: [0.6, 0.61, 0.63], texture: ../../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.7, metallic: 1}
+      mesh_16: {shape: mesh, mesh: meshes/desk_1_54.obj, color: [0.55, 0.42, 0.3], roughness: 0.63, pose: {x: -0.41383, y: 0.03214, z: 0.7502}}
+      mesh_17: {shape: mesh, mesh: meshes/desk_2_43.obj, color: [0.503, 0.6, 0.976], texture: ../../textures/leather_1.jpg, texture_size: 0.15, gloss: 0.2}
+      mesh_18: {shape: mesh, mesh: meshes/desk_1_56.obj, color: [0.95, 0.93, 0.87], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.05, pose: {x: 0.38144, y: -0.02125, z: 0.758, yaw: -0.18405}}
+      mesh_19: {shape: mesh, mesh: meshes/desk_2_44.obj, color: [0.12, 0.12, 0.14], texture: ../../textures/plastic_1.jpg, texture_size: 0.1, gloss: 0.4}
+      sphere_1: null

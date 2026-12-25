@@ -1,3 +1,38 @@
 # 바닥에 떨어진 쓰레기 한 무더기 (반지름 spread 안에 흩어짐): 구겨진 종이 · 찌그러진 캔 · 병뚜껑 · 구겨진 포장지 · 쓰러진 종이컵. seed 로 개수 · 종류 · 자리 · 색이 다르다 (부딪히지 않음)
 body_type: static
-generator: {name: litter, spread: 0.8}
+contact_shadow: none
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/litter/mesh_1.obj, color: [0.911, 0.913, 0.935], texture: ../textures/plastic.jpg, texture_size: 0.1, gloss: 0.5, pose: {x: -0.25227, y: -0.06308, z: 0.015, yaw: 0.68043}}
+  mesh_2: {shape: mesh, mesh: meshes/litter/mesh_2.obj, color: [0.95, 0.94, 0.9], texture: ../textures/paper.jpg, texture_size: 0.1, gloss: 0.1, pose: {x: 0.24089, y: -0.74026, z: 0.035, pitch: 1.4208, yaw: 3.11963}}
+  mesh_3: {shape: mesh, mesh: meshes/litter/mesh_3.obj, color: [0.726, 0.545, 0.114], texture: ../textures/metal_2.jpg, texture_size: 0.08, gloss: 0.7, metallic: 1, pose: {x: -0.23691, y: -0.71903, z: 0.011, yaw: 0.38256}}
+  mesh_4: {shape: mesh, mesh: meshes/litter/mesh_4.obj, color: [1, 1, 1], texture: ../textures/metal_3.jpg, texture_size: 0.05, gloss: 0.6, metallic: 1, pose: {x: 0.55849, y: -0.15483, z: 0.003}}
+  mesh_5: {shape: mesh, mesh: meshes/litter/mesh_4.obj, color: [1, 1, 1], texture: ../textures/metal_3.jpg, texture_size: 0.05, gloss: 0.6, metallic: 1, pose: {x: 0.19279, y: 0.35622, z: 0.003}}
+  mesh_6: {shape: mesh, mesh: meshes/litter/mesh_5.obj, color: [0.538, 0.759, 0.579], texture: ../textures/plastic.jpg, texture_size: 0.1, gloss: 0.6, pose: {x: 0.45149, y: -0.31829, z: 0.039, pitch: 1.5708, yaw: 2.81078}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/litter/mesh_6.obj, color: [0.97, 0.97, 0.95], texture: ../textures/paper.jpg, texture_size: 0.08, gloss: 0.05, pose: {x: -0.62535, y: -0.12345, z: 0.004, yaw: 3.40855}}
+      mesh_2: {mesh: meshes/litter/mesh_7.obj, color: [0.927, 0.928, 0.889], texture_size: 0.08, gloss: 0.05, pose: {x: -0.37408, y: 0.01548, z: 0.03828, yaw: 4.49934, pitch: null}}
+      mesh_3: {mesh: meshes/litter/mesh_8.obj, color: [0.15, 0.35, 0.7], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.8, pose: {x: 0.51108, y: -0.44096, z: 0.034, pitch: 1.5708, yaw: 0.06975}, metallic: null}
+      mesh_4: {mesh: meshes/litter/mesh_9.obj, color: [0.15, 0.35, 0.7], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.8, pose: {x: -0.14783, y: -0.16855, z: 0.034, pitch: 1.5708, yaw: 0.11142}, metallic: null}
+      mesh_5: {mesh: meshes/litter/mesh_10.obj, color: [0.523, 0.755, 0.567], texture: ../textures/plastic.jpg, texture_size: 0.1, pose: {x: -0.12562, y: -0.78768, z: 0.039, pitch: 1.5708, yaw: 3.43029}, metallic: null}
+      mesh_6: {mesh: meshes/litter/mesh_11.obj, color: [0.15, 0.35, 0.7], texture: ../textures/brushed_metal.jpg, gloss: 0.8, pose: {x: 0.29959, y: -0.73148, z: 0.034, yaw: 2.38012}}
+      mesh_7: {shape: mesh, mesh: meshes/litter/mesh_12.obj, color: [0.99, 0.988, 0.962], texture: ../textures/paper.jpg, texture_size: 0.08, gloss: 0.05, pose: {x: -0.10806, y: -0.72819, z: 0.03614, yaw: 0.422}}
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/litter/mesh_4.obj, color: [0.614, 0.701, 0.676], texture: ../textures/metal_3.jpg, texture_size: 0.05, gloss: 0.6, metallic: 1, pose: {x: 0.05399, y: -0.69298, z: 0.003, yaw: null}}
+      mesh_2: {mesh: meshes/litter/mesh_13.obj, color: [0.915, 0.787, 0.143], texture: ../textures/metal_2.jpg, texture_size: 0.08, gloss: 0.7, metallic: 1, pose: {x: -0.03949, y: -0.58996, z: 0.011, yaw: 3.00796, pitch: null}}
+      mesh_3: {mesh: meshes/litter/mesh_2.obj, color: [0.95, 0.94, 0.9], texture: ../textures/paper.jpg, texture_size: 0.1, gloss: 0.1, pose: {x: -0.4828, y: -0.23694, z: 0.035, pitch: 1.4208, yaw: 6.00614}, metallic: null}
+      mesh_4: {mesh: meshes/litter/mesh_14.obj, color: [1, 1, 0.176], texture: ../textures/metal_2.jpg, texture_size: 0.08, gloss: 0.7, pose: {x: -0.63238, y: -0.48288, z: 0.011, yaw: 5.38422}}
+      mesh_5: {mesh: meshes/litter/mesh_15.obj, color: [0.934, 0.928, 0.953], texture: ../textures/plastic.jpg, texture_size: 0.1, gloss: 0.5, pose: {x: -0.23061, y: -0.20621, z: 0.015, yaw: 3.85162}, metallic: null}
+      mesh_6: {mesh: meshes/litter/mesh_16.obj, color: [0.97, 0.97, 0.95], texture: ../textures/paper.jpg, texture_size: 0.08, gloss: 0.05, pose: {x: 0.12692, y: 0.45498, z: 0.004, yaw: 2.7706, pitch: null}}
+      mesh_7: {shape: mesh, mesh: meshes/litter/mesh_17.obj, color: [0.97, 0.97, 0.95], texture: ../textures/paper.jpg, texture_size: 0.08, gloss: 0.05, pose: {x: -0.31075, y: -0.64613, z: 0.004, yaw: 1.95872}}
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/litter/mesh_18.obj, color: [0.15, 0.35, 0.7], texture: ../textures/brushed_metal.jpg, gloss: 0.8, pose: {x: 0.69639, y: 0.28585, z: 0.034, pitch: 1.5708, yaw: 1.01713}}
+      mesh_2: {pose: {x: -0.6958, y: 0.0552, yaw: 1.07845}}
+      mesh_3: {mesh: meshes/litter/mesh_2.obj, color: [0.95, 0.94, 0.9], texture: ../textures/paper.jpg, texture_size: 0.1, gloss: 0.1, pose: {x: -0.31071, y: 0.725, z: 0.035, pitch: 1.4208, yaw: 0.74364}, metallic: null}
+      mesh_4: {mesh: meshes/litter/mesh_19.obj, color: [0.97, 0.97, 0.95], texture: ../textures/paper.jpg, texture_size: 0.08, gloss: 0.05, pose: {x: 0.0217, y: 0.46238, z: 0.004, yaw: 4.73727}, metallic: null}
+      mesh_5: {mesh: meshes/litter/mesh_20.obj, color: [0.945, 0.947, 0.97], texture: ../textures/plastic.jpg, texture_size: 0.1, gloss: 0.5, pose: {x: -0.5461, y: 0.12465, z: 0.015, yaw: 6.11991}, metallic: null}
+      mesh_6: {mesh: meshes/litter/mesh_2.obj, color: [0.95, 0.94, 0.9], texture: ../textures/paper.jpg, gloss: 0.1, pose: {x: -0.47025, y: -0.20564, z: 0.035, pitch: 1.4208, yaw: 1.90488}}
+      mesh_7: {shape: mesh, mesh: meshes/litter/mesh_21.obj, color: [0.75, 0.1, 0.1], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.8, pose: {x: -0.58885, y: -0.19081, z: 0.034, pitch: 1.5708, yaw: 3.45775}}

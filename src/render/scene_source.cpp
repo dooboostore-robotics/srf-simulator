@@ -213,7 +213,7 @@ void add_basic_world_instances(const World& world, std::vector<Instance>& out, s
     out.push_back({make_box(wall.half_x * 2, wall.half_y * 2, wall.height), Pose::translation(wall.center_x, wall.center_y, wall.height / 2) * Pose::yaw(wall.yaw),
                    matte({0.85F, 0.84F, 0.80F}, roughness::kPaint)});
   }
-  out.push_back({shape(0, 40.0, 40.0, 0.01), Pose::translation(0, 0, -0.005), matte({0.66F, 0.66F, 0.68F}, roughness::kConcrete)});
+  out.push_back({shape(0, 100.0, 100.0, 0.01), Pose::translation(0, 0, -0.005), matte({0.66F, 0.66F, 0.68F}, roughness::kConcrete)});
   std::vector<RobotVisual> visuals;
   const auto& objects = world.objects();
   for (std::size_t i = 0; i < objects.size(); ++i) {

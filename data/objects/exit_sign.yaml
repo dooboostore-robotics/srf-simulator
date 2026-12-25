@@ -1,3 +1,39 @@
 # 비상구 유도등: 천장에 매단 상자, 초록 표시판이 빛나고 둘레를 초록빛으로 비춘다. seed 로 조금 기울어 있다 (천장)
 body_type: static
-generator: {name: exit_sign, level: 2.7}
+parts:
+  cylinder_1: {shape: cylinder, radius: 0.006, height: 0.08, color: [0.8, 0.8, 0.82], texture: ../textures/metal_3.jpg, texture_size: 0.05, gloss: 0.7, metallic: 1, collides: false, overhead: true, pose: {z: 2.62}}
+  box_1: {shape: box, size: [0.1, 0.36, 0.16], color: [0.93, 0.93, 0.92], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4, collides: false, overhead: true, pose: {z: 2.46, yaw: -0.03155}}
+  mesh_1: {shape: mesh, mesh: meshes/exit_sign/mesh_1.obj, color: [1, 1, 1], texture: ../textures/exit_sign.png, gloss: 0.3, roughness: 0.36, emission: 1, overhead: true, pose: {x: 0.05147, y: -0.00162, z: 2.54, yaw: -0.03155}}
+  mesh_2: {shape: mesh, mesh: meshes/exit_sign/mesh_1.obj, color: [1, 1, 1], texture: ../textures/exit_sign.png, gloss: 0.3, roughness: 0.36, emission: 1, overhead: true, pose: {x: -0.05147, y: 0.00162, z: 2.54, yaw: 3.11004}}
+  mark_1: {shape: box, size: [0.0004, 0.02802, 0.02715], color: [0.98, 0.98, 0.969], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.24, collides: false, sensed: false, overhead: true, pose: {x: -0.0525, y: -0.06589, z: 2.46693, yaw: -0.03155}}
+  mark_2: {shape: box, size: [0.04775, 0.02044, 0.0002], color: [0.97, 0.97, 0.96], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.24, collides: false, sensed: false, overhead: true, pose: {x: 0.01681, y: 0.0099, z: 2.6204, yaw: 1.16126}}
+  mark_3: {shape: box, size: [0.00969, 0.00969, 0.0063], color: [0.464, 0.464, 0.459], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.24, collides: false, sensed: false, overhead: true, pose: {x: 0.03297, y: 0.17566, z: 2.6141, yaw: -0.03155}}
+lights: {light_1: {position: [0, 0, 2.4], color: [0.3, 1, 0.45], intensity: 0.4, range: 3}}
+contact_shadow: none
+one_of:
+  shape_2:
+    parts:
+      box_1: {pose: {yaw: 0.01079}}
+      mesh_1: {pose: {x: 0.0515, y: 0.00056, yaw: 0.01079}}
+      mesh_2: {mesh: meshes/exit_sign/mesh_2.obj, color: [0.85, 0.85, 0.84], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4, pose: {x: -0.05, y: -0.00054, yaw: 0.01079}, roughness: null, emission: null}
+      mark_1: {size: [0.0004, 0.02024, 0.01304], color: [0.913, 0.913, 0.903], pose: {x: 0.05107, y: -0.06216, z: 2.46248, yaw: 0.01079}}
+      mark_2: {size: [0.0004, 0.05093, 0.03029], color: [0.847, 0.847, 0.837], pose: {x: -0.0504, y: 0.00008, z: 2.50685, yaw: 0.01079}}
+      mark_3: {size: [0.0004, 0.01586, 0.01163], color: [0.722, 0.722, 0.714], pose: {x: -0.05123, y: 0.05833, z: 2.5357, yaw: 0.01079}}
+      mark_4: {shape: box, size: [0.0004, 0.01296, 0.01027], color: [0.722, 0.722, 0.714], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.24, collides: false, sensed: false, overhead: true, pose: {x: -0.05235, y: 0.16239, z: 2.48401, yaw: 0.01079}}
+      mark_5: {shape: box, size: [0.0065, 0.0065, 0.0054], color: [0.528, 0.528, 0.522], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.24, collides: false, sensed: false, overhead: true, pose: {x: -0.01895, y: 0.17753, z: 2.615, yaw: 0.01079}}
+  shape_3:
+    parts:
+      box_1: {pose: {yaw: 0.02039}}
+      mesh_1: {pose: {x: 0.05149, y: 0.00105, yaw: 0.02039}}
+      mesh_2: {mesh: meshes/exit_sign/mesh_3.obj, color: [0.85, 0.85, 0.84], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4, pose: {x: -0.04999, y: -0.00102, yaw: 0.02039}, roughness: null, emission: null}
+      mark_1: {size: [0.00451, 0.00451, 0.00473], color: [0.511, 0.511, 0.506], pose: {x: -0.03964, y: -0.17927, z: 2.61567, yaw: 0.02039}}
+      mark_2: null
+      mark_3: null
+  shape_4:
+    parts:
+      box_1: {size: [0.07, 0.36, 0.16], pose: {yaw: 0.03083}}
+      mesh_1: {pose: {x: 0.03648, y: 0.00113, yaw: 3.17243}}
+      mesh_2: {mesh: meshes/exit_sign/mesh_4.obj, color: [0.85, 0.85, 0.84], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4, pose: {x: -0.03498, y: -0.00108, yaw: 0.03083}, roughness: null, emission: null}
+      mark_1: {size: [0.0004, 0.00995, 0.00751], color: [0.697, 0.697, 0.69], pose: {x: 0.03087, y: 0.15379, z: 2.51421, yaw: 0.03083}}
+      mark_2: {size: [0.00871, 0.00871, 0.0089], color: [0.424, 0.424, 0.419], pose: {x: -0.03105, y: -0.02977, z: 2.6115, yaw: 0.03083}}
+      mark_3: null

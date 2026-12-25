@@ -1,0 +1,2 @@
+# Universal Robots UR5e (도달 0.85 m). 받침이 바닥에 고정된다
+urdf: universal_robots/ur_description/urdf/ur5e.urdf

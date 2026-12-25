@@ -1,0 +1,4 @@
+# 수거함, AprilTag 31. 나머지는 recycling_bin.yaml 그대로
+extends: recycling_bin.yaml
+parts:
+  mesh_1: {texture: ../textures/apriltag_36h11_31.png}

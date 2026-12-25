@@ -1,0 +1,44 @@
+# 상표 없는 우유팩 (우리 그림 셋 가운데 하나). 나머지는 emong_carton_choco.yaml 그대로
+extends: emong_carton_choco.yaml
+parts:
+  mesh_1: {texture: ../textures/plain_carton_1_front.jpg}
+  mesh_2: {texture: ../textures/plain_carton_1_front.jpg}
+  mesh_3: {texture: ../textures/plain_carton_1_side.jpg}
+  mesh_4: {texture: ../textures/plain_carton_1_side.jpg}
+  mesh_5: {texture: ../textures/plain_carton_1_top.jpg}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {texture: ../textures/plain_carton_2_front.jpg}
+      mesh_2: {texture: ../textures/plain_carton_2_front.jpg}
+      mesh_3: {texture: ../textures/plain_carton_2_side.jpg}
+      mesh_4: {texture: ../textures/plain_carton_2_side.jpg}
+      mesh_5: {texture: ../textures/plain_carton_2_top.jpg}
+  shape_3:
+    parts:
+      mesh_1: {texture: ../textures/plain_carton_3_front.jpg}
+      mesh_2: {texture: ../textures/plain_carton_3_front.jpg}
+      mesh_3: {texture: ../textures/plain_carton_3_side.jpg}
+      mesh_4: {texture: ../textures/plain_carton_3_side.jpg}
+      mesh_5: {texture: ../textures/plain_carton_3_top.jpg}
+  shape_5:
+    parts:
+      mesh_1: {texture: ../textures/plain_carton_2_front.jpg}
+      mesh_2: {texture: ../textures/plain_carton_2_front.jpg}
+      mesh_3: {texture: ../textures/plain_carton_2_side.jpg}
+      mesh_4: {texture: ../textures/plain_carton_2_side.jpg}
+      mesh_5: {texture: ../textures/plain_carton_2_top.jpg}
+  shape_6:
+    parts:
+      mesh_1: {texture: ../textures/plain_carton_3_front.jpg}
+      mesh_2: {texture: ../textures/plain_carton_3_front.jpg}
+      mesh_3: {texture: ../textures/plain_carton_3_side.jpg}
+      mesh_4: {texture: ../textures/plain_carton_3_side.jpg}
+      mesh_5: {texture: ../textures/plain_carton_3_top.jpg}
+  shape_8:
+    parts:
+      mesh_1: {texture: ../textures/plain_carton_2_front.jpg}
+      mesh_2: {texture: ../textures/plain_carton_2_front.jpg}
+      mesh_3: {texture: ../textures/plain_carton_2_side.jpg}
+      mesh_4: {texture: ../textures/plain_carton_2_side.jpg}
+      mesh_5: {texture: ../textures/plain_carton_2_top.jpg}

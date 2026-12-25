@@ -1,0 +1,40 @@
+# step_platform_8_3_0.3 (크기 m)
+body_type: static
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/step_platform_1.obj, color: [0.9, 0.9, 0.88], texture: ../../textures/tile_floor.png, texture_size: 0.6, gloss: 0.3, pose: {z: 0.15}}
+  solid_1: {shape: box, size: [8, 3, 0.3], color: [0.9, 0.9, 0.88], visible: false}
+  mesh_2: {shape: mesh, mesh: meshes/step_platform_2.obj, color: [0.35, 0.35, 0.36], texture: ../../textures/brushed_metal.jpg, texture_size: 0.2, gloss: 0.6}
+  mesh_3: {shape: mesh, mesh: meshes/step_platform_3.obj, color: [0.45, 0.44, 0.42], texture: ../../textures/gravel.jpg, texture_size: 0.2, gloss: 0.05, pose: {x: 0.7601, y: -1.488, z: 0.288}}
+  mesh_4: {shape: mesh, mesh: meshes/step_platform_4.obj, color: [0.45, 0.44, 0.42], texture: ../../textures/gravel.jpg, texture_size: 0.2, gloss: 0.05, pose: {x: -3.02698, y: -1.488, z: 0.288}}
+  box_1: {shape: box, size: [1.01961, 0.2, 0.0006], color: [0.55, 0.53, 0.5], texture: ../../textures/carpet.jpg, texture_size: 0.8, gloss: 0.15, collides: false, pose: {x: 1.58205, z: 0.3005}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/step_platform_5.obj, pose: {y: 0.15}}
+      solid_1: {size: [8, 2.7, 0.3], pose: {y: 0.15}}
+      mesh_2: {mesh: meshes/step_platform_6.obj, color: [0.9, 0.9, 0.88], texture: ../../textures/tile_floor.png, texture_size: 0.6, gloss: 0.3, pose: {y: -1.35, z: 0.075}}
+      solid_2: {shape: box, size: [8, 0.3, 0.15], color: [0.9, 0.9, 0.88], visible: false, pose: {y: -1.35}}
+      mesh_3: {mesh: meshes/step_platform_7.obj, pose: {x: 3.36529, z: 0.138}}
+      box_1: {size: [1.07788, 0.2, 0.0006], pose: {x: 0.9222, y: -1.35, z: 0.1505}}
+      mesh_4: null
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/step_platform_5.obj, color: [0.77, 0.622, 0.458], texture: ../../textures/wood_1.jpg, pose: {y: 0.15}, texture_size: null}
+      solid_1: {size: [8, 2.7, 0.3], color: [0.77, 0.622, 0.458], pose: {y: 0.15}}
+      mesh_2: {mesh: meshes/step_platform_6.obj, color: [0.77, 0.622, 0.458], texture: ../../textures/wood_1.jpg, gloss: 0.3, pose: {y: -1.35, z: 0.075}, texture_size: null}
+      solid_2: {shape: box, size: [8, 0.3, 0.15], color: [0.77, 0.622, 0.458], visible: false, pose: {y: -1.35}}
+      mesh_3: {mesh: meshes/step_platform_8.obj, pose: {x: 3.67103, z: 0.138}}
+      box_1: {size: [0.97551, 0.2, 0.0006], pose: {x: 1.16191, y: -1.35, z: 0.1505}}
+      mesh_4: null
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/step_platform_5.obj, color: [0.769, 0.609, 0.454], texture: ../../textures/wood_4.jpg, pose: {y: 0.15}, texture_size: null}
+      solid_1: {size: [8, 2.7, 0.3], color: [0.769, 0.609, 0.454], pose: {y: 0.15}}
+      mesh_2: {mesh: meshes/step_platform_6.obj, color: [0.769, 0.609, 0.454], texture: ../../textures/wood_4.jpg, gloss: 0.3, pose: {y: -1.35, z: 0.075}, texture_size: null}
+      solid_2: {shape: box, size: [8, 0.3, 0.15], color: [0.769, 0.609, 0.454], visible: false, pose: {y: -1.35}}
+      mesh_3: {mesh: meshes/step_platform_9.obj, pose: {x: -1.2225, z: 0.138}}
+      box_1: {size: [0.88641, 0.2, 0.0006], pose: {x: 1.01584, y: -1.35, z: 0.1505}}
+      cylinder_1: {shape: cylinder, radius: 0.02, height: 0.9, color: [0.8, 0.8, 0.82], texture: ../../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, pose: {x: -3.9, y: 1.4, z: 0.3}}
+      cylinder_2: {shape: cylinder, radius: 0.02, height: 0.9, color: [0.8, 0.8, 0.82], texture: ../../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, pose: {x: 3.9, y: 1.4, z: 0.3}}
+      cylinder_3: {shape: cylinder, radius: 0.02, height: 7.8, color: [0.8, 0.8, 0.82], texture: ../../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, pose: {y: 1.4, z: -2.7, pitch: 1.5708}}
+      mesh_4: null

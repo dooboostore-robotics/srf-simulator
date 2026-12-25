@@ -1,4 +1,4 @@
-# 분류 바구니 (얕은 플라스틱 상자, 40 × 30 × 15 cm). 색은 generator.color 로. 안이 비어 진짜로 담긴다
+# 분류 바구니 (얕은 플라스틱 상자, 40 × 30 × 15 cm). 파랑 (빨강 = sorting_basket_red.yaml, 초록 = sorting_basket_green.yaml). 안이 비어 진짜로 담긴다
 body_type: dynamic
 mass: 1.1                  # kg, PP 상자. 어림
 friction: 0.35             # PP ↔ 콘크리트 · 에폭시. 어림
@@ -6,4 +6,39 @@ torsional_friction: 0.1
 rolling_friction: 0.001
 restitution: 0.2
 contact_time: 0.006
-generator: {name: sorting_basket, length: 0.4, width: 0.3, height: 0.15, color: [0.05, 0.16, 0.42]}
+parts:
+  solid_1: {shape: box, size: [0.376, 0.276, 0.007], color: [0.063, 0.163, 0.453], visible: false}
+  solid_2: {shape: box, size: [0.4, 0.008, 0.144], color: [0.063, 0.163, 0.453], visible: false, pose: {y: -0.144, z: 0.006}}
+  solid_3: {shape: box, size: [0.3, 0.008, 0.144], color: [0.063, 0.163, 0.453], visible: false, pose: {x: 0.194, z: 0.006, yaw: 1.5708}}
+  solid_4: {shape: box, size: [0.4, 0.008, 0.144], color: [0.063, 0.163, 0.453], visible: false, pose: {y: 0.144, z: 0.006, yaw: 3.14159}}
+  solid_5: {shape: box, size: [0.3, 0.008, 0.144], color: [0.063, 0.163, 0.453], visible: false, pose: {x: -0.194, z: 0.006, yaw: 4.71239}}
+  mesh_1: {shape: mesh, mesh: meshes/sorting_basket/mesh_1.obj, color: [0.063, 0.163, 0.453], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+  mesh_2: {shape: mesh, mesh: meshes/sorting_basket/mesh_2.obj, color: [0.016, 0.041, 0.113], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.1}
+one_of:
+  shape_2:
+    parts:
+      solid_1: {color: [0.049, 0.153, 0.432]}
+      solid_2: {color: [0.049, 0.153, 0.432]}
+      solid_3: {color: [0.049, 0.153, 0.432]}
+      solid_4: {color: [0.049, 0.153, 0.432]}
+      solid_5: {color: [0.049, 0.153, 0.432]}
+      mesh_1: {color: [0.049, 0.153, 0.432]}
+      mesh_2: {color: [0.012, 0.038, 0.108]}
+  shape_3:
+    parts:
+      solid_1: {color: [0.05, 0.166, 0.401]}
+      solid_2: {color: [0.05, 0.166, 0.401]}
+      solid_3: {color: [0.05, 0.166, 0.401]}
+      solid_4: {color: [0.05, 0.166, 0.401]}
+      solid_5: {color: [0.05, 0.166, 0.401]}
+      mesh_1: {color: [0.05, 0.166, 0.401]}
+      mesh_2: {color: [0.013, 0.041, 0.1]}
+  shape_4:
+    parts:
+      solid_1: {color: [0.055, 0.157, 0.447]}
+      solid_2: {color: [0.055, 0.157, 0.447]}
+      solid_3: {color: [0.055, 0.157, 0.447]}
+      solid_4: {color: [0.055, 0.157, 0.447]}
+      solid_5: {color: [0.055, 0.157, 0.447]}
+      mesh_1: {color: [0.055, 0.157, 0.447]}
+      mesh_2: {color: [0.014, 0.039, 0.112]}

@@ -1,3 +1,44 @@
 # 천장 조명: 알루미늄 테 + 밝은 확산판 (천장). seed 로 모양 (사각 · 긴 직사각 · 둥근 판 · 둥근 다운라이트) 과 렌즈 살이 다르다
 body_type: static
-generator: {name: ceiling_light, level: 2.9}
+lights: {light_1: {position: [0, 0, 2.65], color: [1, 0.96, 0.88], intensity: 5, range: 8}}
+contact_shadow: none
+parts:
+  box_1: {shape: box, size: [0.66, 0.66, 0.02], color: [0.75, 0.76, 0.78], texture: ../textures/brushed_metal.jpg, texture_size: 0.3, gloss: 0.6, metallic: 1, collides: false, overhead: true, pose: {z: 2.88}}
+  box_2: {shape: box, size: [0.6, 0.6, 0.006], color: [1, 0.98, 0.93], emission: 1, collides: false, overhead: true, pose: {z: 2.875}}
+  box_3: {shape: box, size: [0.007, 0.6, 0.004], color: [0.9, 0.9, 0.9], collides: false, overhead: true, pose: {x: -0.1, z: 2.87}}
+  box_4: {shape: box, size: [0.6, 0.007, 0.004], color: [0.9, 0.9, 0.9], collides: false, overhead: true, pose: {y: -0.1, z: 2.87}}
+  box_5: {shape: box, size: [0.007, 0.6, 0.004], color: [0.9, 0.9, 0.9], collides: false, overhead: true, pose: {x: 0.1, z: 2.87}}
+  box_6: {shape: box, size: [0.6, 0.007, 0.004], color: [0.9, 0.9, 0.9], collides: false, overhead: true, pose: {y: 0.1, z: 2.87}}
+  mark_1: {shape: box, size: [0.01028, 0.01028, 0.00957], color: [0.458, 0.464, 0.476], texture: ../textures/brushed_metal.jpg, texture_size: 0.3, gloss: 0.36, metallic: 1, collides: false, sensed: false, overhead: true, pose: {x: -0.02576, y: -0.3264, z: 2.89083}}
+  mark_2: {shape: box, size: [0.00517, 0.00517, 0.00591], color: [0.472, 0.478, 0.491], texture: ../textures/brushed_metal.jpg, texture_size: 0.3, gloss: 0.36, metallic: 1, collides: false, sensed: false, overhead: true, pose: {x: -0.29443, y: 0.32819, z: 2.89449}}
+one_of:
+  shape_2:
+    parts:
+      box_1: {size: [0.66, 0.24, 0.02]}
+      box_2: {size: [0.6, 0.18, 0.006]}
+      mark_1: {size: [0.00422, 0.00422, 0.00476], color: [0.397, 0.403, 0.413], pose: {x: -0.25165, y: 0.11852, z: 2.89564}}
+      box_3: null
+      box_4: null
+      box_5: null
+      box_6: null
+      mark_2: null
+  shape_3:
+    parts:
+      box_1: {size: [0.66, 0.24, 0.02]}
+      box_2: {size: [0.6, 0.18, 0.006]}
+      mark_1: {size: [0.00451, 0.00451, 0.00473], color: [0.412, 0.418, 0.429], pose: {x: -0.30977, y: -0.11842, z: 2.89567}}
+      box_3: null
+      box_4: null
+      box_5: null
+      box_6: null
+      mark_2: null
+  shape_4:
+    parts:
+      box_1: {size: [0.66, 0.24, 0.02]}
+      box_2: {size: [0.6, 0.18, 0.006]}
+      mark_1: {size: [0.00719, 0.00719, 0.00916], color: [0.367, 0.372, 0.381], pose: {x: -0.32748, y: 0.10541, z: 2.89124}}
+      box_3: null
+      box_4: null
+      box_5: null
+      box_6: null
+      mark_2: null

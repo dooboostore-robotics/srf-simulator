@@ -1,3 +1,36 @@
 # 둘레 울타리 · 생울타리 (고정, 길이가 x): 잎 그림 (leaves) 을 씌운 벽. 높이 40 cm 가 기본 — 부딪힌다.
 body_type: static
-generator: {name: hedge, length: 3.0, height: 0.4, thickness: 0.1}
+contact_shadow: edge
+parts:
+  solid_1: {shape: box, size: [3, 0.1, 0.4], color: [0.657, 0.834, 0.652], visible: false}
+  mesh_1: {shape: mesh, mesh: meshes/hedge/mesh_1.obj, color: [0.657, 0.834, 0.652], texture: ../textures/leaves.jpg, texture_size: 0.4, gloss: 0.05, pose: {z: 0.2}}
+  mesh_2: {shape: mesh, mesh: meshes/hedge/mesh_2.obj, color: [0.407, 0.6, 0.326], texture: ../textures/leaves.jpg, texture_size: 0.4, gloss: 0.05}
+  mesh_3: {shape: mesh, mesh: meshes/hedge/mesh_3.obj, color: [0.98, 0.85, 0.3], roughness: 0.68}
+one_of:
+  shape_2:
+    parts:
+      solid_1: {size: [0.53333, 0.1, 0.4], color: [0.716, 0.92, 0.71], pose: {x: -1.23333}}
+      mesh_1: {mesh: meshes/hedge/mesh_4.obj, color: [0.716, 0.92, 0.71], pose: {x: -1.23333}}
+      solid_2: {shape: box, size: [0.53333, 0.1, 0.4], color: [0.716, 0.92, 0.71], visible: false}
+      mesh_2: {mesh: meshes/hedge/mesh_5.obj, color: [0.716, 0.92, 0.71], pose: {z: 0.2}}
+      solid_3: {shape: box, size: [0.53333, 0.1, 0.4], color: [0.716, 0.92, 0.71], visible: false, pose: {x: 1.23333}}
+      mesh_3: {mesh: meshes/hedge/mesh_6.obj, color: [0.716, 0.92, 0.71], texture: ../textures/leaves.jpg, texture_size: 0.4, gloss: 0.05, pose: {x: 1.23333, z: 0.2}, roughness: null}
+      mesh_4: {shape: mesh, mesh: meshes/hedge/mesh_7.obj, color: [0.444, 0.663, 0.355], texture: ../textures/leaves.jpg, texture_size: 0.4, gloss: 0.05}
+  shape_3:
+    parts:
+      solid_1: {size: [0.53333, 0.1, 0.4], color: [0.735, 0.939, 0.718], pose: {x: -1.23333}}
+      mesh_1: {mesh: meshes/hedge/mesh_8.obj, color: [0.735, 0.939, 0.718], pose: {x: -1.23333}}
+      solid_2: {shape: box, size: [0.53333, 0.1, 0.4], color: [0.735, 0.939, 0.718], visible: false}
+      mesh_2: {mesh: meshes/hedge/mesh_9.obj, color: [0.735, 0.939, 0.718], pose: {z: 0.2}}
+      solid_3: {shape: box, size: [0.53333, 0.1, 0.4], color: [0.735, 0.939, 0.718], visible: false, pose: {x: 1.23333}}
+      mesh_3: {mesh: meshes/hedge/mesh_10.obj, color: [0.735, 0.939, 0.718], texture: ../textures/leaves.jpg, texture_size: 0.4, gloss: 0.05, pose: {x: 1.23333, z: 0.2}, roughness: null}
+      mesh_4: {shape: mesh, mesh: meshes/hedge/mesh_11.obj, color: [0.456, 0.676, 0.359], texture: ../textures/leaves.jpg, texture_size: 0.4, gloss: 0.05}
+      mesh_5: {shape: mesh, mesh: meshes/hedge/mesh_12.obj, color: [0.97, 0.95, 0.9], roughness: 0.68}
+  shape_4:
+    parts:
+      solid_1: {size: [1.15, 0.1, 0.4], color: [0.733, 0.947, 0.752], pose: {x: -0.925}}
+      mesh_1: {mesh: meshes/hedge/mesh_13.obj, color: [0.733, 0.947, 0.752], pose: {x: -0.925}}
+      solid_2: {shape: box, size: [1.15, 0.1, 0.4], color: [0.733, 0.947, 0.752], visible: false, pose: {x: 0.925}}
+      mesh_2: {mesh: meshes/hedge/mesh_14.obj, color: [0.733, 0.947, 0.752], pose: {x: 0.925, z: 0.2}}
+      mesh_3: {mesh: meshes/hedge/mesh_15.obj, color: [0.454, 0.682, 0.376], texture: ../textures/leaves.jpg, texture_size: 0.4, gloss: 0.05, roughness: null}
+      mesh_4: {shape: mesh, mesh: meshes/hedge/mesh_16.obj, color: [0.95, 0.55, 0.7], roughness: 0.68}

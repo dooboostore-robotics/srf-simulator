@@ -1,0 +1,38 @@
+# 분리수거 시설 2.4 × 2.0 m (원점은 테이프의 왼쪽 아래): 카펫, 아크릴 벽 30 cm 의 미로, 동쪽 벽 앞에 회수통 셋 (캔 · 페트 · 종이, AprilTag 30 · 31 · 32)
+# seed 는 벽판 · 기둥의 얼룩을 고른다 (자리는 그대로). 길이 m, 각도 rad
+# 카펫의 굴곡이 세상의 흰 바닥 (z = 0) 밑으로 안 내려가게 카펫 · 회수통을 5 mm, 테이프를 9 mm 올려 놓았다
+seed: 0
+objects:
+  carpet_floor: {extends: recycling-facility/carpet_floor.yaml, pose: {x: 1.2, y: 1, z: 0.005}}
+  floor_tape: {extends: recycling-facility/floor_tape.yaml, pose: {z: 0.009}}
+  acrylic_wall_1: {extends: recycling-facility/acrylic_wall_1.yaml, pose: {x: 0.447, y: 0.05}}
+  acrylic_wall_2: {extends: recycling-facility/acrylic_wall_2.yaml, pose: {x: 1.198, y: 0.05}}
+  acrylic_wall_3: {extends: recycling-facility/acrylic_wall_3.yaml, pose: {x: 1.95, y: 0.05}}
+  acrylic_wall_4: {extends: recycling-facility/acrylic_wall_1.yaml, pose: {x: 0.447, y: 1.95}}
+  acrylic_wall_5: {extends: recycling-facility/acrylic_wall_2.yaml, pose: {x: 1.198, y: 1.95}}
+  acrylic_wall_6: {extends: recycling-facility/acrylic_wall_3.yaml, pose: {x: 1.95, y: 1.95}}
+  acrylic_wall_7: {extends: recycling-facility/acrylic_wall_3.yaml, pose: {x: 0.075, y: 0.425, yaw: 1.5708}}
+  acrylic_wall_8: {extends: recycling-facility/acrylic_wall_4.yaml, pose: {x: 0.075, y: 1, yaw: 1.5708}}
+  acrylic_wall_9: {extends: recycling-facility/acrylic_wall_3.yaml, pose: {x: 0.075, y: 1.575, yaw: 1.5708}}
+  acrylic_wall_10: {extends: recycling-facility/acrylic_wall_3.yaml, pose: {x: 2.325, y: 0.425, yaw: 1.5708}}
+  acrylic_wall_11: {extends: recycling-facility/acrylic_wall_4.yaml, pose: {x: 2.325, y: 1, yaw: 1.5708}}
+  acrylic_wall_12: {extends: recycling-facility/acrylic_wall_3.yaml, pose: {x: 2.325, y: 1.575, yaw: 1.5708}}
+  acrylic_wall_13: {extends: recycling-facility/acrylic_wall_4.yaml, pose: {x: 0.82, y: 1.75, yaw: -1.5708}}
+  acrylic_wall_14: {extends: recycling-facility/acrylic_wall_5.yaml, pose: {x: 1.575, y: 0.253, yaw: 1.5708}}
+  maze_pillar_connector_1: {extends: package://srf_simulator/objects/maze_pillar_connector.yaml, pose: {x: 0.075, y: 0.05}}
+  maze_pillar_connector_2: {extends: package://srf_simulator/objects/maze_pillar_connector.yaml, pose: {x: 0.075, y: 0.8}}
+  maze_pillar_connector_3: {extends: package://srf_simulator/objects/maze_pillar_connector.yaml, pose: {x: 0.075, y: 1.2}}
+  maze_pillar_connector_4: {extends: package://srf_simulator/objects/maze_pillar_connector.yaml, pose: {x: 0.075, y: 1.95}}
+  maze_pillar_connector_5: {extends: package://srf_simulator/objects/maze_pillar_connector.yaml, pose: {x: 0.82, y: 0.05}}
+  maze_pillar_profile_1: {extends: package://srf_simulator/objects/maze_pillar_profile.yaml, pose: {x: 0.82, y: 1.55}}
+  maze_pillar_connector_6: {extends: package://srf_simulator/objects/maze_pillar_connector.yaml, pose: {x: 0.82, y: 1.95}}
+  maze_pillar_connector_7: {extends: package://srf_simulator/objects/maze_pillar_connector.yaml, pose: {x: 1.575, y: 0.05}}
+  maze_pillar_profile_2: {extends: package://srf_simulator/objects/maze_pillar_profile.yaml, pose: {x: 1.575, y: 0.455}}
+  maze_pillar_connector_8: {extends: package://srf_simulator/objects/maze_pillar_connector.yaml, pose: {x: 1.575, y: 1.95}}
+  maze_pillar_connector_9: {extends: package://srf_simulator/objects/maze_pillar_connector.yaml, pose: {x: 2.325, y: 0.05}}
+  maze_pillar_connector_10: {extends: package://srf_simulator/objects/maze_pillar_connector.yaml, pose: {x: 2.325, y: 0.8}}
+  maze_pillar_connector_11: {extends: package://srf_simulator/objects/maze_pillar_connector.yaml, pose: {x: 2.325, y: 1.2}}
+  maze_pillar_connector_12: {extends: package://srf_simulator/objects/maze_pillar_connector.yaml, pose: {x: 2.325, y: 1.95}}
+  can: {extends: package://srf_simulator/objects/recycling_bin.yaml, seed: 1, pose: {x: 2.2, y: 0.5, z: 0.005}}
+  pet: {extends: package://srf_simulator/objects/recycling_bin.yaml, parts: {mesh_1: {texture: package://srf_simulator/textures/apriltag_36h11_31.png}}, seed: 2, pose: {x: 2.2, y: 1, z: 0.005}}
+  paper: {extends: package://srf_simulator/objects/recycling_bin.yaml, parts: {mesh_1: {texture: package://srf_simulator/textures/apriltag_36h11_32.png}}, seed: 3, pose: {x: 2.2, y: 1.5, z: 0.005}}

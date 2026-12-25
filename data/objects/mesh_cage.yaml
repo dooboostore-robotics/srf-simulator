@@ -6,4 +6,59 @@ torsional_friction: 0.02
 rolling_friction: 0.05
 restitution: 0.15
 contact_time: 0.006
-generator: {name: mesh_cage, length: 1.2, width: 1.0, height: 1.6}
+parts:
+  solid_1: {shape: sphere, radius: 0.062, color: [0.06, 0.06, 0.065], visible: false, pose: {x: 0.516, y: 0.43}}
+  solid_2: {shape: sphere, radius: 0.062, color: [0.06, 0.06, 0.065], visible: false, pose: {x: -0.516, y: 0.43}}
+  solid_3: {shape: sphere, radius: 0.062, color: [0.06, 0.06, 0.065], visible: false, pose: {x: -0.516, y: -0.43}}
+  solid_4: {shape: sphere, radius: 0.062, color: [0.06, 0.06, 0.065], visible: false, pose: {x: 0.516, y: -0.43}}
+  mesh_1: {shape: mesh, mesh: meshes/mesh_cage/mesh_1.obj, color: [0.592, 0.384, 0.04], texture: ../textures/metal_2.jpg, texture_size: 0.4, gloss: 0.6}
+  mesh_2: {shape: mesh, mesh: meshes/mesh_cage/mesh_2.obj, color: [0.06, 0.06, 0.065], texture: ../textures/rubber.jpg, texture_size: 0.1, gloss: 0.15}
+  mesh_3: {shape: mesh, mesh: meshes/mesh_cage/mesh_3.obj, color: [0.8, 0.81, 0.82], texture: ../textures/wire_mesh.png, texture_size: 0.2, gloss: 0.5, roughness: 0.4}
+  solid_5: {shape: box, size: [1.2, 0.008, 1.43], color: [0.592, 0.384, 0.04], visible: false, pose: {y: -0.5, z: 0.17}}
+  mesh_4: {shape: mesh, mesh: meshes/mesh_cage/mesh_4.obj, color: [0.8, 0.81, 0.82], texture: ../textures/wire_mesh.png, texture_size: 0.2, gloss: 0.5, roughness: 0.4, pose: {yaw: 1.5708}}
+  solid_6: {shape: box, size: [1, 0.008, 1.43], color: [0.592, 0.384, 0.04], visible: false, pose: {x: 0.6, z: 0.17, yaw: 1.5708}}
+  mesh_5: {shape: mesh, mesh: meshes/mesh_cage/mesh_5.obj, color: [0.8, 0.81, 0.82], texture: ../textures/wire_mesh.png, texture_size: 0.2, gloss: 0.5, roughness: 0.4, pose: {yaw: 3.14159}}
+  solid_7: {shape: box, size: [1.2, 0.008, 1.43], color: [0.592, 0.384, 0.04], visible: false, pose: {y: 0.5, z: 0.17, yaw: 3.14159}}
+  mesh_6: {shape: mesh, mesh: meshes/mesh_cage/mesh_6.obj, color: [0.8, 0.81, 0.82], texture: ../textures/wire_mesh.png, texture_size: 0.2, gloss: 0.5, roughness: 0.4, pose: {yaw: 4.71239}}
+  solid_8: {shape: box, size: [1, 0.008, 1.43], color: [0.592, 0.384, 0.04], visible: false, pose: {x: -0.6, z: 0.17, yaw: 4.71239}}
+  solid_9: {shape: box, size: [1.2, 1, 0.014], color: [0.592, 0.384, 0.04], visible: false, pose: {z: 0.16}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {color: [0.591, 0.614, 0.612]}
+      mesh_2: {mesh: meshes/mesh_cage/mesh_7.obj}
+      mesh_3: {mesh: meshes/mesh_cage/mesh_8.obj}
+      solid_5: {color: [0.591, 0.614, 0.612]}
+      mesh_4: {mesh: meshes/mesh_cage/mesh_9.obj}
+      solid_6: {color: [0.591, 0.614, 0.612]}
+      mesh_5: {mesh: meshes/mesh_cage/mesh_10.obj}
+      solid_7: {color: [0.591, 0.614, 0.612]}
+      mesh_6: {mesh: meshes/mesh_cage/mesh_11.obj}
+      solid_8: {color: [0.591, 0.614, 0.612]}
+      solid_9: {color: [0.591, 0.614, 0.612]}
+  shape_3:
+    parts:
+      mesh_1: {color: [0.613, 0.611, 0.62]}
+      mesh_2: {mesh: meshes/mesh_cage/mesh_12.obj}
+      mesh_3: {mesh: meshes/mesh_cage/mesh_13.obj}
+      solid_5: {color: [0.613, 0.611, 0.62]}
+      mesh_4: {mesh: meshes/mesh_cage/mesh_14.obj}
+      solid_6: {color: [0.613, 0.611, 0.62]}
+      mesh_5: {mesh: meshes/mesh_cage/mesh_15.obj}
+      solid_7: {color: [0.613, 0.611, 0.62]}
+      mesh_6: {mesh: meshes/mesh_cage/mesh_16.obj}
+      solid_8: {color: [0.613, 0.611, 0.62]}
+      solid_9: {color: [0.613, 0.611, 0.62]}
+  shape_4:
+    parts:
+      mesh_1: {color: [0.573, 0.383, 0.052]}
+      mesh_2: {mesh: meshes/mesh_cage/mesh_17.obj}
+      mesh_3: {mesh: meshes/mesh_cage/mesh_18.obj}
+      solid_5: {color: [0.573, 0.383, 0.052]}
+      mesh_4: {mesh: meshes/mesh_cage/mesh_19.obj}
+      solid_6: {color: [0.573, 0.383, 0.052]}
+      mesh_5: {mesh: meshes/mesh_cage/mesh_20.obj}
+      solid_7: {color: [0.573, 0.383, 0.052]}
+      mesh_6: {mesh: meshes/mesh_cage/mesh_21.obj}
+      solid_8: {color: [0.573, 0.383, 0.052]}
+      solid_9: {color: [0.573, 0.383, 0.052]}

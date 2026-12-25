@@ -1,0 +1,36 @@
+# hedge_11.7_0.4_0.1 (크기 m)
+body_type: static
+contact_shadow: edge
+parts:
+  solid_1: {shape: box, size: [11.7, 0.1, 0.4], color: [0.657, 0.834, 0.652], visible: false}
+  mesh_1: {shape: mesh, mesh: meshes/hedge_1_1.obj, color: [0.657, 0.834, 0.652], texture: ../../textures/leaves.jpg, texture_size: 0.4, gloss: 0.05, pose: {z: 0.2}}
+  mesh_2: {shape: mesh, mesh: meshes/hedge_1_2.obj, color: [0.407, 0.6, 0.326], texture: ../../textures/leaves.jpg, texture_size: 0.4, gloss: 0.05}
+  mesh_3: {shape: mesh, mesh: meshes/hedge_1_3.obj, color: [0.98, 0.85, 0.3], roughness: 0.68}
+one_of:
+  shape_2:
+    parts:
+      solid_1: {size: [3.43333, 0.1, 0.4], color: [0.716, 0.92, 0.71], pose: {x: -4.13333}}
+      mesh_1: {mesh: meshes/hedge_1_4.obj, color: [0.716, 0.92, 0.71], pose: {x: -4.13333}}
+      solid_2: {shape: box, size: [3.43333, 0.1, 0.4], color: [0.716, 0.92, 0.71], visible: false}
+      mesh_2: {mesh: meshes/hedge_1_5.obj, color: [0.716, 0.92, 0.71], pose: {z: 0.2}}
+      solid_3: {shape: box, size: [3.43333, 0.1, 0.4], color: [0.716, 0.92, 0.71], visible: false, pose: {x: 4.13333}}
+      mesh_3: {mesh: meshes/hedge_1_6.obj, color: [0.716, 0.92, 0.71], texture: ../../textures/leaves.jpg, texture_size: 0.4, gloss: 0.05, pose: {x: 4.13333, z: 0.2}, roughness: null}
+      mesh_4: {shape: mesh, mesh: meshes/hedge_1_7.obj, color: [0.444, 0.663, 0.355], texture: ../../textures/leaves.jpg, texture_size: 0.4, gloss: 0.05}
+  shape_3:
+    parts:
+      solid_1: {size: [3.43333, 0.1, 0.4], color: [0.735, 0.939, 0.718], pose: {x: -4.13333}}
+      mesh_1: {mesh: meshes/hedge_1_8.obj, color: [0.735, 0.939, 0.718], pose: {x: -4.13333}}
+      solid_2: {shape: box, size: [3.43333, 0.1, 0.4], color: [0.735, 0.939, 0.718], visible: false}
+      mesh_2: {mesh: meshes/hedge_1_9.obj, color: [0.735, 0.939, 0.718], pose: {z: 0.2}}
+      solid_3: {shape: box, size: [3.43333, 0.1, 0.4], color: [0.735, 0.939, 0.718], visible: false, pose: {x: 4.13333}}
+      mesh_3: {mesh: meshes/hedge_1_10.obj, color: [0.735, 0.939, 0.718], texture: ../../textures/leaves.jpg, texture_size: 0.4, gloss: 0.05, pose: {x: 4.13333, z: 0.2}, roughness: null}
+      mesh_4: {shape: mesh, mesh: meshes/hedge_1_11.obj, color: [0.456, 0.676, 0.359], texture: ../../textures/leaves.jpg, texture_size: 0.4, gloss: 0.05}
+      mesh_5: {shape: mesh, mesh: meshes/hedge_1_12.obj, color: [0.97, 0.95, 0.9], roughness: 0.68}
+  shape_4:
+    parts:
+      solid_1: {size: [5.5, 0.1, 0.4], color: [0.733, 0.947, 0.752], pose: {x: -3.1}}
+      mesh_1: {mesh: meshes/hedge_1_13.obj, color: [0.733, 0.947, 0.752], pose: {x: -3.1}}
+      solid_2: {shape: box, size: [5.5, 0.1, 0.4], color: [0.733, 0.947, 0.752], visible: false, pose: {x: 3.1}}
+      mesh_2: {mesh: meshes/hedge_1_14.obj, color: [0.733, 0.947, 0.752], pose: {x: 3.1, z: 0.2}}
+      mesh_3: {mesh: meshes/hedge_1_15.obj, color: [0.454, 0.682, 0.376], texture: ../../textures/leaves.jpg, texture_size: 0.4, gloss: 0.05, roughness: null}
+      mesh_4: {shape: mesh, mesh: meshes/hedge_1_16.obj, color: [0.95, 0.55, 0.7], roughness: 0.68}

@@ -1,0 +1,14 @@
+# Universal Robots UR3e 를 움직이는 법. 모터: 토크는 제원, 게인은 UR5e 에서 어림
+body: {link: base_link, radius: 0.15, height: 0.5, friction: 0.9}
+arm:
+  joints:
+    shoulder_pan: {gain: 800, speed_gain: 160, max_force: 56, armature: 0.05}
+    shoulder_lift: {gain: 800, speed_gain: 160, max_force: 56, armature: 0.05}
+    elbow: {gain: 800, speed_gain: 160, max_force: 56, armature: 0.05}
+    wrist_1: {gain: 200, speed_gain: 40, max_force: 12, armature: 0.05}
+    wrist_2: {gain: 200, speed_gain: 40, max_force: 12, armature: 0.05}
+    wrist_3: {gain: 200, speed_gain: 40, max_force: 12, armature: 0.05}
+  profile_speed: 3.14                    # rad/s, UR 의 관절 최고 속도 (180°/s)
+  profile_acceleration: 10.0             # rad/s². 어림
+  hand_speed: 0.8
+  tool: tool

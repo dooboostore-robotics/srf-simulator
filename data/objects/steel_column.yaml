@@ -3,4 +3,80 @@ body_type: static
 friction: 0.35             # 칠한 쇠. 어림
 restitution: 0.2
 contact_time: 0.004
-generator: {name: steel_column, width: 0.35, height: 6.0}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/steel_column/mesh_3.obj, color: [0.35, 0.33, 0.31], texture: ../textures/metal_2.jpg, texture_size: 0.4, gloss: 0.3}
+  mesh_2: {shape: mesh, mesh: meshes/steel_column/mesh_4.obj, color: [0.95, 0.95, 0.95], texture: ../textures/hazard.png, texture_size: 0.4, gloss: 0.3, roughness: 0.4, pose: {x: 0.173, z: 0.52}}
+  mesh_3: {shape: mesh, mesh: meshes/steel_column/mesh_4.obj, color: [0.95, 0.95, 0.95], texture: ../textures/hazard.png, texture_size: 0.4, gloss: 0.3, roughness: 0.4, pose: {y: 0.173, z: 0.52, yaw: 1.5708}}
+  mesh_4: {shape: mesh, mesh: meshes/steel_column/mesh_4.obj, color: [0.95, 0.95, 0.95], texture: ../textures/hazard.png, texture_size: 0.4, gloss: 0.3, roughness: 0.4, pose: {x: -0.173, z: 0.52, yaw: 3.14159}}
+  mesh_5: {shape: mesh, mesh: meshes/steel_column/mesh_4.obj, color: [0.95, 0.95, 0.95], texture: ../textures/hazard.png, texture_size: 0.4, gloss: 0.3, roughness: 0.4, pose: {y: -0.173, z: 0.52, yaw: 4.71239}}
+  mesh_6: {shape: mesh, mesh: meshes/steel_column/mesh_1.obj, color: [0.756, 0.516, 0.05], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.35, contrast: 0.3}
+  mesh_7: {shape: mesh, mesh: meshes/steel_column/mesh_2.obj, color: [0.756, 0.516, 0.05], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.35, contrast: 0.3}
+  mark_1: {shape: box, size: [0.0008, 0.02063, 0.01262], color: [0.35, 0.33, 0.31], collides: false, sensed: false, pose: {x: 0.1773, y: -0.07369, z: 0.28778}}
+  mark_2: {shape: box, size: [0.0008, 0.08401, 0.00586], color: [0.35, 0.33, 0.31], collides: false, sensed: false, pose: {x: 0.1773, y: 0.12513, z: 0.44755}}
+  mark_3: {shape: box, size: [0.0008, 0.07369, 0.00968], color: [0.35, 0.33, 0.31], collides: false, sensed: false, pose: {x: 0.1773, y: -0.09429, z: 0.7346}}
+  mark_4: {shape: box, size: [0.0008, 0.03145, 0.0124], color: [0.35, 0.33, 0.31], collides: false, sensed: false, pose: {x: 0.0011, y: 0.1773, z: 0.38178, yaw: 1.5708}}
+  mark_5: {shape: box, size: [0.0008, 0.05079, 0.01066], color: [0.35, 0.33, 0.31], collides: false, sensed: false, pose: {x: -0.12795, y: 0.1773, z: 0.37122, yaw: 1.5708}}
+  mark_6: {shape: box, size: [0.0008, 0.06307, 0.0075], color: [0.35, 0.33, 0.31], collides: false, sensed: false, pose: {x: 0.00448, y: 0.1773, z: 0.17861, yaw: 1.5708}}
+  mark_7: {shape: box, size: [0.0008, 0.02553, 0.0192], color: [0.35, 0.33, 0.31], collides: false, sensed: false, pose: {x: -0.1773, y: -0.05765, z: 0.52564, yaw: 3.14159}}
+  mark_8: {shape: box, size: [0.0008, 0.09789, 0.01844], color: [0.35, 0.33, 0.31], collides: false, sensed: false, pose: {x: -0.1773, y: -0.05415, z: 0.43376, yaw: 3.14159}}
+  mark_9: {shape: box, size: [0.0008, 0.08408, 0.00849], color: [0.35, 0.33, 0.31], collides: false, sensed: false, pose: {x: -0.1773, y: 0.01474, z: 0.4449, yaw: 3.14159}}
+  mark_10: {shape: box, size: [0.0008, 0.08365, 0.0133], color: [0.35, 0.33, 0.31], collides: false, sensed: false, pose: {x: -0.04595, y: -0.1773, z: 0.62454, yaw: 4.71239}}
+  mark_11: {shape: box, size: [0.0008, 0.03203, 0.01315], color: [0.35, 0.33, 0.31], collides: false, sensed: false, pose: {x: -0.04374, y: -0.1773, z: 0.60695, yaw: 4.71239}}
+  mark_12: {shape: box, size: [0.0008, 0.09795, 0.01918], color: [0.35, 0.33, 0.31], collides: false, sensed: false, pose: {x: -0.06145, y: -0.1773, z: 0.18575, yaw: 4.71239}}
+  solid_1: {shape: box, size: [0.354, 0.354, 1.01], color: [0.756, 0.516, 0.05], visible: false}
+  solid_2: {shape: box, size: [0.33, 0.33, 4.99], color: [0.756, 0.516, 0.05], visible: false, pose: {z: 1.01}}
+one_of:
+  shape_2:
+    parts:
+      mesh_6: {mesh: meshes/steel_column/mesh_5.obj, color: [0.723, 0.497, 0.047]}
+      mesh_7: {mesh: meshes/steel_column/mesh_6.obj, color: [0.723, 0.497, 0.047]}
+      mark_1: {size: [0.0008, 0.05947, 0.01462], pose: {y: -0.07867, z: 0.60126}}
+      mark_2: {size: [0.0008, 0.04718, 0.01419], pose: {y: -0.0058, z: 0.20835}}
+      mark_3: {size: [0.0008, 0.07961, 0.01802], pose: {y: 0.03046, z: 0.33857}}
+      mark_4: {size: [0.0008, 0.02628, 0.00428], pose: {x: -0.00401, z: 0.54479}}
+      mark_5: {size: [0.0008, 0.04544, 0.00908], pose: {x: -0.00363, z: 0.30607}}
+      mark_6: {size: [0.0008, 0.04466, 0.01466], pose: {x: 0.04976, z: 0.30708}}
+      mark_7: {size: [0.0008, 0.0981, 0.01006], pose: {y: 0.08952, z: 0.66831}}
+      mark_8: {size: [0.0008, 0.0234, 0.01502], pose: {y: 0.06747, z: 0.65509}}
+      mark_9: {size: [0.0008, 0.0857, 0.01048], pose: {y: -0.11753, z: 0.67566}}
+      mark_10: {size: [0.0008, 0.06907, 0.00913], pose: {x: -0.05767, z: 0.10181}}
+      mark_11: {size: [0.0008, 0.03336, 0.01747], pose: {x: -0.01178, z: 0.76434}}
+      mark_12: {size: [0.0008, 0.07258, 0.01075], pose: {x: -0.11408, z: 0.15159}}
+      solid_1: {color: [0.723, 0.497, 0.047]}
+      solid_2: {color: [0.723, 0.497, 0.047]}
+  shape_3:
+    parts:
+      mesh_6: {color: [0.704, 0.496, 0.035]}
+      mesh_7: {color: [0.704, 0.496, 0.035]}
+      mark_1: {size: [0.0008, 0.02203, 0.01078], pose: {y: -0.08927, z: 0.6259}}
+      mark_2: {size: [0.0008, 0.07915, 0.0184], pose: {y: 0.01295, z: 0.43511}}
+      mark_3: {size: [0.0008, 0.08589, 0.01401], pose: {y: 0.1389, z: 0.65333}}
+      mark_4: {size: [0.0008, 0.02683, 0.01983], pose: {x: -0.09227, z: 0.43353}}
+      mark_5: {size: [0.0008, 0.08855, 0.01784], pose: {x: -0.02906, z: 0.18924}}
+      mark_6: {size: [0.0008, 0.0346, 0.01119], pose: {x: -0.03241, z: 0.29712}}
+      mark_7: {size: [0.0008, 0.06798, 0.01864], pose: {y: -0.05282, z: 0.45941}}
+      mark_8: {size: [0.0008, 0.07543, 0.00731], pose: {y: 0.09713, z: 0.34404}}
+      mark_9: {size: [0.0008, 0.09968, 0.00798], pose: {y: 0.01653, z: 0.1214}}
+      mark_10: {size: [0.0008, 0.06168, 0.01224], pose: {x: -0.03852, z: 0.39989}}
+      mark_11: {size: [0.0008, 0.08032, 0.01608], pose: {x: 0.13724, z: 0.21951}}
+      mark_12: {size: [0.0008, 0.05393, 0.00671], pose: {x: 0.08444, z: 0.61459}}
+      solid_1: {color: [0.704, 0.496, 0.035]}
+      solid_2: {color: [0.704, 0.496, 0.035]}
+  shape_4:
+    parts:
+      mesh_6: {mesh: meshes/steel_column/mesh_5.obj, color: [0.748, 0.51, 0.047]}
+      mesh_7: {mesh: meshes/steel_column/mesh_6.obj, color: [0.748, 0.51, 0.047]}
+      mark_1: {size: [0.0008, 0.0809, 0.00675], pose: {y: 0.06047, z: 0.44118}}
+      mark_2: {size: [0.0008, 0.06235, 0.01874], pose: {y: -0.04175, z: 0.38492}}
+      mark_3: {size: [0.0008, 0.0394, 0.01164], pose: {y: -0.04626, z: 0.62777}}
+      mark_4: {size: [0.0008, 0.06857, 0.0173], pose: {x: 0.07725, z: 0.27346}}
+      mark_5: {size: [0.0008, 0.04964, 0.01059], pose: {x: 0.1198, z: 0.50587}}
+      mark_6: {size: [0.0008, 0.04425, 0.01582], pose: {x: -0.01837, z: 0.2669}}
+      mark_7: {size: [0.0008, 0.0707, 0.00475], pose: {y: 0.00382, z: 0.10027}}
+      mark_8: {size: [0.0008, 0.06071, 0.01059], pose: {y: 0.13972, z: 0.28854}}
+      mark_9: {size: [0.0008, 0.05238, 0.01602], pose: {y: -0.04455, z: 0.35323}}
+      mark_10: {size: [0.0008, 0.06935, 0.01396], pose: {x: -0.02646, z: 0.45427}}
+      mark_11: {size: [0.0008, 0.07804, 0.01281], pose: {x: -0.09648, z: 0.22634}}
+      mark_12: {size: [0.0008, 0.06932, 0.01334], pose: {x: -0.07584, z: 0.63138}}
+      solid_1: {color: [0.748, 0.51, 0.047]}
+      solid_2: {color: [0.748, 0.51, 0.047]}

@@ -1,0 +1,282 @@
+# slat_partition_1.5_0.5 (크기 m)
+body_type: static
+parts:
+  solid_1: {shape: box, size: [1.5, 0.04, 0.5], color: [0.7, 0.5, 0.3], visible: false}
+  box_1: {shape: box, size: [0.04, 0.04, 0.5], color: [0.551, 0.383, 0.22], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.3, collides: false, pose: {x: -0.68342}}
+  box_2: {shape: box, size: [0.04, 0.04, 0.5], color: [0.533, 0.37, 0.214], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.3, collides: false, pose: {x: -0.54743}}
+  box_3: {shape: box, size: [0.04, 0.04, 0.5], color: [0.552, 0.38, 0.221], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.3, collides: false, pose: {x: -0.40878}}
+  box_4: {shape: box, size: [0.04, 0.04, 0.5], color: [0.521, 0.371, 0.214], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.3, collides: false, pose: {x: -0.25933}}
+  box_5: {shape: box, size: [0.04, 0.04, 0.5], color: [0.551, 0.38, 0.217], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.3, collides: false, pose: {x: -0.1155}}
+  box_6: {shape: box, size: [0.04, 0.04, 0.5], color: [0.561, 0.389, 0.219], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.3, collides: false, pose: {x: 0.02005}}
+  box_7: {shape: box, size: [0.04, 0.04, 0.5], color: [0.535, 0.369, 0.212], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.3, collides: false, pose: {x: 0.166}}
+  box_8: {shape: box, size: [0.04, 0.04, 0.5], color: [0.539, 0.37, 0.21], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.3, collides: false, pose: {x: 0.30044}}
+  box_9: {shape: box, size: [0.04, 0.04, 0.5], color: [0.534, 0.375, 0.217], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.3, collides: false, pose: {x: 0.44281}}
+  box_10: {shape: box, size: [0.04, 0.04, 0.5], color: [0.547, 0.377, 0.22], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.3, collides: false, pose: {x: 0.58687}}
+  box_11: {shape: box, size: [0.04, 0.04, 0.5], color: [0.554, 0.381, 0.221], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.3, collides: false, pose: {x: 0.72893}}
+  box_12: {shape: box, size: [1.5, 0.048, 0.04], color: [0.452, 0.303, 0.181], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.3, collides: false}
+  box_13: {shape: box, size: [1.5, 0.048, 0.04], color: [0.441, 0.293, 0.178], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.3, collides: false, pose: {z: 0.46}}
+  mark_1: {shape: box, size: [0.01, 0.01, 0.00931], color: [0.337, 0.234, 0.134], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.68423, y: -0.0165, z: 0.49109}}
+  mark_2: {shape: box, size: [0.0004, 0.024, 0.01539], color: [0.342, 0.238, 0.137], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.52683, y: -0.00418, z: 0.30124}}
+  mark_3: {shape: box, size: [0.0004, 0.024, 0.01506], color: [0.342, 0.238, 0.137], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.52683, y: -0.00688, z: 0.4726}}
+  mark_4: {shape: box, size: [0.00936, 0.00936, 0.01097], color: [0.3, 0.209, 0.121], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.56415, y: 0.00194, z: 0.48943}}
+  mark_5: {shape: box, size: [0.01, 0.01, 0.0065], color: [0.279, 0.192, 0.112], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.39228, y: 0.00567, z: 0.4939}}
+  mark_6: {shape: box, size: [0.00676, 0.00676, 0.00623], color: [0.307, 0.219, 0.126], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.24169, y: 0.00512, z: 0.49417}}
+  mark_7: {shape: box, size: [0.00821, 0.00821, 0.00603], color: [0.331, 0.228, 0.13], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.09837, y: 0.00832, z: 0.49437}}
+  mark_8: {shape: box, size: [0.0004, 0.032, 0.02667], color: [0.524, 0.362, 0.208], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.1864, y: -0.0033, z: 0.4443}}
+  mark_9: {shape: box, size: [0.032, 0.0004, 0.02515], color: [0.528, 0.364, 0.21], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.16785, y: -0.0204, z: 0.1914}}
+  mark_10: {shape: box, size: [0.00302, 0.00302, 0.00328], color: [0.289, 0.199, 0.115], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.14706, y: 0.01374, z: 0.49712}}
+  mark_11: {shape: box, size: [0.0004, 0.032, 0.02629], color: [0.479, 0.329, 0.187], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.28004, y: -0.0029, z: 0.21963}}
+  mark_12: {shape: box, size: [0.00509, 0.00509, 0.00613], color: [0.301, 0.206, 0.117], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.29146, y: -0.01822, z: 0.49427}}
+  mark_13: {shape: box, size: [0.01, 0.01, 0.00667], color: [0.262, 0.183, 0.106], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.45073, y: 0.0165, z: 0.49373}}
+  mark_14: {shape: box, size: [0.0004, 0.032, 0.0363], color: [0.594, 0.41, 0.239], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.56647, y: -0.0015, z: 0.44382}}
+  mark_15: {shape: box, size: [0.00555, 0.00555, 0.00776], color: [0.308, 0.212, 0.123], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.72082, y: -0.01806, z: 0.49264}}
+  mark_16: {shape: box, size: [0.02611, 0.0004, 0.02903], color: [0.317, 0.212, 0.127], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.5792, y: 0.0246, z: 0.00009}}
+  mark_17: {shape: box, size: [0.01123, 0.0004, 0.01344], color: [0.317, 0.212, 0.127], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.17205, y: 0.0246, z: 0.02214}}
+  mark_18: {shape: box, size: [0.06698, 0.0004, 0.036], color: [0.422, 0.283, 0.169], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.10372, y: -0.0244, z: 0.0019}}
+  mark_19: {shape: box, size: [0.01042, 0.01042, 0.00656], color: [0.208, 0.139, 0.083], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.74635, y: 0.01007, z: 0.03384}}
+  mark_20: {shape: box, size: [0.00522, 0.00522, 0.00663], color: [0.273, 0.183, 0.109], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.74817, y: 0.01736, z: 0.03377}}
+  mark_21: {shape: box, size: [0.00834, 0.00834, 0.00946], color: [0.236, 0.158, 0.095], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.74708, y: 0.00127, z: 0.03094}}
+  mark_22: {shape: box, size: [0.00437, 0.00437, 0.00539], color: [0.21, 0.14, 0.084], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.74847, y: -0.01962, z: 0.03501}}
+  mark_23: {shape: box, size: [0.00526, 0.00526, 0.00638], color: [0.208, 0.139, 0.083], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.74816, y: -0.00136, z: 0.03402}}
+  mark_24: {shape: box, size: [0.00772, 0.00772, 0.00917], color: [0.263, 0.176, 0.105], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.02222, y: 0.0213, z: 0.03123}}
+  mark_25: {shape: box, size: [0.01149, 0.01149, 0.01049], color: [0.221, 0.148, 0.088], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.56286, y: 0.01998, z: 0.02991}}
+  mark_26: {shape: box, size: [0.00896, 0.00896, 0.01055], color: [0.278, 0.186, 0.111], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.58396, y: 0.02086, z: 0.02985}}
+  mark_27: {shape: box, size: [0.048, 0.02376, 0.0002], color: [0.393, 0.261, 0.159], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.55607, z: 0.5004, yaw: 0.17851}}
+  mark_28: {shape: box, size: [0.0116, 0.0116, 0.01016], color: [0.222, 0.148, 0.09], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.54653, y: -0.01994, z: 0.49024}}
+  mark_29: {shape: box, size: [0.00305, 0.00305, 0.0035], color: [0.28, 0.186, 0.113], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.74893, y: 0.01811, z: 0.4969}}
+  mark_30: {shape: box, size: [0.00923, 0.00923, 0.01029], color: [0.268, 0.178, 0.108], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.64059, y: -0.02077, z: 0.49011}}
+  mark_31: {shape: box, size: [0.00573, 0.00573, 0.00645], color: [0.203, 0.135, 0.082], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.74799, y: 0.00395, z: 0.49395}}
+  mark_32: {shape: box, size: [0.00491, 0.00491, 0.0037], color: [0.271, 0.18, 0.109], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.74828, y: -0.00925, z: 0.4967}}
+  mark_33: {shape: box, size: [0.01039, 0.01039, 0.00977], color: [0.271, 0.18, 0.11], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.74636, y: -0.00114, z: 0.49063}}
+  mark_34: {shape: box, size: [0.01018, 0.01018, 0.01287], color: [0.241, 0.16, 0.098], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.74644, y: 0.00015, z: 0.48753}}
+  mark_35: {shape: box, size: [0.00677, 0.00677, 0.00469], color: [0.256, 0.17, 0.104], texture: ../../textures/wood_2.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.22886, y: -0.02163, z: 0.49571}}
+contact_shadow: edge
+one_of:
+  shape_2:
+    parts:
+      box_1: {size: [1.5, 0.04, 0.06], color: [0.553, 0.381, 0.23], texture: ../../textures/wood_1.jpg, pose: {z: 0.04596, x: null}}
+      box_2: {size: [1.5, 0.04, 0.06], color: [0.567, 0.383, 0.228], texture: ../../textures/wood_1.jpg, pose: {z: 0.14242, x: null}}
+      box_3: {size: [1.5, 0.04, 0.06], color: [0.522, 0.358, 0.206], texture: ../../textures/wood_1.jpg, pose: {z: 0.25773, x: null}}
+      box_4: {size: [1.5, 0.04, 0.06], color: [0.537, 0.377, 0.217], texture: ../../textures/wood_1.jpg, pose: {z: 0.35229, x: null}}
+      box_5: {size: [1.5, 0.048, 0.04], color: [0.455, 0.305, 0.18], texture: ../../textures/wood_1.jpg, pose: null}
+      box_6: {size: [1.5, 0.048, 0.04], color: [0.458, 0.31, 0.184], texture: ../../textures/wood_1.jpg, pose: {z: 0.46, x: null}}
+      mark_1: {size: [0.02929, 0.0004, 0.02906], color: [0.519, 0.357, 0.216], texture: ../../textures/wood_1.jpg, pose: {x: -0.63897, y: 0.0204, z: 0.04709}}
+      mark_2: {size: [0.0541, 0.0004, 0.04049], color: [0.491, 0.338, 0.204], texture: ../../textures/wood_1.jpg, pose: {x: -0.41938, y: -0.0204, z: 0.05126}}
+      mark_3: {size: [0.00721, 0.00721, 0.00978], color: [0.34, 0.234, 0.141], texture: ../../textures/wood_1.jpg, pose: {x: 0.74747, y: -0.00464, z: 0.09658}}
+      mark_4: {size: [0.00593, 0.00593, 0.00487], color: [0.282, 0.194, 0.117], texture: ../../textures/wood_1.jpg, pose: {x: 0.28271, y: -0.01792, z: 0.10149}}
+      mark_5: {size: [0.00575, 0.00575, 0.00537], color: [0.329, 0.227, 0.137], texture: ../../textures/wood_1.jpg, pose: {x: -0.28108, y: -0.01799, z: 0.10099}}
+      mark_6: {size: [0.01, 0.01, 0.01204], color: [0.348, 0.24, 0.145], texture: ../../textures/wood_1.jpg, pose: {x: 0.7465, y: -0.00982, z: 0.09432}}
+      mark_7: {size: [0.00809, 0.00809, 0.00488], color: [0.355, 0.245, 0.148], texture: ../../textures/wood_1.jpg, pose: {x: -0.4105, y: 0.01717, z: 0.10148}}
+      mark_8: {size: [0.01, 0.01, 0.00863], color: [0.298, 0.205, 0.124], texture: ../../textures/wood_1.jpg, pose: {x: 0.7465, y: -0.00997, z: 0.09773}}
+      mark_9: {size: [0.00503, 0.00503, 0.0031], color: [0.284, 0.196, 0.118], texture: ../../textures/wood_1.jpg, pose: {x: 0.28363, y: -0.01824, z: 0.10326}}
+      mark_10: {size: [0.00748, 0.00748, 0.00962], color: [0.331, 0.228, 0.138], texture: ../../textures/wood_1.jpg, pose: {x: 0.74738, y: 0.00082, z: 0.09674}}
+      mark_11: {size: [0.07233, 0.0004, 0.054], color: [0.604, 0.408, 0.243], texture: ../../textures/wood_1.jpg, pose: {x: 0.70732, y: -0.0204, z: 0.14339}}
+      mark_12: {size: [0.00957, 0.00957, 0.01254], color: [0.257, 0.173, 0.103], texture: ../../textures/wood_1.jpg, pose: {x: 0.74665, y: -0.00102, z: 0.19027}}
+      mark_13: {size: [0.01, 0.01, 0.0091], color: [0.353, 0.238, 0.142], texture: ../../textures/wood_1.jpg, pose: {x: -0.7465, y: -0.00286, z: 0.19372}}
+      mark_14: {size: [0.00759, 0.00759, 0.00608], color: [0.335, 0.226, 0.135], texture: ../../textures/wood_1.jpg, pose: {x: -0.74734, y: 0.00269, z: 0.19674}}
+      mark_15: {size: [0.00696, 0.00696, 0.00954], color: [0.266, 0.18, 0.107], texture: ../../textures/wood_1.jpg, pose: {x: -0.13697, y: 0.01757, z: 0.19328}}
+      mark_16: {size: [0.0085, 0.0085, 0.00538], color: [0.348, 0.235, 0.14], texture: ../../textures/wood_1.jpg, pose: {x: -0.74702, y: -0.00283, z: 0.19744}}
+      mark_17: {size: [0.01, 0.01, 0.00873], color: [0.32, 0.216, 0.129], texture: ../../textures/wood_1.jpg, pose: {x: 0.7465, y: 0.00334, z: 0.19408}}
+      mark_18: {size: [0.00559, 0.00559, 0.00419], color: [0.329, 0.222, 0.132], texture: ../../textures/wood_1.jpg, pose: {x: -0.74804, y: -0.01136, z: 0.19862}}
+      mark_19: {size: [0.00705, 0.00705, 0.00539], color: [0.296, 0.2, 0.119], texture: ../../textures/wood_1.jpg, pose: {x: 0.41954, y: -0.01753, z: 0.19742}}
+      mark_20: {size: [0.05045, 0.0004, 0.03313], color: [0.568, 0.39, 0.224], texture: ../../textures/wood_1.jpg, pose: {x: 0.35216, y: -0.0204, z: 0.27974}}
+      mark_21: {size: [0.00379, 0.00379, 0.00442], color: [0.282, 0.193, 0.111], texture: ../../textures/wood_1.jpg, pose: {x: -0.62982, y: 0.01867, z: 0.31371}}
+      mark_22: {size: [0.00875, 0.00875, 0.00585], color: [0.253, 0.174, 0.1], texture: ../../textures/wood_1.jpg, pose: {x: 0.74694, y: 0.00315, z: 0.31229}}
+      mark_23: {size: [0.00961, 0.00961, 0.01111], color: [0.26, 0.178, 0.102], texture: ../../textures/wood_1.jpg, pose: {x: 0.74664, y: -0.00695, z: 0.30703}}
+      mark_24: {size: [0.00823, 0.00823, 0.00766], color: [0.248, 0.17, 0.098], texture: ../../textures/wood_1.jpg, pose: {x: 0.74712, y: 0.0003, z: 0.31047}}
+      mark_25: {size: [0.00409, 0.00409, 0.00464], color: [0.282, 0.194, 0.111], texture: ../../textures/wood_1.jpg, pose: {x: -0.04776, y: -0.01857, z: 0.31349}}
+      mark_26: {size: [0.00382, 0.00382, 0.00288], color: [0.333, 0.229, 0.131], texture: ../../textures/wood_1.jpg, pose: {x: 0.74866, y: 0.00711, z: 0.31525}}
+      mark_27: {size: [0.00943, 0.00943, 0.00601], color: [0.246, 0.169, 0.097], texture: ../../textures/wood_1.jpg, pose: {x: 0.71863, y: -0.0167, z: 0.31212, yaw: null}}
+      mark_28: {size: [0.00986, 0.00986, 0.00958], color: [0.303, 0.208, 0.12], texture: ../../textures/wood_1.jpg, pose: {x: 0.74655, y: -0.00359, z: 0.30855}}
+      mark_29: {size: [0.03569, 0.0004, 0.02721], color: [0.56, 0.393, 0.227], texture: ../../textures/wood_1.jpg, pose: {x: 0.37455, y: 0.0204, z: 0.3726}}
+      mark_30: {size: [0.00909, 0.00909, 0.00927], color: [0.267, 0.188, 0.108], texture: ../../textures/wood_1.jpg, pose: {x: -0.74682, y: 0.00558, z: 0.40341}}
+      mark_31: {size: [0.00759, 0.00759, 0.00942], color: [0.343, 0.24, 0.139], texture: ../../textures/wood_1.jpg, pose: {x: 0.74734, y: -0.01124, z: 0.40326}}
+      mark_32: {size: [0.00642, 0.00642, 0.00666], color: [0.27, 0.189, 0.109], texture: ../../textures/wood_1.jpg, pose: {x: -0.56802, y: 0.01775, z: 0.40603}}
+      mark_33: {size: [0.00919, 0.00919, 0.01143], color: [0.336, 0.236, 0.136], texture: ../../textures/wood_1.jpg, pose: {x: -0.74678, y: 0.00994, z: 0.40125}}
+      mark_34: {size: [0.01, 0.01, 0.00614], color: [0.262, 0.184, 0.106], texture: ../../textures/wood_1.jpg, pose: {x: 0.7465, y: 0.00704, z: 0.40655}}
+      mark_35: {size: [0.00568, 0.00568, 0.0043], color: [0.3, 0.211, 0.122], texture: ../../textures/wood_1.jpg, pose: {x: 0.74801, y: 0.01423, z: 0.40839}}
+      mark_36: {shape: box, size: [0.00668, 0.00668, 0.00786], color: [0.318, 0.223, 0.129], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.74766, y: -0.00761, z: 0.40483}}
+      mark_37: {shape: box, size: [0.00484, 0.00484, 0.00347], color: [0.347, 0.243, 0.14], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.74831, y: -0.00369, z: 0.40922}}
+      mark_38: {shape: box, size: [0.05763, 0.0004, 0.03123], color: [0.424, 0.284, 0.168], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.17267, y: -0.0244, z: 0.00391}}
+      mark_39: {shape: box, size: [0.00601, 0.00601, 0.00603], color: [0.293, 0.196, 0.116], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.7479, y: 0.00238, z: 0.03437}}
+      mark_40: {shape: box, size: [0.0077, 0.0077, 0.01016], color: [0.256, 0.172, 0.101], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.19273, y: 0.0213, z: 0.03024}}
+      mark_41: {shape: box, size: [0.00467, 0.00467, 0.00301], color: [0.221, 0.148, 0.088], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.74837, y: 0.00015, z: 0.03739}}
+      mark_42: {shape: box, size: [0.00507, 0.00507, 0.0042], color: [0.251, 0.168, 0.1], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.74823, y: 0.01761, z: 0.0362}}
+      mark_43: {shape: box, size: [0.00488, 0.00488, 0.0061], color: [0.268, 0.18, 0.106], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.48711, y: 0.02229, z: 0.0343}}
+      mark_44: {shape: box, size: [0.01156, 0.01156, 0.00878], color: [0.241, 0.162, 0.096], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.74595, y: 0.01077, z: 0.03162}}
+      mark_45: {shape: box, size: [0.00788, 0.00788, 0.00496], color: [0.287, 0.192, 0.113], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.18478, y: -0.02124, z: 0.03544}}
+      mark_46: {shape: box, size: [0.00432, 0.00432, 0.00575], color: [0.245, 0.164, 0.097], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.06048, y: -0.02249, z: 0.03465}}
+      mark_47: {shape: box, size: [0.01083, 0.01083, 0.00814], color: [0.233, 0.158, 0.094], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.4113, y: -0.02021, z: 0.49226}}
+      mark_48: {shape: box, size: [0.00829, 0.00829, 0.0103], color: [0.264, 0.179, 0.106], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.7471, y: 0.00876, z: 0.4901}}
+      mark_49: {shape: box, size: [0.00484, 0.00484, 0.00448], color: [0.247, 0.167, 0.099], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.74831, y: 0.00572, z: 0.49592}}
+      mark_50: {shape: box, size: [0.00856, 0.00856, 0.00741], color: [0.243, 0.165, 0.098], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1841, y: 0.021, z: 0.49299}}
+      mark_51: {shape: box, size: [0.01126, 0.01126, 0.01038], color: [0.29, 0.196, 0.116], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.60308, y: 0.02006, z: 0.49002}}
+      mark_52: {shape: box, size: [0.00879, 0.00879, 0.00837], color: [0.291, 0.197, 0.117], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.74692, y: -0.00249, z: 0.49203}}
+      mark_53: {shape: box, size: [0.00526, 0.00526, 0.00343], color: [0.262, 0.177, 0.105], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.29153, y: -0.02216, z: 0.49697}}
+      mark_54: {shape: box, size: [0.0092, 0.0092, 0.01081], color: [0.211, 0.143, 0.085], texture: ../../textures/wood_1.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.20527, y: -0.02078, z: 0.48959}}
+      box_7: null
+      box_8: null
+      box_9: null
+      box_10: null
+      box_11: null
+      box_12: null
+      box_13: null
+  shape_3:
+    parts:
+      box_1: {size: [1.5, 0.04, 0.06], color: [0.539, 0.374, 0.222], texture: ../../textures/wood_3.jpg, pose: {z: 0.04136, x: null}}
+      box_2: {size: [1.5, 0.04, 0.06], color: [0.563, 0.395, 0.229], texture: ../../textures/wood_3.jpg, pose: {z: 0.146, x: null}}
+      box_3: {size: [1.5, 0.04, 0.06], color: [0.543, 0.377, 0.224], texture: ../../textures/wood_3.jpg, pose: {z: 0.25534, x: null}}
+      box_4: {size: [1.5, 0.04, 0.06], color: [0.566, 0.389, 0.23], texture: ../../textures/wood_3.jpg, pose: {z: 0.34117, x: null}}
+      mark_1: {size: [0.04886, 0.0004, 0.04334], color: [0.543, 0.377, 0.224], texture: ../../textures/wood_3.jpg, pose: {x: 0.44584, y: 0.0204, z: 0.04667}}
+      mark_2: {size: [0.037, 0.0004, 0.04191], color: [0.509, 0.353, 0.21], texture: ../../textures/wood_3.jpg, pose: {x: 0.62534, y: -0.0204, z: 0.05014}}
+      mark_3: {size: [0.04, 0.02388, 0.0002], color: [0.511, 0.354, 0.211], texture: ../../textures/wood_3.jpg, pose: {x: -0.13766, z: 0.10176, yaw: 1.05608, y: null}}
+      mark_4: {size: [0.01, 0.01, 0.00804], color: [0.314, 0.218, 0.13], texture: ../../textures/wood_3.jpg, pose: {x: -0.03273, y: -0.0165, z: 0.09372}}
+      mark_5: {size: [0.00464, 0.00464, 0.00592], color: [0.246, 0.17, 0.101], texture: ../../textures/wood_3.jpg, pose: {x: 0.74838, y: 0.00703, z: 0.09584}}
+      mark_6: {size: [0.00349, 0.00349, 0.00316], color: [0.335, 0.232, 0.138], texture: ../../textures/wood_3.jpg, pose: {x: -0.68396, y: 0.01878, z: 0.0986}}
+      mark_7: {size: [0.00862, 0.00862, 0.01138], color: [0.293, 0.203, 0.121], texture: ../../textures/wood_3.jpg, pose: {x: 0.74698, y: 0.00856, z: 0.09038}}
+      mark_8: {size: [0.00648, 0.00648, 0.00867], color: [0.331, 0.229, 0.136], texture: ../../textures/wood_3.jpg, pose: {x: 0.74773, y: 0.00782, z: 0.09309}}
+      mark_9: {size: [0.00574, 0.00574, 0.00401], color: [0.25, 0.173, 0.103], texture: ../../textures/wood_3.jpg, pose: {x: -0.07166, y: 0.01799, z: 0.09775}}
+      mark_10: {size: [0.01, 0.01, 0.01312], color: [0.313, 0.217, 0.129], texture: ../../textures/wood_3.jpg, pose: {x: -0.19622, y: -0.0165, z: 0.08864}}
+      mark_11: {size: [0.00538, 0.00538, 0.00578], color: [0.348, 0.242, 0.144], texture: ../../textures/wood_3.jpg, pose: {x: 0.69964, y: 0.01812, z: 0.09598}}
+      mark_12: {size: [0.04, 0.01683, 0.0002], color: [0.617, 0.432, 0.25], texture: ../../textures/wood_3.jpg, pose: {x: -0.03551, z: 0.2064, yaw: -0.63181, y: null}}
+      mark_13: {size: [0.00622, 0.00622, 0.00769], color: [0.258, 0.181, 0.105], texture: ../../textures/wood_3.jpg, pose: {x: 0.34137, y: 0.01782, z: 0.19871}}
+      mark_14: {size: [0.00366, 0.00366, 0.00497], color: [0.269, 0.188, 0.109], texture: ../../textures/wood_3.jpg, pose: {x: 0.34373, y: -0.01872, z: 0.20142}}
+      mark_15: {size: [0.01, 0.01, 0.01289], color: [0.285, 0.2, 0.116], texture: ../../textures/wood_3.jpg, pose: {x: 0.04244, y: 0.0165, z: 0.1935}}
+      mark_16: {size: [0.00434, 0.00434, 0.00287], color: [0.312, 0.219, 0.127], texture: ../../textures/wood_3.jpg, pose: {x: 0.70414, y: -0.01848, z: 0.20352}}
+      mark_17: {size: [0.00438, 0.00438, 0.00584], color: [0.278, 0.194, 0.113], texture: ../../textures/wood_3.jpg, pose: {x: 0.74847, y: 0.00265, z: 0.20056}}
+      mark_18: {size: [0.00875, 0.00875, 0.01111], color: [0.309, 0.216, 0.125], texture: ../../textures/wood_3.jpg, pose: {x: -0.64641, y: -0.01694, z: 0.19529}}
+      mark_19: {size: [0.00814, 0.00814, 0.00489], color: [0.31, 0.217, 0.126], texture: ../../textures/wood_3.jpg, pose: {x: 0.74715, y: 0.00127, z: 0.20151}}
+      mark_20: {size: [0.00407, 0.00407, 0.00504], color: [0.33, 0.231, 0.134], texture: ../../textures/wood_3.jpg, pose: {x: -0.74858, y: 0.01554, z: 0.20136}}
+      mark_21: {size: [0.05497, 0.0004, 0.04409], color: [0.592, 0.411, 0.245], texture: ../../textures/wood_3.jpg, pose: {x: 0.49685, y: 0.0204, z: 0.25871}}
+      mark_22: {size: [0.02557, 0.0004, 0.02878], color: [0.413, 0.286, 0.171], texture: ../../textures/wood_3.jpg, pose: {x: -0.23124, y: 0.0206, z: 0.25602}}
+      mark_23: {size: [0.02383, 0.0004, 0.01754], color: [0.413, 0.286, 0.171], texture: ../../textures/wood_3.jpg, pose: {x: -0.41571, y: 0.0206, z: 0.27314}}
+      mark_24: {size: [0.00852, 0.00852, 0.00768], color: [0.304, 0.211, 0.125], texture: ../../textures/wood_3.jpg, pose: {x: 0.65402, y: -0.01702, z: 0.30806}}
+      mark_25: {size: [0.00616, 0.00616, 0.0061], color: [0.351, 0.243, 0.145], texture: ../../textures/wood_3.jpg, pose: {x: 0.74784, y: -0.01354, z: 0.30964}}
+      mark_26: {size: [0.00792, 0.00792, 0.01048], color: [0.309, 0.215, 0.128], texture: ../../textures/wood_3.jpg, pose: {x: 0.74723, y: 0.00762, z: 0.30527}}
+      mark_27: {size: [0.00492, 0.00492, 0.00478], color: [0.255, 0.177, 0.105], texture: ../../textures/wood_3.jpg, pose: {x: -0.67441, y: -0.01828, z: 0.31096, yaw: null}}
+      mark_28: {size: [0.00518, 0.00518, 0.00364], color: [0.277, 0.192, 0.114], texture: ../../textures/wood_3.jpg, pose: {x: 0.11071, y: 0.01819, z: 0.3121}}
+      mark_29: {size: [0.00695, 0.00695, 0.00588], color: [0.265, 0.184, 0.11], texture: ../../textures/wood_3.jpg, pose: {x: -0.39186, y: 0.01757, z: 0.30986}}
+      mark_30: {size: [0.00541, 0.00541, 0.00544], color: [0.296, 0.205, 0.122], texture: ../../textures/wood_3.jpg, pose: {x: 0.28971, y: 0.01811, z: 0.31031}}
+      mark_31: {size: [0.00469, 0.00469, 0.00413], color: [0.319, 0.221, 0.132], texture: ../../textures/wood_3.jpg, pose: {x: 0.74836, y: 0.01309, z: 0.31162}}
+      mark_32: {size: [0.01376, 0.0004, 0.01326], color: [0.458, 0.315, 0.186], texture: ../../textures/wood_3.jpg, pose: {x: 0.49872, y: -0.0206, z: 0.34242}}
+      mark_33: {size: [0.02133, 0.0004, 0.02124], color: [0.458, 0.315, 0.186], texture: ../../textures/wood_3.jpg, pose: {x: -0.42553, y: -0.0206, z: 0.34451}}
+      mark_34: {size: [0.00741, 0.00741, 0.00447], color: [0.318, 0.218, 0.129], texture: ../../textures/wood_3.jpg, pose: {x: -0.74741, y: -0.01125, z: 0.39709}}
+      mark_35: {size: [0.00797, 0.00797, 0.00714], color: [0.363, 0.249, 0.147], texture: ../../textures/wood_3.jpg, pose: {x: 0.74721, y: 0.0013, z: 0.39442}}
+      mark_36: {shape: box, size: [0.00766, 0.00766, 0.00937], color: [0.365, 0.251, 0.149], texture: ../../textures/wood_3.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.74732, y: 0.00449, z: 0.39219}}
+      mark_37: {shape: box, size: [0.00445, 0.00445, 0.0055], color: [0.327, 0.224, 0.133], texture: ../../textures/wood_3.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.74844, y: -0.00147, z: 0.39606}}
+      mark_38: {shape: box, size: [0.01, 0.01, 0.00794], color: [0.276, 0.189, 0.112], texture: ../../textures/wood_3.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.7465, y: -0.00341, z: 0.39363}}
+      mark_39: {shape: box, size: [0.00767, 0.00767, 0.01073], color: [0.268, 0.184, 0.109], texture: ../../textures/wood_3.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.6959, y: 0.01731, z: 0.39083}}
+      mark_40: {shape: box, size: [0.00824, 0.00824, 0.00506], color: [0.341, 0.234, 0.139], texture: ../../textures/wood_3.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.68368, y: 0.01711, z: 0.3965}}
+      mark_41: {shape: box, size: [0.01, 0.01, 0.01357], color: [0.331, 0.227, 0.135], texture: ../../textures/wood_3.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.52742, y: 0.0165, z: 0.38799}}
+      box_5: null
+      box_6: null
+      box_7: null
+      box_8: null
+      box_9: null
+      box_10: null
+      box_11: null
+      box_12: null
+      box_13: null
+  shape_4:
+    parts:
+      box_1: {size: [1.5, 0.04, 0.036], color: [0.531, 0.369, 0.217], texture: ../../textures/wood_4.jpg, pose: {z: 0.03705, x: null}}
+      box_2: {size: [1.5, 0.04, 0.036], color: [0.534, 0.37, 0.216], texture: ../../textures/wood_4.jpg, pose: {z: 0.09944, x: null}}
+      box_3: {size: [1.5, 0.04, 0.036], color: [0.545, 0.376, 0.225], texture: ../../textures/wood_4.jpg, pose: {z: 0.15604, x: null}}
+      box_4: {size: [1.5, 0.04, 0.036], color: [0.563, 0.394, 0.221], texture: ../../textures/wood_4.jpg, pose: {z: 0.20364, x: null}}
+      box_5: {size: [1.5, 0.04, 0.036], color: [0.542, 0.373, 0.216], texture: ../../textures/wood_4.jpg, pose: {z: 0.26904, x: null}}
+      box_6: {size: [1.5, 0.04, 0.036], color: [0.554, 0.38, 0.218], texture: ../../textures/wood_4.jpg, pose: {z: 0.33101, x: null}}
+      box_7: {size: [1.5, 0.04, 0.036], color: [0.541, 0.38, 0.212], texture: ../../textures/wood_4.jpg, pose: {z: 0.381, x: null}}
+      box_8: {size: [1.5, 0.048, 0.04], color: [0.435, 0.29, 0.176], texture: ../../textures/wood_4.jpg, pose: null}
+      box_9: {size: [1.5, 0.048, 0.04], color: [0.439, 0.294, 0.173], texture: ../../textures/wood_4.jpg, pose: {z: 0.46, x: null}}
+      mark_1: {size: [0.0765, 0.0004, 0.0324], color: [0.514, 0.357, 0.21], texture: ../../textures/wood_4.jpg, pose: {x: 0.03404, y: 0.0204, z: 0.04038}}
+      mark_2: {size: [0.00513, 0.00513, 0.00479], color: [0.295, 0.205, 0.121], texture: ../../textures/wood_4.jpg, pose: {x: -0.09871, y: 0.0182, z: 0.06866}}
+      mark_3: {size: [0.00326, 0.00326, 0.00413], color: [0.313, 0.218, 0.128], texture: ../../textures/wood_4.jpg, pose: {x: 0.10371, y: -0.01886, z: 0.06932}}
+      mark_4: {size: [0.00558, 0.00558, 0.00635], color: [0.273, 0.19, 0.112], texture: ../../textures/wood_4.jpg, pose: {x: -0.74805, y: -0.00234, z: 0.06709}}
+      mark_5: {size: [0.00549, 0.00549, 0.00627], color: [0.341, 0.237, 0.14], texture: ../../textures/wood_4.jpg, pose: {x: -0.74808, y: 0.00843, z: 0.06718}}
+      mark_6: {size: [0.00793, 0.00793, 0.0093], color: [0.329, 0.229, 0.135], texture: ../../textures/wood_4.jpg, pose: {x: -0.3826, y: -0.01723, z: 0.06414}}
+      mark_7: {size: [0.00812, 0.00812, 0.01118], color: [0.308, 0.214, 0.126], texture: ../../textures/wood_4.jpg, pose: {x: 0.49239, y: -0.01716, z: 0.06226}}
+      mark_8: {size: [0.00341, 0.00341, 0.00468], color: [0.327, 0.228, 0.134], texture: ../../textures/wood_4.jpg, pose: {x: -0.41794, y: -0.01881, z: 0.06877}}
+      mark_9: {size: [0.00401, 0.00401, 0.00361], color: [0.287, 0.2, 0.118], texture: ../../textures/wood_4.jpg, pose: {x: -0.7486, y: 0.01005, z: 0.06984}}
+      mark_10: {size: [0.00321, 0.00321, 0.00356], color: [0.319, 0.221, 0.129], texture: ../../textures/wood_4.jpg, pose: {x: -0.7383, y: 0.01888, z: 0.13229}}
+      mark_11: {size: [0.00322, 0.00322, 0.00288], color: [0.32, 0.222, 0.129], texture: ../../textures/wood_4.jpg, pose: {x: -0.65749, y: -0.01887, z: 0.13296}}
+      mark_12: {size: [0.00861, 0.00861, 0.00699], color: [0.293, 0.203, 0.119], texture: ../../textures/wood_4.jpg, pose: {x: 0.38916, y: -0.01699, z: 0.12885}}
+      mark_13: {size: [0.00586, 0.00586, 0.00648], color: [0.346, 0.24, 0.14], texture: ../../textures/wood_4.jpg, pose: {x: 0.74795, y: -0.00643, z: 0.12936}}
+      mark_14: {size: [0.0083, 0.0083, 0.00556], color: [0.309, 0.215, 0.125], texture: ../../textures/wood_4.jpg, pose: {x: -0.41544, y: -0.0171, z: 0.13028}}
+      mark_15: {size: [0.00428, 0.00428, 0.00368], color: [0.296, 0.205, 0.12], texture: ../../textures/wood_4.jpg, pose: {x: 0.7485, y: 0.01439, z: 0.13216}}
+      mark_16: {size: [0.0084, 0.0084, 0.01129], color: [0.31, 0.215, 0.125], texture: ../../textures/wood_4.jpg, pose: {x: -0.74706, y: -0.0091, z: 0.12456}}
+      mark_17: {size: [0.01, 0.01, 0.00993], color: [0.298, 0.206, 0.12], texture: ../../textures/wood_4.jpg, pose: {x: 0.34347, y: -0.0165, z: 0.12591}}
+      mark_18: {size: [0.00395, 0.00395, 0.00292], color: [0.255, 0.176, 0.105], texture: ../../textures/wood_4.jpg, pose: {x: 0.27856, y: 0.01862, z: 0.18952}}
+      mark_19: {size: [0.0072, 0.0072, 0.00877], color: [0.3, 0.207, 0.124], texture: ../../textures/wood_4.jpg, pose: {x: -0.48717, y: -0.01748, z: 0.18367}}
+      mark_20: {size: [0.00884, 0.00884, 0.00814], color: [0.291, 0.201, 0.12], texture: ../../textures/wood_4.jpg, pose: {x: 0.34344, y: 0.0169, z: 0.1843}}
+      mark_21: {size: [0.00636, 0.00636, 0.00484], color: [0.262, 0.181, 0.108], texture: ../../textures/wood_4.jpg, pose: {x: -0.74777, y: 0.0105, z: 0.1876}}
+      mark_22: {size: [0.00924, 0.00924, 0.0104], color: [0.301, 0.208, 0.124], texture: ../../textures/wood_4.jpg, pose: {x: -0.5922, y: 0.01677, z: 0.18204}}
+      mark_23: {size: [0.01, 0.01, 0.01196], color: [0.281, 0.194, 0.116], texture: ../../textures/wood_4.jpg, pose: {x: -0.7465, y: 0.00144, z: 0.18047}}
+      mark_24: {size: [0.00538, 0.00538, 0.0075], color: [0.311, 0.215, 0.129], texture: ../../textures/wood_4.jpg, pose: {x: -0.74812, y: 0.00098, z: 0.18494}}
+      mark_25: {size: [0.00598, 0.00598, 0.00572], color: [0.255, 0.176, 0.105], texture: ../../textures/wood_4.jpg, pose: {x: 0.74791, y: -0.00279, z: 0.18672}}
+      mark_26: {size: [0.01, 0.01, 0.01088], color: [0.32, 0.224, 0.126], texture: ../../textures/wood_4.jpg, pose: {x: -0.08133, y: 0.0165, z: 0.22917}}
+      mark_27: {size: [0.00966, 0.00966, 0.00588], color: [0.297, 0.208, 0.117], texture: ../../textures/wood_4.jpg, pose: {x: -0.74662, y: 0.00552, z: 0.23416, yaw: null}}
+      mark_28: {size: [0.00717, 0.00717, 0.00628], color: [0.309, 0.216, 0.121], texture: ../../textures/wood_4.jpg, pose: {x: -0.74749, y: 0.00651, z: 0.23376}}
+      mark_29: {size: [0.01, 0.01, 0.00651], color: [0.278, 0.194, 0.109], texture: ../../textures/wood_4.jpg, pose: {x: -0.68641, y: -0.0165, z: 0.23354}}
+      mark_30: {size: [0.01, 0.01, 0.011], color: [0.334, 0.234, 0.131], texture: ../../textures/wood_4.jpg, pose: {x: -0.7465, y: 0.00629, z: 0.22904}}
+      mark_31: {size: [0.01, 0.01, 0.00634], color: [0.356, 0.249, 0.14], texture: ../../textures/wood_4.jpg, pose: {x: -0.7465, y: -0.00081, z: 0.2337}}
+      mark_32: {size: [0.00634, 0.00634, 0.00688], color: [0.332, 0.232, 0.13], texture: ../../textures/wood_4.jpg, pose: {x: -0.74778, y: 0.00773, z: 0.23316}}
+      mark_33: {size: [0.00367, 0.00367, 0.00495], color: [0.317, 0.221, 0.124], texture: ../../textures/wood_4.jpg, pose: {x: 0.74871, y: -0.0063, z: 0.23509}}
+      mark_34: {size: [0.06576, 0.0004, 0.0324], color: [0.555, 0.382, 0.221], texture: ../../textures/wood_4.jpg, pose: {x: 0.26854, y: 0.0204, z: 0.27046}}
+      mark_35: {size: [0.04, 0.03674, 0.0002], color: [0.555, 0.382, 0.221], texture: ../../textures/wood_4.jpg, pose: {x: -0.04633, z: 0.30544, yaw: -0.81208, y: null}}
+      mark_36: {shape: box, size: [0.01, 0.01, 0.00661], color: [0.32, 0.22, 0.127], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.37831, y: 0.0165, z: 0.29883}}
+      mark_37: {shape: box, size: [0.01, 0.01, 0.00962], color: [0.299, 0.206, 0.119], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.42333, y: 0.0165, z: 0.29582}}
+      mark_38: {shape: box, size: [0.00382, 0.00382, 0.00298], color: [0.337, 0.232, 0.134], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.59162, y: 0.01866, z: 0.30246}}
+      mark_39: {shape: box, size: [0.00767, 0.00767, 0.00769], color: [0.273, 0.188, 0.109], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.49194, y: 0.01732, z: 0.29775}}
+      mark_40: {shape: box, size: [0.00649, 0.00649, 0.00462], color: [0.34, 0.234, 0.135], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.64769, y: -0.01773, z: 0.30082}}
+      mark_41: {shape: box, size: [0.00815, 0.00815, 0.00992], color: [0.352, 0.242, 0.14], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.74715, y: 0.00495, z: 0.29552}}
+      mark_42: {shape: box, size: [0.00704, 0.00704, 0.00555], color: [0.255, 0.175, 0.101], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.74754, y: -0.00756, z: 0.29988}}
+      mark_43: {shape: box, size: [0.01, 0.01, 0.00885], color: [0.258, 0.177, 0.103], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.36954, y: -0.0165, z: 0.29659}}
+      mark_44: {shape: box, size: [0.07799, 0.0004, 0.0324], color: [0.6, 0.412, 0.237], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.09603, y: 0.0204, z: 0.33277}}
+      mark_45: {shape: box, size: [0.03963, 0.03811, 0.0002], color: [0.36, 0.247, 0.142], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.12477, y: 0.00005, z: 0.36761, yaw: -0.14675}}
+      mark_46: {shape: box, size: [0.0054, 0.0054, 0.00525], color: [0.329, 0.225, 0.13], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.18921, y: -0.01811, z: 0.36216}}
+      mark_47: {shape: box, size: [0.00768, 0.00768, 0.00977], color: [0.259, 0.178, 0.102], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.71369, y: 0.01731, z: 0.35764}}
+      mark_48: {shape: box, size: [0.00824, 0.00824, 0.01116], color: [0.307, 0.21, 0.121], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.74711, y: 0.00903, z: 0.35624}}
+      mark_49: {shape: box, size: [0.00895, 0.00895, 0.01001], color: [0.358, 0.246, 0.141], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.35029, y: 0.01687, z: 0.35739}}
+      mark_50: {shape: box, size: [0.0093, 0.0093, 0.00643], color: [0.262, 0.18, 0.103], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.74674, y: -0.00522, z: 0.36097}}
+      mark_51: {shape: box, size: [0.01, 0.01, 0.01306], color: [0.307, 0.211, 0.121], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.17192, y: -0.0165, z: 0.35435}}
+      mark_52: {shape: box, size: [0.00332, 0.00332, 0.0038], color: [0.304, 0.209, 0.12], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.74884, y: 0.00089, z: 0.36361}}
+      mark_53: {shape: box, size: [0.00901, 0.00901, 0.00676], color: [0.314, 0.215, 0.124], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.16361, y: 0.01685, z: 0.36064}}
+      mark_54: {shape: box, size: [0.04567, 0.0004, 0.03143], color: [0.576, 0.404, 0.225], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.03179, y: -0.0204, z: 0.38117}}
+      mark_55: {shape: box, size: [0.00414, 0.00414, 0.00519], color: [0.281, 0.197, 0.11], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.74855, y: -0.00986, z: 0.41221}}
+      mark_56: {shape: box, size: [0.00991, 0.00991, 0.01233], color: [0.318, 0.223, 0.124], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.4449, y: 0.01653, z: 0.40506}}
+      mark_57: {shape: box, size: [0.00609, 0.00609, 0.00531], color: [0.318, 0.223, 0.124], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.74787, y: -0.0058, z: 0.41209}}
+      mark_58: {shape: box, size: [0.0048, 0.0048, 0.00595], color: [0.252, 0.177, 0.099], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.53293, y: 0.01832, z: 0.41144}}
+      mark_59: {shape: box, size: [0.00669, 0.00669, 0.00907], color: [0.302, 0.212, 0.118], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.74766, y: -0.01259, z: 0.40833}}
+      mark_60: {shape: box, size: [0.00746, 0.00746, 0.00638], color: [0.337, 0.236, 0.132], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.60424, y: 0.01739, z: 0.41102}}
+      mark_61: {shape: box, size: [0.00575, 0.00575, 0.00658], color: [0.252, 0.177, 0.099], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.74799, y: 0.01194, z: 0.41081}}
+      mark_62: {shape: box, size: [0.00886, 0.00886, 0.01139], color: [0.255, 0.179, 0.1], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.60944, y: -0.0169, z: 0.406}}
+      mark_63: {shape: box, size: [0.01699, 0.0004, 0.01075], color: [0.313, 0.209, 0.127], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.69738, y: -0.0246, z: 0.00604}}
+      mark_64: {shape: box, size: [0.02658, 0.0004, 0.02917], color: [0.313, 0.209, 0.127], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.13541, y: -0.0246, z: 0.00984}}
+      mark_65: {shape: box, size: [0.01578, 0.0004, 0.00884], color: [0.313, 0.209, 0.127], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.02241, y: -0.0246, z: 0.00247}}
+      mark_66: {shape: box, size: [0.0311, 0.02511, 0.0002], color: [0.471, 0.314, 0.191], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.23157, y: -0.00002, z: 0.0404, yaw: 1.16607}}
+      mark_67: {shape: box, size: [0.00799, 0.00799, 0.00986], color: [0.214, 0.143, 0.087], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.13489, y: -0.0212, z: 0.03054}}
+      mark_68: {shape: box, size: [0.01035, 0.01035, 0.00806], color: [0.233, 0.155, 0.094], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.74638, y: -0.0023, z: 0.03234}}
+      mark_69: {shape: box, size: [0.00851, 0.00851, 0.00817], color: [0.218, 0.145, 0.088], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.16244, y: -0.02102, z: 0.03223}}
+      mark_70: {shape: box, size: [0.00803, 0.00803, 0.00699], color: [0.274, 0.183, 0.111], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.74719, y: 0.00571, z: 0.03341}}
+      mark_71: {shape: box, size: [0.00711, 0.00711, 0.00662], color: [0.197, 0.132, 0.08], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.03584, y: -0.02151, z: 0.03378}}
+      mark_72: {shape: box, size: [0.00519, 0.00519, 0.00578], color: [0.278, 0.186, 0.113], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.49104, y: 0.02218, z: 0.03462}}
+      mark_73: {shape: box, size: [0.00409, 0.00409, 0.00376], color: [0.27, 0.18, 0.11], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.53169, y: -0.02257, z: 0.03664}}
+      mark_74: {shape: box, size: [0.00578, 0.00578, 0.00371], color: [0.261, 0.174, 0.106], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.09839, y: -0.02198, z: 0.03669}}
+      mark_75: {shape: box, size: [0.0115, 0.0004, 0.00648], color: [0.286, 0.192, 0.113], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.44564, y: 0.0246, z: 0.48899}}
+      mark_76: {shape: box, size: [0.022, 0.0004, 0.01614], color: [0.299, 0.2, 0.117], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.45462, y: -0.0246, z: 0.47628}}
+      mark_77: {shape: box, size: [0.02118, 0.0004, 0.01851], color: [0.299, 0.2, 0.117], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1855, y: -0.0246, z: 0.46209}}
+      mark_78: {shape: box, size: [0.02199, 0.0004, 0.01598], color: [0.299, 0.2, 0.117], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.25265, y: -0.0246, z: 0.47112}}
+      mark_79: {shape: box, size: [0.048, 0.04596, 0.0002], color: [0.408, 0.273, 0.16], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.17884, z: 0.5004, yaw: 0.19249}}
+      mark_80: {shape: box, size: [0.03261, 0.02391, 0.0002], color: [0.323, 0.216, 0.127], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.08256, y: 0.00456, z: 0.5006, yaw: -0.72377}}
+      mark_81: {shape: box, size: [0.01122, 0.01122, 0.01376], color: [0.226, 0.151, 0.089], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.4279, y: 0.02007, z: 0.48664}}
+      mark_82: {shape: box, size: [0.01146, 0.01146, 0.01157], color: [0.206, 0.138, 0.081], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.65073, y: 0.01999, z: 0.48883}}
+      mark_83: {shape: box, size: [0.0045, 0.0045, 0.00625], color: [0.271, 0.181, 0.106], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.49058, y: 0.02243, z: 0.49415}}
+      mark_84: {shape: box, size: [0.00606, 0.00606, 0.00515], color: [0.272, 0.182, 0.107], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.62219, y: -0.02188, z: 0.49525}}
+      mark_85: {shape: box, size: [0.01118, 0.01118, 0.01086], color: [0.248, 0.166, 0.097], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.30577, y: 0.02009, z: 0.48954}}
+      mark_86: {shape: box, size: [0.00406, 0.00406, 0.00562], color: [0.217, 0.145, 0.085], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: 0.74858, y: -0.01722, z: 0.49478}}
+      mark_87: {shape: box, size: [0.00446, 0.00446, 0.00406], color: [0.25, 0.167, 0.098], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.29542, y: 0.02244, z: 0.49634}}
+      mark_88: {shape: box, size: [0.00467, 0.00467, 0.00487], color: [0.258, 0.173, 0.102], texture: ../../textures/wood_4.jpg, texture_size: 0.6, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.74836, y: 0.0162, z: 0.49553}}
+      box_10: null
+      box_11: null
+      box_12: null
+      box_13: null

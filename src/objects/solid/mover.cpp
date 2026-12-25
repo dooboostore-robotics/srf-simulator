@@ -1,11 +1,14 @@
-// 길을 따라가는 물건 (config 의 path): 컨베이어 벨트처럼 걸음마다 자리와 빠르기를 자유 관절에 써 넣는다. 시뮬레이션 시각으로만 가므로 되풀이하면 같다
+// 정해진 대로 움직이는 물건 (config 의 path · belt · joint.walk · joint.idle): 걸음마다 자리와 빠르기를 관절에 써 넣는다. 시뮬레이션 시각으로만 가므로 되풀이하면 같다
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <utility>
 
 #include <mujoco/mujoco.h>
 
+#include "srf_engine/math.hpp"
 #include "srf_simulator/objects/solid/solid.hpp"
+#include "srf_simulator/physics.hpp"
 #include "srf_simulator/robot.hpp"
 
 namespace srf_simulator {
@@ -40,11 +43,49 @@ bool Solid::stiff() const {
   return false;
 }
 
-void Solid::drive_joint(const std::string& child, double angle, double rate) {
+// 한 바퀴를 positions 로 나눠 부드럽게 (Catmull-Rom). turns = 돈 바퀴 수
+static double along(const CycleConfig& cycle, double turns) {
+  const auto& p = cycle.positions;
+  const std::size_t n = p.size();
+  const double at = (turns - std::floor(turns)) * static_cast<double>(n), t = at - std::floor(at);
+  const std::size_t i = static_cast<std::size_t>(at) % n;
+  const double a = p[(i + n - 1) % n], b = p[i], c = p[(i + 1) % n], d = p[(i + 2) % n];
+  return b + 0.5 * t * (c - a + t * (2.0 * a - 5.0 * b + 4.0 * c - d + t * (3.0 * (b - c) + d - a)));
+}
+
+void Solid::swing(const JointConfig& joint, double time, double dt) {
   Physics* physics = world != nullptr ? world->physics() : nullptr;
-  const int id = physics != nullptr && physics->model() != nullptr ? physics->joint(name + "/" + child + "/joint") : -1;
-  if (id < 0) return;
-  physics->data()->qpos[physics->model()->jnt_qposadr[id]] = angle, physics->data()->qvel[physics->model()->jnt_dofadr[id]] = rate;
+  const int id = physics != nullptr && physics->model() != nullptr ? physics->joint(name + "/joint") : -1;
+  if (id < 0 || dt <= 0.0) return;
+  const Solid* root = this;
+  while (root->parent_ != nullptr) root = root->parent_;
+  stride_ = std::clamp(stride_ + (root->travelled_ > walked_ ? 3.0 : -3.0) * dt, 0.0, 1.0), walked_ = root->travelled_;
+  const double walk = joint.walk ? along(*joint.walk, walked_ / joint.walk->length) : joint.position;
+  const double idle = joint.idle ? along(*joint.idle, time / joint.idle->length + 0.618 * (seed % 1000U)) : joint.position;
+  const double angle = stride_ * walk + (1.0 - stride_) * idle, before = std::exchange(swing_, angle).value_or(angle);
+  physics->data()->qpos[physics->model()->jnt_qposadr[id]] = angle;
+  physics->data()->qvel[physics->model()->jnt_dofadr[id]] = (angle - before) / dt;
+}
+
+namespace {
+constexpr double kDrum = 0.05;  // m, 벨트가 도는 드럼의 반지름
+constexpr int kTurns = 16;
+double wrap(double value, double length) { return value - length * std::floor(value / length); }
+}  // namespace
+
+std::array<double, 2> Solid::belt_size() const {
+  for (const auto& part : parts_) if (part.collides) return {2.0 * part.a, 2.0 * part.b};
+  return {};
+}
+
+void Solid::run_belt(const BeltConfig& belt, double time, double dt) {
+  carried_ += belt.speed * dt;
+  Physics* physics = world != nullptr ? world->physics() : nullptr;
+  const int joint = physics != nullptr && physics->model() != nullptr ? physics->joint(name + "/joint") : -1;
+  if (joint < 0) return;
+  physics->data()->qpos[physics->model()->jnt_qposadr[joint]] = -belt.speed * dt;  // 이 걸음 끝에 제자리
+  physics->data()->qvel[physics->model()->jnt_dofadr[joint]] = belt.speed;
+  if (belt.recycle && belt.speed != 0.0) send_back(belt.speed, time);
 }
 
 void Solid::follow_path(const PathConfig& path, double dt) {
@@ -113,6 +154,60 @@ void Solid::follow_path(const PathConfig& path, double dt) {
   const std::array<double, 6> speed{vx, vy, 0.0, 0.0, 0.0, turn};
   std::copy(place.begin(), place.end(), d.qpos + q), std::copy(speed.begin(), speed.end(), d.qvel + v);
   at.x += vx * dt, at.y += vy * dt, at.theta = std::remainder(at.theta + turn * dt, 2.0 * kPi), travelled_ += forward * dt;
+}
+
+void Solid::send_back(double speed, double time) {
+  const auto belt = srf_engine::msgs::Transform{{pose.x, pose.y, z}, {orientation[1], orientation[2], orientation[3], orientation[0]}};
+  const auto [length, width] = belt_size();
+  const mjModel& m = *world->physics()->model();
+  const mjData& d = *world->physics()->data();
+  const double way = speed > 0.0 ? 1.0 : -1.0, end = length / 2.0 - 0.12;
+  for (const auto& object : world->objects()) {
+    auto* solid = dynamic_cast<Solid*>(object.get());
+    if (solid == nullptr || solid->is_static || solid->parent() != nullptr || solid->body.empty()) continue;
+    auto at = srf_engine::math::apply(srf_engine::math::inverse(belt), srf_engine::msgs::Point{solid->pose.x, solid->pose.y, solid->z});
+    if (at.x * way < end || std::abs(at.x) > length / 2.0 + 0.1 || std::abs(at.y) > width / 2.0 || at.z < -0.03 || at.z > 0.3) continue;
+    const int id = world->physics()->body(solid->body);
+    bool touched = false;
+    for (int i = 0; i < d.ncon && !touched; ++i) {
+      const auto& c = d.contact[i];
+      for (int side = 0; side < 2; ++side) {
+        const int mine = c.geom[side] >= 0 ? m.geom_bodyid[c.geom[side]] : c.flex[side] >= 0 ? m.flex_vertbodyid[m.flex_vertadr[c.flex[side]]] : -1;
+        touched = touched || (mine >= 0 && m.body_rootid[mine] == id && c.geom[1 - side] >= 0 && m.geom_group[c.geom[1 - side]] == kRobotGroup);
+      }
+    }
+    if (touched) touched_at_[solid->name] = time;
+    if (const auto last = touched_at_.find(solid->name); last != touched_at_.end() && time - last->second < 0.5) continue;  // 살짝 닿은 것은 접촉이 한두 걸음씩 끊긴다
+    at.x = -way * end;
+    const auto to = srf_engine::math::apply(belt, at);
+    if (std::any_of(world->objects().begin(), world->objects().end(), [&](const auto& other) { return other.get() != solid && !other->is_static && std::hypot(other->pose.x - to.x, other->pose.y - to.y, other->z - to.z) < 0.14; })) continue;
+    world->physics()->place(solid->body, {to.x, to.y, to.z + 0.002, solid->orientation});
+  }
+}
+
+std::shared_ptr<const Mesh> Solid::belt_now(const SolidPart& part) const {
+  const double picture = part.surface.size;
+  if (turns_.empty())
+    for (int i = 0; i < kTurns; ++i) {
+      auto turned = std::make_shared<Mesh>(*part.mesh);
+      for (auto& uv : turned->uvs) uv[1] -= static_cast<float>(picture * i / kTurns);  // 그림의 세로가 도는 방향이다
+      turns_.push_back(std::move(turned));
+    }
+  return turns_[static_cast<std::size_t>(wrap(carried_, picture) / picture * kTurns) % kTurns];
+}
+
+// 벨트를 이은 자리: 한 바퀴에 하나, 윗면을 지나갈 때만 보인다
+void Solid::belt_seam(std::vector<RobotVisual>& out) const {
+  const auto [length, width] = belt_size();
+  const double flat = length - 2.0 * kDrum, round = 2.0 * flat + 2.0 * kPi * kDrum, at = wrap(carried_, round);
+  if (at > flat) return;
+  RobotVisual seam;
+  seam.type = RobotVisualType::Box;
+  seam.size = {0.03, width - 0.004, 0.001};
+  seam.transform = srf_engine::math::compose(frame(), {{at - flat / 2.0, 0.0, 0.0005}, {0, 0, 0, 1}});
+  seam.texture_size = 0.4, seam.gloss = 0.15, seam.roughness = 0.4;
+  seam.color = {0.4, 0.4, 0.38};
+  out.push_back(seam);
 }
 
 }  // namespace srf_simulator

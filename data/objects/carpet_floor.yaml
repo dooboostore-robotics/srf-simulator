@@ -1,2 +1,46 @@
 body_type: static
-generator: {name: carpet_floor, width: 3.0, depth: 3.0}
+pose: {z: 0.005}   # 가장 낮은 자리도 세상의 바닥 (z = 0) 위에 있게: 아니면 흰 바닥이 뚫고 보인다
+contact_shadow: none
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/carpet_floor/mesh_1.obj, color: [0.39, 0.42, 0.42], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, sensed: false}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/carpet_floor/mesh_2.obj}
+      mark_1: {shape: box, size: [0.2, 3, 0.002], color: [0.6, 0.22, 0.2], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: -1.2, z: 0.0012}}
+      mark_2: {shape: box, size: [0.2, 3, 0.002], color: [0.6, 0.22, 0.2], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: -0.8, z: 0.0012}}
+      mark_3: {shape: box, size: [0.2, 3, 0.002], color: [0.6, 0.22, 0.2], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: -0.4, z: 0.0012}}
+      mark_4: {shape: box, size: [0.2, 3, 0.002], color: [0.6, 0.22, 0.2], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {z: 0.0012}}
+      mark_5: {shape: box, size: [0.2, 3, 0.002], color: [0.6, 0.22, 0.2], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: 0.4, z: 0.0012}}
+      mark_6: {shape: box, size: [0.2, 3, 0.002], color: [0.6, 0.22, 0.2], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: 0.8, z: 0.0012}}
+      mark_7: {shape: box, size: [0.2, 3, 0.002], color: [0.6, 0.22, 0.2], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: 1.2, z: 0.0012}}
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/carpet_floor/mesh_3.obj}
+      mark_1: {shape: box, size: [0.2, 3, 0.002], color: [0.6, 0.22, 0.2], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: -1.2, z: 0.0012}}
+      mark_2: {shape: box, size: [0.2, 3, 0.002], color: [0.6, 0.22, 0.2], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: -0.8, z: 0.0012}}
+      mark_3: {shape: box, size: [0.2, 3, 0.002], color: [0.6, 0.22, 0.2], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: -0.4, z: 0.0012}}
+      mark_4: {shape: box, size: [0.2, 3, 0.002], color: [0.6, 0.22, 0.2], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {z: 0.0012}}
+      mark_5: {shape: box, size: [0.2, 3, 0.002], color: [0.6, 0.22, 0.2], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: 0.4, z: 0.0012}}
+      mark_6: {shape: box, size: [0.2, 3, 0.002], color: [0.6, 0.22, 0.2], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: 0.8, z: 0.0012}}
+      mark_7: {shape: box, size: [0.2, 3, 0.002], color: [0.6, 0.22, 0.2], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: 1.2, z: 0.0012}}
+      mark_8: {shape: box, size: [3, 0.3, 0.002], color: [0.24, 0.3, 0.55], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {y: -1.05, z: 0.0016}}
+      mark_9: {shape: box, size: [3, 0.3, 0.002], color: [0.24, 0.3, 0.55], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {y: -0.45, z: 0.0016}}
+      mark_10: {shape: box, size: [3, 0.3, 0.002], color: [0.24, 0.3, 0.55], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {y: 0.15, z: 0.0016}}
+      mark_11: {shape: box, size: [3, 0.3, 0.002], color: [0.24, 0.3, 0.55], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {y: 0.75, z: 0.0016}}
+      mark_12: {shape: box, size: [3, 0.3, 0.002], color: [0.24, 0.3, 0.55], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {y: 1.35, z: 0.0016}}
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/carpet_floor/mesh_4.obj}
+      mark_1: {shape: box, size: [0.012, 3, 0.004], color: [0.25, 0.26, 0.26], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: -1.25}}
+      mark_2: {shape: box, size: [0.012, 3, 0.004], color: [0.25, 0.26, 0.26], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: -0.75}}
+      mark_3: {shape: box, size: [0.012, 3, 0.004], color: [0.25, 0.26, 0.26], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: -0.25}}
+      mark_4: {shape: box, size: [0.012, 3, 0.004], color: [0.25, 0.26, 0.26], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: 0.25}}
+      mark_5: {shape: box, size: [0.012, 3, 0.004], color: [0.25, 0.26, 0.26], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: 0.75}}
+      mark_6: {shape: box, size: [0.012, 3, 0.004], color: [0.25, 0.26, 0.26], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {x: 1.25}}
+      mark_7: {shape: box, size: [3, 0.012, 0.004], color: [0.25, 0.26, 0.26], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {y: -1.25}}
+      mark_8: {shape: box, size: [3, 0.012, 0.004], color: [0.25, 0.26, 0.26], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {y: -0.75}}
+      mark_9: {shape: box, size: [3, 0.012, 0.004], color: [0.25, 0.26, 0.26], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {y: -0.25}}
+      mark_10: {shape: box, size: [3, 0.012, 0.004], color: [0.25, 0.26, 0.26], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {y: 0.25}}
+      mark_11: {shape: box, size: [3, 0.012, 0.004], color: [0.25, 0.26, 0.26], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {y: 0.75}}
+      mark_12: {shape: box, size: [3, 0.012, 0.004], color: [0.25, 0.26, 0.26], texture: ../textures/carpet_floor.jpg, texture_size: 0.6, contrast: 0.7, collides: false, sensed: false, pose: {y: 1.25}}

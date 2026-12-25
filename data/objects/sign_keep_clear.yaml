@@ -1,0 +1,7 @@
+# 표지판 keep_clear, 폭 1.8 m. 나머지는 sign.yaml 그대로
+extends: sign.yaml
+parts:
+  mesh_1: {mesh: meshes/sign/keep_clear_mesh_22.obj, pose: {z: 0.225}}
+  mesh_2: {mesh: meshes/sign/keep_clear_mesh_24.obj}
+  solid_1: {size: [0.008, 1.8, 0.45]}
+  mesh_3: {mesh: meshes/sign/keep_clear_mesh_23.obj, texture: ../textures/sign_keep_clear.png, pose: {z: 0.225}}

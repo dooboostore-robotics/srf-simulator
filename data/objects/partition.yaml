@@ -1,3 +1,54 @@
 # 사무실 칸막이: 판 (직물 · 나무 · 흰 멜라민, 1 장 또는 2 장) + 윗 테 (둥근 테 · 덮개 · 없음) + 기둥 · 발 (양끝 발 · 받침대 · 없음). seed 로 높이도 1.3 · 1.15 m 중 하나
 body_type: static
-generator: {name: partition, length: 1.6}
+contact_shadow: edge
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/partition/mesh_1.obj, color: [0.48, 0.56, 0.66], texture: ../textures/mesh_fabric.jpg, texture_size: 0.35, gloss: 0.05, pose: {z: 0.665}}
+  solid_1: {shape: box, size: [1.56, 0.05, 1.23], color: [0.48, 0.56, 0.66], texture: ../textures/mesh_fabric.jpg, texture_size: 0.35, gloss: 0.05, visible: false, pose: {z: 0.05}}
+  mesh_2: {shape: mesh, mesh: meshes/partition/mesh_2.obj, color: [0.3, 0.36, 0.44], texture: ../textures/mesh_fabric.jpg, texture_size: 0.1, gloss: 0.05}
+  mesh_3: {shape: mesh, mesh: meshes/partition/mesh_3.obj, color: [0.78, 0.8, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1}
+  mesh_4: {shape: mesh, mesh: meshes/partition/mesh_4.obj, color: [0.08, 0.08, 0.08], texture: ../textures/rubber.jpg, texture_size: 0.1, gloss: 0.1}
+  capsule_1: {shape: capsule, radius: 0.022, height: 1.6, color: [0.78, 0.8, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, pose: {z: 0.48, pitch: 1.5708}}
+  cylinder_1: {shape: cylinder, radius: 0.022, height: 1.28, color: [0.78, 0.8, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, pose: {x: -0.78}}
+  cylinder_2: {shape: cylinder, radius: 0.022, height: 1.28, color: [0.78, 0.8, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, pose: {x: 0.78}}
+  mesh_5: {shape: mesh, mesh: meshes/partition/mesh_5.obj, color: [0.3, 0.3, 0.32], texture: ../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.78, z: 0.015}}
+  solid_2: {shape: box, size: [0.06, 0.36, 0.03], color: [0.3, 0.3, 0.32], texture: ../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.4, visible: false, pose: {x: -0.78}}
+  mesh_6: {shape: mesh, mesh: meshes/partition/mesh_5.obj, color: [0.3, 0.3, 0.32], texture: ../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.78, z: 0.015}}
+  solid_3: {shape: box, size: [0.06, 0.36, 0.03], color: [0.3, 0.3, 0.32], texture: ../textures/plastic_4.jpg, texture_size: 0.3, gloss: 0.4, visible: false, pose: {x: 0.78}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/partition/mesh_6.obj, color: [0.74, 0.587, 0.439], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.3, pose: {x: -0.4}}
+      solid_1: {size: [0.76, 0.05, 1.23], color: [0.74, 0.587, 0.439], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.3, pose: {x: -0.4}}
+      mesh_2: {mesh: meshes/partition/mesh_6.obj, color: [0.74, 0.587, 0.439], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.3, pose: {x: 0.4, z: 0.665}}
+      solid_2: {size: [0.76, 0.05, 1.23], color: [0.74, 0.587, 0.439], texture: ../textures/wood_1.jpg, texture_size: 0.8, gloss: 0.3, pose: {x: 0.4, z: 0.05}}
+      mesh_3: {mesh: meshes/partition/mesh_7.obj}
+      mesh_4: null
+      mesh_5: null
+      mesh_6: null
+      solid_3: null
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/partition/mesh_8.obj, color: [0.722, 0.577, 0.434], texture: ../textures/wood_3.jpg, texture_size: 0.8, gloss: 0.3, pose: {x: -0.4, z: 0.59}}
+      solid_1: {size: [0.76, 0.05, 1.08], color: [0.722, 0.577, 0.434], texture: ../textures/wood_3.jpg, texture_size: 0.8, gloss: 0.3, pose: {x: -0.4}}
+      mesh_2: {mesh: meshes/partition/mesh_8.obj, color: [0.722, 0.577, 0.434], texture: ../textures/wood_3.jpg, texture_size: 0.8, gloss: 0.3, pose: {x: 0.4, z: 0.59}}
+      solid_2: {size: [0.76, 0.05, 1.08], color: [0.722, 0.577, 0.434], texture: ../textures/wood_3.jpg, texture_size: 0.8, gloss: 0.3, pose: {x: 0.4, z: 0.05}}
+      mesh_3: {mesh: meshes/partition/mesh_9.obj}
+      capsule_1: {pose: {z: 0.33}}
+      cylinder_1: {height: 1.13}
+      cylinder_2: {height: 1.13}
+      mesh_4: null
+      mesh_5: null
+      mesh_6: null
+      solid_3: null
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/partition/mesh_10.obj, color: [0.768, 0.613, 0.462], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3}
+      solid_1: {color: [0.768, 0.613, 0.462], texture: ../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3}
+      mesh_2: {mesh: meshes/partition/mesh_3.obj, color: [0.78, 0.8, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1}
+      mesh_3: {mesh: meshes/partition/mesh_11.obj, color: [0.08, 0.08, 0.08], texture: ../textures/rubber.jpg, texture_size: 0.1, gloss: 0.1, metallic: null}
+      mesh_4: {mesh: meshes/partition/mesh_12.obj, color: [0.85, 0.84, 0.82], texture: ../textures/plastic_4.jpg, texture_size: 0.4, gloss: 0.3, pose: {z: 1.285}}
+      solid_2: {size: [1.6, 0.06, 0.03], color: [0.85, 0.84, 0.82], texture_size: 0.4, gloss: 0.3, pose: {z: 1.27, x: null}}
+      mesh_5: {mesh: meshes/partition/mesh_13.obj, pose: {x: null}}
+      solid_3: {size: [1.4, 0.36, 0.03], pose: null}
+      capsule_1: null
+      mesh_6: null

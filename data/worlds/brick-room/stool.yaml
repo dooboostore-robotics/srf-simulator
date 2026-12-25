@@ -1,0 +1,30 @@
+# stool_0.12_0.09 (크기 m)
+body_type: static
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/stool_1.obj, color: [0.533, 0.252, 0.642], texture: ../../textures/leather_2.jpg, texture_size: 0.4, gloss: 0.2, sensed: false, pose: {z: 0.06}}
+  mesh_2: {shape: mesh, mesh: meshes/stool_2.obj, color: [0.384, 0.181, 0.462], texture: ../../textures/leather_2.jpg, texture_size: 0.4, gloss: 0.2, sensed: false, pose: {z: 0.078}}
+  mesh_3: {shape: mesh, mesh: meshes/stool_3.obj, color: [0.702, 0.701, 0.733], texture: ../../textures/metal_3.jpg, texture_size: 0.2, gloss: 0.5, metallic: 1, sensed: false}
+  mesh_4: {shape: mesh, mesh: meshes/stool_4.obj, color: [0.08, 0.08, 0.08], texture: ../../textures/rubber.jpg, texture_size: 0.1, gloss: 0.1, sensed: false}
+  mesh_5: {shape: mesh, mesh: meshes/stool_5.obj, color: [0.14, 0.14, 0.15], texture: ../../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.3, sensed: false}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/stool_6.obj, color: [0.536, 0.235, 0.622], texture: ../../textures/leather_1.jpg}
+      mesh_2: {mesh: meshes/stool_7.obj, color: [0.386, 0.169, 0.448], texture: ../../textures/leather_1.jpg}
+      mesh_3: {mesh: meshes/stool_8.obj, color: [0.726, 0.735, 0.757]}
+      mesh_4: {mesh: meshes/stool_9.obj}
+      mesh_5: {mesh: meshes/stool_10.obj}
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/stool_11.obj, color: [0.509, 0.228, 0.604], texture: ../../textures/leather_3.jpg, pose: {z: 0.075}}
+      mesh_2: {mesh: meshes/stool_12.obj, color: [0.723, 0.731, 0.74], texture: ../../textures/metal_3.jpg, texture_size: 0.2, gloss: 0.5, metallic: 1, pose: null}
+      mesh_3: {mesh: meshes/stool_13.obj, color: [0.08, 0.08, 0.08], texture: ../../textures/rubber.jpg, texture_size: 0.1, gloss: 0.1, metallic: null}
+      mesh_4: {mesh: meshes/stool_14.obj, color: [0.14, 0.14, 0.15], texture: ../../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.3}
+      mesh_5: null
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/stool_15.obj, color: [0.575, 0.258, 0.665]}
+      mesh_2: {mesh: meshes/stool_16.obj, color: [0.414, 0.186, 0.478]}
+      mesh_3: {mesh: meshes/stool_17.obj, color: [0.69, 0.688, 0.716]}
+      mesh_4: {mesh: meshes/stool_18.obj}
+      mesh_5: {mesh: meshes/stool_19.obj}

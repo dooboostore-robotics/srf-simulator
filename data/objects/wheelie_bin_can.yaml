@@ -1,0 +1,68 @@
+# 대형 수거함: 캔 (노랑). 나머지는 wheelie_bin.yaml 그대로
+extends: wheelie_bin.yaml
+parts:
+  can_mesh_2: {shape: mesh, mesh: meshes/wheelie_bin/mesh_4.obj, color: [0.92, 0.92, 0.9], texture: ../textures/label_can.png, gloss: 0.3, roughness: 0.45, pose: {y: -0.42697, z: 0.69275, yaw: -1.5708}}
+  can_mesh_3: {shape: mesh, mesh: meshes/wheelie_bin/mesh_1.obj, color: [0.738, 0.473, 0.046], texture: ../textures/plastic_1.jpg, texture_size: 0.35, gloss: 0.35}
+  can_mesh_4: {shape: mesh, mesh: meshes/wheelie_bin/mesh_2.obj, color: [0.06, 0.06, 0.065], texture: ../textures/rubber.jpg, texture_size: 0.1, gloss: 0.15}
+  can_solid_5: {shape: box, size: [0.1, 0.89, 0.935], color: [0.738, 0.473, 0.046], visible: false, pose: {x: -0.5, z: 0.195}}
+  can_solid_6: {shape: box, size: [0.9, 0.1, 0.935], color: [0.738, 0.473, 0.046], visible: false, pose: {y: -0.415, z: 0.195}}
+  can_solid_7: {shape: box, size: [0.1, 0.89, 0.935], color: [0.738, 0.473, 0.046], visible: false, pose: {x: 0.5, z: 0.195}}
+  can_solid_8: {shape: box, size: [0.9, 0.1, 0.935], color: [0.738, 0.473, 0.046], visible: false, pose: {y: 0.415, z: 0.195}}
+  can_solid_9: {shape: box, size: [0.9, 0.75, 0.04], color: [0.738, 0.473, 0.046], visible: false, pose: {z: 0.195}}
+  mesh_2: null
+  mesh_3: null
+  mesh_4: null
+  solid_5: null
+  solid_6: null
+  solid_7: null
+  solid_8: null
+  solid_9: null
+one_of:
+  shape_2:
+    parts:
+      can_mesh_3: {color: [0.685, 0.444, 0.041]}
+      can_mesh_4: {mesh: meshes/wheelie_bin/mesh_5.obj}
+      can_solid_5: {color: [0.685, 0.444, 0.041]}
+      can_solid_6: {color: [0.685, 0.444, 0.041]}
+      can_solid_7: {color: [0.685, 0.444, 0.041]}
+      can_solid_8: {color: [0.685, 0.444, 0.041]}
+      can_solid_9: {color: [0.685, 0.444, 0.041]}
+      mesh_3: null
+      mesh_4: null
+      solid_5: null
+      solid_6: null
+      solid_7: null
+      solid_8: null
+      solid_9: null
+  shape_3:
+    parts:
+      can_mesh_3: {color: [0.655, 0.445, 0.022]}
+      can_mesh_4: {mesh: meshes/wheelie_bin/mesh_6.obj}
+      can_solid_5: {color: [0.655, 0.445, 0.022]}
+      can_solid_6: {color: [0.655, 0.445, 0.022]}
+      can_solid_7: {color: [0.655, 0.445, 0.022]}
+      can_solid_8: {color: [0.655, 0.445, 0.022]}
+      can_solid_9: {color: [0.655, 0.445, 0.022]}
+      mesh_3: null
+      mesh_4: null
+      solid_5: null
+      solid_6: null
+      solid_7: null
+      solid_8: null
+      solid_9: null
+  shape_4:
+    parts:
+      can_mesh_3: {color: [0.724, 0.464, 0.04]}
+      can_mesh_4: {mesh: meshes/wheelie_bin/mesh_7.obj}
+      can_solid_5: {color: [0.724, 0.464, 0.04]}
+      can_solid_6: {color: [0.724, 0.464, 0.04]}
+      can_solid_7: {color: [0.724, 0.464, 0.04]}
+      can_solid_8: {color: [0.724, 0.464, 0.04]}
+      can_solid_9: {color: [0.724, 0.464, 0.04]}
+      mesh_3: null
+      mesh_4: null
+      solid_5: null
+      solid_6: null
+      solid_7: null
+      solid_8: null
+      solid_9: null

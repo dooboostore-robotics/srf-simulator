@@ -1,0 +1,20 @@
+# 아크릴 벽판 40 cm
+body_type: static
+parts:
+  mark_1: {shape: box, size: [0.008, 0.0126, 0.012], color: [0.93, 0.94, 0.96], roughness: 0.52, collides: false, sensed: false, pose: {x: 0.196, z: 0.288}}
+  box_1: {shape: box, size: [0.4, 0.012, 0.298], color: [1, 1, 1], texture: ../../textures/acrylic_wall.jpg, texture_size: 0.6, gloss: 1.6, roughness: 0.05}
+  box_2: {shape: box, size: [0.4, 0.012, 0.002], color: [0.4, 0.41, 0.46], texture: ../../textures/plastic_1.jpg, texture_size: 0.05, gloss: 0.3, pose: {z: 0.298}}
+  mark_2: {shape: box, size: [0.08589, 0.0004, 0.08645], color: [0.962, 0.962, 0.962], texture: ../../textures/acrylic_wall.jpg, texture_size: 0.6, gloss: 0.96, roughness: 0.05, collides: false, sensed: false, pose: {x: -0.09983, y: 0.0064, z: 0.03027}}
+  mark_3: {shape: box, size: [0.08614, 0.0004, 0.09184], color: [1, 1, 1], texture: ../../textures/acrylic_wall.jpg, texture_size: 0.6, gloss: 0.96, roughness: 0.05, collides: false, sensed: false, pose: {x: -0.03551, y: -0.0064, z: 0.14674}}
+  mark_4: {shape: box, size: [0.01779, 0.0004, 0.01943], color: [0.928, 0.928, 0.928], texture: ../../textures/acrylic_wall.jpg, texture_size: 0.6, gloss: 0.96, roughness: 0.05, collides: false, sensed: false, pose: {x: -0.18652, y: -0.0066, z: 0.00992}}
+  mark_5: {shape: box, size: [0.03532, 0.0004, 0.02556], color: [0.928, 0.928, 0.928], texture: ../../textures/acrylic_wall.jpg, texture_size: 0.6, gloss: 0.96, roughness: 0.05, collides: false, sensed: false, pose: {x: -0.0254, y: -0.0066, z: 0.14526}}
+contact_shadow: none
+one_of:
+  shape_2:
+    parts:
+      mark_2: {size: [0.03035, 0.0004, 0.01956], color: [0.992, 0.992, 0.992], pose: {x: -0.06822, z: 0.00471}}
+      mark_3: {size: [0.07639, 0.0004, 0.04543], color: [0.963, 0.962, 0.963], pose: {x: 0.00065, z: 0.09122}}
+      mark_4: {size: [0.02379, 0.0004, 0.01744], color: [0.94, 0.94, 0.94], pose: {x: 0.06437, z: 0.14314}}
+      mark_5: {size: [0.01944, 0.0004, 0.0154], color: [0.94, 0.94, 0.94], pose: {x: 0.17868, z: 0.04532}}
+  shape_3: {parts: {box_1: {color: [0.989, 0.992, 0.986]}, box_2: {color: [0.395, 0.407, 0.454]}, mark_2: null, mark_3: null, mark_4: null, mark_5: null}}
+  shape_4: {parts: {mark_2: {size: [0.01492, 0.0004, 0.01127], color: [0.933, 0.933, 0.933], pose: {x: 0.16805, y: 0.0066, z: 0.10193}}, mark_3: null, mark_4: null, mark_5: null}}

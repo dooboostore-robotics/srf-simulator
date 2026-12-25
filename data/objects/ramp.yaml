@@ -1,3 +1,37 @@
 # 경사로 (고정): x 방향으로 높이가 올라가는 쐐기 (노랑 · 검정 빗금 — hazard.png). 바퀴가 부딪히는 몸은 높이 height 짜리 상자 (월드의 턱과 같다)
 body_type: static
-generator: {name: ramp, length: 0.6, width: 0.4, height: 0.1}
+contact_shadow: edge
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/ramp/mesh_1.obj, color: [0.999, 1, 1], texture: ../textures/hazard.png, texture_size: 0.1, gloss: 0.1, roughness: 0.52}
+  solid_1: {shape: box, size: [0.49268, 0.4, 0.1], color: [0.9, 0.8, 0.2], visible: false}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/ramp/mesh_2.obj, color: [1, 1, 1]}
+      solid_1: {size: [0.55618, 0.4, 0.1]}
+      cylinder_1: {shape: cylinder, radius: 0.012, height: 0.55618, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {y: -0.22, z: 0.02191, pitch: 1.5708}}
+      cylinder_2: {shape: cylinder, radius: 0.012, height: 0.3, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {x: -0.25809, y: -0.22}}
+      cylinder_3: {shape: cylinder, radius: 0.012, height: 0.3, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {x: 0.25809, y: -0.22}}
+      cylinder_4: {shape: cylinder, radius: 0.012, height: 0.55618, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {y: 0.22, z: 0.02191, pitch: 1.5708}}
+      cylinder_5: {shape: cylinder, radius: 0.012, height: 0.3, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {x: -0.25809, y: 0.22}}
+      cylinder_6: {shape: cylinder, radius: 0.012, height: 0.3, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {x: 0.25809, y: 0.22}}
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/ramp/mesh_3.obj, color: [1, 1, 1]}
+      solid_1: {size: [0.57059, 0.4, 0.1]}
+      cylinder_1: {shape: cylinder, radius: 0.012, height: 0.57059, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {y: -0.22, z: 0.01471, pitch: 1.5708}}
+      cylinder_2: {shape: cylinder, radius: 0.012, height: 0.3, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {x: -0.26529, y: -0.22}}
+      cylinder_3: {shape: cylinder, radius: 0.012, height: 0.3, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {x: 0.26529, y: -0.22}}
+      cylinder_4: {shape: cylinder, radius: 0.012, height: 0.57059, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {y: 0.22, z: 0.01471, pitch: 1.5708}}
+      cylinder_5: {shape: cylinder, radius: 0.012, height: 0.3, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {x: -0.26529, y: 0.22}}
+      cylinder_6: {shape: cylinder, radius: 0.012, height: 0.3, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {x: 0.26529, y: 0.22}}
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/ramp/mesh_4.obj, color: [0.971, 0.977, 0.971]}
+      solid_1: {size: [0.58625, 0.4, 0.1]}
+      cylinder_1: {shape: cylinder, radius: 0.012, height: 0.58625, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {y: -0.22, z: 0.00687, pitch: 1.5708}}
+      cylinder_2: {shape: cylinder, radius: 0.012, height: 0.3, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {x: -0.27313, y: -0.22}}
+      cylinder_3: {shape: cylinder, radius: 0.012, height: 0.3, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {x: 0.27313, y: -0.22}}
+      cylinder_4: {shape: cylinder, radius: 0.012, height: 0.58625, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {y: 0.22, z: 0.00687, pitch: 1.5708}}
+      cylinder_5: {shape: cylinder, radius: 0.012, height: 0.3, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {x: -0.27313, y: 0.22}}
+      cylinder_6: {shape: cylinder, radius: 0.012, height: 0.3, color: [0.9, 0.8, 0.2], roughness: 0.52, collides: false, pose: {x: 0.27313, y: 0.22}}

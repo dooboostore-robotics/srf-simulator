@@ -1,0 +1,8 @@
+# 둘레 테이프 2.4 × 2.0 m, 폭 12 mm. 원점은 왼쪽 아래
+body_type: static
+contact_shadow: none
+parts:
+  mark_1: {shape: box, size: [2.4, 0.012, 0.0008], color: [0.449, 0.436, 0.369], collides: false, sensed: false, pose: {x: 1.2, z: 0.0006}}
+  mark_2: {shape: box, size: [2.4, 0.012, 0.0008], color: [0.449, 0.436, 0.369], collides: false, sensed: false, pose: {x: 1.2, y: 2, z: 0.0006}}
+  mark_3: {shape: box, size: [0.012, 2, 0.0008], color: [0.449, 0.436, 0.369], collides: false, sensed: false, pose: {y: 1, z: 0.0006}}
+  mark_4: {shape: box, size: [0.012, 2, 0.0008], color: [0.449, 0.436, 0.369], collides: false, sensed: false, pose: {x: 2.4, y: 1, z: 0.0006}}

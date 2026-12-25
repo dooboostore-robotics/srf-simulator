@@ -1,4 +1,62 @@
 # 나무 카페 의자: 앉는 판 (사각 · 둥근, seed) · 다리 (네 다리 · 기둥 받침 · 고리, seed) · 등받이 기둥 + 등판 (판 · 가로살, seed) · 팔걸이 (seed). 등판은 −x 쪽. 밀면 움직인다
 body_type: dynamic
 mass: 5
-generator: {name: chair, radius: 0.18, seat_height: 0.45}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/chair/mesh_1.obj, color: [0.878, 0.644, 0.437], texture: ../textures/wood.jpg, texture_size: 0.5, gloss: 0.35, pose: {z: 0.435}}
+  solid_1: {shape: box, size: [0.414, 0.414, 0.03], color: [0.878, 0.644, 0.437], visible: false, pose: {z: 0.42}}
+  solid_2: {shape: cylinder, radius: 0.013, height: 0.42, color: [0.1, 0.1, 0.11], visible: false, pose: {x: -0.177, y: -0.177}}
+  solid_3: {shape: cylinder, radius: 0.013, height: 0.42, color: [0.1, 0.1, 0.11], visible: false, pose: {x: -0.177, y: 0.177}}
+  solid_4: {shape: cylinder, radius: 0.013, height: 0.42, color: [0.1, 0.1, 0.11], visible: false, pose: {x: 0.177, y: -0.177}}
+  solid_5: {shape: cylinder, radius: 0.013, height: 0.42, color: [0.1, 0.1, 0.11], visible: false, pose: {x: 0.177, y: 0.177}}
+  solid_6: {shape: cylinder, radius: 0.012, height: 0.4, color: [0.1, 0.1, 0.11], visible: false, pose: {x: -0.177, y: -0.177, z: 0.45}}
+  solid_7: {shape: cylinder, radius: 0.012, height: 0.4, color: [0.1, 0.1, 0.11], visible: false, pose: {x: -0.177, y: 0.177, z: 0.45}}
+  mesh_2: {shape: mesh, mesh: meshes/chair/mesh_2.obj, color: [0.878, 0.644, 0.437], texture: ../textures/wood.jpg, texture_size: 0.5, gloss: 0.35, pose: {x: -0.177, z: 0.75}}
+  solid_8: {shape: box, size: [0.024, 0.414, 0.16], color: [0.878, 0.644, 0.437], visible: false, pose: {x: -0.177, z: 0.67}}
+  mesh_3: {shape: mesh, mesh: meshes/chair/mesh_3.obj, color: [0.1, 0.1, 0.11], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.5}
+  mesh_4: {shape: mesh, mesh: meshes/chair/mesh_4.obj, color: [0.06, 0.06, 0.06], texture: ../textures/rubber.jpg, texture_size: 0.1, gloss: 0.1}
+  mesh_5: {shape: mesh, mesh: meshes/chair/mesh_5.obj, color: [0.7, 0.71, 0.73], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.7, metallic: 1}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/chair/mesh_6.obj, color: [0.853, 0.628, 0.426]}
+      solid_1: {shape: cylinder, radius: 0.207, height: 0.03, color: [0.853, 0.628, 0.426], size: null}
+      solid_2: {radius: 0.02, pose: null}
+      solid_3: {radius: 0.1656, height: 0.02, pose: null}
+      solid_4: {radius: 0.012, height: 0.4, pose: {x: -0.177, z: 0.45, y: null}}
+      mesh_2: {mesh: meshes/chair/mesh_7.obj, color: [0.853, 0.628, 0.426]}
+      solid_5: {shape: box, size: [0.024, 0.414, 0.16], color: [0.853, 0.628, 0.426], pose: {x: -0.177, z: 0.67, y: null}, radius: null, height: null}
+      solid_6: {height: 0.2, pose: {x: -0.03}}
+      mesh_3: {mesh: meshes/chair/mesh_8.obj, color: [0.853, 0.628, 0.426], texture: ../textures/wood.jpg, texture_size: 0.5, gloss: 0.35, pose: {x: -0.03, y: -0.177, z: 0.665}}
+      solid_7: {shape: box, size: [0.24, 0.03, 0.03], color: [0.853, 0.628, 0.426], pose: {x: -0.03, y: -0.177, z: 0.65}, radius: null, height: null}
+      solid_8: {shape: cylinder, radius: 0.012, height: 0.2, color: [0.1, 0.1, 0.11], pose: {x: -0.03, y: 0.177, z: 0.45}, size: null}
+      mesh_4: {mesh: meshes/chair/mesh_8.obj, color: [0.853, 0.628, 0.426], texture: ../textures/wood.jpg, texture_size: 0.5, gloss: 0.35, pose: {x: -0.03, y: 0.177, z: 0.665}}
+      solid_9: {shape: box, size: [0.24, 0.03, 0.03], color: [0.853, 0.628, 0.426], visible: false, pose: {x: -0.03, y: 0.177, z: 0.65}}
+      mesh_5: {mesh: meshes/chair/mesh_9.obj, color: [0.1, 0.1, 0.11], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.5, metallic: null}
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/chair/mesh_10.obj, color: [0.837, 0.625, 0.411]}
+      solid_1: {color: [0.837, 0.625, 0.411]}
+      solid_2: {shape: box, size: [0.314, 0.04, 0.024], pose: {x: null}, radius: null, height: null}
+      solid_3: {radius: 0.012, height: 0.4, pose: {x: 0.177, y: -0.177, z: 0.02}}
+      solid_4: {shape: box, size: [0.314, 0.04, 0.024], pose: {y: 0.177, x: null}, radius: null, height: null}
+      solid_5: {radius: 0.012, height: 0.4, pose: {z: 0.02}}
+      mesh_2: {mesh: meshes/chair/mesh_11.obj, color: [0.837, 0.625, 0.411]}
+      solid_8: {color: [0.837, 0.625, 0.411]}
+      mesh_3: {mesh: meshes/chair/mesh_12.obj}
+      mesh_4: {mesh: meshes/chair/mesh_13.obj}
+      mesh_5: {mesh: meshes/chair/mesh_14.obj}
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/chair/mesh_15.obj, color: [0.872, 0.64, 0.434]}
+      solid_1: {shape: cylinder, radius: 0.207, height: 0.03, color: [0.872, 0.64, 0.434], size: null}
+      solid_2: {shape: box, size: [0.354, 0.04, 0.024], pose: {x: null}, radius: null, height: null}
+      solid_3: {radius: 0.012, height: 0.4, pose: {x: 0.177, y: -0.177, z: 0.02}}
+      solid_5: {radius: 0.012, height: 0.4, pose: {x: -0.177, y: -0.177, z: 0.45}}
+      solid_6: {shape: box, size: [0.354, 0.04, 0.024], pose: {y: 0.177, x: null, z: null}, radius: null, height: null}
+      solid_7: {pose: {x: 0.177, z: 0.02}}
+      solid_8: {shape: cylinder, radius: 0.012, height: 0.4, color: [0.1, 0.1, 0.11], pose: {y: 0.177, z: 0.45}, size: null}
+      mesh_2: {mesh: meshes/chair/mesh_16.obj, color: [0.872, 0.64, 0.434]}
+      solid_4: {shape: box, size: [0.024, 0.414, 0.16], color: [0.872, 0.64, 0.434], pose: {x: -0.177, z: 0.67, y: null}, radius: null, height: null}
+      mesh_3: {mesh: meshes/chair/mesh_17.obj}
+      mesh_4: {mesh: meshes/chair/mesh_18.obj, color: [0.7, 0.71, 0.73], texture: ../textures/brushed_metal.jpg, gloss: 0.7, metallic: 1}
+      mesh_5: null

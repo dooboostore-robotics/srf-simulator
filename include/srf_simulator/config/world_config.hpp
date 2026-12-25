@@ -16,7 +16,7 @@ struct LightingConfig {
 struct WorldConfig {
   std::string path;  // 읽은 파일 ("" = 코드로 만든 것)
   double gravity = 9.81;
-  std::optional<Seed> seed;  // seed 를 안 적은 물건들이 여기서 고른다. 없음 = 0
+  std::optional<Seed> seed;  // seed 를 안 적은 물건들이 여기와 제 이름에서 고른다. 없음 = 모두 seed 0 (one_of 로 안 바꾼 모양)
   SurfacePhysics ground;
   LightingConfig lighting;
   std::vector<ObjectConfig> objects;

@@ -1,0 +1,12 @@
+# 표지판 sorting_line, 폭 3.2 m, 위로 2.3 m 막대에 매단다 (양면). 나머지는 sign.yaml 그대로
+extends: sign.yaml
+parts:
+  mesh_1: {mesh: meshes/sign/sorting_line_mesh_10.obj, pose: {z: 0.4}}
+  mesh_2: {mesh: meshes/sign/sorting_line_mesh_12.obj}
+  solid_1: {size: [0.008, 3.2, 0.8]}
+  mesh_3: {mesh: meshes/sign/sorting_line_mesh_11.obj, texture: ../textures/sign_sorting_line.png, pose: {z: 0.4}}
+  mesh_4: {shape: mesh, mesh: meshes/sign/sorting_line_mesh_11.obj, color: [0.975, 0.975, 0.975], texture: ../textures/sign_sorting_line.png, gloss: 0.35, roughness: 0.4, pose: {x: -0.0005, z: 0.4, yaw: 3.14159}}
+one_of:
+  shape_2: {parts: {mesh_4: {color: [0.932, 0.932, 0.932]}}}
+  shape_3: {parts: {mesh_4: {color: [0.895, 0.895, 0.895]}}}
+  shape_4: {parts: {mesh_4: {color: [0.97, 0.97, 0.97]}}}

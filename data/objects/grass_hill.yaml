@@ -1,3 +1,24 @@
 # 풀 언덕 (고정): 둥근 언덕 (바닥에서 height, 밑 반지름 radius), 풀 그림. 바퀴로는 못 넘는다 — 몸은 언덕 모양에 맞춘 원기둥 (들).
 body_type: static
-generator: {name: grass_hill, radius: 0.3, height: 0.12}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/grass_hill/mesh_1.obj, color: [0.345, 0.6, 0.3], texture: ../textures/grass.png, texture_size: 0.5}
+  solid_1: {shape: cylinder, radius: 0.3, height: 0.09854, color: [0.345, 0.6, 0.3], visible: false}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/grass_hill/mesh_2.obj, color: [0.352, 0.599, 0.304], pose: {x: -0.126}}
+      solid_1: {radius: 0.174, height: 0.10674, color: [0.352, 0.599, 0.304], pose: {x: -0.126}}
+      mesh_2: {shape: mesh, mesh: meshes/grass_hill/mesh_2.obj, color: [0.352, 0.599, 0.304], texture: ../textures/grass.png, texture_size: 0.5, pose: {x: 0.126}}
+      solid_2: {shape: cylinder, radius: 0.174, height: 0.10674, color: [0.352, 0.599, 0.304], visible: false, pose: {x: 0.126}}
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/grass_hill/mesh_3.obj, color: [0.363, 0.611, 0.307], pose: {x: -0.126}}
+      solid_1: {radius: 0.174, height: 0.11168, color: [0.363, 0.611, 0.307], pose: {x: -0.126}}
+      mesh_2: {shape: mesh, mesh: meshes/grass_hill/mesh_3.obj, color: [0.363, 0.611, 0.307], texture: ../textures/grass.png, texture_size: 0.5, pose: {x: 0.126}}
+      solid_2: {shape: cylinder, radius: 0.174, height: 0.11168, color: [0.363, 0.611, 0.307], visible: false, pose: {x: 0.126}}
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/grass_hill/mesh_4.obj, color: [0.326, 0.575, 0.279], pose: {x: -0.126}}
+      solid_1: {radius: 0.174, height: 0.10519, color: [0.326, 0.575, 0.279], pose: {x: -0.126}}
+      mesh_2: {shape: mesh, mesh: meshes/grass_hill/mesh_4.obj, color: [0.326, 0.575, 0.279], texture: ../textures/grass.png, texture_size: 0.5, pose: {x: 0.126}}
+      solid_2: {shape: cylinder, radius: 0.174, height: 0.10519, color: [0.326, 0.575, 0.279], visible: false, pose: {x: 0.126}}

@@ -1,0 +1,16 @@
+# wall_segment_0.515_0.12_2.9_0.005 (크기 m)
+body_type: static
+contact_shadow: edge
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/wall_segment_2_1.obj, color: [0.923, 0.925, 0.901], texture: ../../textures/plaster_1.jpg, texture_size: 2, gloss: 0.08, scanned: true}
+  mesh_2: {shape: mesh, mesh: meshes/wall_segment_2_2.obj, color: [0.85, 0.85, 0.84], texture: ../../textures/plastic_4.jpg, texture_size: 0.5, gloss: 0.3, scanned: true}
+  mesh_3: {shape: mesh, mesh: meshes/wall_segment_2_3.obj, color: [0.611, 0.46, 0.309], texture: ../../textures/wood_3.jpg, texture_size: 1.2, gloss: 0.3}
+  mesh_4: {shape: mesh, mesh: meshes/wall_segment_2_4.obj, color: [0.7, 0.55, 0.4], texture: ../../textures/wood_3.jpg, texture_size: 1.2, gloss: 0.3}
+  mesh_5: {shape: mesh, mesh: meshes/wall_segment_2_5.obj, color: [1, 1, 1], texture: ../../textures/plaster_2.jpg, texture_size: 0.6, gloss: 0.05}
+  mesh_6: {shape: mesh, mesh: meshes/wall_segment_2_6.obj, color: [0.55, 0.53, 0.5]}
+  mesh_7: {shape: mesh, mesh: meshes/wall_segment_2_7.obj, color: [0.619, 0.468, 0.309], texture: ../../textures/wood_2.jpg, texture_size: 1.2, gloss: 0.3}
+  mesh_8: {shape: mesh, mesh: meshes/wall_segment_2_8.obj, color: [0.7, 0.55, 0.4], texture: ../../textures/wood_1.jpg, texture_size: 1.2, gloss: 0.3}
+  mesh_9: {shape: mesh, mesh: meshes/wall_segment_2_9.obj, color: [0.93, 0.932, 0.908], texture: ../../textures/plaster_1.jpg, texture_size: 2, gloss: 0.048}
+  mesh_10: {shape: mesh, mesh: meshes/wall_segment_2_10.obj, color: [0.849, 0.851, 0.83], texture: ../../textures/plaster_1.jpg, texture_size: 2, gloss: 0.048}
+  mesh_11: {shape: mesh, mesh: meshes/wall_segment_2_11.obj, color: [0.542, 0.542, 0.536], texture: ../../textures/plastic_4.jpg, texture_size: 0.5, gloss: 0.18}
+  solid_1: {shape: box, size: [0.515, 0.12, 2.9], color: [0.923, 0.925, 0.901], texture: ../../textures/plaster_1.jpg, texture_size: 2, gloss: 0.08, visible: false}

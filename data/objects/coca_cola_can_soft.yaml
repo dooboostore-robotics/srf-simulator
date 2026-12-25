@@ -1,0 +1,3 @@
+# 로봇이 쥐면 눌리는 캔 (soft). 값은 어림: 빈 캔은 쥐어서는 1 mm 쯤, 세게 짓눌러야 자국이 남는다
+extends: coca_cola_can.yaml
+soft: {stiffness: 2800, core: 0.92, yield: 0.0015}

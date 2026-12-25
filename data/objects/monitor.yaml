@@ -1,4 +1,61 @@
 # 책상 위 모니터: 둥근 받침 · 휜 금속 목 · 둥근 모서리 얇은 베젤 · 화면. seed 로 조금 비뚤게 놓이고, 켜져 있으면 화면이 빛난다. 받침 · 목 · 몸통이 부딪히고 광선에 맞는다. 화면이 +x 쪽
 body_type: dynamic
 mass: 4
-generator: {name: monitor}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/monitor/mesh_1.obj, color: [0.746, 0.767, 0.777], texture: ../textures/brushed_metal.jpg, texture_size: 0.15, gloss: 0.75, metallic: 1, pose: {z: 0.006}}
+  mesh_2: {shape: mesh, mesh: meshes/monitor/mesh_2.obj, color: [0.746, 0.767, 0.777], texture: ../textures/brushed_metal.jpg, texture_size: 0.15, gloss: 0.75, metallic: 1}
+  mesh_3: {shape: mesh, mesh: meshes/monitor/mesh_3.obj, color: [0.12, 0.12, 0.13], texture: ../textures/plastic_4.jpg, texture_size: 0.25, gloss: 0.35, pose: {z: 0.27562, yaw: 0.11937}}
+  solid_1: {shape: box, size: [0.024, 0.55331, 0.31124], color: [0.12, 0.12, 0.13], visible: false, pose: {z: 0.12, yaw: 0.11937}}
+  mesh_4: {shape: mesh, mesh: meshes/monitor/mesh_4.obj, color: [0.92, 0.92, 0.92], texture: ../textures/screen_3.png, gloss: 0.6, roughness: 0.4, emission: 0.85, pose: {x: 0.0134, y: 0.00161, z: 0.27562, yaw: 0.11937}}
+  mesh_5: {shape: mesh, mesh: meshes/monitor/mesh_5.obj, color: [0.19, 0.19, 0.205], texture: ../textures/plastic_4.jpg, texture_size: 0.25, gloss: 0.3}
+  mesh_6: {shape: mesh, mesh: meshes/monitor/mesh_6.obj, color: [0.04, 0.04, 0.05], roughness: 0.7}
+  mesh_7: {shape: mesh, mesh: meshes/monitor/mesh_7.obj, color: [0.5, 0.8, 1], emission: 0.6}
+  mesh_8: {shape: mesh, mesh: meshes/monitor/mesh_8.obj, color: [0.746, 0.767, 0.777], texture: ../textures/brushed_metal.jpg, texture_size: 0.15, gloss: 0.75, metallic: 1}
+  solid_2: {shape: box, size: [0.18, 0.28, 0.012], color: [0.746, 0.767, 0.777], density: 6, visible: false}
+  solid_3: {shape: box, size: [0.024, 0.05, 0.12], color: [0.746, 0.767, 0.777], visible: false, pose: {x: -0.012, z: 0.012}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/monitor/mesh_9.obj, color: [0.712, 0.732, 0.743]}
+      mesh_2: {mesh: meshes/monitor/mesh_10.obj, color: [0.712, 0.732, 0.743]}
+      mesh_3: {mesh: meshes/monitor/mesh_11.obj, pose: {z: 0.28845, yaw: 0.01755}}
+      solid_1: {size: [0.04, 0.59894, 0.3369], pose: {yaw: 0.01755}}
+      mesh_4: {mesh: meshes/monitor/mesh_12.obj, color: [0.06, 0.07, 0.09], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.95, roughness: 0.05, pose: {x: 0.0215, y: 0.00038, z: 0.28845, yaw: 0.01755}, emission: null}
+      mesh_5: {mesh: meshes/monitor/mesh_13.obj}
+      mesh_6: {mesh: meshes/monitor/mesh_14.obj}
+      mesh_7: {mesh: meshes/monitor/mesh_15.obj, color: [0.8, 0.4, 0.1]}
+      mesh_8: {mesh: meshes/monitor/mesh_16.obj, color: [0.712, 0.732, 0.743]}
+      solid_2: {color: [0.712, 0.732, 0.743]}
+      solid_3: {color: [0.712, 0.732, 0.743]}
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/monitor/mesh_17.obj, color: [0.732, 0.732, 0.751]}
+      mesh_2: {mesh: meshes/monitor/mesh_18.obj, color: [0.732, 0.732, 0.751]}
+      mesh_3: {mesh: meshes/monitor/mesh_19.obj, pose: {z: 0.28536, yaw: -0.0727}}
+      solid_1: {size: [0.04, 0.58794, 0.33072], pose: {yaw: -0.0727}}
+      mesh_4: {mesh: meshes/monitor/mesh_20.obj, color: [0.06, 0.07, 0.09], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.95, roughness: 0.05, pose: {x: 0.02144, y: -0.00156, z: 0.28536, yaw: -0.0727}, emission: null}
+      mesh_5: {mesh: meshes/monitor/mesh_21.obj}
+      mesh_6: {mesh: meshes/monitor/mesh_22.obj}
+      mesh_7: {mesh: meshes/monitor/mesh_23.obj, color: [0.8, 0.4, 0.1]}
+      mesh_8: {mesh: meshes/monitor/mesh_24.obj, color: [0.732, 0.732, 0.751]}
+      solid_2: {color: [0.732, 0.732, 0.751]}
+      solid_3: {color: [0.732, 0.732, 0.751]}
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/monitor/mesh_25.obj, color: [0.72, 0.741, 0.76], pose: null}
+      mesh_2: {mesh: meshes/monitor/mesh_26.obj, color: [0.72, 0.741, 0.76]}
+      mesh_3: {mesh: meshes/monitor/mesh_27.obj, color: [0.62, 0.63, 0.65], pose: {x: -0.02386, y: -0.00261, z: 0.17, yaw: 0.10876}}
+      mesh_4: {mesh: meshes/monitor/mesh_28.obj, color: [0.62, 0.63, 0.65], texture: ../textures/plastic_4.jpg, texture_size: 0.25, gloss: 0.35, pose: {x: 0.01792, y: -0.16411, z: 0.20161, yaw: 0.10876}, roughness: null, emission: null}
+      solid_1: {size: [0.024, 0.29017, 0.16322], color: [0.62, 0.63, 0.65], pose: {x: 0.01792, y: -0.16411, yaw: 0.10876}}
+      mesh_5: {mesh: meshes/monitor/mesh_29.obj, color: [0.92, 0.92, 0.92], texture: ../textures/screen_1.png, gloss: 0.6, roughness: 0.4, emission: 0.85, pose: {x: 0.03134, y: -0.16265, z: 0.20161, yaw: 0.10876}, texture_size: null}
+      mesh_6: {mesh: meshes/monitor/mesh_30.obj, color: [0.69, 0.7, 0.725], texture: ../textures/plastic_4.jpg, texture_size: 0.25, gloss: 0.3, roughness: null}
+      mesh_7: {mesh: meshes/monitor/mesh_31.obj, color: [0.04, 0.04, 0.05], roughness: 0.7, emission: null}
+      mesh_8: {mesh: meshes/monitor/mesh_32.obj, color: [0.5, 0.8, 1], emission: 0.6, texture: null, texture_size: null, gloss: null, metallic: null}
+      mesh_9: {shape: mesh, mesh: meshes/monitor/mesh_28.obj, color: [0.62, 0.63, 0.65], texture: ../textures/plastic_4.jpg, texture_size: 0.25, gloss: 0.35, pose: {x: -0.01792, y: 0.16411, z: 0.20161, yaw: 0.10876}}
+      solid_2: {size: [0.024, 0.29017, 0.16322], color: [0.62, 0.63, 0.65], pose: {x: -0.01792, y: 0.16411, z: 0.12, yaw: 0.10876}, density: null}
+      mesh_10: {shape: mesh, mesh: meshes/monitor/mesh_33.obj, color: [0.06, 0.07, 0.09], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.95, roughness: 0.05, pose: {x: -0.0045, y: 0.16558, z: 0.20161, yaw: 0.10876}}
+      mesh_11: {shape: mesh, mesh: meshes/monitor/mesh_34.obj, color: [0.69, 0.7, 0.725], texture: ../textures/plastic_4.jpg, texture_size: 0.25, gloss: 0.3}
+      mesh_12: {shape: mesh, mesh: meshes/monitor/mesh_35.obj, color: [0.04, 0.04, 0.05], roughness: 0.7}
+      mesh_13: {shape: mesh, mesh: meshes/monitor/mesh_36.obj, color: [0.8, 0.4, 0.1], emission: 0.6}
+      solid_3: {shape: cylinder, radius: 0.11, height: 0.015, color: [0.72, 0.741, 0.76], density: 6, size: null, pose: null}
+      solid_4: {shape: box, size: [0.024, 0.05, 0.12], color: [0.72, 0.741, 0.76], visible: false, pose: {x: -0.012, z: 0.012}}

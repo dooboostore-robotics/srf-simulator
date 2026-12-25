@@ -1,0 +1,3 @@
+# 로봇이 쥐면 눌리는 페트병 (빈 병은 잘 눌린다). 값은 어림
+extends: pokemon_soda_bottle.yaml
+soft: {stiffness: 700, core: 0.85, yield: 0.008}

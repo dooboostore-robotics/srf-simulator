@@ -109,7 +109,9 @@ void draw_faces(QPainter& painter, const OrbitCamera& camera, const Scene& scene
   std::vector<const Face*> order;
   const std::vector<Face> mesh_faces = scene.mesh_faces();
   order.reserve(scene.faces().size() + mesh_faces.size());
-  for (const auto& face : scene.faces()) order.push_back(&face);
+  for (const auto& face : scene.faces()) {
+    if (!face.decal) order.push_back(&face);  // 접촉 그림자는 그림을 곱하는 판이다: 그림이 없는 이 창에서는 흰 판이 된다
+  }
   for (const auto& face : mesh_faces) order.push_back(&face);
   std::sort(order.begin(), order.end(), [](const Face* a, const Face* b) { return a->depth > b->depth; });
   // 면은 안티앨리어싱 없이 칠한다: 켜면 프레임당 ~75 ms (Retina, 사무실 장면) → 끄면 ~12 ms. 선 (격자 · 라이다 · 화살표) 은 켠다

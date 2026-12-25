@@ -1,3 +1,36 @@
 # 천장 스프링클러 헤드: 금속 받침 · 유리구 (빨간) · 디플렉터 (천장)
 body_type: static
-generator: {name: sprinkler, level: 2.9}
+contact_shadow: none
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/sprinkler/mesh_1.obj, color: [0.92, 0.92, 0.9], texture: ../textures/plastic_1.jpg, texture_size: 0.1, gloss: 0.3, overhead: true, pose: {z: 2.9}}
+  mesh_2: {shape: mesh, mesh: meshes/sprinkler/mesh_2.obj, color: [0.784, 0.651, 0.363], texture: ../textures/metal_3.jpg, texture_size: 0.05, gloss: 0.8, metallic: 1, overhead: true, pose: {z: 2.9}}
+  mesh_3: {shape: mesh, mesh: meshes/sprinkler/mesh_3.obj, color: [0.784, 0.651, 0.363], texture: ../textures/metal_3.jpg, texture_size: 0.05, gloss: 0.8, metallic: 1, overhead: true, pose: {z: 2.9}}
+  sphere_1: {shape: sphere, radius: 0.004, color: [0.9, 0.1, 0.08], roughness: 0.05, collides: false, overhead: true, pose: {z: 2.871}}
+one_of:
+  shape_2:
+    parts:
+      cylinder_1: {shape: cylinder, radius: 0.05, height: 0.003, color: [0.93, 0.93, 0.92], texture: ../textures/plastic_1.jpg, texture_size: 0.1, gloss: 0.3, collides: false, overhead: true, pose: {z: 2.897}}
+      mesh_1: {mesh: meshes/sprinkler/mesh_4.obj}
+      cylinder_2: {shape: cylinder, radius: 0.008, height: 0.122, color: [0.874, 0.741, 0.405], texture: ../textures/metal_3.jpg, texture_size: 0.05, gloss: 0.8, metallic: 1, collides: false, overhead: true, pose: {z: 2.77}}
+      mesh_2: {mesh: meshes/sprinkler/mesh_5.obj, color: [0.874, 0.741, 0.405], pose: {z: 2.77}}
+      mesh_3: {mesh: meshes/sprinkler/mesh_6.obj, color: [0.874, 0.741, 0.405], pose: {z: 2.758}}
+      sphere_1: {color: [0.95, 0.8, 0.1], pose: {z: 2.778}}
+      mesh_4: {shape: mesh, mesh: meshes/sprinkler/mesh_7.obj, color: [0.75, 0.75, 0.76], texture: ../textures/metal_3.jpg, texture_size: 0.05, gloss: 0.8, metallic: 1, overhead: true, pose: {z: 2.75}}
+  shape_3:
+    parts:
+      cylinder_1: {shape: cylinder, radius: 0.05, height: 0.003, color: [0.93, 0.93, 0.92], texture: ../textures/plastic_1.jpg, texture_size: 0.1, gloss: 0.3, collides: false, overhead: true, pose: {z: 2.897}}
+      mesh_1: {mesh: meshes/sprinkler/mesh_8.obj}
+      cylinder_2: {shape: cylinder, radius: 0.008, height: 0.122, color: [0.901, 0.759, 0.407], texture: ../textures/metal_3.jpg, texture_size: 0.05, gloss: 0.8, metallic: 1, collides: false, overhead: true, pose: {z: 2.77}}
+      mesh_2: {mesh: meshes/sprinkler/mesh_9.obj, color: [0.901, 0.759, 0.407], pose: {z: 2.77}}
+      mesh_3: {mesh: meshes/sprinkler/mesh_10.obj, color: [0.901, 0.759, 0.407], pose: {z: 2.758}}
+      sphere_1: {pose: {z: 2.778}}
+      mesh_4: {shape: mesh, mesh: meshes/sprinkler/mesh_11.obj, color: [0.75, 0.75, 0.76], texture: ../textures/metal_3.jpg, texture_size: 0.05, gloss: 0.8, metallic: 1, overhead: true, pose: {z: 2.75}}
+  shape_4:
+    parts:
+      cylinder_1: {shape: cylinder, radius: 0.05, height: 0.003, color: [0.93, 0.93, 0.92], texture: ../textures/plastic_1.jpg, texture_size: 0.1, gloss: 0.3, collides: false, overhead: true, pose: {z: 2.897}}
+      mesh_1: {mesh: meshes/sprinkler/mesh_12.obj}
+      cylinder_2: {shape: cylinder, radius: 0.008, height: 0.122, color: [0.902, 0.765, 0.441], texture: ../textures/metal_3.jpg, texture_size: 0.05, gloss: 0.8, metallic: 1, collides: false, overhead: true, pose: {z: 2.77}}
+      mesh_2: {mesh: meshes/sprinkler/mesh_13.obj, color: [0.902, 0.765, 0.441], pose: {z: 2.77}}
+      mesh_3: {mesh: meshes/sprinkler/mesh_14.obj, color: [0.902, 0.765, 0.441], pose: {z: 2.758}}
+      sphere_1: {radius: 0.006, pose: {z: 2.776}}
+      mesh_4: {shape: mesh, mesh: meshes/sprinkler/mesh_15.obj, color: [0.75, 0.75, 0.76], texture: ../textures/metal_3.jpg, texture_size: 0.05, gloss: 0.8, metallic: 1, overhead: true, pose: {z: 2.75}}

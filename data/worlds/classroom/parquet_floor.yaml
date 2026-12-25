@@ -1,0 +1,10 @@
+# parquet_floor_11_19.6 (크기 m)
+body_type: static
+contact_shadow: none
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/parquet_floor_1.obj, color: [0.954, 0.92, 0.876], texture: ../../textures/floor_1.jpg, gloss: 0.25}
+  mesh_2: {shape: mesh, mesh: meshes/parquet_floor_2.obj, color: [0.5, 0.38, 0.27], roughness: 0.67}
+  box_1: {shape: box, size: [11, 0.09, 0.0034], color: [0.7, 0.55, 0.4], roughness: 0.67, collides: false, pose: {y: 9.755}}
+  box_2: {shape: box, size: [11, 0.09, 0.0034], color: [0.7, 0.55, 0.4], roughness: 0.67, collides: false, pose: {y: -9.755}}
+  box_3: {shape: box, size: [0.09, 19.6, 0.0034], color: [0.7, 0.55, 0.4], roughness: 0.67, collides: false, pose: {x: 5.455}}
+  box_4: {shape: box, size: [0.09, 19.6, 0.0034], color: [0.7, 0.55, 0.4], roughness: 0.67, collides: false, pose: {x: -5.455}}

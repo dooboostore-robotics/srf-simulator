@@ -3,4 +3,182 @@ body_type: static
 friction: 0.35             # 칠한 쇠. 어림
 restitution: 0.2
 contact_time: 0.005
-generator: {name: hopper, side: 1.2, height: 2.1}
+parts:
+  solid_1: {shape: box, size: [0.024, 1.2, 0.18], color: [0.067, 0.15, 0.352], visible: false, pose: {x: 0.6, z: 1.27}}
+  solid_2: {shape: box, size: [0.024, 1.4, 0.65], color: [0.067, 0.15, 0.352], visible: false, pose: {x: 0.7, z: 1.45, pitch: 0.2985}}
+  solid_3: {shape: box, size: [0.08, 0.08, 0.95], color: [0.067, 0.15, 0.352], visible: false, pose: {x: 0.56, y: 0.56}}
+  solid_4: {shape: box, size: [0.024, 1.2, 0.5], color: [0.067, 0.15, 0.352], visible: false, pose: {y: 0.6, z: 0.95, yaw: 1.5708}}
+  solid_5: {shape: box, size: [0.024, 1.4, 0.65], color: [0.067, 0.15, 0.352], visible: false, pose: {y: 0.7, z: 1.45, pitch: 0.2985, yaw: 1.5708}}
+  solid_6: {shape: box, size: [0.08, 0.08, 0.95], color: [0.067, 0.15, 0.352], visible: false, pose: {x: -0.56, y: 0.56}}
+  solid_7: {shape: box, size: [0.024, 1.2, 0.5], color: [0.067, 0.15, 0.352], visible: false, pose: {x: -0.6, z: 0.95, yaw: 3.14159}}
+  solid_8: {shape: box, size: [0.024, 1.4, 0.65], color: [0.067, 0.15, 0.352], visible: false, pose: {x: -0.7, z: 1.45, pitch: 0.2985, yaw: 3.14159}}
+  solid_9: {shape: box, size: [0.08, 0.08, 0.95], color: [0.067, 0.15, 0.352], visible: false, pose: {x: -0.56, y: -0.56}}
+  solid_10: {shape: box, size: [0.024, 1.2, 0.5], color: [0.067, 0.15, 0.352], visible: false, pose: {y: -0.6, z: 0.95, yaw: 4.71239}}
+  solid_11: {shape: box, size: [0.024, 1.4, 0.65], color: [0.067, 0.15, 0.352], visible: false, pose: {y: -0.7, z: 1.45, pitch: 0.2985, yaw: 4.71239}}
+  solid_12: {shape: box, size: [0.08, 0.08, 0.95], color: [0.067, 0.15, 0.352], visible: false, pose: {x: 0.56, y: -0.56}}
+  solid_13: {shape: box, size: [1.4, 1.18, 0.02], color: [0.067, 0.15, 0.352], visible: false, pose: {x: 0.1, z: 1.04, pitch: 0.1974}}
+  mesh_1: {shape: mesh, mesh: meshes/hopper/mesh_1.obj, color: [0.067, 0.15, 0.352], texture: ../textures/metal_2.jpg, texture_size: 0.9, gloss: 0.4, contrast: 0.3}
+  mesh_2: {shape: mesh, mesh: meshes/hopper/mesh_2.obj, color: [0.4, 0.4, 0.41], texture: ../textures/metal_2.jpg, texture_size: 0.2, gloss: 0.5}
+  mark_1: {shape: box, size: [0.10679, 0.0006, 0.00375], color: [0.296, 0.281, 0.263], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.10202, y: -0.6045, z: 0.99212, pitch: -0.21956}}
+  mark_2: {shape: box, size: [0.01051, 0.0006, 0.00797], color: [0.261, 0.284, 0.262], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.15552, y: -0.6045, z: 1.15716}}
+  mark_3: {shape: box, size: [0.01755, 0.0006, 0.00862], color: [0.328, 0.303, 0.298], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.26374, y: -0.6045, z: 1.00396}}
+  mark_4: {shape: box, size: [0.10202, 0.0006, 0.00216], color: [0.31, 0.284, 0.268], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.04589, y: -0.6045, z: 1.09835, pitch: -0.16407}}
+  mark_5: {shape: box, size: [0.08764, 0.0006, 0.00222], color: [0.353, 0.314, 0.305], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.15977, y: -0.6045, z: 1.28162, pitch: -0.02159}}
+  mark_6: {shape: box, size: [0.11517, 0.0006, 0.00289], color: [0.325, 0.301, 0.298], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.13903, y: -0.6045, z: 1.12474, pitch: 0.00325}}
+  mark_7: {shape: box, size: [0.04665, 0.0006, 0.00203], color: [0.282, 0.247, 0.258], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.0973, y: -0.6045, z: 1.37063, pitch: 0.16154}}
+  mark_8: {shape: box, size: [0.05179, 0.0006, 0.00362], color: [0.291, 0.273, 0.267], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.01326, y: -0.6045, z: 1.0504, pitch: 0.18921}}
+  mark_9: {shape: box, size: [0.01631, 0.0006, 0.00671], color: [0.317, 0.274, 0.29], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.33636, y: -0.6045, z: 1.25794}}
+  mark_10: {shape: box, size: [0.08551, 0.0006, 0.00328], color: [0.352, 0.317, 0.288], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.46128, y: -0.6045, z: 1.34173, pitch: -0.14518}}
+  mark_11: {shape: box, size: [0.05983, 0.0006, 0.00383], color: [0.293, 0.247, 0.234], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.39702, y: -0.6045, z: 1.06609, pitch: 0.22264}}
+  mark_12: {shape: box, size: [0.07801, 0.0006, 0.0019], color: [0.295, 0.297, 0.276], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.28748, y: -0.6045, z: 1.10397, pitch: -0.23684}}
+  mark_13: {shape: box, size: [0.04145, 0.0006, 0.00259], color: [0.299, 0.279, 0.269], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.41432, y: -0.6045, z: 1.19657, pitch: 0.09314}}
+  mark_14: {shape: box, size: [0.00975, 0.0006, 0.00696], color: [0.33, 0.341, 0.325], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.24319, y: -0.6045, z: 1.07611}}
+  mark_15: {shape: box, size: [0.0873, 0.0006, 0.00227], color: [0.382, 0.361, 0.316], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.01773, y: 0.6045, z: 1.09387, pitch: -0.03757}}
+  mark_16: {shape: box, size: [0.06883, 0.0006, 0.00187], color: [0.328, 0.32, 0.303], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.24087, y: 0.6045, z: 1.05973, pitch: -0.17211}}
+  mark_17: {shape: box, size: [0.10667, 0.0006, 0.00308], color: [0.263, 0.261, 0.253], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.24852, y: 0.6045, z: 1.00939, pitch: 0.13953}}
+  mark_18: {shape: box, size: [0.01921, 0.0006, 0.0104], color: [0.301, 0.314, 0.29], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.34341, y: 0.6045, z: 0.98722}}
+  mark_19: {shape: box, size: [0.01703, 0.0006, 0.01454], color: [0.309, 0.312, 0.286], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.48679, y: 0.6045, z: 1.13233}}
+  mark_20: {shape: box, size: [0.09648, 0.0006, 0.00214], color: [0.261, 0.27, 0.242], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.4832, y: 0.6045, z: 1.03768, pitch: 0.11816}}
+  mark_21: {shape: box, size: [0.11288, 0.0006, 0.00165], color: [0.379, 0.329, 0.334], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.30414, y: 0.6045, z: 1.04851, pitch: -0.09646}}
+  mark_22: {shape: box, size: [0.06502, 0.0006, 0.00254], color: [0.356, 0.326, 0.343], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.29502, y: 0.6045, z: 1.31031, pitch: -0.20605}}
+  mark_23: {shape: box, size: [0.02032, 0.0006, 0.01277], color: [0.262, 0.244, 0.245], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.48117, y: 0.6045, z: 1.13629}}
+  mark_24: {shape: box, size: [0.03188, 0.0006, 0.00186], color: [0.379, 0.335, 0.352], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.07813, y: 0.6045, z: 1.01732, pitch: -0.00023}}
+  mark_25: {shape: box, size: [0.01569, 0.0006, 0.01055], color: [0.258, 0.244, 0.257], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.22724, y: 0.6045, z: 1.10402}}
+  mark_26: {shape: box, size: [0.09118, 0.0006, 0.00342], color: [0.318, 0.297, 0.288], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.06935, y: 0.6045, z: 0.9754, pitch: -0.16427}}
+  mark_27: {shape: box, size: [0.10748, 0.0006, 0.0028], color: [0.35, 0.34, 0.317], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.03413, y: 0.6045, z: 1.19132, pitch: 0.17244}}
+  mark_28: {shape: box, size: [0.01515, 0.0006, 0.01381], color: [0.275, 0.28, 0.26], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.33619, y: 0.6045, z: 1.3911}}
+one_of:
+  shape_2:
+    parts:
+      solid_1: {color: [0.634, 0.43, 0.046]}
+      solid_2: {color: [0.634, 0.43, 0.046]}
+      solid_3: {color: [0.634, 0.43, 0.046]}
+      solid_4: {color: [0.634, 0.43, 0.046]}
+      solid_5: {color: [0.634, 0.43, 0.046]}
+      solid_6: {color: [0.634, 0.43, 0.046]}
+      solid_7: {color: [0.634, 0.43, 0.046]}
+      solid_8: {color: [0.634, 0.43, 0.046]}
+      solid_9: {color: [0.634, 0.43, 0.046]}
+      solid_10: {color: [0.634, 0.43, 0.046]}
+      solid_11: {color: [0.634, 0.43, 0.046]}
+      solid_12: {color: [0.634, 0.43, 0.046]}
+      solid_13: {color: [0.634, 0.43, 0.046]}
+      mesh_1: {mesh: meshes/hopper/mesh_3.obj, color: [0.634, 0.43, 0.046]}
+      mesh_2: {mesh: meshes/hopper/mesh_4.obj}
+      mark_1: {size: [0.01125, 0.0006, 0.00861], color: [0.355, 0.304, 0.32], pose: {x: 0.49513, z: 0.99015, pitch: null}}
+      mark_2: {size: [0.00818, 0.0006, 0.01107], color: [0.319, 0.317, 0.322], pose: {x: -0.23489, z: 1.03876}}
+      mark_3: {size: [0.01674, 0.0006, 0.01734], color: [0.348, 0.35, 0.321], pose: {x: 0.4798, z: 1.12295}}
+      mark_4: {size: [0.1001, 0.0006, 0.00363], color: [0.335, 0.312, 0.301], pose: {x: 0.22653, z: 0.97835, pitch: -0.10014}}
+      mark_5: {size: [0.07681, 0.0006, 0.00211], color: [0.37, 0.357, 0.312], pose: {x: -0.47071, z: 1.37023, pitch: 0.0421}}
+      mark_6: {size: [0.07107, 0.0006, 0.0021], color: [0.33, 0.316, 0.334], pose: {x: 0.23788, z: 1.11441, pitch: -0.2482}}
+      mark_7: {size: [0.11426, 0.0006, 0.00252], color: [0.306, 0.271, 0.247], pose: {x: 0.4832, z: 1.01919, pitch: 0.15117}}
+      mark_8: {size: [0.07264, 0.0006, 0.00321], color: [0.261, 0.276, 0.258], pose: {x: 0.20882, z: 0.97383, pitch: 0.18216}}
+      mark_9: {size: [0.09335, 0.0006, 0.00345], color: [0.292, 0.284, 0.255], pose: {x: 0.26978, z: 0.99289, pitch: 0.23265}}
+      mark_10: {size: [0.01918, 0.0006, 0.01685], color: [0.326, 0.31, 0.312], pose: {x: 0.52041, z: 1.01475, pitch: null}}
+      mark_11: {size: [0.10284, 0.0006, 0.0026], color: [0.281, 0.29, 0.294], pose: {x: -0.4506, z: 1.02855, pitch: 0.09448}}
+      mark_12: {size: [0.01189, 0.0006, 0.00623], color: [0.314, 0.261, 0.254], pose: {x: 0.02197, z: 1.07911, pitch: null}}
+      mark_13: {size: [0.10687, 0.0006, 0.00211], color: [0.328, 0.308, 0.312], pose: {x: 0.31928, z: 1.15101, pitch: 0.16735}}
+      mark_14: {size: [0.03497, 0.0006, 0.0028], color: [0.295, 0.296, 0.291], pose: {x: 0.26965, z: 1.40836, pitch: -0.22751}}
+      mark_15: {size: [0.0189, 0.0006, 0.01209], color: [0.256, 0.263, 0.261], pose: {x: -0.2403, z: 1.29673, pitch: null}}
+      mark_16: {size: [0.10001, 0.0006, 0.0031], color: [0.337, 0.306, 0.276], pose: {x: 0.44007, z: 1.05472, pitch: 0.18659}}
+      mark_17: {size: [0.10171, 0.0006, 0.00175], color: [0.321, 0.318, 0.288], pose: {x: -0.10446, z: 1.30535, pitch: -0.23545}}
+      mark_18: {size: [0.09239, 0.0006, 0.0037], color: [0.356, 0.318, 0.325], pose: {x: -0.01115, z: 1.01685, pitch: -0.0047}}
+      mark_19: {size: [0.10972, 0.0006, 0.00208], color: [0.345, 0.351, 0.308], pose: {x: 0.46991, z: 1.07426, pitch: 0.07737}}
+      mark_20: {size: [0.01143, 0.0006, 0.00638], color: [0.37, 0.32, 0.325], pose: {x: 0.34436, z: 1.35359, pitch: null}}
+      mark_21: {size: [0.01231, 0.0006, 0.01018], color: [0.343, 0.348, 0.337], pose: {x: -0.29845, z: 1.24045, pitch: null}}
+      mark_22: {size: [0.02019, 0.0006, 0.0111], color: [0.309, 0.278, 0.304], pose: {x: -0.40275, z: 1.38795, pitch: null}}
+      mark_23: {size: [0.0861, 0.0006, 0.00386], color: [0.308, 0.276, 0.293], pose: {x: -0.29214, z: 1.16745, pitch: 0.15604}}
+      mark_24: {size: [0.11831, 0.0006, 0.00161], color: [0.301, 0.303, 0.294], pose: {x: 0.16934, z: 1.00411, pitch: 0.08109}}
+      mark_25: {size: [0.04406, 0.0006, 0.00377], color: [0.366, 0.349, 0.303], pose: {x: -0.09455, z: 1.30722, pitch: -0.24685}}
+      mark_26: {size: [0.01944, 0.0006, 0.00622], color: [0.343, 0.352, 0.351], pose: {x: -0.18876, z: 1.11828, pitch: null}}
+      mark_27: {size: [0.01034, 0.0006, 0.01622], color: [0.32, 0.303, 0.287], pose: {x: -0.42688, z: 1.22134, pitch: null}}
+      mark_28: {size: [0.03322, 0.0006, 0.00313], color: [0.351, 0.323, 0.302], pose: {x: -0.10228, z: 1.20087, pitch: 0.07594}}
+  shape_3:
+    parts:
+      solid_1: {color: [0.652, 0.439, 0.042]}
+      solid_2: {color: [0.652, 0.439, 0.042]}
+      solid_3: {color: [0.652, 0.439, 0.042]}
+      solid_4: {color: [0.652, 0.439, 0.042]}
+      solid_5: {color: [0.652, 0.439, 0.042]}
+      solid_6: {color: [0.652, 0.439, 0.042]}
+      solid_7: {color: [0.652, 0.439, 0.042]}
+      solid_8: {color: [0.652, 0.439, 0.042]}
+      solid_9: {color: [0.652, 0.439, 0.042]}
+      solid_10: {color: [0.652, 0.439, 0.042]}
+      solid_11: {color: [0.652, 0.439, 0.042]}
+      solid_12: {color: [0.652, 0.439, 0.042]}
+      solid_13: {color: [0.652, 0.439, 0.042]}
+      mesh_1: {color: [0.652, 0.439, 0.042]}
+      mark_1: {size: [0.05792, 0.0006, 0.00269], color: [0.336, 0.335, 0.323], pose: {x: 0.38549, z: 1.04879, pitch: 0.13351}}
+      mark_2: {size: [0.07067, 0.0006, 0.00297], color: [0.354, 0.321, 0.324], pose: {x: 0.46928, z: 0.97675, pitch: -0.00917}}
+      mark_3: {size: [0.01243, 0.0006, 0.00779], color: [0.279, 0.252, 0.247], pose: {x: 0.12629, z: 1.20038}}
+      mark_4: {size: [0.0702, 0.0006, 0.00174], color: [0.329, 0.298, 0.319], pose: {x: 0.15892, z: 1.31553, pitch: -0.1238}}
+      mark_5: {size: [0.09877, 0.0006, 0.00218], color: [0.297, 0.288, 0.25], pose: {x: 0.08117, z: 1.11001, pitch: -0.22856}}
+      mark_6: {size: [0.11504, 0.0006, 0.0033], color: [0.336, 0.348, 0.311], pose: {x: -0.04549, z: 1.06913, pitch: 0.14658}}
+      mark_7: {size: [0.01817, 0.0006, 0.017], color: [0.294, 0.248, 0.232], pose: {x: -0.31195, z: 1.10129, pitch: null}}
+      mark_8: {size: [0.03176, 0.0006, 0.00311], color: [0.352, 0.349, 0.336], pose: {x: -0.1526, z: 1.20772, pitch: 0.00203}}
+      mark_9: {size: [0.0875, 0.0006, 0.00355], color: [0.293, 0.278, 0.266], pose: {x: 0.25883, z: 0.99965, pitch: -0.24081}}
+      mark_10: {size: [0.01024, 0.0006, 0.01425], color: [0.303, 0.267, 0.255], pose: {x: 0.0031, z: 1.23699, pitch: null}}
+      mark_11: {size: [0.09521, 0.0006, 0.00285], color: [0.288, 0.289, 0.275], pose: {x: -0.28855, z: 1.06662, pitch: -0.00798}}
+      mark_12: {size: [0.09775, 0.0006, 0.00284], color: [0.321, 0.318, 0.315], pose: {x: -0.07409, z: 1.00878, pitch: 0.05486}}
+      mark_13: {size: [0.05302, 0.0006, 0.004], color: [0.294, 0.274, 0.287], pose: {x: -0.30996, z: 1.21721, pitch: -0.02091}}
+      mark_14: {size: [0.01589, 0.0006, 0.00863], color: [0.316, 0.302, 0.302], pose: {x: -0.09429, z: 1.33865}}
+      mark_15: {size: [0.0307, 0.0006, 0.00251], color: [0.287, 0.268, 0.261], pose: {x: -0.25164, z: 1.37988, pitch: 0.0689}}
+      mark_16: {size: [0.02261, 0.0006, 0.00618], color: [0.289, 0.279, 0.249], pose: {x: -0.35458, z: 1.04671, pitch: null}}
+      mark_17: {size: [0.0175, 0.0006, 0.01206], color: [0.337, 0.29, 0.306], pose: {x: 0.3883, z: 1.04747, pitch: null}}
+      mark_18: {size: [0.06927, 0.0006, 0.00204], color: [0.329, 0.283, 0.279], pose: {x: 0.37938, z: 1.19347, pitch: 0.00848}}
+      mark_19: {size: [0.01945, 0.0006, 0.01106], color: [0.312, 0.283, 0.28], pose: {x: 0.2124, z: 1.39008}}
+      mark_20: {size: [0.07472, 0.0006, 0.00286], color: [0.287, 0.247, 0.277], pose: {x: 0.34973, z: 0.98852, pitch: 0.15497}}
+      mark_21: {size: [0.11667, 0.0006, 0.00187], color: [0.347, 0.336, 0.323], pose: {x: -0.37085, z: 1.37813, pitch: -0.24816}}
+      mark_22: {size: [0.0127, 0.0006, 0.00831], color: [0.348, 0.354, 0.305], pose: {x: -0.53646, z: 1.16754, pitch: null}}
+      mark_23: {size: [0.01755, 0.0006, 0.01583], color: [0.305, 0.261, 0.287], pose: {x: -0.3307, z: 1.01942}}
+      mark_24: {size: [0.01854, 0.0006, 0.00956], color: [0.301, 0.303, 0.28], pose: {x: -0.50229, z: 1.17724, pitch: null}}
+      mark_25: {size: [0.05628, 0.0006, 0.00179], color: [0.362, 0.346, 0.327], pose: {x: -0.08551, z: 1.39325, pitch: -0.21772}}
+      mark_26: {size: [0.03237, 0.0006, 0.00358], color: [0.284, 0.251, 0.259], pose: {x: 0.29806, z: 1.32651, pitch: -0.00161}}
+      mark_27: {size: [0.01725, 0.0006, 0.01738], color: [0.327, 0.288, 0.297], pose: {x: 0.26464, z: 1.04677, pitch: null}}
+      mark_28: {size: [0.00996, 0.0006, 0.01455], color: [0.306, 0.297, 0.281], pose: {x: -0.27226, z: 1.00446}}
+  shape_4:
+    parts:
+      solid_1: {color: [0.648, 0.438, 0.062]}
+      solid_2: {color: [0.648, 0.438, 0.062]}
+      solid_3: {color: [0.648, 0.438, 0.062]}
+      solid_4: {color: [0.648, 0.438, 0.062]}
+      solid_5: {color: [0.648, 0.438, 0.062]}
+      solid_6: {color: [0.648, 0.438, 0.062]}
+      solid_7: {color: [0.648, 0.438, 0.062]}
+      solid_8: {color: [0.648, 0.438, 0.062]}
+      solid_9: {color: [0.648, 0.438, 0.062]}
+      solid_10: {color: [0.648, 0.438, 0.062]}
+      solid_11: {color: [0.648, 0.438, 0.062]}
+      solid_12: {color: [0.648, 0.438, 0.062]}
+      solid_13: {color: [0.648, 0.438, 0.062]}
+      mesh_1: {mesh: meshes/hopper/mesh_3.obj, color: [0.648, 0.438, 0.062]}
+      mesh_2: {mesh: meshes/hopper/mesh_4.obj}
+      mark_1: {size: [0.04936, 0.0006, 0.00274], color: [0.285, 0.275, 0.273], pose: {x: 0.23856, z: 1.43007, pitch: 0.151}}
+      mark_2: {size: [0.07412, 0.0006, 0.00271], color: [0.348, 0.338, 0.297], pose: {x: 0.48628, z: 1.00733, pitch: -0.02401}}
+      mark_3: {size: [0.1003, 0.0006, 0.00304], color: [0.331, 0.3, 0.286], pose: {x: 0.04986, z: 1.16596, pitch: -0.2251}}
+      mark_4: {size: [0.08884, 0.0006, 0.00394], color: [0.297, 0.291, 0.26], pose: {x: -0.27164, z: 0.97061, pitch: -0.18036}}
+      mark_5: {size: [0.03191, 0.0006, 0.00214], color: [0.303, 0.3, 0.294], pose: {x: 0.14175, z: 1.33254, pitch: -0.10151}}
+      mark_6: {size: [0.01299, 0.0006, 0.00996], color: [0.326, 0.284, 0.288], pose: {x: 0.46832, z: 1.12812, pitch: null}}
+      mark_7: {size: [0.10892, 0.0006, 0.00365], color: [0.293, 0.248, 0.279], pose: {x: -0.27514, z: 1.35637, pitch: 0.03041}}
+      mark_8: {size: [0.07541, 0.0006, 0.00347], color: [0.289, 0.248, 0.242], pose: {x: 0.0302, z: 1.32992, pitch: 0.06965}}
+      mark_9: {size: [0.0178, 0.0006, 0.00907], color: [0.299, 0.261, 0.245], pose: {x: 0.24991, z: 1.15123}}
+      mark_10: {size: [0.03351, 0.0006, 0.00275], color: [0.321, 0.308, 0.309], pose: {x: -0.05722, z: 1.07078, pitch: 0.23382}}
+      mark_11: {size: [0.08954, 0.0006, 0.00279], color: [0.306, 0.293, 0.264], pose: {x: -0.05549, z: 1.14142, pitch: -0.14457}}
+      mark_12: {size: [0.03444, 0.0006, 0.00217], color: [0.29, 0.269, 0.275], pose: {x: 0.33428, z: 1.04651, pitch: 0.13728}}
+      mark_13: {size: [0.01436, 0.0006, 0.00605], color: [0.365, 0.309, 0.312], pose: {x: -0.30869, z: 0.98981, pitch: null}}
+      mark_14: {size: [0.08555, 0.0006, 0.00293], color: [0.302, 0.278, 0.293], pose: {x: 0.28815, z: 1.05005, pitch: 0.23631}}
+      mark_15: {size: [0.04885, 0.0006, 0.0037], color: [0.273, 0.25, 0.261], pose: {x: 0.46662, z: 1.40301, pitch: 0.12566}}
+      mark_16: {size: [0.02202, 0.0006, 0.01624], color: [0.369, 0.344, 0.326], pose: {x: -0.48253, z: 1.06274, pitch: null}}
+      mark_17: {size: [0.01961, 0.0006, 0.01243], color: [0.372, 0.325, 0.315], pose: {x: -0.15861, z: 1.17543, pitch: null}}
+      mark_18: {size: [0.05856, 0.0006, 0.00214], color: [0.327, 0.313, 0.297], pose: {x: 0.3263, z: 1.1093, pitch: -0.12581}}
+      mark_19: {size: [0.11988, 0.0006, 0.00213], color: [0.339, 0.327, 0.305], pose: {x: 0.36154, z: 1.40399, pitch: -0.01722}}
+      mark_20: {size: [0.01159, 0.0006, 0.00756], color: [0.303, 0.244, 0.25], pose: {x: 0.16261, z: 1.15546, pitch: null}}
+      mark_21: {size: [0.0454, 0.0006, 0.0031], color: [0.317, 0.29, 0.297], pose: {x: -0.1372, z: 1.17778, pitch: 0.16455}}
+      mark_22: {size: [0.05475, 0.0006, 0.00268], color: [0.331, 0.299, 0.311], pose: {x: -0.13243, z: 1.00811, pitch: -0.19109}}
+      mark_23: {size: [0.01747, 0.0006, 0.01134], color: [0.317, 0.274, 0.259], pose: {x: 0.17915, z: 1.26889}}
+      mark_24: {size: [0.07127, 0.0006, 0.00203], color: [0.286, 0.279, 0.251], pose: {x: -0.02337, z: 1.06422, pitch: -0.0876}}
+      mark_25: {size: [0.08685, 0.0006, 0.00168], color: [0.318, 0.267, 0.262], pose: {x: -0.26339, z: 1.04108, pitch: -0.16237}}
+      mark_26: {size: [0.0699, 0.0006, 0.00172], color: [0.343, 0.31, 0.319], pose: {x: 0.07294, z: 1.09125, pitch: -0.1887}}
+      mark_27: {size: [0.00992, 0.0006, 0.01173], color: [0.352, 0.328, 0.309], pose: {x: 0.30219, z: 1.04868, pitch: null}}
+      mark_28: {size: [0.05325, 0.0006, 0.00374], color: [0.354, 0.306, 0.316], pose: {x: -0.37285, z: 1.08069, pitch: 0.09689}}

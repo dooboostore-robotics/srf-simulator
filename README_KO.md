@@ -11,33 +11,35 @@
 | 바로 쓰는 방 | 바로 쓰는 로봇 | 같은 프로그램 |
 |---|---|---|
 | <img src="docs/images/front/room.jpg" width="250" alt="로봇 둘이 있는 벽돌 방"> | <img src="docs/images/front/arms.jpg" width="250" alt="팔이 셋 달린 로봇"> | <img src="docs/images/front/camera.jpg" width="250" alt="시뮬레이션 카메라의 컬러 영상과 깊이 영상"> |
-| 사무실, 교실, 마을, 미로가 있다. 사무실과 교실은 seed를 바꾸면 세세한 곳이 달라져, 시험마다 조금씩 다른 방을 쓸 수 있다. | 팔이 있거나 없는 TurtleBot3, UR 팔, 드론이 있고, URDF나 C++ 몇 줄로 내 로봇도 만든다. 물리는 MuJoCo가 맡는다. | 시뮬레이션 라이다, IMU, 카메라, 바퀴가 드라이버 자리에 들어간다. 주행과 지도 코드는 바꾸지 않는다. |
+| 사무실, 교실, 마을, 미로가 있다. seed를 바꾸면 가구와 물건의 모습이 달라져, 시험마다 조금씩 다른 방을 쓸 수 있다. | 팔이 있거나 없는 TurtleBot3, UR 팔, 드론이 있고, URDF나 C++ 몇 줄로 내 로봇도 만든다. 물리는 MuJoCo가 맡는다. | 시뮬레이션 라이다, IMU, 카메라, 바퀴가 드라이버 자리에 들어간다. 주행과 지도 코드는 바꾸지 않는다. |
 
 ## 해 보기: 사무실의 로봇
 
 가구가 있는 사무실에 TurtleBot3를 놓고 2초 동안 달리며 라이다를 읽는다. 라이다가 한 바퀴 돌 때마다 한 줄을 찍는다. 잡음은 돌릴 때마다 다르다:
 
 ```text
-0.1 s: x = 26.01 m, 2.99 m free ahead
-0.2 s: x = 26.03 m, 2.96 m free ahead
-0.3 s: x = 26.05 m, 2.97 m free ahead
+0.1 s: x = 26.01 m, 3.02 m free ahead
+0.2 s: x = 26.03 m, 2.99 m free ahead
+0.3 s: x = 26.05 m, 2.96 m free ahead
 ```
 
 ```cpp
 #include <cstdio>
-#include "srf_simulator/robots/robotis/turtlebot3_waffle_pi/turtlebot3_waffle_pi.hpp"
-#include "srf_simulator/worlds/office_world.hpp"
+#include "srf_simulator/robots/wheeled_robot.hpp"
+#include "srf_simulator/world.hpp"
 
-using srf_simulator::robots::robotis::TurtleBot3WafflePi;
+using namespace srf_simulator;
 
 int main() {
-  srf_simulator::worlds::OfficeWorld office;  // 30 x 18 m, desks, chairs, doors, physics
-  auto body = std::make_unique<TurtleBot3WafflePi>(/*noisy*/ true);
+  const auto packages = with_simulator_package({});
+  World office(WorldConfig::load("package://srf_simulator/worlds/office.yaml", packages));  // 30 x 18 m, desks, chairs, doors, physics
+  auto body = std::make_unique<robots::WheeledRobot>(
+      ObjectConfig::load("package://srf_simulator/robots/turtlebot3_waffle_pi.yaml", packages),
+      RobotConfig::load("package://srf_simulator/robots/turtlebot3_waffle_pi_robot.yaml", packages), /*noisy*/ true);
   auto& robot = *body;
   office.add(std::move(body), srf_engine::msgs::Pose2D{26.0, 8.0, 0.0});
   robot.set_scan_callback([&](const srf_engine::msgs::LaserScan& scan) {
-    std::printf("%.1f s: x = %.2f m, %.2f m free ahead\n",
-                office.time(), robot.pose.x, scan.ranges[0]);
+    std::printf("%.1f s: x = %.2f m, %.2f m free ahead\n", office.time(), robot.pose.x, scan.ranges[0]);
   });
 
   srf_engine::msgs::Twist forward;
@@ -139,7 +141,7 @@ ctest --test-dir build --output-on-failure
 ./build/srf_simulator --duration 20
 ```
 
-지도(`지도: 101x139 (5.1 x 7.0 m …)`), 로봇 모델, `Simulator: noisy=true, pucks=11, nodes=6`이 로그에 찍히고 창 두 개가 열린다: truth view(실제 world 그대로)와 Qt 뷰어(로봇이 publish 하는 것만: 지도, 노이즈 섞인 scan, EKF pose, URDF). TurtleBot이 미로 안을 원을 그리며 돌고, 20초 뒤 데모가 끝난다. `--duration` 없이 실행하면 창을 닫을 때까지 돌고, W/A/S/D로 직접 운전한다. `--port 9000`을 붙이면 [웹 뷰어](https://github.com/dooboostore-robotics/srf-viz/blob/main/README_KO.md#시작하기)나 [srf 명령](https://github.com/dooboostore-robotics/srf/blob/main/README_KO.md#시작하기)이 붙을 수 있다(전체 옵션: `--help`와 [데모 실행](#데모-실행--srf_simulator)).
+지도(`지도: 101x139 (5.1 x 7.0 m …)`), 로봇 모델, `Simulator: noisy=true, objects=32, nodes=6`이 로그에 찍히고 창 두 개가 열린다: truth view(실제 world 그대로)와 Qt 뷰어(로봇이 publish 하는 것만: 지도, 노이즈 섞인 scan, EKF pose, URDF). TurtleBot이 미로 안을 원을 그리며 돌고, 20초 뒤 데모가 끝난다. `--duration` 없이 실행하면 창을 닫을 때까지 돌고, W/A/S/D로 직접 운전한다. `--port 9000`을 붙이면 [웹 뷰어](https://github.com/dooboostore-robotics/srf-viz/blob/main/README_KO.md#시작하기)나 [srf 명령](https://github.com/dooboostore-robotics/srf/blob/main/README_KO.md#시작하기)이 붙을 수 있다(전체 옵션: `--help`와 [데모 실행](#데모-실행--srf_simulator)).
 
 디스플레이가 없는 머신(SSH, 컨테이너)에서는 Qt가 화면 밖에 그리게 할 수 있다:
 
@@ -182,26 +184,36 @@ target_link_libraries(my_sim PRIVATE srf_simulator::assets srf_simulator::qt)   
 
 `GIT_TAG main`은 최신 커밋을 따라간다. 재현 가능한 빌드가 필요하면 커밋 해시로 고정한다. 나만의 world와 로봇을 만드는 법: [확장](#확장--직접-만드는-world와-로봇).
 
-**기본 제공 사무실 물건** (`srf_simulator::assets`): 책상, 사무용 의자, 모니터, 노트북, 스탠드, 서랍장, 벽, 기둥, 문, 통창,
-천장 설비, 화분, 쓰레기 등. 물건마다 폴더 하나 (`include/srf_simulator/objects/<이름>/`). seed 를 받아 인스턴스마다 모양 · 색 ·
-소품 · 낡은 정도가 조금씩 다르다. 바탕은 `Solid` (`objects/solid/`): MuJoCo 에서 부딪히는 부품, 곡면 화면 메시, 접촉 그림자,
-`data/textures` 의 겉면 (ambientCG 의 CC0 재질 그림 + 노멀 · 거칠기 맵, `make_generated.py` 로 그린 그림 (벽돌 · 타일 · 잔디 · 러그 · 자판 … 은 맵도 같이 그린다) — `data/textures/LICENSE.md`). `sensed = false` 인 부품은 화면에만 그린다 (사용감 얼룩 · 긁힘): MuJoCo 형상도, 라이다 · 깊이 광선도 없다.
-떠 있는 물건 (가구) 은 진실 화면에서 옮길 수 있고, 질량 0 인 물건 (`is_static`: 벽 · 바닥 · 천장) 은 옮기지 않는다.
+**기본 제공 물건** 은 파일이다, `data/objects/<이름>.yaml` (`srf_simulator_world --objects` 가 목록을 보인다): 책상, 사무용 의자, 모니터, 노트북, 벽, 문, 통창,
+화분, 쓰레기, 기계, 사람 등. 모양 · 무게 · 물성을 파일이 말한다. 물건마다의 C++ 클래스는 없다. 클래스 하나, `Solid` (`objects/solid/`) 가 모두 만든다:
+MuJoCo 에서 부딪히는 부품, 곡면 화면 메시 (`data/objects/meshes`, OBJ), 접촉 그림자,
+`data/textures` 의 겉면 (ambientCG 의 CC0 재질 그림 + 노멀 · 거칠기 맵, `make_generated.py` 로 그린 그림 (벽돌 · 타일 · 잔디 · 러그 · 자판 … 은 맵도 같이 그린다) — `data/textures/LICENSE.md`).
+`body_type: dynamic` 인 물건은 진실 화면에서 옮길 수 있고, `static` (벽 · 바닥 · 천장) 은 옮기지 않는다. `sensed: false` 인 부품은 화면에만 그린다 (사용감 얼룩 · 긁힘): 라이다 · 깊이 광선이 지나간다. 모든 칸: [설정 파일](docs/config_KO.md).
 
-```cpp
-#include "srf_simulator/objects/desk/desk.hpp"
-#include "srf_simulator/objects/office_chair/office_chair.hpp"
-
-world.enable_physics();  // 물건은 MuJoCo 몸이다
-world.add(std::make_unique<srf_simulator::Desk>(1.6, 0.8, std::array<double, 3>{0.95, 0.95, 0.94}, /*seed*/ 7), srf_engine::msgs::Pose2D{2.0, 1.0, 0.0});
-world.add(std::make_unique<srf_simulator::OfficeChair>(0.45, /*seed*/ 8), srf_engine::msgs::Pose2D{2.0, 0.3, 1.57});
+```yaml
+# my_world.yaml
+seed: 7                      # 제 seed 가 없는 물건은 이 수와 제 이름에서 모양을 고른다
+objects:
+  desk:  {extends: package://srf_simulator/objects/desk.yaml, pose: {x: 2.0, y: 1.0}}
+  chair: {extends: package://srf_simulator/objects/office_chair.yaml, pose: {x: 2.0, y: 0.3, yaw: 1.57}}
 ```
 
-**분리수거 물품 · 미로 부품** (같은 라이브러리, 실물을 재고 직접 찍은 사진을 입혔다): `CocaColaCan` (250 ml, 찌그러진 것),
-`PokemonSodaBottle` (220 ml 5각 PET, 라벨 있음 · 없음, 뒤가 비치는 플라스틱, 든 음료 높이), `EmongCarton` (190 ml 우유팩, 초코 · 말차, 찌그러진 것),
-`AcrylicWall` (광택 있는 아크릴 미로 판), `CardboardBox` (골판지 장애물 상자), `RecyclingBin` (흰 수거함, 앞이 열림, 안쪽에 AprilTag), `AprilTag`,
-`MazePillar` (판이 만나는 곳의 파란 연결 기둥 · 자유 끝의 알루미늄 프로파일),
-`build_acrylic_maze()` (벽 중심선 → 판 · 기둥 · 충돌 상자, 분리수거 미로와 같은 규칙). 면이 모두 닫혀 있다 (캔 바닥 돔 · 뚜껑, 병 발 · 뚜껑, 우유팩 밑면 · 윗면) —
+코드에서 하나씩 놓을 때:
+
+```cpp
+#include "srf_simulator/objects/solid/solid.hpp"
+
+const auto packages = with_simulator_package({});
+world.enable_physics();  // 물건은 MuJoCo 몸이다
+auto desk = ObjectConfig::load("package://srf_simulator/objects/desk.yaml", packages);
+desk.seed = Seed{2};  // one_of 의 둘째. 안 적으면 파일에 적힌 책상 그대로
+world.add(std::make_unique<Solid>(desk), srf_engine::msgs::Pose2D{2.0, 1.0, 0.0});
+```
+
+**분리수거 물품 · 미로 부품** (같은 라이브러리, 실물을 재고 직접 찍은 사진을 입혔다): `coca_cola_can.yaml` · `coca_cola_can_crushed.yaml` (250 ml),
+`pokemon_soda_bottle.yaml` · `_bare` · `_crushed` (220 ml 5각 PET, 뒤가 비치는 플라스틱), `emong_carton_choco.yaml` · `emong_carton_matcha.yaml` 과 `_crushed` (190 ml 우유팩),
+`acrylic_wall.yaml` (광택 있는 아크릴 미로 판), `cardboard_box.yaml` · `_crushed` (골판지 장애물 상자), `recycling_bin.yaml` (흰 수거함, 앞이 열림, 안쪽에 AprilTag),
+`maze_pillar.yaml` (판이 만나는 곳의 파란 연결 기둥 · 자유 끝의 알루미늄 프로파일). 면이 모두 닫혀 있다 (캔 바닥 돔 · 뚜껑, 병 발 · 뚜껑, 우유팩 밑면 · 윗면) —
 `builtin_objects_are_closed_top_and_bottom` 시험이 확인한다. 카펫 바닥 그림은 `carpet_floor`.
 투명한 면은 `Surface::opacity` / `RobotVisual::opacity` 또는 알파가 있는 그림으로.
 
@@ -220,11 +232,8 @@ world.add(std::make_unique<srf_simulator::OfficeChair>(0.45, /*seed*/ 8), srf_en
 3D 창에 그려지고, 조명이 없는 CPU (QPainter) 창에는 없다. 0 이면 영상이 전과 픽셀까지 같다. 깊이 · 번호 · 라이다는 바뀌지 않고, `surface_maps = false` 면 금속성도 안 쓴다.
 실물 깊이 카메라는 번들거리는 금속에서 깊이가 자주 비는데 시뮬레이터에는 아직 없다. 금속 면이 있는 물체 목록은 `only_bare_metal_objects_are_metallic` 시험에 있다.
 
-**모든 물건은 seed 를 받고**, seed 가 다르면 같은 구조라도 모양이 다르다: 색 · 배치에 더해 `worn()` (`objects/solid/wear.hpp`) 이
-seed 마다 사용감을 붙인다 — 물건 자기 그림 위의 바랜 자리 · 때, 이 빠지거나 찢긴 모서리, 굽은 메시의 눌린 자국 (`Wear::furniture()` · `architecture()` ·
-`metal()` · `plastic()` · `soft()` · `acrylic()` · `item()` · `cardboard()`). 물품은 실제처럼 찌그러진다: 캔은 밟히면 마름모 (Yoshimura) 로 접히고
-V 자로 눌리며, PET 은 납작해지며 가로로 날카롭게 꺾이고, 우유팩 · 상자는 곧은 접힘선으로 접힌다 (`mesh::creased`).
-seed 난수는 `srf_engine::Random` (`srf-engine/include/srf_engine/util/random.hpp`), `Variation` 이 색 · 재질 고르기를 더한다.
+**seed 는 모양을 고른다.** 물건 파일의 `one_of` 에 다른 모양들이 있다 (찌그러진 캔, 다른 색의 의자, 낡은 자국). `seed: 0` 은 적힌 그대로, 1 은 `one_of` 의 첫째다.
+물건에 `seed` 가 없으면 월드의 `seed` 와 물건의 이름에서 고르고, 월드에도 없으면 0 이다. 로봇에는 없다. 자세히: [모양 여럿](docs/config_KO.md#모양-여럿-one_of-과-seed).
 
 ### 8. 문제 해결
 
@@ -254,7 +263,7 @@ flowchart TB
     POST["post()로<br/>넣은 작업<br/>(예: puck<br/>옮기기)"] --> STEP["World::step(dt)<br/>① 객체 tick()<br/>② 객체끼리<br/>충돌<br/>③ 벽 밖으로"]
     STEP --> LIS["listener<br/>시계 맞추기<br/>snapshot 만들기"]
   end
-  subgraph ROBOT["TurtleBot3WafflePi (SimulatorRobot)"]
+  subgraph ROBOT["WheeledRobot (SimulatorRobot)"]
     TICK["tick()<br/>차동 구동<br/>lidar 10 Hz<br/>IMU 100 Hz<br/>(+ 노이즈)"]
   end
   STEP -.-> TICK
@@ -300,8 +309,7 @@ srf workspace 안에서는 이 repo가 srf 옆(`../srf-simulator`, `-DSRF_SIMULA
 | 옵션 | 기본값 | 의미 |
 |---|---|---|
 | `--port PORT` | 꺼짐 | PeerNetwork로 `0.0.0.0:PORT`에서 대기. [웹 뷰어](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/web_KO.md), [srf 명령](https://github.com/dooboostore-robotics/srf/blob/main/docs/srf-cli_KO.md), [TUI](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/tui_KO.md)가 여기에 접속한다 |
-| `--pucks N` | 10 | 흩뿌릴 puck 개수(잡을 수 있는 얇은 원기둥 하나는 별도) |
-| `--seed N` | 42 | puck 배치와 노이즈의 random seed |
+| `--seed N` | 42 | 물건의 모습과 노이즈의 random seed |
 | `--no-noise` | (노이즈 켜짐) | 센서 노이즈 끄기 |
 | `--zoom DIST` | — | 두 화면의 카메라 거리 |
 | `--duration SEC` | 무한 | 이 시간이 지나면 종료 |
@@ -354,7 +362,7 @@ srf workspace 안에서는 이 repo가 srf 옆(`../srf-simulator`, `-DSRF_SIMULA
 
 | 센서 | 구현 | 노이즈 (`noisy=true`) |
 |---|---|---|
-| Lidar (LDS-01) | `World::ray_distances()` — 벽 박스 + 센서 높이에 걸치는 원기둥 객체에 ray cast; `enable_physics()`를 켜면 실제 3D 형상에 쏜다. 360 빔, 10 Hz, 0.12–3.5 m, 장착 위치 x=-0.064 m · 높이 0.132 m (`TurtleBot3Manipulation`: x=-0.024 m, 0.122 m, 팔이 그 자리에 선다) | 거리 σ 0.01 m, 1% dropout |
+| Lidar (LDS-01) | `World::ray_distances()` — 벽 박스 + 센서 높이에 걸치는 원기둥 객체에 ray cast; `enable_physics()`를 켜면 실제 3D 형상에 쏜다. 360 빔, 10 Hz, 0.12–3.5 m, 장착 위치 x=-0.064 m · 높이 0.132 m (`turtlebot3_manipulation`: x=-0.024 m, 0.122 m, 팔이 그 자리에 선다) | 거리 σ 0.01 m, 1% dropout |
 | IMU (MPU-9250) | 몸체 각속도와 가속도, 100 Hz | gyro σ 0.01 + bias 0.005 + bias random walk, accel σ 0.05 + bias 0.02 |
 | 바퀴 엔코더 | 바퀴 각도 → `joint_states` | 4096 tick 양자화, 좌/우 미끄러짐 σ 0.05, 스케일 -1% / +1.5% (`enable_physics()`에서는 셋 다 없다: 각도는 그대로 나오고 바퀴가 접촉으로 미끄러진다) |
 | 3D lidar | `sensors/lidar_3d.hpp`(`SimulatedLidar3d`), 물리 world에 더하는 플러그인: `PointCloud2`, 기본값은 Livox Mid-360 사양(광선 20 000개, 10 Hz, 0.1–40 m) | 거리 σ 0.02 m |
@@ -404,15 +412,10 @@ classDiagram
   }
   World "1" o-- "*" WorldObject
   WorldObject <|-- SimulatorRobot
-  SimulatorRobot <|-- TurtleBot3WafflePi
-  WorldObject <|-- Puck
-  WorldObject <|-- BoxObstacle
-  WorldObject <|-- CylinderObstacle
-  World <|-- MazeWorld
-  World <|-- RoomWorld
-  World <|-- OfficeWorld
-  World <|-- CoworkingWorld
-  World <|-- ClassroomWorld
+  SimulatorRobot <|-- WheeledRobot
+  WheeledRobot <|-- ArmRobot
+  SimulatorRobot <|-- FlyingRobot
+  WorldObject <|-- Solid
   Simulator --> World
   Simulator --> SimulationRunner
   Simulator --> SnapshotStore
@@ -432,9 +435,9 @@ classDiagram
 | CMake target | 내용 | 의존 |
 |---|---|---|
 | `srf_simulator::srf_simulator` | World / Runner / Snapshot / Simulator, MuJoCo 물리 | `srf_engine::srf_engine` (Qt 없음) |
-| `srf_simulator::assets` | `worlds::` ([World 만들기](#world-만들기) 참고), 사무실 · 분리수거 물건, Puck, Box/CylinderObstacle, TurtleBot3WafflePi, UR 팔 빌더, Drone, RobotBuilder, URDF 내보내기 | `srf_simulator::srf_simulator` |
+| `srf_simulator::assets` | `Solid` 와 `data/` 의 파일 (물건 · 월드), WheeledRobot, FlyingRobot, RobotBuilder, URDF 내보내기 | `srf_simulator::srf_simulator` |
 | `srf_simulator::render` | 3D 장면 렌더러 (진실 화면과 로봇 카메라가 같이 쓴다) | `srf_simulator::srf_simulator`, Qt6 Gui |
-| `srf_simulator::robots` | OpenManipulatorX, TurtleBot3Manipulation, ArmCollision | `srf_simulator::assets` + `srf_simulator::render` (Qt6) |
+| `srf_simulator::robots` | Arm, ArmRobot, ArmCollision | `srf_simulator::assets` + `srf_simulator::render` (Qt6) |
 | `srf_simulator::qt` | SimulatorWindow (truth view) | Qt6 Widgets |
 | `srf_simulator::scene` | SceneWindow (3D truth window), Qt6 OpenGLWidgets가 있을 때 | `srf_simulator::render`, Qt6 Widgets / OpenGL |
 | `srf_simulator` | 데모 앱 | 위 전부 + `srf_viz::qt`, `srf_localization`, `SRF_BUILD_EXAMPLES=ON` |
@@ -443,24 +446,41 @@ classDiagram
 
 ### World 만들기
 
-```cpp
-#include "srf_simulator/world.hpp"
-#include "srf_simulator/objects/obstacle/obstacle.hpp"
+월드는 YAML 파일 하나다:
 
-class MyWorld final : public srf_simulator::World {
- public:
-  MyWorld() {
-    add_wall({0.0,  2.0, 2.0, 0.025, 0.25});   // center_x, center_y, half_x, half_y, height
-    add_wall({0.0, -2.0, 2.0, 0.025, 0.25});
-    add(std::make_unique<srf_simulator::CylinderObstacle>(0.15, 0.4, std::array{0.9, 0.3, 0.3}),
-        srf_engine::msgs::Pose2D{1.0, 0.5, 0.0});
-  }
-};
+```yaml
+# corridor.yaml
+gravity: 9.81
+objects:
+  wall_left:  {body_type: static, shape: box, size: [4.0, 0.05, 0.25], color: [0.9, 0.9, 0.9], pose: {y: 2.0}}
+  wall_right: {body_type: static, shape: box, size: [4.0, 0.05, 0.25], color: [0.9, 0.9, 0.9], pose: {y: -2.0}}
+  barrel:     {extends: package://srf_simulator/objects/barrel.yaml, pose: {x: 1.0, y: 0.5}}
 ```
 
-미리 만들어 둔 world (`srf_simulator::worlds::`): `MazeWorld(puck_count, seed, wall_waviness)`(4.48 × 6.37 m 미로 + puck), `RoomWorld(width, height, wall_height, wall_thickness)`(빈 직사각형 방), `OfficeWorld(seed, wall_waviness)`(30 × 18 m 사무실: 복도, 열린 사무 공간, 회의실 둘, 북쪽 방 넷 — seed 가 벽마다 마감 · 굴곡을 바꾸고, 벽 한 줄마다 몇 mm 비뚤게 놓고, 어느 문 자리에 여닫이 문이 얼마나 열려 달리는지 정한다), `CoworkingWorld(seed, wall_waviness)`(22 × 14 m 코워킹 사무실, 천장 2.9 m — seed 가 물건마다 모양 · 색 · 소품을 바꾼다), `ClassroomWorld(seed, wall_waviness)`(11 × 17 m 어수선한 교실, 천장 2.9 m — 손에 든 실물 카메라 녹화에서 크기와 길을 옮겼고 긴 벽 하나는 비어 있다. seed 가 가구 자리, 문의 자리와 열린 각, 사물함 수를 바꾼다). OfficeWorld · CoworkingWorld · ClassroomWorld 는 `objects/` 의 물건으로만 만들고 물리를 켠다. 모양이 정해진 것(역시 물리를 켠다): `ArenaWorld()`(4.8 × 4.4 m 카펫 위 아크릴 미로), `BrickRoomWorld()`(5 × 4 m 벽돌 방), `TownWorld()`(12 × 12 m 집과 열기구가 있는 네거리), `RecyclingFacilityWorld(layout)`(2.4 × 2.0 m 아크릴 미로와 수거함 셋). 월드 파일 (`WorldConfig::load` 로 읽는다): `data/worlds/recycling-plant.yaml`(24 × 14 m 재활용 선별장: 도는 컨베이어와 고르는 사람들, 지게차와 걷는 작업자, 압축 베일, 로봇 셀).
+```cpp
+World world(WorldConfig::load("corridor.yaml", with_simulator_package({})));   // 물리가 켜진다
+```
 
-`wall_waviness`(m, 기본 0 = 평면)는 벽 면을 실제 미장 벽처럼 휜다: 1 ~ 4 m 길이의 휨 + 작은 요철, 기준 평면에서 그 값을 넘지 않고 벽 양 끝에서는 0 이라 이음새가 벌어지지 않는다(`objects/wall_segment/wall_waviness.hpp`). `WallWaviness::kFinishedWall`(5 mm)이 DIN 18202 표 3 의 마감 벽 한계다. 카메라와 3D 라이다 광선은 휜 면을 보고, 충돌은 곧은 상자 그대로다. 물리가 없는 월드(`MazeWorld`)의 2D 광선은 곧은 상자에 맞는다.
+창 없이 본다: `srf_simulator_world corridor.yaml --picture corridor.png`. 파일에 적을 수 있는 모든 것: [설정 파일](docs/config_KO.md). 물리 없는 월드는 여전히 코드로 만든다: `World world; world.add_wall({0.0, 2.0, 2.0, 0.025, 0.25});` (center_x, center_y, half_x, half_y, height).
+
+만들어 둔 월드, `package://srf_simulator/worlds/<이름>.yaml`:
+
+| 월드 | 무엇 |
+|---|---|
+| `maze` | 4.48 × 6.37 m 미로와 puck |
+| `room` | 빈 직사각형 방 |
+| `office` | 30 × 18 m 사무실: 복도, 열린 사무 공간, 회의실 둘, 북쪽 방 넷 |
+| `coworking` | 22 × 14 m 코워킹 사무실, 천장 2.9 m |
+| `classroom` | 11 × 17 m 어수선한 교실. 손에 든 실물 카메라 녹화에서 크기와 길을 옮겼고 긴 벽 하나는 비어 있다 |
+| `arena` | 4.8 × 4.4 m 카펫 위 아크릴 미로 |
+| `blue-maze`, `blue-maze-2` | 파란 연결 기둥의 아크릴 미로 |
+| `brick-room` | 5 × 4 m 벽돌 방 |
+| `town` | 12 × 12 m 집과 열기구가 있는 네거리 |
+| `recycling-facility` | 2.4 × 2.0 m 아크릴 미로와 수거함 셋 |
+| `recycling-plant` | 24 × 14 m 재활용 선별장: 도는 컨베이어와 고르는 사람들, 지게차와 걷는 작업자, 압축 베일, 로봇 셀 |
+| `cabinet` | 관절로 움직이는 서랍과 문이 있는 장 |
+
+월드의 `seed` 는 물건의 모습을 바꾼다. 자리나 문이 열린 각은 안 바꾼다. 무엇을 옮기려면 그 월드를 `extends` 하는 파일에 새 `pose` 만 적는다.
 
 ### 로봇 만들기
 
@@ -507,21 +527,28 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 
 ## 준비된 로봇
 
-| 클래스 (`kind()`) | 흉내 내는 것 |
-|---|---|
-| `robots::robotis::TurtleBot3WafflePi` (`turtlebot3_waffle_pi`) | ROBOTIS TurtleBot3 Waffle Pi: 차동 구동, LDS 라이다, IMU, 바퀴 encoder, Pi 카메라를 다는 `CameraMount` ([센서](#센서) 참고). 물리 월드 (`World::enable_physics`) 에서는 URDF 로 몸을 만들고 바퀴 속도 모터로 굴린다. 아니면 기구학 |
-| `robots::robotis::OpenManipulatorX` | ROBOTIS OpenMANIPULATOR-X — 다른 로봇에 다는 부품: 위치 모터 4 (펌웨어의 사다리꼴 프로파일), 힘 한도 2손가락 그리퍼, 로봇 SRDF 로 자기 충돌 검사 (`ArmCollision`), 쥠 판정 |
-| `robots::robotis::TurtleBot3Manipulation` (`turtlebot3_manipulation`) | `TurtleBot3WafflePi` + `OpenManipulatorX`. RealSense 없음 — 센서를 더 단 로봇은 상속하고 URDF · SRDF 사본을 준다 |
-| `robots::universal_robots::build_ur_arm` (UR5e, UR3e) | `RobotBuilder` 코드로 쌓는 UR 6축 팔 (팔만, 도구 플랜지까지 — 그리퍼 같은 도구는 단 쪽이 붙인다) |
-| `Drone` (`drone`) | 몸 좌표 `Twist` (`linear.x/y/z`, `angular.z`) 를 시정수 0.3 s 로 따라간다. `hover_altitude` (기본 0.3 m) 까지 뜨고 `linear.z` 로 목표 높이를 바꾼다 (0–10 m, 0.5 m/s). 자기보다 낮은 벽·물체는 넘어간다. roll·pitch·추력은 없다. 센서는 자기 odometry 뿐 (`set_odom_callback`, 50 Hz, `noisy` 면 흘러간다) |
+로봇은 `data/robots/` 의 파일 둘이다: `<이름>.yaml` 은 몸 (URDF, link 의 무게와 마찰), `<이름>_robot.yaml` 은 그 몸을 움직이는 법 (바퀴 크기, 모터, 센서, 팔). 클래스 셋이 모두 돌린다:
 
-데모 앱은 `TurtleBot3WafflePi` 만 쓴다. `World::push_out(x, y, radius, bottom)` 은 높이가 `bottom` 이하인 벽을 건너뛴다. runner 의 한 step 안에서 난 예외는 stderr 에 찍고 시뮬레이션은 계속 돈다.
+| 클래스 | 흉내 내는 것 |
+|---|---|
+| `robots::WheeledRobot` | 차동 구동, 라이다, IMU, 바퀴 encoder, 카메라를 다는 `CameraMount` ([센서](#센서) 참고). 물리 월드 (`World::enable_physics`) 에서는 URDF 로 몸을 만들고 바퀴 속도 모터로 굴린다. 아니면 기구학 |
+| `robots::ArmRobot` | `WheeledRobot` + 팔: 사다리꼴 프로파일의 위치 모터, 힘 한도 2손가락 그리퍼, SRDF 로 자기 충돌 검사 (`ArmCollision`), 쥠 판정. `drive` 가 없으면 바닥에 고정된 팔이다 |
+| `robots::FlyingRobot` | 몸 좌표 `Twist` (`linear.x/y/z`, `angular.z`) 를 시정수 0.3 s 로 따라간다. `altitude` 까지 뜨고 `linear.z` 로 목표 높이를 바꾼다 (0–10 m, 0.5 m/s). 자기보다 낮은 벽·물체는 넘어간다. roll·pitch·추력은 없다. 센서는 자기 odometry 뿐 (`set_odom_callback`, 50 Hz, `noisy` 면 흘러간다) |
+
+| 파일 | 로봇 |
+|---|---|
+| `turtlebot3_waffle_pi` | ROBOTIS TurtleBot3 Waffle Pi |
+| `turtlebot3_manipulation` | Waffle Pi + OpenMANIPULATOR-X. RealSense 없음 — 센서를 더 단 로봇은 `ArmRobot` 을 상속하고 URDF · SRDF 사본을 준다 |
+| `ur5e`, `ur3e` | UR 6축 팔, 도구 없음. UR3e 의 모터 게인은 어림이다 |
+| `drone` | srf 의 간단한 드론 |
+
+데모 앱은 `turtlebot3_waffle_pi` 만 쓴다. `World::push_out(x, y, radius, bottom)` 은 높이가 `bottom` 이하인 벽을 건너뛴다. runner 의 한 step 안에서 난 예외는 stderr 에 찍고 시뮬레이션은 계속 돈다.
 
 `srf_simulator::robots`의 공용 도우미: `RobotBuilder`(물체 · 형상 · 관절 · 모터로 MuJoCo 로봇 몸을 쌓는다), `ArmCollision`(URDF + SRDF 로 자기 충돌 검사), `export_urdf()`(쌓은 몸을 URDF 글로 내보낸다), `UrdfRobotVisualizer`(URDF 의 visual 을 진실 화면에 그린다).
 
 ### 로봇 몸 설명 (URDF)
 
-`data/robots/<제조사>/<ROS 패키지>/`에 srf-simulator가 주는 로봇의 설명(URDF · SRDF · 메시)이 있다: `robotis/turtlebot3_description`(Waffle Pi, 메시), `robotis/open_manipulator_x_description`(팔, 메시), `robotis/turtlebot3_manipulation_description`(둘의 조합 + SRDF), `universal_robots/ur_description`(UR5e, UR3e; `tools/generate_robot_urdfs.cpp`로 코드 몸에서 생성, CMake 타깃 `srf_simulator_generate_robot_urdfs`), `drone_description`.
+`data/robots/<제조사>/<ROS 패키지>/`에 srf-simulator가 주는 로봇의 설명(URDF · SRDF · 메시)이 있다: `robotis/turtlebot3_description`(Waffle Pi, 메시), `robotis/open_manipulator_x_description`(팔, 메시), `robotis/turtlebot3_manipulation_description`(둘의 조합 + SRDF), `universal_robots/ur_description`(UR5e, UR3e), `drone_description`.
 이 파일들은 서비스, 시작점이다. srf-simulator가 실제 로봇과 맞는다고 주장하지 않는다. 앱은 출발점으로 삼은 것을 자기 폴더에 복사해 자기 로봇에 맞게 고친다(센서, 브래킷, 한계). 복사본에서도 순정 부품의 `package://` 메시는 여기서 찾는다(`resolve_package_path`). 파일 위치는 `robot_description(relative)`와 `robots_directory()`가 준다.
 
 ## 잰 값
@@ -531,9 +558,6 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 | 무엇 | 잰 값 |
 |---|---|
 | 카메라 영상, GPU와 CPU 렌더러 | 255 단계 가운데 평균 차 0.001; 3 단계 넘게 다른 픽셀은 많아야 0.002 % |
-| `wall_waviness` 5 mm인 벽 | 휨은 많아야 4.9 mm; 0.1 / 1 / 4 m 곧은 자 밑의 틈 0.3 / 4.5 / 8.2 mm |
-| 같은 벽을 깊이 카메라로 보고 평면 맞춤 | 평면에서 RMS 0.90 mm(식 0.86 mm); 굴곡 10 mm면 1.71 mm(식 1.71 mm) |
-| 굽은 벽에 쏜 3D lidar 광선 | 식과 많아야 0.49 mm 차이 |
 
 ## 주의할 점과 한계
 
@@ -556,10 +580,10 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 
 - `include/srf_simulator/` — `world.hpp`, `physics.hpp`, `robot.hpp`, `runner.hpp`, `snapshot.hpp`, `simulator.hpp`, `sim_plugin.hpp`, `simulator_window.hpp`, `sensors/`, `mounts/`
 - `src/` — 구현, `include/srf_simulator/`와 같은 구조(`window/simulator_window.cpp`가 Qt truth view)
-- `src/worlds/`, `src/objects/`, `src/robots/` (`robotis/`, `universal_robots/`, `drone/`) — 미리 만들어 둔 asset · `data/robots/` — 로봇 몸 설명 (URDF · SRDF · 메시, 서비스로 주는 시작점)
+- `data/objects/`, `data/worlds/`, `data/robots/` — 미리 만들어 둔 물건 · 월드 · 로봇 (YAML, 메시, URDF, SRDF) · `src/config/` 가 읽고 `src/objects/solid/` 와 `src/robots/` 가 돌린다
 - `examples/demo/` — `srf_simulator` 데모(`main.cpp`, `robot_bridge_node.*`, `map_publisher_node.*`)
-- `tests/test_sim.cpp`(코어, 로봇), `test_lidar_3d.cpp`, `test_phone_imu.cpp`, `test_surface_maps.cpp`, `test_wall_waviness.cpp`, `test_variation_*.cpp`(물건)
-- `tools/` — `generate_robot_urdfs.cpp`(타깃 `srf_simulator_generate_robot_urdfs`), `object_gallery.cpp`(타깃 `srf_simulator_object_gallery`: 제공하는 물건의 그림), `world.cpp`(타깃 `srf_simulator_world`: 월드 파일을 창 없이 돌린다)
+- `tests/test_sim.cpp`(코어, 로봇), `test_lidar_3d.cpp`, `test_phone_imu.cpp`, `test_surface_maps.cpp`, `test_config.cpp`, `test_library.cpp`(`data/` 의 모든 파일), `test_seed.cpp`
+- `tools/` — `object_gallery.cpp`(타깃 `srf_simulator_object_gallery`: 제공하는 물건의 그림), `world.cpp`(타깃 `srf_simulator_world`: 월드 파일을 창 없이 돌린다)
 
 ## 디렉터리 구성
 
@@ -568,8 +592,8 @@ include/srf_simulator/   공개 헤더 (namespace srf_simulator)
 src/                     구현, include/와 같은 트리
 examples/demo/           srf_simulator 데모 앱
 tests/                   유닛 테스트
-tools/                   URDF 생성기, 물건 갤러리
-data/                    코드가 아닌 asset (로봇 몸 설명 · 텍스처)
+tools/                   월드를 창 없이 돌리기, 물건 갤러리
+data/                    물건 · 월드 · 로봇 (YAML, 메시, 텍스처)
 docs/                    구조 문서, 이미지
 ```
 

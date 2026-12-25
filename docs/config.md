@@ -8,6 +8,7 @@ A world is a YAML file. It is enough to bring the world back: `srf_simulator_wor
 |---|---|---|
 | world | `gravity`, `seed`, `ground`, `lighting`, `objects`, `robots` | `WorldConfig::load` |
 | object | one object, used with `extends` | `ObjectConfig::load` |
+| robot | how a body moves: `body`, `drive`, `lidar`, `imu`, `arm`, `fly`, `noise` (`robots/*_robot.yaml`) | `RobotConfig::load` |
 | physics | `ground`, `objects`, `robots`: measured values that cover those of the world (`--physics`) | `PhysicsConfig::load` |
 
 ```yaml
@@ -16,10 +17,10 @@ ground: {friction: 0.6}
 objects:
   desk: {extends: package://srf_simulator/objects/desk.yaml, pose: {x: 2.0}}
   can_1: {extends: package://srf_simulator/objects/coca_cola_can.yaml, pose: {x: 0.5, yaw: 0.3}, friction: 0.35}
-  can_2: {extends: package://srf_simulator/objects/coca_cola_can.yaml, generator: {crushed: true}}
+  can_2: {extends: package://srf_simulator/objects/coca_cola_can_crushed.yaml}
 ```
 
-`extends` takes over a file; only the fields that differ are written. `name: null` removes an inherited object. `srf_simulator_world --objects` lists the object files.
+`extends` takes over a file; only the fields that differ are written. `name: null` removes an inherited object. `srf_simulator_world --objects` lists the object files. Ready-made worlds are in `data/worlds/`: `arena`, `blue-maze`, `blue-maze-2`, `brick-room`, `cabinet`, `classroom`, `coworking`, `maze`, `office`, `recycling-facility`, `recycling-plant`, `room`, `town`. In code: `World world(WorldConfig::load("package://srf_simulator/worlds/office.yaml", with_simulator_package({})));`
 
 ## Objects
 
@@ -29,15 +30,27 @@ objects:
 | `pose` | `x`, `y`, `z`, `roll`, `pitch`, `yaw` of the middle of the underside, relative to the parent. `static` turns by `yaw` only |
 | `shape` … | one shape: `box` (`size`), `cylinder` · `capsule` (`radius`, `height`), `sphere` (`radius`), `mesh` (`mesh`, `scale`; drawn only) |
 | `parts` | several shapes by name, each with its own `pose` |
-| `generator` | the shape comes from code, see below. Not together with `shape`, `parts`, `lights`, `contact_shadow` |
-| `seed` | which variant the generator makes |
+| `one_of` | other shapes; `seed` picks one, see below |
+| `seed` | which shape: 0 = the object as written, 1, 2, … = the entries of `one_of`. Only with `one_of` |
 | `soft` | the object gives way when a robot presses it, see below. Only on `dynamic` without `joint`; without it the object is hard |
 | `objects` | objects inside this one, named `parent/child` |
-| `joint` | how this object is attached to its parent: `type` (`fixed`, `revolute`, `continuous`, `prismatic`), `axis`, `limit`, `damping`, `friction`, `position` |
+| `joint` | how this object is attached to its parent: `type` (`fixed`, `revolute`, `continuous`, `prismatic`), `axis`, `limit`, `damping`, `friction`, `position`, `stiffness` (a spring back to `position`: a door that closes by itself), `walk` and `idle` (see [`path`](#objects-that-move-by-themselves-path)) |
 | `articulated` | `false` sets every joint inside this object stiff where it stands: one body, quicker to simulate. For worlds with many chairs |
 | `path` | the object goes along `points`, see below. Only on a `dynamic` object directly in the world, not with `soft` |
+| `belt` | the top of this object flows along +x and carries what lies on it by friction: `speed` (m/s, negative = backwards), `recycle`. For an object joined to its parent by a `prismatic` joint along x |
 | `about` | `source`, `license`: where an imported model comes from. Kept in the file, not used |
 | `urdf` | links and joints from a URDF; `objects` then covers its links by name |
+
+Fields of one shape besides its size: `color`, `texture`, `texture_size` (m), `gloss`, `roughness`, `metallic`, `opacity`, `contrast`, `emission`, and
+
+| Field | Meaning |
+|---|---|
+| `collides` | `false`: nothing touches it. A `mesh` never collides |
+| `visible` | `false`: only physics and sensors know it |
+| `sensed` | `false`: lidar and depth rays go through it |
+| `scanned` | `true` on a `mesh`: rays meet the mesh itself, not the colliding shape |
+| `density` | share of the weight of the object compared with its other parts (1) |
+| `overhead` | `true`: hidden when a room is viewed from above (ceilings, lamps) |
 
 ### Physics
 
@@ -81,19 +94,19 @@ truck:
 | `stop_distance` | m. It waits while a robot or another object with a `path` is this close in front of it. When two wait for each other, the one written first in the world goes |
 | `on` | `false`: it stands still |
 
-A file in `objects/` can carry the speeds and a world file the points. The movement is prescribed, not driven by forces: it pushes what is in its way and nothing pushes it back, but it stops when something is squeezed more than 1 cm between it and something else. It depends on simulated time only, so a run repeats exactly. `worker.yaml` moves its legs and arms and `forklift.yaml` rolls its wheels with the distance covered; feet do not carry the worker.
+A file in `objects/` can carry the speeds and a world file the points. The movement is prescribed, not driven by forces: it pushes what is in its way and nothing pushes it back, but it stops when something is squeezed more than 1 cm between it and something else. It depends on simulated time only, so a run repeats exactly. Joints inside it can follow: `walk: {distance: 1.44, positions: […]}` runs through the positions once every 1.44 m covered, `idle: {time: 4, positions: […]}` once every 4 s while it stands; another `seed` starts `idle` at another moment. This is how `worker.yaml` moves its legs and arms and `forklift.yaml` rolls its wheels; feet do not carry the worker.
 
-The belt of `conveyor.yaml` carries things by friction. `recycle: true` in its generator puts what reaches the end back at the start in one step (nothing a robot touches or touched in the last 0.5 s).
+`conveyor.yaml` carries things with its `belt`. `objects: {belt: {belt: {recycle: true}}}` puts what reaches the end back at the start in one step (nothing a robot touches or touched in the last 0.5 s).
 
-`worker.yaml` without points does what `task` in its generator says: `stand`, `sort` (reaches with one hand after the other, picks nothing up), `step`, or `any` (the seed picks). The can, bottle and carton files take `brand: false` in the generator: plain pictures of our own, picked by the seed, instead of the photographed label.
+`worker.yaml` without points stands; `worker_sort.yaml` reaches with one hand after the other (picks nothing up) and `worker_step.yaml` stands with one foot forward. Drinks without a brand are `plain_can.yaml`, `plain_bottle.yaml` and `plain_carton.yaml`, each with a `_crushed` one.
 
 The true places of moving objects are in `World::objects()`; the library publishes no topic for them.
 
 ## Objects that give way (`soft`)
 
 ```yaml
-can: {extends: package://srf_simulator/objects/coca_cola_can.yaml, soft: {}}          # the values of the class
-bottle: {extends: package://srf_simulator/objects/pokemon_soda_bottle.yaml, soft: {yield: 0.004}}
+can: {extends: package://srf_simulator/objects/coca_cola_can_soft.yaml}                  # the values are in that file
+bottle: {extends: package://srf_simulator/objects/pokemon_soda_bottle_soft.yaml, soft: {yield: 0.004}}
 ```
 
 | Field | Meaning | can | bottle, empty | carton |
@@ -103,43 +116,36 @@ bottle: {extends: package://srf_simulator/objects/pokemon_soda_bottle.yaml, soft
 | `yield` | m, pressed further than this leaves a dent | 0.0015 | 0.008 | 0.002 |
 | `residue` | share of the deepest dent that stays when it is pushed back out, 0 – 1. Not given: all of it can be pushed out | | | |
 
-- The class values are estimates, chosen so that a gripper holds the object. Other objects have none: write `stiffness`, `core` and `yield`.
+- `coca_cola_can_soft.yaml`, `pokemon_soda_bottle_soft.yaml` and `emong_carton_choco_soft.yaml` hold these values. All are estimates, chosen so that a gripper holds the object. For any other object write `stiffness`, `core` and `yield`.
 - The shell only meets robots; floor and other objects meet the hard shape. It gives way sideways (x and y of the object), not along its height: a can stepped on from above stays as it is.
 - Above `stiffness` × `yield` on one corner (4.2 N for the can) the dent keeps growing until `core`.
 - With `grip_friction: 0.5` a can, a bottle and a carton slip at 0.49 – 0.55 of the force pressed (pads at 35 – 70 % of the height, 5 – 15 N); an empty bottle held lightly (5 N) where it swells takes up to 0.83.
 - A soft object costs time: a 2 ms step with 1 / 4 / 12 soft cans takes 0.3 / 1.0 / 1.8 ms.
 - Standing on a part of a robot tilted by 0.1 rad a soft object falls over; a hard one stands.
 - A dent is not saved: a loaded world starts with whole objects.
-- In code: a class derived from `Solid` overrides `soft_defaults()` (its values), `kept_after(press)` (what stays) and `dented(part)` (what is drawn).
+- In code: a class derived from `Solid` overrides `kept_after(press)` (what stays) and `dented(part)` (what is drawn).
 
-## Generators and seeds
+## Several shapes (`one_of`) and `seed`
 
 ```yaml
-# data/objects/desk.yaml
-body_type: dynamic
-mass: 35
-generator: {name: desk, width: 2.0, depth: 0.8, color: [0.95, 0.95, 0.94]}
+# data/objects/coca_cola_can.yaml
+parts:                                  # the object: seed 0
+  body:  {shape: mesh, mesh: meshes/coca_cola_can/body.obj, texture: ../textures/coca_cola_250ml_wrap.jpg}
+  solid: {shape: cylinder, radius: 0.02625, height: 0.133, visible: false}
+one_of:                                 # other shapes: only what differs from the object above
+  shape_2: {parts: {body: {mesh: meshes/coca_cola_can/body_dented_1.obj, pose: {yaw: 1.87}}}}   # seed 1
+  shape_3: {parts: {body: null, bag: {shape: box, size: [0.1, 0.1, 0.1]}}}                      # seed 2: null takes a part away
 ```
 
-The file says what the object weighs and whether it moves; code makes the parts. The name stands in object files only; a world file changes options (`generator: {width: 1.2}`). Wrong names, options and values stop with what is known.
-
-- `seed` is a whole number from 0 to 4294967295, or `random`. An object without one takes it from the seed of the world and its own name, so every can looks different and a renamed object changes. The world without one has 0.
-- Without a `seed` of its own, an object written directly inside a generated object has the seed of that object: the parts of one chair or conveyor agree in size and color. One with `extends` of its own (cans on a table) looks different.
-- For a size whose usual value is 0 the seed picks a common one (`conveyor`: length 2 – 4 m, width 0.4 – 0.8 m); a number written is kept exactly.
-- `random` is drawn once at the start and logged. A saved world contains the number, not `random`. An object with a number of its own keeps its look when the world changes.
-- `srf_simulator_world <world.yaml> --seed <number>|random` wins over the file.
-- A saved world contains the generator and the seed, not meshes.
-
-The application hands over the table, so its own objects work the same way:
-
-```cpp
-Generators table = library_generators();
-table["my_box"] = {srf_engine::yaml::parse("{side: 0.2}"),
-                   [](const srf_engine::Json& o, std::uint32_t seed) { return std::make_unique<MyBox>(o["side"].as_double(), seed); }};
-World world(WorldConfig::load(path, packages), make_robot, table);
-```
-
-The map holds the options with their usual values. A number whose usual value is above 0 has to stay above 0.
+- **`seed: 0` is the object as written, 1 the first entry of `one_of`, 2 the second.** Larger numbers start over: the remainder after division by 1 + the number of entries.
+- **Which seed an object uses**: its own `seed`; without one, a number made from the `seed` of the world and the name of the object, so cans in one world differ and a renamed one changes; when the world has no `seed` either, 0. A world without any `seed` shows every object as written.
+- The seed of the world picks shapes only. Places, sizes, weights and the angles of doors are what the files say. Robots have no `one_of`: their seed is for the noise.
+- An entry covers `shape` · `parts` · `lights` · `contact_shadow`. Mass and physics are the same for every shape.
+- Objects written directly inside an object that has a `one_of` share its number: the parts of one chair agree in size and color. One with `extends` of its own (cans on a table) gets its own.
+- `seed` is a whole number from 0 to 4294967295, or `random`: drawn once at the start and logged. A saved world contains the number, not `random`.
+- A file that extends this one changes all shapes at once with `parts`, adds names to `one_of`, and removes one with `name: null`. `plain_can.yaml` changes only the pictures.
+- `srf_simulator_world <world.yaml> --seed <number>|random` wins over the seed of the file. In code: `config.seed = Seed{7};` before `World(config)`.
+- A `mesh` is only drawn. Write at least one part that collides (a box or cylinder with `visible: false`).
 
 ## Saving
 

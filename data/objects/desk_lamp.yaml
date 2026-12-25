@@ -1,4 +1,60 @@
 # 검은 관절형 책상 스탠드: 둥근 받침 · 아래팔 · 관절 · 위팔 · 갓 (seed 로 팔 각도 · 방향이 다르고, 켜져 있으면 갓 아래로 빛을 낸다). 받침 · 팔 · 갓이 부딪히고 광선에 맞는다
 body_type: dynamic
 mass: 1.2
-generator: {name: desk_lamp}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/desk_lamp/mesh_1.obj, color: [0.889, 0.88, 0.858], texture: ../textures/plastic_3.jpg, texture_size: 0.15, gloss: 0.35}
+  solid_1: {shape: cylinder, radius: 0.08, height: 0.022, color: [0.889, 0.88, 0.858], density: 40, visible: false}
+  sphere_1: {shape: sphere, radius: 0.016, color: [0.889, 0.88, 0.858], collides: false, visible: false, pose: {x: 0.11921, y: 0.06993, z: 0.27227}}
+  mesh_2: {shape: mesh, mesh: meshes/desk_lamp/mesh_2.obj, color: [0.889, 0.88, 0.858], texture: ../textures/plastic_3.jpg, texture_size: 0.15, gloss: 0.45, pose: {yaw: 0.53051}}
+  mesh_3: {shape: mesh, mesh: meshes/desk_lamp/mesh_3.obj, color: [0.7, 0.71, 0.73], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.8, metallic: 1, pose: {yaw: 0.53051}}
+  solid_2: {shape: capsule, radius: 0.009, height: 0.3, color: [0.889, 0.88, 0.858], visible: false, pose: {x: 0.0596, y: 0.03496, z: 0.00514, pitch: 0.47876, yaw: 0.53051}}
+  solid_3: {shape: capsule, radius: 0.009, height: 0.28, color: [0.889, 0.88, 0.858], visible: false, pose: {x: 0.23781, y: 0.1395, z: 0.12193, pitch: 1.76005, yaw: 0.53051}}
+  mesh_4: {shape: mesh, mesh: meshes/desk_lamp/mesh_4.obj, color: [0.889, 0.88, 0.858], texture: ../textures/plastic_3.jpg, texture_size: 0.15, gloss: 0.35, pose: {x: 0.38514, y: 0.22592, z: 0.15199, pitch: -0.3791, yaw: 0.53051}}
+  mesh_5: {shape: mesh, mesh: meshes/desk_lamp/mesh_5.obj, color: [0.85, 0.85, 0.83], texture: ../textures/plastic_1.jpg, texture_size: 0.1, gloss: 0.4, pose: {x: 0.38514, y: 0.22592, z: 0.15199, pitch: -0.3791, yaw: 0.53051}}
+  mesh_6: {shape: mesh, mesh: meshes/desk_lamp/mesh_6.obj, color: [1, 0.97, 0.88], roughness: 0.2, emission: 0.8, pose: {x: 0.38514, y: 0.22592, z: 0.15199, pitch: -0.3791, yaw: 0.53051}}
+  mesh_7: {shape: mesh, mesh: meshes/desk_lamp/mesh_7.obj, color: [0.07, 0.07, 0.07], texture: ../textures/plastic_1.jpg, texture_size: 0.1, gloss: 0.4}
+  solid_4: {shape: cylinder, radius: 0.055, height: 0.09, color: [0.889, 0.88, 0.858], visible: false, pose: {x: 0.37077, y: 0.2175, z: 0.14879, pitch: -0.3791, yaw: 0.53051}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/desk_lamp/mesh_8.obj, color: [0.132, 0.112, 0.13], pose: {z: 0.011}}
+      solid_1: {shape: box, size: [0.19, 0.14, 0.022], color: [0.132, 0.112, 0.13], radius: null, height: null}
+      sphere_1: {color: [0.132, 0.112, 0.13], pose: {x: 0.08602, y: 0.00672, z: 0.29333}}
+      mesh_2: {mesh: meshes/desk_lamp/mesh_9.obj, color: [0.132, 0.112, 0.13], pose: {yaw: 0.07799}}
+      mesh_3: {mesh: meshes/desk_lamp/mesh_10.obj, pose: {yaw: 0.07799}}
+      solid_2: {color: [0.132, 0.112, 0.13], pose: {x: 0.04301, y: 0.00336, z: 0.01566, pitch: 0.29171, yaw: 0.07799}}
+      solid_3: {color: [0.132, 0.112, 0.13], pose: {x: 0.22436, y: 0.01753, z: 0.18789, pitch: 1.43782, yaw: 0.07799}}
+      mesh_4: {mesh: meshes/desk_lamp/mesh_11.obj, color: [0.132, 0.112, 0.13], pose: {x: 0.40644, y: 0.03176, z: 0.26787, pitch: -0.50919, yaw: 0.07799}}
+      mesh_5: {pose: {x: 0.40644, y: 0.03176, z: 0.26787, pitch: -0.50919, yaw: 0.07799}}
+      mesh_6: {pose: {x: 0.40644, y: 0.03176, z: 0.26787, pitch: -0.50919, yaw: 0.07799}}
+      mesh_7: {mesh: meshes/desk_lamp/mesh_12.obj}
+      solid_4: {color: [0.132, 0.112, 0.13], pose: {x: 0.38457, y: 0.03005, z: 0.26216, pitch: -0.50919, yaw: 0.07799}}
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/desk_lamp/mesh_13.obj, color: [0.669, 0.121, 0.095], pose: {z: 0.011}}
+      solid_1: {shape: box, size: [0.19, 0.14, 0.022], color: [0.669, 0.121, 0.095], radius: null, height: null}
+      sphere_1: {color: [0.669, 0.121, 0.095], pose: {x: 0.08908, y: -0.02983, z: 0.29091}}
+      mesh_2: {mesh: meshes/desk_lamp/mesh_14.obj, color: [0.669, 0.121, 0.095], pose: {yaw: -0.32311}}
+      mesh_3: {mesh: meshes/desk_lamp/mesh_15.obj, pose: {yaw: -0.32311}}
+      solid_2: {color: [0.669, 0.121, 0.095], pose: {x: 0.04454, y: -0.01491, z: 0.01446, pitch: 0.31851, yaw: -0.32311}}
+      solid_3: {color: [0.669, 0.121, 0.095], pose: {x: 0.22041, y: -0.0738, z: 0.14644, pitch: 1.71755, yaw: -0.32311}}
+      mesh_4: {color: [0.669, 0.121, 0.095], pose: {x: 0.38269, y: -0.12814, z: 0.18209, pitch: -0.37112, yaw: -0.32311}}
+      mesh_5: {pose: {x: 0.38269, y: -0.12814, z: 0.18209, pitch: -0.37112, yaw: -0.32311}}
+      mesh_6: {pose: {x: 0.38269, y: -0.12814, z: 0.18209, pitch: -0.37112, yaw: -0.32311}}
+      mesh_7: {mesh: meshes/desk_lamp/mesh_16.obj}
+      solid_4: {color: [0.669, 0.121, 0.095], pose: {x: 0.36722, y: -0.12296, z: 0.17903, pitch: -0.37112, yaw: -0.32311}}
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/desk_lamp/mesh_17.obj, color: [0.783, 0.626, 0.19]}
+      solid_1: {color: [0.783, 0.626, 0.19]}
+      mesh_2: {mesh: meshes/desk_lamp/mesh_18.obj, color: [0.783, 0.626, 0.19], pose: {yaw: 0.48337}}
+      solid_2: {radius: 0.007, height: 0.23073, color: [0.783, 0.626, 0.19], pose: {x: 0.02086, y: 0.01095, z: 0.01957, pitch: 0.20562, yaw: 0.48337}}
+      solid_3: {radius: 0.007, height: 0.17657, color: [0.783, 0.626, 0.19], pose: {x: 0.08501, y: 0.04462, z: 0.23309, pitch: 0.58695, yaw: 0.48337}}
+      solid_4: {shape: capsule, radius: 0.007, height: 0.08327, color: [0.783, 0.626, 0.19], pose: {x: 0.16512, y: 0.08667, z: 0.35531, pitch: 1.52146, yaw: 0.48337}}
+      mesh_3: {mesh: meshes/desk_lamp/mesh_11.obj, color: [0.783, 0.626, 0.19], texture: ../textures/plastic_3.jpg, texture_size: 0.15, gloss: 0.35, pose: {x: 0.2352, y: 0.12345, z: 0.31721, pitch: -0.43044, yaw: 0.48337}, metallic: null}
+      mesh_4: {mesh: meshes/desk_lamp/mesh_5.obj, color: [0.85, 0.85, 0.83], texture: ../textures/plastic_1.jpg, texture_size: 0.1, gloss: 0.4, pose: {x: 0.2352, y: 0.12345, z: 0.31721, pitch: -0.43044, yaw: 0.48337}}
+      mesh_5: {mesh: meshes/desk_lamp/mesh_6.obj, color: [1, 0.97, 0.88], roughness: 0.2, emission: 0.8, pose: {x: 0.2352, y: 0.12345, z: 0.31721, pitch: -0.43044, yaw: 0.48337}, texture: null, texture_size: null, gloss: null}
+      mesh_6: {mesh: meshes/desk_lamp/mesh_19.obj, color: [0.07, 0.07, 0.07], texture: ../textures/plastic_1.jpg, texture_size: 0.1, gloss: 0.4, roughness: null, emission: null, pose: null}
+      solid_5: {shape: cylinder, radius: 0.055, height: 0.09, color: [0.783, 0.626, 0.19], visible: false, pose: {x: 0.21857, y: 0.11473, z: 0.3131, pitch: -0.43044, yaw: 0.48337}}
+      sphere_1: null
+      mesh_7: null

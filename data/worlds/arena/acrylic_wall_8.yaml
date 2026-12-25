@@ -1,0 +1,32 @@
+# acrylic_wall_0.617_0.3_0.012 (크기 m)
+body_type: static
+parts:
+  mark_1: {shape: box, size: [0.008, 0.0126, 0.012], color: [0.93, 0.94, 0.96], roughness: 0.52, collides: false, sensed: false, pose: {x: 0.3045, z: 0.288}}
+  box_1: {shape: box, size: [0.617, 0.012, 0.298], color: [1, 1, 1], texture: ../../textures/acrylic_wall.jpg, texture_size: 0.6, gloss: 1.6, roughness: 0.05}
+  box_2: {shape: box, size: [0.617, 0.012, 0.002], color: [0.4, 0.41, 0.46], texture: ../../textures/plastic_1.jpg, texture_size: 0.05, gloss: 0.3, pose: {z: 0.298}}
+  mark_2: {shape: box, size: [0.08589, 0.0004, 0.08645], color: [0.962, 0.962, 0.962], texture: ../../textures/acrylic_wall.jpg, texture_size: 0.6, gloss: 0.96, roughness: 0.05, collides: false, sensed: false, pose: {x: -0.1688, y: 0.0064, z: 0.03027}}
+  mark_3: {shape: box, size: [0.08614, 0.0004, 0.09184], color: [1, 1, 1], texture: ../../textures/acrylic_wall.jpg, texture_size: 0.6, gloss: 0.96, roughness: 0.05, collides: false, sensed: false, pose: {x: -0.06005, y: -0.0064, z: 0.14674}}
+  mark_4: {shape: box, size: [0.01779, 0.0004, 0.01943], color: [0.928, 0.928, 0.928], texture: ../../textures/acrylic_wall.jpg, texture_size: 0.6, gloss: 0.96, roughness: 0.05, collides: false, sensed: false, pose: {x: -0.29242, y: -0.0066, z: 0.00992}}
+  mark_5: {shape: box, size: [0.03532, 0.0004, 0.02556], color: [0.928, 0.928, 0.928], texture: ../../textures/acrylic_wall.jpg, texture_size: 0.6, gloss: 0.96, roughness: 0.05, collides: false, sensed: false, pose: {x: -0.04052, y: -0.0066, z: 0.14526}}
+contact_shadow: none
+one_of:
+  shape_2:
+    parts:
+      mark_2: {size: [0.03035, 0.0004, 0.01956], color: [0.992, 0.992, 0.992], pose: {x: -0.10827, z: 0.00471}}
+      mark_3: {size: [0.02855, 0.0004, 0.02009], color: [0.948, 0.948, 0.948], pose: {x: -0.13316, y: 0.0066, z: 0.10639}}
+      mark_4: {size: [0.07352, 0.0004, 0.0713], color: [0.99, 0.99, 0.99], pose: {x: -0.00485, y: -0.0064, z: 0.03906}}
+      mark_5: null
+  shape_3:
+    parts:
+      box_1: {color: [0.989, 0.992, 0.986]}
+      box_2: {color: [0.395, 0.407, 0.454]}
+      mark_2: {size: [0.02899, 0.0004, 0.01772], color: [0.914, 0.917, 0.911], pose: {x: -0.16562, y: 0.0066, z: 0.02729}}
+      mark_3: {size: [0.01607, 0.0004, 0.00814], color: [0.914, 0.917, 0.911], pose: {x: -0.18931, y: 0.0066, z: 0.15795}}
+      mark_4: {size: [0.03369, 0.0004, 0.03401], color: [0.91, 0.913, 0.908], pose: {x: 0.07967, z: 0.01974}}
+      mark_5: {size: [0.023, 0.0004, 0.01273], color: [0.91, 0.913, 0.908], pose: {x: -0.05601, z: 0.04797}}
+  shape_4:
+    parts:
+      mark_2: {size: [0.01492, 0.0004, 0.01127], color: [0.933, 0.933, 0.933], pose: {x: 0.26276, y: 0.0066, z: 0.10193}}
+      mark_3: {size: [0.09292, 0.0004, 0.07329], color: [0.961, 0.961, 0.961], pose: {x: -0.01802, z: 0.22411}}
+      mark_4: {size: [0.01754, 0.0004, 0.01388], color: [0.916, 0.916, 0.916], pose: {x: -0.03972, z: 0.10213}}
+      mark_5: {size: [0.01269, 0.0004, 0.00834], color: [0.916, 0.916, 0.916], pose: {x: 0.11404, z: 0.02592}}

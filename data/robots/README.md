@@ -2,15 +2,15 @@ English · [한국어](README_KO.md)
 
 # Robot descriptions
 
-Descriptions (URDF, SRDF, meshes) of the robots srf-simulator provides, one ROS-style package per folder under its maker:
+The robots srf-simulator provides. `<name>.yaml` is the body as an object (URDF, weight and friction of its links), `<name>_robot.yaml` how it moves (wheels, motors, sensors, arm); their fields are in [Configuration files](../../docs/config.md). The descriptions (URDF, SRDF, meshes) are one ROS-style package per folder under its maker:
 
-| Package | Robot | Code |
+| Package | Robot | Files |
 |---|---|---|
-| `robotis/turtlebot3_description` | ROBOTIS TurtleBot3 Waffle Pi (LDS-01, Pi camera) | `srf_simulator::robots::robotis::TurtleBot3WafflePi` |
-| `robotis/open_manipulator_x_description` | ROBOTIS OpenMANIPULATOR-X (4 joints + gripper), root link `link1` | `srf_simulator::robots::robotis::OpenManipulatorX` |
-| `robotis/turtlebot3_manipulation_description` | Waffle Pi + OpenMANIPULATOR-X (`base_fixed`: base_link → link1 at −0.092 0 0.091; the LDS moves to x −0.024), SRDF for self-collision | `srf_simulator::robots::robotis::TurtleBot3Manipulation` |
-| `universal_robots/ur_description` | UR5e, UR3e, arm only (generated from the code body by `tools/generate_robot_urdfs.cpp`, CMake target `srf_simulator_generate_robot_urdfs`) | `srf_simulator::robots::universal_robots::build_ur_arm` |
-| `drone_description` | srf's simple drone | `srf_simulator::robots::Drone` |
+| `robotis/turtlebot3_description` | ROBOTIS TurtleBot3 Waffle Pi (LDS-01, Pi camera) | `turtlebot3_waffle_pi.yaml`, `turtlebot3_waffle_pi_robot.yaml` |
+| `robotis/open_manipulator_x_description` | ROBOTIS OpenMANIPULATOR-X (4 joints + gripper), root link `link1` | — |
+| `robotis/turtlebot3_manipulation_description` | Waffle Pi + OpenMANIPULATOR-X (`base_fixed`: base_link → link1 at −0.092 0 0.091; the LDS moves to x −0.024), SRDF for self-collision | `turtlebot3_manipulation.yaml`, `turtlebot3_manipulation_robot.yaml` |
+| `universal_robots/ur_description` | UR5e, UR3e, arm only | `ur5e.yaml`, `ur5e_robot.yaml`, `ur3e.yaml`, `ur3e_robot.yaml` (motor gains of the UR3e are estimates) |
+| `drone_description` | srf's simple drone | `drone.yaml`, `drone_robot.yaml` |
 
 These files are a **service, a starting point**. The simulator does not claim they match a real robot.
 An app copies the one it starts from into its own folder and changes it for its robot (sensors, brackets, limits).

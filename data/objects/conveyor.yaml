@@ -1,10 +1,281 @@
-# 벨트 컨베이어. 길이가 x 방향, 원점 = 바닥 가운데. 벨트는 위에 놓인 것을 진짜 마찰로 나른다 (generator.speed, + = 앞 = +x, 0 = 선다). seed 로 색 · 다리 · 가드 · 모터 쪽이 다르고, 0 으로 둔 길이 (2 – 4 m) · 폭 (0.4 – 0.8 m) 도 고른다
-# 길이 · 폭을 정할 때는 틀과 belt 둘 다, 높이를 바꿀 때는 틀의 height 와 belt 의 pose.z 를 같이 적는다
+# 벨트 컨베이어. 길이가 x 방향, 원점 = 바닥 가운데. 벨트는 위에 놓인 것을 진짜 마찰로 나른다 (objects.belt.belt.speed, + = 앞 = +x, 0 = 선다). seed 로 색 · 다리 · 가드 · 모터 쪽 · 길이 (2 – 4 m) · 폭 (0.4 – 0.8 m) 이 다르다 (틀과 벨트가 같은 번호를 쓴다)
 body_type: static
 friction: 0.4              # 칠한 쇠. 어림
 restitution: 0.2           # 쇠 틀. 어림
 contact_time: 0.005        # s. 어림
-generator: {name: conveyor, length: 0, width: 0, height: 0.86}
+parts:
+  solid_1: {shape: box, size: [3.94, 0.045, 0.15], color: [0.1, 0.1, 0.11], visible: false, pose: {y: -0.2475, z: 0.735}}
+  solid_2: {shape: box, size: [3.94, 0.045, 0.15], color: [0.1, 0.1, 0.11], visible: false, pose: {y: 0.2475, z: 0.735}}
+  solid_3: {shape: box, size: [0.05, 0.05, 0.735], color: [0.1, 0.1, 0.11], visible: false, pose: {x: -1.7, y: -0.25}}
+  solid_4: {shape: box, size: [0.05, 0.05, 0.735], color: [0.1, 0.1, 0.11], visible: false, pose: {x: -1.7, y: 0.25}}
+  solid_5: {shape: box, size: [0.04, 0.46, 0.04], color: [0.1, 0.1, 0.11], visible: false, pose: {x: -1.7, z: 0.18}}
+  solid_6: {shape: box, size: [0.04, 0.46, 0.04], color: [0.1, 0.1, 0.11], visible: false, pose: {x: -1.7, z: 0.665}}
+  solid_7: {shape: capsule, radius: 0.012, height: 1.23275, color: [0.1, 0.1, 0.11], visible: false, pose: {x: -1.13333, y: -0.279, z: -0.17387, pitch: 1.16644}}
+  solid_8: {shape: capsule, radius: 0.012, height: 1.23275, color: [0.1, 0.1, 0.11], visible: false, pose: {x: -1.13333, y: 0.279, z: -0.17387, pitch: 1.16644}}
+  solid_9: {shape: box, size: [0.05, 0.05, 0.735], color: [0.1, 0.1, 0.11], visible: false, pose: {x: -0.56667, y: -0.25}}
+  solid_10: {shape: box, size: [0.05, 0.05, 0.735], color: [0.1, 0.1, 0.11], visible: false, pose: {x: -0.56667, y: 0.25}}
+  solid_11: {shape: box, size: [0.04, 0.46, 0.04], color: [0.1, 0.1, 0.11], visible: false, pose: {x: -0.56667, z: 0.18}}
+  solid_12: {shape: box, size: [0.04, 0.46, 0.04], color: [0.1, 0.1, 0.11], visible: false, pose: {x: -0.56667, z: 0.665}}
+  solid_13: {shape: capsule, radius: 0.012, height: 1.23275, color: [0.1, 0.1, 0.11], visible: false, pose: {y: -0.279, z: -0.17387, pitch: 1.97516}}
+  solid_14: {shape: capsule, radius: 0.012, height: 1.23275, color: [0.1, 0.1, 0.11], visible: false, pose: {y: 0.279, z: -0.17387, pitch: 1.97516}}
+  solid_15: {shape: box, size: [0.05, 0.05, 0.735], color: [0.1, 0.1, 0.11], visible: false, pose: {x: 0.56667, y: -0.25}}
+  solid_16: {shape: box, size: [0.05, 0.05, 0.735], color: [0.1, 0.1, 0.11], visible: false, pose: {x: 0.56667, y: 0.25}}
+  solid_17: {shape: box, size: [0.04, 0.46, 0.04], color: [0.1, 0.1, 0.11], visible: false, pose: {x: 0.56667, z: 0.18}}
+  solid_18: {shape: box, size: [0.04, 0.46, 0.04], color: [0.1, 0.1, 0.11], visible: false, pose: {x: 0.56667, z: 0.665}}
+  solid_19: {shape: capsule, radius: 0.012, height: 1.23275, color: [0.1, 0.1, 0.11], visible: false, pose: {x: 1.13333, y: -0.279, z: -0.17387, pitch: 1.16644}}
+  solid_20: {shape: capsule, radius: 0.012, height: 1.23275, color: [0.1, 0.1, 0.11], visible: false, pose: {x: 1.13333, y: 0.279, z: -0.17387, pitch: 1.16644}}
+  solid_21: {shape: box, size: [0.05, 0.05, 0.735], color: [0.1, 0.1, 0.11], visible: false, pose: {x: 1.7, y: -0.25}}
+  solid_22: {shape: box, size: [0.05, 0.05, 0.735], color: [0.1, 0.1, 0.11], visible: false, pose: {x: 1.7, y: 0.25}}
+  solid_23: {shape: box, size: [0.04, 0.46, 0.04], color: [0.1, 0.1, 0.11], visible: false, pose: {x: 1.7, z: 0.18}}
+  solid_24: {shape: box, size: [0.04, 0.46, 0.04], color: [0.1, 0.1, 0.11], visible: false, pose: {x: 1.7, z: 0.665}}
+  solid_25: {shape: box, size: [3.8, 0.016, 0.08047], color: [0.1, 0.1, 0.11], visible: false, pose: {y: -0.212, z: 0.865}}
+  solid_26: {shape: box, size: [3.8, 0.016, 0.08047], color: [0.1, 0.1, 0.11], visible: false, pose: {y: 0.212, z: 0.865}}
+  mesh_1: {shape: mesh, mesh: meshes/conveyor/mesh_1.obj, color: [0.173, 0.271, 0.324], texture: ../textures/metal_2.jpg, texture_size: 0.8, gloss: 0.45, contrast: 0.3}
+  solid_27: {shape: box, size: [0.36, 0.13, 0.175], color: [0.1, 0.1, 0.11], visible: false, pose: {x: 1.79, y: 0.35, z: 0.577}}
+  mesh_2: {shape: mesh, mesh: meshes/conveyor/mesh_2.obj, color: [0.7, 0.54, 0.05], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.3, pose: {x: -1.55, y: 0.305, z: 0.81}}
+  mesh_3: {shape: mesh, mesh: meshes/conveyor/mesh_3.obj, color: [0.78, 0.07, 0.06], gloss: 0.7, roughness: 0.3}
+  solid_28: {shape: box, size: [0.072, 0.08, 0.072], color: [0.1, 0.1, 0.11], visible: false, pose: {x: -1.55, y: 0.305, z: 0.774}}
+  mark_1: {shape: box, size: [0.04047, 0.0006, 0.00199], color: [0.287, 0.261, 0.263], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.63648, y: -0.2331, z: 0.84495, pitch: 0.0124}}
+  mark_2: {shape: box, size: [0.01416, 0.0006, 0.01065], color: [0.286, 0.281, 0.292], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.3131, y: -0.2331, z: 0.78704}}
+  mark_3: {shape: box, size: [0.08472, 0.0006, 0.00388], color: [0.316, 0.286, 0.292], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.71074, y: -0.2331, z: 0.85568, pitch: -0.00364}}
+  mark_4: {shape: box, size: [0.06023, 0.0006, 0.00351], color: [0.27, 0.286, 0.27], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.92251, y: -0.2331, z: 0.79874, pitch: -0.10973}}
+  mark_5: {shape: box, size: [0.00996, 0.0006, 0.01739], color: [0.32, 0.335, 0.317], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.72391, y: -0.2331, z: 0.76121}}
+  mark_6: {shape: box, size: [0.05655, 0.0006, 0.00343], color: [0.333, 0.332, 0.341], roughness: 0.6, collides: false, sensed: false, pose: {x: -1.07834, y: -0.2331, z: 0.81182, pitch: 0.04888}}
+  mark_7: {shape: box, size: [0.02251, 0.0006, 0.00764], color: [0.356, 0.319, 0.302], roughness: 0.6, collides: false, sensed: false, pose: {x: 1.74076, y: -0.2331, z: 0.85917}}
+  mark_8: {shape: box, size: [0.08264, 0.0006, 0.00311], color: [0.322, 0.31, 0.307], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.41505, y: -0.2331, z: 0.77588, pitch: -0.20405}}
+  mark_9: {shape: box, size: [0.01014, 0.0006, 0.00855], color: [0.259, 0.276, 0.256], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.48419, y: -0.2331, z: 0.8431}}
+  mark_10: {shape: box, size: [0.00831, 0.0006, 0.00668], color: [0.292, 0.301, 0.27], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.84344, y: -0.2331, z: 0.76806}}
+  mark_11: {shape: box, size: [0.10304, 0.0006, 0.00221], color: [0.348, 0.343, 0.315], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.00143, y: -0.2331, z: 0.78178, pitch: -0.12989}}
+  mark_12: {shape: box, size: [0.03367, 0.0006, 0.00217], color: [0.33, 0.285, 0.303], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.49419, y: -0.2331, z: 0.75312, pitch: 0.17006}}
+  mark_13: {shape: box, size: [0.03545, 0.0006, 0.00184], color: [0.333, 0.31, 0.323], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.4829, y: -0.2331, z: 0.77708, pitch: 0.10288}}
+  mark_14: {shape: box, size: [0.01752, 0.0006, 0.01036], color: [0.248, 0.28, 0.234], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.4035, y: -0.2331, z: 0.75553}}
+  mark_15: {shape: box, size: [0.09485, 0.0006, 0.00217], color: [0.315, 0.298, 0.272], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.88289, y: -0.2331, z: 0.77774, pitch: 0.14349}}
+  mark_16: {shape: box, size: [0.07095, 0.0006, 0.0024], color: [0.329, 0.299, 0.281], roughness: 0.6, collides: false, sensed: false, pose: {x: 1.64536, y: -0.2331, z: 0.85758, pitch: -0.06221}}
+  mark_17: {shape: box, size: [0.01844, 0.0006, 0.00716], color: [0.289, 0.308, 0.272], roughness: 0.6, collides: false, sensed: false, pose: {x: 1.68856, y: 0.2331, z: 0.82355}}
+  mark_18: {shape: box, size: [0.0458, 0.0006, 0.00373], color: [0.274, 0.256, 0.276], roughness: 0.6, collides: false, sensed: false, pose: {x: 1.75029, y: 0.2331, z: 0.76519, pitch: 0.21328}}
+  mark_19: {shape: box, size: [0.02, 0.0006, 0.0127], color: [0.284, 0.273, 0.28], roughness: 0.6, collides: false, sensed: false, pose: {x: 1.33923, y: 0.2331, z: 0.8411}}
+  mark_20: {shape: box, size: [0.05674, 0.0006, 0.00308], color: [0.257, 0.266, 0.236], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.56513, y: 0.2331, z: 0.75435, pitch: -0.23799}}
+  mark_21: {shape: box, size: [0.0351, 0.0006, 0.00275], color: [0.339, 0.325, 0.282], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.4342, y: 0.2331, z: 0.79042, pitch: 0.10333}}
+  mark_22: {shape: box, size: [0.01693, 0.0006, 0.01768], color: [0.271, 0.278, 0.272], roughness: 0.6, collides: false, sensed: false, pose: {x: -1.62445, y: 0.2331, z: 0.81726}}
+  mark_23: {shape: box, size: [0.01848, 0.0006, 0.01769], color: [0.32, 0.321, 0.312], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.93936, y: 0.2331, z: 0.75478}}
+  mark_24: {shape: box, size: [0.08471, 0.0006, 0.00261], color: [0.27, 0.242, 0.256], roughness: 0.6, collides: false, sensed: false, pose: {x: 1.70537, y: 0.2331, z: 0.8228, pitch: -0.0405}}
+  mark_25: {shape: box, size: [0.0751, 0.0006, 0.0038], color: [0.351, 0.337, 0.301], roughness: 0.6, collides: false, sensed: false, pose: {x: -1.60757, y: 0.2331, z: 0.76659, pitch: -0.07944}}
+  mark_26: {shape: box, size: [0.11228, 0.0006, 0.00368], color: [0.323, 0.318, 0.318], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.45806, y: 0.2331, z: 0.78097, pitch: 0.00904}}
+  mark_27: {shape: box, size: [0.01357, 0.0006, 0.00997], color: [0.294, 0.259, 0.266], roughness: 0.6, collides: false, sensed: false, pose: {x: -1.31801, y: 0.2331, z: 0.7772}}
+  mark_28: {shape: box, size: [0.0163, 0.0006, 0.00643], color: [0.316, 0.337, 0.321], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.94285, y: 0.2331, z: 0.83993}}
+  mark_29: {shape: box, size: [0.03574, 0.0006, 0.00194], color: [0.282, 0.273, 0.297], roughness: 0.6, collides: false, sensed: false, pose: {x: -1.42988, y: 0.2331, z: 0.80557, pitch: -0.1996}}
+  mark_30: {shape: box, size: [0.04951, 0.0006, 0.00261], color: [0.328, 0.3, 0.287], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.53069, y: 0.2331, z: 0.77841, pitch: -0.17345}}
+  mark_31: {shape: box, size: [0.09266, 0.0006, 0.00265], color: [0.268, 0.263, 0.264], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.70202, y: 0.2331, z: 0.75256, pitch: -0.13551}}
+  mark_32: {shape: box, size: [0.11891, 0.0006, 0.00397], color: [0.3, 0.28, 0.296], roughness: 0.6, collides: false, sensed: false, pose: {x: -1.27351, y: 0.2331, z: 0.79786, pitch: 0.23361}}
+  mesh_4: {shape: mesh, mesh: meshes/conveyor/mesh_4.obj, color: [0.103, 0.204, 0.386], texture: ../textures/metal_2.jpg, texture_size: 0.8, gloss: 0.45, contrast: 0.3}
+  mesh_5: {shape: mesh, mesh: meshes/conveyor/mesh_5.obj, color: [0.62, 0.63, 0.65], texture: ../textures/brushed_metal.jpg, texture_size: 0.3, gloss: 0.7, metallic: 1}
+  mesh_6: {shape: mesh, mesh: meshes/conveyor/mesh_6.obj, color: [0.7, 0.71, 0.73], texture: ../textures/brushed_metal.jpg, texture_size: 0.3, gloss: 0.7, metallic: 1}
+  mesh_7: {shape: mesh, mesh: meshes/conveyor/mesh_7.obj, color: [0.1, 0.1, 0.11], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.3}
+one_of:
+  shape_2:
+    parts:
+      solid_1: {size: [2.44, 0.045, 0.15], pose: {y: -0.2975}}
+      solid_2: {size: [2.44, 0.045, 0.15], pose: {y: 0.2975}}
+      solid_3: {pose: {x: -0.95, y: -0.3}}
+      solid_4: {pose: {x: -0.95, y: 0.3}}
+      solid_5: {size: [0.04, 0.56, 0.04], pose: {x: -0.95}}
+      solid_6: {size: [0.04, 0.56, 0.04], pose: {x: -0.95}}
+      solid_7: {height: 1.06664, pose: {x: -0.475, y: -0.329, z: -0.09082, pitch: 1.09876}}
+      solid_8: {height: 1.06664, pose: {x: -0.475, y: 0.329, z: -0.09082, pitch: 1.09876}}
+      solid_9: {pose: {y: -0.3, x: null}}
+      solid_10: {pose: {y: 0.3, x: null}}
+      solid_11: {size: [0.04, 0.56, 0.04], pose: {x: null}}
+      solid_12: {size: [0.04, 0.56, 0.04], pose: {x: null}}
+      solid_13: {height: 1.06664, pose: {x: 0.475, y: -0.329, z: -0.09082, pitch: 2.04283}}
+      solid_14: {height: 1.06664, pose: {x: 0.475, y: 0.329, z: -0.09082, pitch: 2.04283}}
+      solid_15: {pose: {x: 0.95, y: -0.3}}
+      solid_16: {pose: {x: 0.95, y: 0.3}}
+      solid_17: {size: [0.04, 0.56, 0.04], pose: {x: 0.95}}
+      solid_18: {size: [0.04, 0.56, 0.04], pose: {x: 0.95}}
+      solid_19: {shape: box, size: [2.3, 0.016, 0.1096], pose: {y: -0.262, z: 0.865, x: null, pitch: null}, radius: null, height: null}
+      solid_20: {shape: box, size: [2.3, 0.016, 0.1096], pose: {y: 0.262, z: 0.865, x: null, pitch: null}, radius: null, height: null}
+      mesh_1: {mesh: meshes/conveyor/mesh_8.obj, color: [0.193, 0.281, 0.339]}
+      solid_21: {size: [0.36, 0.13, 0.175], pose: {x: 1.04, y: 0.4, z: 0.577}}
+      mesh_2: {pose: {x: -0.8, y: 0.355}}
+      mesh_3: {mesh: meshes/conveyor/mesh_9.obj}
+      solid_22: {size: [0.072, 0.08, 0.072], pose: {x: -0.8, y: 0.355, z: 0.774}}
+      mark_1: {size: [0.08731, 0.0006, 0.00306], color: [0.335, 0.304, 0.318], pose: {x: 0.53254, y: -0.2831, z: 0.77189, pitch: -0.24113}}
+      mark_2: {size: [0.05862, 0.0006, 0.00231], color: [0.274, 0.281, 0.25], pose: {x: -0.40125, y: -0.2831, z: 0.77013, pitch: 0.23813}}
+      mark_3: {size: [0.01406, 0.0006, 0.00911], color: [0.336, 0.321, 0.31], pose: {x: -1.02757, y: -0.2831, z: 0.82768, pitch: null}}
+      mark_4: {size: [0.05646, 0.0006, 0.00307], color: [0.281, 0.307, 0.292], pose: {x: -1.09608, y: -0.2831, z: 0.76995, pitch: -0.20372}}
+      mark_5: {size: [0.00918, 0.0006, 0.01107], color: [0.334, 0.309, 0.312], pose: {x: 0.5539, y: -0.2831, z: 0.82477}}
+      mark_6: {size: [0.10612, 0.0006, 0.00273], color: [0.31, 0.311, 0.27], pose: {x: -1.05175, y: -0.2831, z: 0.8104, pitch: 0.05445}}
+      mark_7: {size: [0.09413, 0.0006, 0.00391], color: [0.273, 0.282, 0.233], pose: {x: -0.9373, y: -0.2831, z: 0.77107, pitch: 0.14508}}
+      mark_8: {size: [0.0197, 0.0006, 0.01393], color: [0.298, 0.298, 0.273], pose: {x: 0.98779, y: -0.2831, z: 0.83366, pitch: null}}
+      mark_9: {size: [0.03679, 0.0006, 0.00197], color: [0.277, 0.263, 0.274], pose: {x: 0.0899, y: -0.2831, z: 0.75682, pitch: 0.19517}}
+      mark_10: {size: [0.01927, 0.0006, 0.01348], color: [0.303, 0.28, 0.276], pose: {x: 0.62979, y: -0.2831, z: 0.80679}}
+      mark_11: {size: [0.01593, 0.0006, 0.00651], color: [0.309, 0.314, 0.298], pose: {x: 0.42263, y: -0.2831, z: 0.75033, pitch: null}}
+      mark_12: {size: [0.02041, 0.0006, 0.00657], color: [0.286, 0.269, 0.254], pose: {x: -0.68225, y: 0.2831, z: 0.76529, pitch: null}}
+      mark_13: {size: [0.03901, 0.0006, 0.00245], color: [0.335, 0.345, 0.324], pose: {x: -0.8298, y: 0.2831, z: 0.79551, pitch: 0.03109}}
+      mark_14: {size: [0.04854, 0.0006, 0.00235], color: [0.305, 0.314, 0.307], pose: {x: -0.43453, y: 0.2831, z: 0.77714, pitch: -0.14404}}
+      mark_15: {size: [0.0174, 0.0006, 0.01138], color: [0.253, 0.275, 0.265], pose: {x: -0.91173, y: 0.2831, z: 0.7523, pitch: null}}
+      mark_16: {size: [0.04343, 0.0006, 0.00304], color: [0.321, 0.291, 0.284], pose: {x: -0.60879, y: 0.2831, z: 0.77559, pitch: 0.0582}}
+      mark_17: {size: [0.11664, 0.0006, 0.002], color: [0.274, 0.276, 0.273], pose: {x: 1.02877, y: 0.2831, z: 0.75709, pitch: 0.16896}}
+      mark_18: {size: [0.01283, 0.0006, 0.00883], color: [0.26, 0.244, 0.233], pose: {x: 0.56595, y: 0.2831, z: 0.80288, pitch: null}}
+      mark_19: {size: [0.03779, 0.0006, 0.00294], color: [0.316, 0.287, 0.28], pose: {x: -0.71315, y: 0.2831, z: 0.78293, pitch: -0.01729}}
+      mark_20: {size: [0.02245, 0.0006, 0.01], color: [0.269, 0.283, 0.278], pose: {x: -0.31677, y: 0.2831, z: 0.83737, pitch: null}}
+      mark_21: {size: [0.11674, 0.0006, 0.0023], color: [0.275, 0.288, 0.256], pose: {x: 0.88946, y: 0.2831, z: 0.79636, pitch: 0.08193}}
+      mark_22: {size: [0.06557, 0.0006, 0.00351], color: [0.344, 0.314, 0.294], pose: {x: -0.92162, y: 0.2831, z: 0.78727, pitch: 0.21046}}
+      mesh_4: {mesh: meshes/conveyor/mesh_10.obj, color: [0.12, 0.265, 0.189]}
+      mesh_5: {mesh: meshes/conveyor/mesh_11.obj}
+      mesh_6: {mesh: meshes/conveyor/mesh_12.obj}
+      mesh_7: {mesh: meshes/conveyor/mesh_13.obj}
+      solid_23: null
+      solid_24: null
+      solid_25: null
+      solid_26: null
+      solid_27: null
+      solid_28: null
+      mark_23: null
+      mark_24: null
+      mark_25: null
+      mark_26: null
+      mark_27: null
+      mark_28: null
+      mark_29: null
+      mark_30: null
+      mark_31: null
+      mark_32: null
+  shape_3:
+    parts:
+      solid_1: {size: [2.44, 0.045, 0.15]}
+      solid_2: {size: [2.44, 0.045, 0.15]}
+      solid_3: {pose: {x: -0.95}}
+      solid_4: {pose: {x: -0.95}}
+      solid_5: {pose: {x: -0.95}}
+      solid_6: {pose: {x: -0.95}}
+      solid_7: {height: 1.06664, pose: {x: -0.475, z: -0.09082, pitch: 1.09876}}
+      solid_8: {height: 1.06664, pose: {x: -0.475, z: -0.09082, pitch: 1.09876}}
+      solid_9: {pose: {x: null}}
+      solid_10: {pose: {x: null}}
+      solid_11: {pose: {x: null}}
+      solid_12: {pose: {x: null}}
+      solid_13: {height: 1.06664, pose: {x: 0.475, z: -0.09082, pitch: 2.04283}}
+      solid_14: {height: 1.06664, pose: {x: 0.475, z: -0.09082, pitch: 2.04283}}
+      solid_15: {pose: {x: 0.95}}
+      solid_16: {pose: {x: 0.95}}
+      solid_17: {pose: {x: 0.95}}
+      solid_18: {pose: {x: 0.95}}
+      mesh_1: {mesh: meshes/conveyor/mesh_14.obj, color: [0.17, 0.242, 0.3]}
+      solid_19: {shape: box, size: [0.36, 0.13, 0.175], pose: {x: 1.04, y: 0.35, z: 0.577, pitch: null}, radius: null, height: null}
+      mesh_2: {pose: {x: -0.8}}
+      mesh_3: {mesh: meshes/conveyor/mesh_15.obj}
+      solid_20: {shape: box, size: [0.072, 0.08, 0.072], pose: {x: -0.8, y: 0.305, z: 0.774, pitch: null}, radius: null, height: null}
+      mark_1: {size: [0.01566, 0.0006, 0.0168], color: [0.332, 0.33, 0.286], pose: {x: 1.11338, z: 0.83223, pitch: null}}
+      mark_2: {size: [0.11903, 0.0006, 0.00305], color: [0.338, 0.307, 0.301], pose: {x: 0.76417, z: 0.75501, pitch: -0.02538}}
+      mark_3: {size: [0.0176, 0.0006, 0.01216], color: [0.311, 0.294, 0.294], pose: {x: 0.93087, z: 0.75659, pitch: null}}
+      mark_4: {size: [0.00849, 0.0006, 0.00898], color: [0.294, 0.306, 0.285], pose: {x: -0.30978, z: 0.79136, pitch: null}}
+      mark_5: {size: [0.09795, 0.0006, 0.00352], color: [0.29, 0.269, 0.235], pose: {x: -0.16404, z: 0.81933, pitch: 0.15984}}
+      mark_6: {size: [0.08909, 0.0006, 0.00245], color: [0.353, 0.332, 0.343], pose: {x: 0.44432, z: 0.75452, pitch: 0.15126}}
+      mark_7: {size: [0.10629, 0.0006, 0.00385], color: [0.333, 0.302, 0.319], pose: {x: 0.95623, z: 0.79572, pitch: 0.18026}}
+      mark_8: {size: [0.08143, 0.0006, 0.00213], color: [0.342, 0.314, 0.281], pose: {x: 0.11584, z: 0.75669, pitch: 0.21035}}
+      mark_9: {size: [0.09443, 0.0006, 0.00267], color: [0.301, 0.311, 0.317], pose: {x: 0.52238, z: 0.83718, pitch: 0.08904}}
+      mark_10: {size: [0.04682, 0.0006, 0.00331], color: [0.266, 0.246, 0.24], pose: {x: 0.44367, z: 0.82818, pitch: 0.05156}}
+      mark_11: {size: [0.03131, 0.0006, 0.00199], color: [0.311, 0.278, 0.275], pose: {x: -0.6352, z: 0.80755, pitch: -0.03244}}
+      mark_12: {size: [0.08116, 0.0006, 0.00341], color: [0.293, 0.301, 0.283], pose: {x: -0.92249, y: 0.2331, z: 0.75492, pitch: -0.03959}}
+      mark_13: {size: [0.05256, 0.0006, 0.00323], color: [0.309, 0.309, 0.3], pose: {x: -0.69551, y: 0.2331, z: 0.75445, pitch: 0.16686}}
+      mark_14: {size: [0.01631, 0.0006, 0.00602], color: [0.242, 0.244, 0.24], pose: {x: 0.55284, y: 0.2331, z: 0.77349}}
+      mark_15: {size: [0.0333, 0.0006, 0.00227], color: [0.243, 0.246, 0.258], pose: {x: 0.99439, y: 0.2331, z: 0.77411, pitch: 0.22915}}
+      mark_16: {size: [0.04146, 0.0006, 0.00259], color: [0.26, 0.279, 0.258], pose: {x: -1.06865, y: 0.2331, z: 0.7564, pitch: -0.04161}}
+      mark_17: {size: [0.01524, 0.0006, 0.01234], color: [0.249, 0.255, 0.243], pose: {x: -0.61159, z: 0.76423}}
+      mark_18: {size: [0.02139, 0.0006, 0.00865], color: [0.303, 0.315, 0.273], pose: {x: 0.98807, z: 0.8066, pitch: null}}
+      mark_19: {size: [0.07686, 0.0006, 0.00309], color: [0.305, 0.266, 0.287], pose: {x: -1.05694, z: 0.79934, pitch: -0.02698}}
+      mark_20: {size: [0.01753, 0.0006, 0.0064], color: [0.282, 0.3, 0.269], pose: {x: 0.23508, z: 0.85703, pitch: null}}
+      mark_21: {size: [0.0798, 0.0006, 0.00237], color: [0.352, 0.308, 0.329], pose: {x: -0.34135, z: 0.79077, pitch: -0.1545}}
+      mark_22: {size: [0.0551, 0.0006, 0.00294], color: [0.322, 0.29, 0.296], pose: {x: 0.4477, z: 0.80728, pitch: -0.2394}}
+      mesh_4: {mesh: meshes/conveyor/mesh_16.obj, color: [0.468, 0.486, 0.481]}
+      mesh_5: {mesh: meshes/conveyor/mesh_17.obj}
+      mesh_6: {mesh: meshes/conveyor/mesh_18.obj}
+      mesh_7: {mesh: meshes/conveyor/mesh_19.obj}
+      solid_21: null
+      solid_22: null
+      solid_23: null
+      solid_24: null
+      solid_25: null
+      solid_26: null
+      solid_27: null
+      solid_28: null
+      mark_23: null
+      mark_24: null
+      mark_25: null
+      mark_26: null
+      mark_27: null
+      mark_28: null
+      mark_29: null
+      mark_30: null
+      mark_31: null
+      mark_32: null
+  shape_4:
+    parts:
+      solid_3: {size: [0.08, 0.04, 0.735]}
+      solid_4: {size: [0.08, 0.04, 0.735]}
+      solid_5: {pose: {z: 0.12}}
+      solid_6: {size: [0.08, 0.04, 0.735], pose: {x: -0.56667, y: -0.25, z: null}}
+      solid_7: {shape: box, size: [0.08, 0.04, 0.735], pose: {x: -0.56667, y: 0.25, z: null, pitch: null}, radius: null, height: null}
+      solid_8: {shape: box, size: [0.04, 0.46, 0.04], pose: {x: -0.56667, z: 0.12, y: null, pitch: null}, radius: null, height: null}
+      solid_9: {size: [0.08, 0.04, 0.735], pose: {x: 0.56667}}
+      solid_10: {size: [0.08, 0.04, 0.735], pose: {x: 0.56667}}
+      solid_11: {pose: {x: 0.56667, z: 0.12}}
+      solid_12: {size: [0.08, 0.04, 0.735], pose: {x: 1.7, y: -0.25, z: null}}
+      solid_13: {shape: box, size: [0.08, 0.04, 0.735], pose: {x: 1.7, y: 0.25, z: null, pitch: null}, radius: null, height: null}
+      solid_14: {shape: box, size: [0.04, 0.46, 0.04], pose: {x: 1.7, z: 0.12, y: null, pitch: null}, radius: null, height: null}
+      solid_15: {size: [3.8, 0.016, 0.12567], pose: {y: -0.212, z: 0.865, x: null}}
+      solid_16: {size: [3.8, 0.016, 0.12567], pose: {y: 0.212, z: 0.865, x: null}}
+      mesh_1: {mesh: meshes/conveyor/mesh_20.obj, color: [0.17, 0.265, 0.33]}
+      solid_17: {size: [0.36, 0.13, 0.175], pose: {x: 1.79, y: -0.35, z: 0.577}}
+      mesh_2: {pose: {y: -0.305}}
+      mesh_3: {mesh: meshes/conveyor/mesh_21.obj}
+      solid_18: {size: [0.072, 0.08, 0.072], pose: {x: -1.55, y: -0.305, z: 0.774}}
+      mark_1: {size: [0.11292, 0.0006, 0.0024], color: [0.286, 0.293, 0.267], pose: {x: -0.93899, z: 0.82201, pitch: 0.16574}}
+      mark_2: {size: [0.06335, 0.0006, 0.00299], color: [0.271, 0.284, 0.263], pose: {x: -0.3268, z: 0.79679, pitch: 0.0669}}
+      mark_3: {size: [0.03421, 0.0006, 0.0016], color: [0.299, 0.278, 0.266], pose: {x: 0.03305, z: 0.76538, pitch: 0.12574}}
+      mark_4: {size: [0.08552, 0.0006, 0.00281], color: [0.306, 0.312, 0.287], pose: {x: 0.45026, z: 0.75674, pitch: 0.05823}}
+      mark_5: {size: [0.01734, 0.0006, 0.01026], color: [0.283, 0.31, 0.272], pose: {x: 0.54934, z: 0.75108}}
+      mark_6: {size: [0.01473, 0.0006, 0.0065], color: [0.268, 0.272, 0.238], pose: {x: 0.62399, z: 0.7814, pitch: null}}
+      mark_7: {size: [0.02151, 0.0006, 0.01435], color: [0.345, 0.328, 0.312], pose: {x: 0.37463, z: 0.76153}}
+      mark_8: {size: [0.01404, 0.0006, 0.01214], color: [0.317, 0.303, 0.317], pose: {x: 1.07527, z: 0.81645, pitch: null}}
+      mark_9: {size: [0.02053, 0.0006, 0.00843], color: [0.292, 0.27, 0.278], pose: {x: -1.78118, z: 0.7606}}
+      mark_10: {size: [0.0832, 0.0006, 0.00259], color: [0.295, 0.252, 0.263], pose: {x: 0.65892, z: 0.82666, pitch: 0.13567}}
+      mark_11: {size: [0.05625, 0.0006, 0.00334], color: [0.319, 0.284, 0.272], pose: {x: 0.30424, z: 0.76774, pitch: 0.05665}}
+      mark_12: {size: [0.02346, 0.0006, 0.01273], color: [0.296, 0.277, 0.295], pose: {x: -0.37353, z: 0.76803, pitch: null}}
+      mark_13: {size: [0.01206, 0.0006, 0.00673], color: [0.256, 0.26, 0.245], pose: {x: -1.49796, z: 0.81203, pitch: null}}
+      mark_14: {size: [0.01612, 0.0006, 0.01676], color: [0.307, 0.323, 0.3], pose: {x: -0.61206, z: 0.75214}}
+      mark_15: {size: [0.0444, 0.0006, 0.00366], color: [0.313, 0.302, 0.272], pose: {x: 1.39609, z: 0.80106, pitch: 0.2365}}
+      mark_16: {size: [0.01302, 0.0006, 0.0177], color: [0.334, 0.32, 0.301], pose: {x: -0.25901, z: 0.78662, pitch: null}}
+      mark_17: {size: [0.01652, 0.0006, 0.01426], color: [0.277, 0.254, 0.238], pose: {x: -0.17155, z: 0.76148}}
+      mark_18: {size: [0.0157, 0.0006, 0.01171], color: [0.319, 0.325, 0.313], pose: {x: -0.99461, z: 0.7978, pitch: null}}
+      mark_19: {size: [0.0199, 0.0006, 0.0076], color: [0.301, 0.263, 0.281], pose: {x: -0.21751, z: 0.81907}}
+      mark_20: {size: [0.10407, 0.0006, 0.0022], color: [0.307, 0.312, 0.284], pose: {x: -0.91723, z: 0.84572, pitch: 0.14855}}
+      mark_21: {size: [0.10726, 0.0006, 0.0019], color: [0.282, 0.305, 0.267], pose: {x: -0.38071, z: 0.77598, pitch: -0.01784}}
+      mark_22: {size: [0.08686, 0.0006, 0.00373], color: [0.305, 0.301, 0.298], pose: {x: 1.25968, z: 0.78371, pitch: 0.19347}}
+      mark_23: {size: [0.1009, 0.0006, 0.00278], color: [0.254, 0.235, 0.249], pose: {x: -1.54955, z: 0.76205, pitch: 0.04832}}
+      mark_24: {size: [0.03337, 0.0006, 0.00306], color: [0.344, 0.335, 0.305], pose: {x: 1.60075, z: 0.81004, pitch: -0.19554}}
+      mark_25: {size: [0.09889, 0.0006, 0.00259], color: [0.277, 0.241, 0.223], pose: {x: 1.64181, z: 0.82084, pitch: 0.05062}}
+      mark_26: {size: [0.09674, 0.0006, 0.00228], color: [0.303, 0.31, 0.282], pose: {x: 0.75962, z: 0.80582, pitch: -0.20246}}
+      mark_27: {size: [0.06753, 0.0006, 0.00277], color: [0.326, 0.315, 0.32], pose: {x: -0.3341, z: 0.75053, pitch: 0.08859}}
+      mark_28: {size: [0.11383, 0.0006, 0.00251], color: [0.277, 0.302, 0.263], pose: {x: -0.72204, z: 0.77178, pitch: 0.08197}}
+      mark_29: {size: [0.11956, 0.0006, 0.00227], color: [0.313, 0.314, 0.295], pose: {x: 1.63982, z: 0.85595, pitch: -0.1426}}
+      mark_30: {size: [0.04653, 0.0006, 0.00273], color: [0.273, 0.245, 0.245], pose: {x: 1.08817, z: 0.78605, pitch: -0.09171}}
+      mark_31: {size: [0.02137, 0.0006, 0.01139], color: [0.314, 0.338, 0.328], pose: {x: -1.04406, z: 0.75928, pitch: null}}
+      mark_32: {size: [0.04062, 0.0006, 0.00381], color: [0.26, 0.261, 0.251], pose: {x: -0.97014, z: 0.75069, pitch: -0.19461}}
+      mesh_4: {mesh: meshes/conveyor/mesh_22.obj, color: [0.69, 0.449, 0.058]}
+      mesh_5: {mesh: meshes/conveyor/mesh_23.obj}
+      mesh_7: {mesh: meshes/conveyor/mesh_24.obj}
+      solid_19: null
+      solid_20: null
+      solid_21: null
+      solid_22: null
+      solid_23: null
+      solid_24: null
+      solid_25: null
+      solid_26: null
+      solid_27: null
+      solid_28: null
 objects:
   belt:
     body_type: dynamic
@@ -12,6 +283,14 @@ objects:
     friction: 0.5          # 고무 · PVC 벨트 ↔ 플라스틱 · 골판지. 어림 (0.4 – 0.7)
     restitution: 0.1       # 어림
     contact_time: 0.005    # s. 어림
-    generator: {name: conveyor_belt, length: 0, width: 0, speed: 0.35, recycle: false}   # recycle: 끝까지 간 물건을 처음 자리로 되돌린다 (순간 이동. 로봇이 닿아 있는 것은 두고)
+    contact_shadow: none
+    parts:
+      mesh_1: {shape: mesh, mesh: meshes/conveyor/belt_mesh_25.obj, color: [0.75, 0.75, 0.72], texture: ../textures/rubber.jpg, texture_size: 0.4, gloss: 0.15}
+      solid_1: {shape: box, size: [4, 0.4, 0.03], color: [0.1, 0.1, 0.11], visible: false, pose: {z: -0.03}}
+    one_of:
+      shape_2: {parts: {mesh_1: {mesh: meshes/conveyor/belt_mesh_26.obj}, solid_1: {size: [2.5, 0.5, 0.03]}}}
+      shape_3: {parts: {mesh_1: {mesh: meshes/conveyor/belt_mesh_27.obj}, solid_1: {size: [2.5, 0.4, 0.03]}}}
+      shape_4: {}
     pose: {z: 0.86}
+    belt: {speed: 0.35, recycle: false}   # recycle: 끝까지 간 물건을 처음 자리로 되돌린다 (순간 이동. 로봇이 닿아 있는 것은 두고)
     joint: {type: prismatic, axis: [1, 0, 0], limit: {lower: -1.0, upper: 1.0}}   # 벨트가 도는 방향. 자리는 걸음마다 되돌린다

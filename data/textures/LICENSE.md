@@ -68,8 +68,8 @@ Our own photos (not CC0), cropped and downscaled by `examples/recycling-ws/simul
 |------|---------|-------|
 | `carpet_floor.jpg` | floors (recycling maze, multi-control arena) | carpet floor of the test room |
 | `acrylic_wall.jpg` | `AcrylicWall` | acrylic maze wall panel |
-| `coca_cola_250ml_wrap.jpg` | `CocaColaCan` | Coca-Cola 250 ml can, front and back joined into one wrap |
-| `coca_cola_250ml_lid.jpg`, `coca_cola_250ml_bottom.jpg` | `CocaColaCan` | lid and bottom of the same can |
+| `coca_cola_250ml_wrap.jpg` | `coca_cola_can.yaml` | Coca-Cola 250 ml can, front and back joined into one wrap |
+| `coca_cola_250ml_lid.jpg`, `coca_cola_250ml_bottom.jpg` | `coca_cola_can.yaml` | lid and bottom of the same can |
 | `pokemon_soda_220ml_wrap.png`, `pokemon_soda_220ml_bare_wrap.png` | `PokemonSodaBottle` | Pokémon Monster Ball soda 220 ml PET, labeled and bare (alpha = see-through plastic) |
 | `choco_emong_190ml_front.jpg`, `choco_emong_190ml_side.jpg` | `EmongCarton` | Namyang Choco Emong 190 ml carton |
 | `matcha_emong_190ml_front.jpg`, `matcha_emong_190ml_side.jpg` | `EmongCarton` | Namyang Matcha Emong 190 ml carton |

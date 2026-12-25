@@ -5,6 +5,7 @@
 //   첫 tick 에 MuJoCo 몸을 붙인다 (WafflePiArm 과 같은 방식). 화면용 모양은 visuals() 가 보고한다.
 //   부품 하나가 collides = false 이면 부딪히지는 않지만 광선 (라이다 · 깊이 카메라) 에는 맞는다 (장식 · 천장 · 조명).
 #include <array>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -75,8 +76,8 @@ class Solid : public srf_simulator::WorldObject {
   Solid(std::vector<SolidPart> parts, double solid_mass);
   // config.objects (안의 물건들) 는 보지 않는다: World 가 하나씩 부모와 함께 만든다
   explicit Solid(const ObjectConfig& config, Solid* parent = nullptr);
-  void adopt(const ObjectConfig& config, Solid* parent);  // 이름 · 무게 · 물성 · 자리를 설정에서 받는다. generator 면 모양과 빛은 내 것 그대로. 월드에 넣기 전에 한 번
-  std::uint32_t seed = 0;                                 // generator 가 만들 때 쓴 수 (World 가 적는다)
+  void adopt(const ObjectConfig& config, Solid* parent);  // 이름 · 무게 · 물성 · 자리를 설정에서 받는다. 월드에 넣기 전에 한 번
+  std::uint32_t seed = 0;                                 // one_of 에서 고를 때 쓴 수 (World 가 적는다)
   [[nodiscard]] const ObjectPose& placed() const { return config_->pose; }  // 설정에 적힌 자리 (설정에서 만든 물건만)
   void put(const ObjectPose& at);                         // 그 자리로 (부모가 있으면 부모 기준)
   // 도는 중에 (시뮬레이션 스레드). true = 모양 · body_type 이 바뀌어 다음 걸음에 물리 모델을 다시 만든다. 물성 · 자리는 도는 모델에 바로 쓴다 (false)
@@ -107,14 +108,8 @@ class Solid : public srf_simulator::WorldObject {
  protected:
   [[nodiscard]] bool from_file() const { return config_.has_value(); }
   [[nodiscard]] double base_z() const { return base_z_; }
-  // 눌림: 파일에 soft 를 적은 물건만. 아래를 덮으면 그 물건만의 눌림이 된다
-  [[nodiscard]] virtual SoftConfig soft_defaults() const { return {}; }                 // 이 클래스의 보통 값
-  [[nodiscard]] virtual double kept_after(const Press& press) const;                    // 남는 변위 (m). 보통: yield 를 넘은 만큼, 펴도 residue 만큼
-  [[nodiscard]] virtual std::shared_ptr<const Mesh> dented(const SolidPart& part) const;  // 그릴 모양. 보통: 껍질을 따라 휜 메시
-  // 길 (config 의 path) 을 따라 지금까지 간 거리 (m): 걷는 사람의 다리가 이것으로 움직인다
-  [[nodiscard]] double travelled() const { return travelled_; }
-  void drive_joint(const std::string& child, double angle, double rate);  // 안의 물건의 관절을 이 각 · 빠르기로 써 넣는다 (걸음마다)
-  virtual void moved() {}  // 자리가 바뀌었다: 자기 몸을 따로 가진 물건 (문짝) 이 따라간다
+  [[nodiscard]] double kept_after(const Press& press) const;  // 남는 변위 (m). 보통: yield 를 넘은 만큼, 펴도 residue 만큼
+  [[nodiscard]] std::shared_ptr<const Mesh> dented(const SolidPart& part) const;  // 그릴 모양. 보통: 껍질을 따라 휜 메시
   // 빛을 낸다 (오브젝트 기준 자리 x · y · z): 조명 · 스탠드
   void emit_light(double x, double y, double z, Color color, double intensity, double range);
   ContactShadow contact_shadow_ = ContactShadow::Footprint;
@@ -133,7 +128,19 @@ class Solid : public srf_simulator::WorldObject {
   [[nodiscard]] Solid* anchor();       // fixed 로 이어진 고정 물건들의 뿌리: 이들은 한 몸이다
   [[nodiscard]] bool bears() const;    // 그 묶음에 관절로 붙은 것이 있다
 
-  void follow_path(const PathConfig& path, double dt);  // mover.cpp
+  // mover.cpp
+  void follow_path(const PathConfig& path, double dt);
+  void swing(const JointConfig& joint, double time, double dt);  // joint 의 walk · idle
+  void run_belt(const BeltConfig& belt, double time, double dt);
+  void send_back(double speed, double time);
+  [[nodiscard]] std::shared_ptr<const Mesh> belt_now(const SolidPart& part) const;  // 그림이 지금만큼 밀린 벨트
+  void belt_seam(std::vector<srf_simulator::RobotVisual>& out) const;
+  [[nodiscard]] std::array<double, 2> belt_size() const;  // 길이 · 폭: 부딪히는 상자
+  double walked_ = 0.0, stride_ = 0.0;
+  std::optional<double> swing_;                                         // 지난 걸음까지 간 거리, 걷는 정도 0 – 1, 지난 걸음의 각
+  double carried_ = 0.0;                                                // 벨트가 지금까지 간 거리
+  std::map<std::string, double> touched_at_;                            // 벨트 위의 물건이 로봇에 마지막으로 닿은 시각 (s)
+  mutable std::vector<std::shared_ptr<const Mesh>> turns_;              // 그림이 조금씩 밀린 같은 벨트
   [[nodiscard]] bool stiff() const;                     // 나나 내 위의 물건이 articulated: false 다
 
   std::optional<srf_engine::msgs::Pose2D> on_path_;  // 길 위의 자리 (없음 = 지금 놓인 자리에서 시작)

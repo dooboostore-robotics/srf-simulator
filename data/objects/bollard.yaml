@@ -3,4 +3,12 @@ body_type: static
 friction: 0.35             # 칠한 쇠. 어림
 restitution: 0.2
 contact_time: 0.004
-generator: {name: bollard, radius: 0.057, height: 0.9}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/bollard/mesh_3.obj, color: [0.36, 0.34, 0.32], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3}
+  mesh_2: {shape: mesh, mesh: meshes/bollard/mesh_1.obj, color: [0.819, 0.568, 0.05], texture: ../textures/metal_2.jpg, texture_size: 0.5, gloss: 0.45, contrast: 0.3}
+  mesh_3: {shape: mesh, mesh: meshes/bollard/mesh_2.obj, color: [0.05, 0.05, 0.05], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.3}
+  solid_1: {shape: cylinder, radius: 0.057, height: 0.9, color: [0.819, 0.568, 0.05], visible: false, pose: {x: -0.00052, y: 0.00456}}
+one_of:
+  shape_2: {parts: {mesh_2: {mesh: meshes/bollard/mesh_4.obj, color: [0.784, 0.547, 0.047]}, mesh_3: {mesh: meshes/bollard/mesh_5.obj}, solid_1: {color: [0.784, 0.547, 0.047], pose: {x: -0.00215, y: -0.00982}}}}
+  shape_3: {parts: {mesh_2: {mesh: meshes/bollard/mesh_6.obj, color: [0.762, 0.545, 0.035]}, mesh_3: {mesh: meshes/bollard/mesh_7.obj}, solid_1: {color: [0.762, 0.545, 0.035], pose: {x: 0.00003, y: -0.00479}}}}
+  shape_4: {parts: {mesh_2: {mesh: meshes/bollard/mesh_8.obj, color: [0.81, 0.562, 0.047]}, mesh_3: {mesh: meshes/bollard/mesh_9.obj}, solid_1: {color: [0.81, 0.562, 0.047], pose: null}}}

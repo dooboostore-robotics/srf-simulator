@@ -1,0 +1,21 @@
+# 작은 수거함 (폭 0.6 · 깊이 0.5 · 높이 0.64 m, 뚜껑 없음): 플라스틱 (파랑). 나머지는 wheelie_bin.yaml 그대로
+extends: wheelie_bin.yaml
+objects: {lid: null}
+parts:
+  solid_1: {radius: 0.0576, pose: {x: -0.15, y: -0.105}}
+  solid_2: {radius: 0.0576, pose: {x: -0.15, y: 0.105}}
+  solid_3: {radius: 0.0576, pose: {x: 0.15, y: -0.105}}
+  solid_4: {radius: 0.0576, pose: {x: 0.15, y: 0.105}}
+  mesh_1: {mesh: meshes/wheelie_bin/small_plastic_mesh_12.obj}
+  mesh_2: {mesh: meshes/wheelie_bin/small_plastic_mesh_13.obj, pose: {y: -0.2121, z: 0.39209}}
+  mesh_3: {mesh: meshes/wheelie_bin/small_plastic_mesh_10.obj}
+  mesh_4: {mesh: meshes/wheelie_bin/small_plastic_mesh_11.obj}
+  solid_5: {size: [0.1, 0.44, 0.4698], pose: {x: -0.25, z: 0.1502}}
+  solid_6: {size: [0.4, 0.1, 0.4698], pose: {y: -0.19, z: 0.1502}}
+  solid_7: {size: [0.1, 0.44, 0.4698], pose: {x: 0.25, z: 0.1502}}
+  solid_8: {size: [0.4, 0.1, 0.4698], pose: {y: 0.19, z: 0.1502}}
+  solid_9: {size: [0.4, 0.3, 0.04], pose: {z: 0.1502}}
+one_of:
+  shape_2: {parts: {mesh_4: {mesh: meshes/wheelie_bin/small_plastic_mesh_14.obj}}}
+  shape_3: {parts: {mesh_4: {mesh: meshes/wheelie_bin/small_plastic_mesh_15.obj}}}
+  shape_4: {parts: {mesh_4: {mesh: meshes/wheelie_bin/small_plastic_mesh_16.obj}}}

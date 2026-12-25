@@ -1,4 +1,137 @@
 # 화분 식물: 둥근 토분 (회전체) + 울퉁불퉁한 잎 덩어리 여럿 (seed 로 개수 · 크기 · 모양) + 바닥에 떨어진 잎 몇 장 (밀면 움직인다). 화분 · 줄기 (있는 것)가 부딪히고 광선에 맞는다. 잎 · 가지는 화면에만: 밀리면 휘는 것이라 막지 않는다
 body_type: dynamic
 mass: 7
-generator: {name: potted_plant, scale: 1.0}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/potted_plant/mesh_1.obj, color: [0.705, 0.36, 0.219], texture: ../textures/terracotta.jpg, texture_size: 0.35, gloss: 0.1}
+  solid_1: {shape: cylinder, radius: 0.1979, height: 0.25068, color: [0.705, 0.36, 0.219], visible: false}
+  cylinder_1: {shape: cylinder, radius: 0.18207, height: 0.004, color: [0.3, 0.21, 0.15], texture: ../textures/soil.jpg, texture_size: 0.25, collides: false, pose: {z: 0.22863}}
+  mesh_2: {shape: mesh, mesh: meshes/potted_plant/mesh_2.obj, color: [0.45, 0.36, 0.22], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1}
+  solid_2: {shape: capsule, radius: 0.0066, height: 0.37644, color: [0.45, 0.36, 0.22], visible: false, pose: {x: -0.00905, y: 0.01166, z: 0.23005, pitch: 0.07853, yaw: 2.23085}}
+  solid_3: {shape: capsule, radius: 0.0066, height: 0.23925, color: [0.45, 0.36, 0.22], visible: false, pose: {x: -0.02716, y: 0.03499, z: 0.60499, pitch: 0.12374, yaw: 2.23085}}
+  mesh_3: {shape: mesh, mesh: meshes/potted_plant/mesh_3.obj, color: [0.572, 0.874, 0.416], texture: ../textures/leaves.jpg, texture_size: 0.3, gloss: 0.05, pose: {x: -0.03621, y: 0.04666, z: 0.88731, yaw: 2.23085}}
+  mesh_4: {shape: mesh, mesh: meshes/potted_plant/mesh_4.obj, color: [0.45, 0.36, 0.22], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1}
+  solid_4: {shape: capsule, radius: 0.0066, height: 0.48262, color: [0.45, 0.36, 0.22], visible: false, pose: {x: -0.01257, y: 0.00728, z: 0.23019, pitch: 0.06023, yaw: 2.6164}}
+  solid_5: {shape: capsule, radius: 0.0066, height: 0.30616, color: [0.45, 0.36, 0.22], visible: false, pose: {x: -0.03771, y: 0.02185, z: 0.71168, pitch: 0.09504, yaw: 2.6164}}
+  mesh_5: {shape: mesh, mesh: meshes/potted_plant/mesh_5.obj, color: [0.531, 0.811, 0.397], texture: ../textures/leaves.jpg, texture_size: 0.3, gloss: 0.05, pose: {x: -0.05028, y: 0.02913, z: 1.06113, yaw: 2.6164}}
+  mesh_6: {shape: mesh, mesh: meshes/potted_plant/mesh_6.obj, color: [0.45, 0.36, 0.22], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1}
+  solid_6: {shape: capsule, radius: 0.0066, height: 0.60014, color: [0.45, 0.36, 0.22], visible: false, pose: {x: 0.01776, y: -0.00576, z: 0.23004, pitch: 0.06226, yaw: -0.31348}}
+  solid_7: {shape: capsule, radius: 0.0066, height: 0.38078, color: [0.45, 0.36, 0.22], visible: false, pose: {x: 0.05328, y: -0.01727, z: 0.82869, pitch: 0.09822, yaw: -0.31348}}
+  mesh_7: {shape: mesh, mesh: meshes/potted_plant/mesh_7.obj, color: [0.599, 0.953, 0.451], texture: ../textures/leaves.jpg, texture_size: 0.3, gloss: 0.05, pose: {x: 0.07104, y: -0.02303, z: 1.25253, yaw: 5.96971}}
+  mesh_8: {shape: mesh, mesh: meshes/potted_plant/mesh_8.obj, color: [0.45, 0.36, 0.22], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1}
+  solid_8: {shape: capsule, radius: 0.0066, height: 0.55151, color: [0.45, 0.36, 0.22], visible: false, pose: {x: -0.00222, y: 0.01138, z: 0.23038, pitch: 0.04206, yaw: 1.76342}}
+  solid_9: {shape: capsule, radius: 0.0066, height: 0.34938, color: [0.45, 0.36, 0.22], visible: false, pose: {x: -0.00666, y: 0.03414, z: 0.78126, pitch: 0.06643, yaw: 1.76342}}
+  mesh_9: {shape: mesh, mesh: meshes/potted_plant/mesh_9.obj, color: [0.56, 0.877, 0.431], texture: ../textures/leaves.jpg, texture_size: 0.3, gloss: 0.05, pose: {x: -0.00888, y: 0.04552, z: 1.17423, yaw: 1.76342}}
+  mesh_10: {shape: mesh, mesh: meshes/potted_plant/mesh_10.obj, color: [0.45, 0.36, 0.22], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1}
+  solid_10: {shape: capsule, radius: 0.0066, height: 0.59955, color: [0.45, 0.36, 0.22], visible: false, pose: {x: -0.00945, y: -0.00457, z: 0.23044, pitch: 0.03503, yaw: -2.69134}}
+  solid_11: {shape: capsule, radius: 0.0066, height: 0.37966, color: [0.45, 0.36, 0.22], visible: false, pose: {x: -0.02836, y: -0.01371, z: 0.82952, pitch: 0.05534, yaw: -2.69134}}
+  mesh_11: {shape: mesh, mesh: meshes/potted_plant/mesh_11.obj, color: [0.6, 0.943, 0.464], texture: ../textures/leaves.jpg, texture_size: 0.3, gloss: 0.05, pose: {x: -0.03781, y: -0.01828, z: 1.25286, yaw: 3.59184}}
+  mesh_12: {shape: mesh, mesh: meshes/potted_plant/mesh_12.obj, color: [0.45, 0.36, 0.22], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1}
+  solid_12: {shape: capsule, radius: 0.0066, height: 0.53131, color: [0.45, 0.36, 0.22], visible: false, pose: {x: -0.0073, y: 0.02107, z: 0.22969, pitch: 0.08403, yaw: 1.90458}}
+  solid_13: {shape: capsule, radius: 0.0066, height: 0.33791, color: [0.45, 0.36, 0.22], visible: false, pose: {x: -0.02191, y: 0.0632, z: 0.75858, pitch: 0.13236, yaw: 1.90458}}
+  mesh_13: {shape: mesh, mesh: meshes/potted_plant/mesh_13.obj, color: [0.541, 0.829, 0.406], texture: ../textures/leaves.jpg, texture_size: 0.3, gloss: 0.05, pose: {x: -0.02922, y: 0.08427, z: 1.13899, yaw: 1.90458}}
+  mesh_14: {shape: mesh, mesh: meshes/potted_plant/mesh_14.obj, color: [0.45, 0.36, 0.22], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1}
+  solid_14: {shape: capsule, radius: 0.0066, height: 0.46919, color: [0.45, 0.36, 0.22], visible: false, pose: {x: 0.0098, y: -0.0005, z: 0.23042, pitch: 0.04185, yaw: -0.05063}}
+  solid_15: {shape: capsule, radius: 0.0066, height: 0.29723, color: [0.45, 0.36, 0.22], visible: false, pose: {x: 0.02941, y: -0.00149, z: 0.69908, pitch: 0.06609, yaw: -0.05063}}
+  mesh_15: {shape: mesh, mesh: meshes/potted_plant/mesh_15.obj, color: [0.58, 0.903, 0.415], texture: ../textures/leaves.jpg, texture_size: 0.3, gloss: 0.05, pose: {x: 0.03921, y: -0.00199, z: 1.03996, yaw: 6.23256}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/potted_plant/mesh_16.obj, color: [0.575, 0.56, 0.547], texture: ../textures/concrete_2.jpg, texture_size: 0.4}
+      solid_1: {radius: 0.16437, height: 0.38556, color: [0.575, 0.56, 0.547]}
+      cylinder_1: {radius: 0.15122, pose: {z: 0.35271}}
+      cylinder_2: {shape: cylinder, radius: 0.16766, height: 0.02, color: [0.575, 0.56, 0.547], texture: ../textures/concrete_2.jpg, texture_size: 0.4, gloss: 0.1, collides: false, pose: {z: 0.30845}}
+      mesh_2: {mesh: meshes/potted_plant/mesh_17.obj}
+      mesh_3: {mesh: meshes/potted_plant/mesh_18.obj, color: [0.409, 0.754, 0.354], pose: {x: -0.01571, y: -0.00142, z: 0.63276, yaw: 3.23166}}
+      mesh_4: {mesh: meshes/potted_plant/mesh_19.obj}
+      mesh_5: {mesh: meshes/potted_plant/mesh_20.obj, color: [0.458, 0.882, 0.421], pose: {x: -0.02717, y: 0.05565, z: 0.62688, yaw: 2.02499}}
+      mesh_6: {mesh: meshes/potted_plant/mesh_21.obj}
+      mesh_7: {mesh: meshes/potted_plant/mesh_22.obj, color: [0.482, 0.881, 0.424], pose: {x: -0.00048, y: 0.00852, z: 0.67663, yaw: 1.62763}}
+      mesh_8: {mesh: meshes/potted_plant/mesh_23.obj}
+      mesh_9: {mesh: meshes/potted_plant/mesh_24.obj, color: [0.435, 0.8, 0.398], pose: {x: -0.03365, y: 0.11854, z: 0.76745, yaw: 1.8474}}
+      solid_2: null
+      solid_3: null
+      solid_4: null
+      solid_5: null
+      solid_6: null
+      solid_7: null
+      solid_8: null
+      solid_9: null
+      mesh_10: null
+      solid_10: null
+      solid_11: null
+      mesh_11: null
+      mesh_12: null
+      solid_12: null
+      solid_13: null
+      mesh_13: null
+      mesh_14: null
+      solid_14: null
+      solid_15: null
+      mesh_15: null
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/potted_plant/mesh_25.obj, color: [0.638, 0.635, 0.61], texture: ../textures/concrete_1.jpg, texture_size: 0.4}
+      solid_1: {radius: 0.15219, height: 0.35698, color: [0.638, 0.635, 0.61]}
+      cylinder_1: {radius: 0.14001, pose: {z: 0.32642}}
+      cylinder_2: {shape: cylinder, radius: 0.15523, height: 0.02, color: [0.638, 0.635, 0.61], texture: ../textures/concrete_1.jpg, texture_size: 0.4, gloss: 0.1, collides: false, pose: {z: 0.28558}}
+      mesh_2: {mesh: meshes/potted_plant/mesh_26.obj, color: [0.507, 0.649, 0.459], texture: ../textures/leaves.jpg, texture_size: 0.25, pose: {x: -0.09706, y: 0.03024, z: 0.36072, yaw: 2.83954}}
+      mesh_3: {mesh: meshes/potted_plant/mesh_27.obj, color: [0.515, 0.672, 0.481], texture_size: 0.25, gloss: 0.1, pose: {x: 0.06822, y: -0.05157, z: 0.36008, yaw: 5.63587}}
+      mesh_4: {mesh: meshes/potted_plant/mesh_28.obj, color: [0.538, 0.695, 0.484], texture: ../textures/leaves.jpg, texture_size: 0.25, pose: {x: 0.10845, y: 0.01167, z: 0.35354, yaw: 0.10719}}
+      mesh_5: {mesh: meshes/potted_plant/mesh_29.obj, color: [0.517, 0.683, 0.474], texture_size: 0.25, gloss: 0.1, pose: {x: -0.08066, y: -0.11761, z: 0.35707, yaw: 4.11122}}
+      mesh_6: {mesh: meshes/potted_plant/mesh_30.obj, color: [0.557, 0.7, 0.517], texture: ../textures/leaves.jpg, texture_size: 0.25, pose: {x: -0.11992, y: 0.06344, z: 0.35133, yaw: 2.65499}}
+      mesh_7: {mesh: meshes/potted_plant/mesh_31.obj, color: [0.52, 0.651, 0.46], texture_size: 0.25, gloss: 0.1, pose: {x: 0.0578, y: -0.00583, z: 0.34871, yaw: 6.18265}}
+      mesh_8: {mesh: meshes/potted_plant/mesh_32.obj, color: [0.578, 0.754, 0.536], texture: ../textures/leaves.jpg, texture_size: 0.25, pose: {x: -0.09094, y: 0.1262, z: 0.34885, yaw: 2.19523}}
+      mesh_9: {mesh: meshes/potted_plant/mesh_33.obj, color: [0.529, 0.699, 0.483], texture_size: 0.25, gloss: 0.1, pose: {x: -0.10732, y: -0.12228, z: 0.35093, yaw: 3.99202}}
+      mesh_10: {mesh: meshes/potted_plant/mesh_34.obj, color: [0.56, 0.722, 0.525], texture: ../textures/leaves.jpg, texture_size: 0.25, pose: {x: 0.0681, y: 0.02178, z: 0.34841, yaw: 0.30961}}
+      mesh_11: {mesh: meshes/potted_plant/mesh_35.obj, color: [0.546, 0.705, 0.51], texture_size: 0.25, gloss: 0.1, pose: {x: -0.04804, y: 0.12215, z: 0.3575, yaw: 1.94552}}
+      solid_2: null
+      solid_3: null
+      solid_4: null
+      solid_5: null
+      solid_6: null
+      solid_7: null
+      solid_8: null
+      solid_9: null
+      solid_10: null
+      solid_11: null
+      mesh_12: null
+      solid_12: null
+      solid_13: null
+      mesh_13: null
+      mesh_14: null
+      solid_14: null
+      solid_15: null
+      mesh_15: null
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/potted_plant/mesh_36.obj, color: [0.894, 0.885, 0.865], texture: ../textures/plastic.jpg, texture_size: 0.3, gloss: 0.2}
+      solid_1: {radius: 0.17276, height: 0.41444, color: [0.894, 0.885, 0.865]}
+      cylinder_1: {radius: 0.15894, pose: {z: 0.37928}}
+      mesh_2: {mesh: meshes/potted_plant/mesh_37.obj, color: [0.363, 0.655, 0.313], texture: ../textures/leaves.jpg, gloss: 0.05, pose: {x: -0.10287, y: 0.0063, z: 0.49805, yaw: 3.08041}}
+      mesh_3: {mesh: meshes/potted_plant/mesh_38.obj, color: [0.406, 0.732, 0.339], pose: {x: -0.04082, y: 0.09279, z: 0.47104, yaw: 1.98518}}
+      mesh_4: {mesh: meshes/potted_plant/mesh_39.obj, color: [0.359, 0.67, 0.316], texture: ../textures/leaves.jpg, gloss: 0.05, pose: {x: -0.13739, y: -0.00896, z: 0.4784, yaw: 3.2067}}
+      mesh_5: {mesh: meshes/potted_plant/mesh_40.obj, color: [0.364, 0.67, 0.298], pose: {x: 0.07014, y: -0.01135, z: 0.46027, yaw: 6.1228}}
+      mesh_6: {mesh: meshes/potted_plant/mesh_41.obj, color: [0.364, 0.663, 0.296], texture: ../textures/leaves.jpg, gloss: 0.05, pose: {x: 0.05827, y: 0.0698, z: 0.46064, yaw: 0.87517}}
+      mesh_7: {mesh: meshes/potted_plant/mesh_42.obj, color: [0.37, 0.658, 0.301], pose: {x: -0.15551, y: -0.00681, z: 0.49641, yaw: 3.18534}}
+      mesh_8: {mesh: meshes/potted_plant/mesh_43.obj, color: [0.396, 0.734, 0.337], texture: ../textures/leaves.jpg, gloss: 0.05, pose: {x: 0.09507, y: -0.04413, z: 0.47682, yaw: 5.84861}}
+      mesh_9: {mesh: meshes/potted_plant/mesh_44.obj, color: [0.399, 0.746, 0.328], pose: {x: 0.11198, y: -0.10933, z: 0.46854, yaw: 5.50977}}
+      solid_2: null
+      solid_3: null
+      solid_4: null
+      solid_5: null
+      solid_6: null
+      solid_7: null
+      solid_8: null
+      solid_9: null
+      mesh_10: null
+      solid_10: null
+      solid_11: null
+      mesh_11: null
+      mesh_12: null
+      solid_12: null
+      solid_13: null
+      mesh_13: null
+      mesh_14: null
+      solid_14: null
+      solid_15: null
+      mesh_15: null

@@ -1,3 +1,72 @@
 # 천장판 이음줄 격자 (넓이 width × depth, 천장). seed 로 격자 간격 · 바 단면 (T 바 · 얇은 바 · 얇은 판) · 가장자리 몰딩이 다르다
 body_type: static
-generator: {name: ceiling_grid, width: 4.0, depth: 3.0, level: 2.9}
+contact_shadow: none
+parts:
+  box_1: {shape: box, size: [0.006, 3, 0.004], color: [0.86, 0.86, 0.84], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.3, collides: false, overhead: true, pose: {x: -1.42857, z: 2.896}}
+  box_2: {shape: box, size: [0.006, 3, 0.004], color: [0.86, 0.86, 0.84], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.3, collides: false, overhead: true, pose: {x: -0.85714, z: 2.896}}
+  box_3: {shape: box, size: [0.006, 3, 0.004], color: [0.86, 0.86, 0.84], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.3, collides: false, overhead: true, pose: {x: -0.28571, z: 2.896}}
+  box_4: {shape: box, size: [0.006, 3, 0.004], color: [0.86, 0.86, 0.84], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.3, collides: false, overhead: true, pose: {x: 0.28571, z: 2.896}}
+  box_5: {shape: box, size: [0.006, 3, 0.004], color: [0.86, 0.86, 0.84], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.3, collides: false, overhead: true, pose: {x: 0.85714, z: 2.896}}
+  box_6: {shape: box, size: [0.006, 3, 0.004], color: [0.86, 0.86, 0.84], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.3, collides: false, overhead: true, pose: {x: 1.42857, z: 2.896}}
+  box_7: {shape: box, size: [4, 0.006, 0.004], color: [0.86, 0.86, 0.84], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.3, collides: false, overhead: true, pose: {y: -0.9, z: 2.896}}
+  box_8: {shape: box, size: [4, 0.006, 0.004], color: [0.86, 0.86, 0.84], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.3, collides: false, overhead: true, pose: {y: -0.3, z: 2.896}}
+  box_9: {shape: box, size: [4, 0.006, 0.004], color: [0.86, 0.86, 0.84], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.3, collides: false, overhead: true, pose: {y: 0.3, z: 2.896}}
+  box_10: {shape: box, size: [4, 0.006, 0.004], color: [0.86, 0.86, 0.84], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.3, collides: false, overhead: true, pose: {y: 0.9, z: 2.896}}
+one_of:
+  shape_2:
+    parts:
+      box_1: {size: [0.005, 3, 0.016], pose: {x: -1, z: 2.88}}
+      box_2: {size: [0.024, 3, 0.004], pose: {x: -1}}
+      box_3: {size: [0.005, 3, 0.016], pose: {z: 2.88, x: null}}
+      box_4: {size: [0.024, 3, 0.004], pose: {x: null}}
+      box_5: {size: [0.005, 3, 0.016], pose: {x: 1, z: 2.88}}
+      box_6: {size: [0.024, 3, 0.004], pose: {x: 1}}
+      box_7: {size: [4, 0.005, 0.016], pose: {y: -0.5, z: 2.88}}
+      box_8: {size: [4, 0.024, 0.004], pose: {y: -0.5}}
+      box_9: {size: [4, 0.005, 0.016], pose: {y: 0.5, z: 2.88}}
+      box_10: {size: [4, 0.024, 0.004], pose: {y: 0.5}}
+      box_11: {shape: box, size: [0.024, 3, 0.02], color: [0.86, 0.86, 0.84], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.3, collides: false, overhead: true, pose: {x: -1.988, z: 2.88}}
+      box_12: {shape: box, size: [4, 0.024, 0.02], color: [0.86, 0.86, 0.84], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.3, collides: false, overhead: true, pose: {y: -1.488, z: 2.88}}
+      box_13: {shape: box, size: [0.024, 3, 0.02], color: [0.86, 0.86, 0.84], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.3, collides: false, overhead: true, pose: {x: 1.988, z: 2.88}}
+      box_14: {shape: box, size: [4, 0.024, 0.02], color: [0.86, 0.86, 0.84], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.3, collides: false, overhead: true, pose: {y: 1.488, z: 2.88}}
+      mark_1: {shape: box, size: [0.0004, 0.06071, 0.018], color: [0.844, 0.844, 0.825], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, overhead: true, pose: {x: -1.9756, y: -0.54248, z: 2.88003}}
+      mark_2: {shape: box, size: [0.0068, 0.0068, 0.00625], color: [0.471, 0.471, 0.461], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, overhead: true, pose: {x: -1.98634, y: -1.49762, z: 2.89415}}
+      mark_3: {shape: box, size: [0.0068, 0.0068, 0.00677], color: [0.515, 0.515, 0.503], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, overhead: true, pose: {x: -1.98763, y: -1.49762, z: 2.89363}}
+      mark_4: {shape: box, size: [0.0068, 0.0068, 0.00922], color: [0.529, 0.529, 0.516], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, overhead: true, pose: {x: -1.97838, y: -0.54188, z: 2.89118}}
+      mark_5: {shape: box, size: [0.00593, 0.00593, 0.00487], color: [0.439, 0.439, 0.428], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, overhead: true, pose: {x: -1.98569, y: -1.49792, z: 2.89553}}
+      mark_6: {shape: box, size: [0.0068, 0.0068, 0.00724], color: [0.425, 0.425, 0.416], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, overhead: true, pose: {x: 1.99762, y: -1.4864, z: 2.89316}}
+      mark_7: {shape: box, size: [0.00303, 0.00303, 0.00402], color: [0.387, 0.387, 0.378], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, overhead: true, pose: {x: 1.99894, y: -1.49645, z: 2.89638}}
+      mark_8: {shape: box, size: [0.00596, 0.00596, 0.00435], color: [0.506, 0.506, 0.494], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, overhead: true, pose: {x: 0.51455, y: -1.49792, z: 2.89605}}
+      mark_9: {shape: box, size: [0.00317, 0.00317, 0.00349], color: [0.479, 0.479, 0.468], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, overhead: true, pose: {x: -1.99889, y: -1.4923, z: 2.89691}}
+      mark_10: {shape: box, size: [0.0068, 0.0068, 0.00674], color: [0.424, 0.424, 0.414], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, overhead: true, pose: {x: 1.99762, y: -1.48895, z: 2.89366}}
+      mark_11: {shape: box, size: [0.0068, 0.0068, 0.00747], color: [0.429, 0.429, 0.419], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, overhead: true, pose: {x: 1.99762, y: -0.53676, z: 2.89293}}
+      mark_12: {shape: box, size: [0.0068, 0.0068, 0.00863], color: [0.465, 0.465, 0.454], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, overhead: true, pose: {x: 1.98772, y: -1.49762, z: 2.89177}}
+      mark_13: {shape: box, size: [0.0068, 0.0068, 0.00766], color: [0.448, 0.448, 0.438], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, overhead: true, pose: {x: 1.99762, y: -0.02823, z: 2.89274}}
+      mark_14: {shape: box, size: [0.0068, 0.0068, 0.0047], color: [0.506, 0.506, 0.494], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, overhead: true, pose: {x: -0.19733, y: 1.49762, z: 2.8957}}
+      mark_15: {shape: box, size: [0.0068, 0.0068, 0.00782], color: [0.388, 0.388, 0.379], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, overhead: true, pose: {x: 1.99762, y: 1.48349, z: 2.89258}}
+      mark_16: {shape: box, size: [0.00513, 0.00513, 0.00562], color: [0.462, 0.462, 0.451], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, overhead: true, pose: {x: 0.94724, y: 1.47779, z: 2.89478}}
+      mark_17: {shape: box, size: [0.00349, 0.00349, 0.00468], color: [0.516, 0.516, 0.504], texture: ../textures/plastic_3.jpg, texture_size: 0.3, gloss: 0.18, collides: false, sensed: false, overhead: true, pose: {x: -1.99878, y: 1.48442, z: 2.89572}}
+  shape_3:
+    parts:
+      box_1: {size: [0.005, 3, 0.016], pose: {x: -1, z: 2.88}}
+      box_2: {size: [0.024, 3, 0.004], pose: {x: -1}}
+      box_3: {size: [0.005, 3, 0.016], pose: {z: 2.88, x: null}}
+      box_4: {size: [0.024, 3, 0.004], pose: {x: null}}
+      box_5: {size: [0.005, 3, 0.016], pose: {x: 1, z: 2.88}}
+      box_6: {size: [0.024, 3, 0.004], pose: {x: 1}}
+      box_7: {size: [4, 0.005, 0.016], pose: {y: -0.5, z: 2.88}}
+      box_8: {size: [4, 0.024, 0.004], pose: {y: -0.5}}
+      box_9: {size: [4, 0.005, 0.016], pose: {y: 0.5, z: 2.88}}
+      box_10: {size: [4, 0.024, 0.004], pose: {y: 0.5}}
+  shape_4:
+    parts:
+      box_1: {size: [0.006, 3, 0.031], pose: {x: -1, z: 2.865}}
+      box_2: {size: [0.038, 3, 0.004], pose: {x: -1}}
+      box_3: {size: [0.006, 3, 0.031], pose: {z: 2.865, x: null}}
+      box_4: {size: [0.038, 3, 0.004], pose: {x: null}}
+      box_5: {size: [0.006, 3, 0.031], pose: {x: 1, z: 2.865}}
+      box_6: {size: [0.038, 3, 0.004], pose: {x: 1}}
+      box_7: {size: [4, 0.006, 0.031], pose: {y: -0.5, z: 2.865}}
+      box_8: {size: [4, 0.038, 0.004], pose: {y: -0.5}}
+      box_9: {size: [4, 0.006, 0.031], pose: {y: 0.5, z: 2.865}}
+      box_10: {size: [4, 0.038, 0.004], pose: {y: 0.5}}

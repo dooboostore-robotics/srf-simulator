@@ -1,0 +1,194 @@
+# 유리 칸막이, 길이 1.6 m. 나머지는 glass_partition.yaml 그대로
+extends: glass_partition.yaml
+parts:
+  box_1: {size: [1.6, 0.012, 2.56], pose: {x: null}}
+  box_2: {size: [0.06, 0.04, 0.06], color: [0.78, 0.8, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, pose: {x: -0.8, z: 1.27}, roughness: null}
+  box_3: {size: [0.06, 0.04, 0.06], pose: {x: 0.8, z: 1.27}}
+  mark_1: {pose: {x: -0.45393}}
+  mark_2: {pose: {x: 0.50892}}
+  mark_3: {pose: {x: -0.71109}}
+  mark_4: {pose: {x: 0.74023}}
+  mark_5: {pose: {x: -0.36308}}
+  mark_6: {pose: {x: 0.588}}
+  mark_7: {pose: {x: 0.55582}}
+  mark_8: {pose: {x: -0.64088}}
+  mark_9: {pose: {x: 0.18771}}
+  mark_10: {pose: {x: -0.79846}}
+  box_4: null
+  cylinder_1: null
+  box_5: null
+  box_6: null
+  box_7: null
+  mark_11: null
+  mark_12: null
+  mark_13: null
+  mark_14: null
+  mark_15: null
+  mark_16: null
+  mark_17: null
+  mark_18: null
+  mark_19: null
+  mark_20: null
+  mark_21: null
+  mark_22: null
+  mark_23: null
+  mark_24: null
+  mark_25: null
+  mark_26: null
+one_of:
+  shape_2:
+    parts:
+      box_1: {size: [1.6, 0.012, 2.5]}
+      box_2: {size: [1.6, 0.016, 0.312], color: [0.95, 0.96, 0.97], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.6, opacity: 0.55, pose: {z: 1.092, x: null}, metallic: null}
+      cylinder_1: {shape: cylinder, radius: 0.02, height: 2.55, color: [0.78, 0.8, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, pose: {x: -0.8, z: 0.05}}
+      cylinder_2: {pose: {x: 0.4}}
+      box_3: {size: [1.6, 0.06, 0.04], pose: {z: 2.6, x: null}}
+      box_4: {shape: box, size: [1.6, 0.06, 0.05], color: [0.78, 0.8, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, pose: null}
+      mark_1: {pose: {x: -0.28409}}
+      mark_2: {pose: {x: 0.30602}}
+      mark_3: {pose: {x: -0.71335}}
+      mark_4: {pose: {x: 0.05236}}
+      mark_5: {pose: {x: 0.3381}}
+      mark_6: {pose: {x: 0.58871}}
+      mark_7: {pose: {x: -0.71807}}
+      mark_8: {pose: {x: -0.54815}}
+      mark_9: {pose: {x: 0.20128}}
+      mark_10: {pose: {x: -0.28525}}
+      mark_11: {shape: box, texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.6, roughness: 0.05, collides: false, sensed: false, pose: {x: -0.68573}}
+      mark_12: {shape: box, texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.6, roughness: 0.05, collides: false, sensed: false, pose: {x: 0.79846}}
+      mark_13: {shape: box, size: [0.04375, 0.0004, 0.03636], color: [0.733, 0.74, 0.748], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.36, collides: false, sensed: false, pose: {x: -0.39252, y: 0.0086, z: 1.29906}}
+      mark_14: {shape: box, size: [0.04566, 0.0004, 0.02326], color: [0.733, 0.74, 0.748], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.36, collides: false, sensed: false, pose: {x: 0.60328, y: 0.0086, z: 1.29158}}
+      mark_15: {shape: box, size: [0.0485, 0.0004, 0.04238], color: [0.736, 0.744, 0.751], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.36, collides: false, sensed: false, pose: {x: -0.65487, y: -0.0086, z: 1.20294}}
+      mark_16: {shape: box, size: [0.0052, 0.0052, 0.00526], color: [0.499, 0.504, 0.51], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.36, collides: false, sensed: false, pose: {x: 0.79818, y: 0.00107, z: 1.39914}}
+      mark_17: {shape: box, size: [0.00337, 0.00337, 0.00266], color: [0.554, 0.56, 0.566], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.36, collides: false, sensed: false, pose: {x: -0.79882, y: -0.0046, z: 1.40174}}
+      mark_18: {shape: box, size: [0.00419, 0.00419, 0.00575], color: [0.391, 0.401, 0.416], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.42, metallic: 1, collides: false, sensed: false, pose: {x: -0.79854, y: -0.00459, z: 2.63465}}
+      mark_19: {shape: box, size: [0.00587, 0.00587, 0.0057], color: [0.486, 0.498, 0.517], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.42, metallic: 1, collides: false, sensed: false, pose: {x: -0.07481, y: 0.02794, z: 2.6347}}
+      mark_20: {shape: box, size: [0.00531, 0.00531, 0.00393], color: [0.477, 0.489, 0.507], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.42, metallic: 1, collides: false, sensed: false, pose: {x: -0.79814, y: 0.01298, z: 0.04647}}
+      mark_21: {shape: box, size: [0.00335, 0.00335, 0.00392], color: [0.397, 0.408, 0.423], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.42, metallic: 1, collides: false, sensed: false, pose: {x: 0.49571, y: 0.02883, z: 0.04648}}
+      box_5: null
+      cylinder_3: null
+      cylinder_4: null
+      cylinder_5: null
+      box_6: null
+      box_7: null
+      mark_22: null
+      mark_23: null
+      mark_24: null
+      mark_25: null
+      mark_26: null
+      mark_27: null
+      mark_28: null
+      mark_29: null
+      mark_30: null
+      mark_31: null
+      mark_32: null
+      mark_33: null
+      mark_34: null
+      mark_35: null
+      mark_36: null
+      mark_37: null
+      mark_38: null
+      mark_39: null
+      mark_40: null
+      mark_41: null
+      mark_42: null
+  shape_3:
+    parts:
+      box_1: {size: [1.6, 0.012, 2.5]}
+      cylinder_1: {shape: cylinder, color: [0.78, 0.8, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, pose: {x: -0.8}}
+      cylinder_2: {pose: {x: 0.4}}
+      box_2: {size: [1.6, 0.06, 0.04]}
+      box_3: {size: [1.6, 0.06, 0.05]}
+      mark_1: {pose: {x: -0.13909}}
+      mark_2: {pose: {x: 0.07765}}
+      mark_3: {pose: {x: -0.3524}}
+      mark_4: {size: [0.04599, 0.0004, 0.02546], color: [0.48, 0.56, 0.587], pose: {x: -0.14652, y: 0.0066, z: 0.46608}}
+      mark_5: {size: [0.17247, 0.0004, 0.18606], color: [0.687, 0.802, 0.84], pose: {x: 0.11315, y: -0.0064, z: 0.08096}}
+      mark_6: {size: [0.06182, 0.0004, 0.07238], color: [0.665, 0.776, 0.813], pose: {x: 0.1412, y: -0.0064, z: 1.51375}}
+      mark_7: {size: [0.17165, 0.0004, 0.18136], color: [0.639, 0.745, 0.781], pose: {x: -0.63665, y: -0.0064, z: 1.04236}}
+      mark_8: {size: [0.02921, 0.0004, 0.0297], color: [0.488, 0.57, 0.597], pose: {x: 0.45385, y: -0.0066, z: 0.14281}}
+      mark_9: {size: [0.0044, 0.0044, 0.00423], color: [0.342, 0.399, 0.418], pose: {x: -0.79846, y: 0.00086, z: 2.54617}}
+      mark_10: {size: [0.00359, 0.00359, 0.00321], color: [0.452, 0.528, 0.553], pose: {x: -0.79874, y: -0.00148, z: 2.54719}}
+      mark_11: {shape: box, size: [0.01003, 0.01003, 0.00746], color: [0.446, 0.458, 0.475], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.42, metallic: 1, collides: false, sensed: false, pose: {x: 0.08701, y: -0.02649, z: 2.63294}}
+      mark_12: {shape: box, size: [0.00728, 0.00728, 0.00481], color: [0.441, 0.453, 0.47], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.42, metallic: 1, collides: false, sensed: false, pose: {x: -0.79745, y: -0.01885, z: 2.63559}}
+      mark_13: {shape: box, size: [0.06968, 0.0004, 0.045], color: [0.82, 0.841, 0.872], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.42, metallic: 1, collides: false, sensed: false, pose: {x: -0.08704, y: -0.0304, z: 0.00308}}
+      mark_14: {shape: box, size: [0.00434, 0.00434, 0.00287], color: [0.432, 0.444, 0.46], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.42, metallic: 1, collides: false, sensed: false, pose: {x: 0.75135, y: -0.02848, z: 0.04753}}
+      mark_15: {shape: box, size: [0.00438, 0.00438, 0.00584], color: [0.384, 0.394, 0.409], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.42, metallic: 1, collides: false, sensed: false, pose: {x: 0.79847, y: 0.00434, z: 0.04456}}
+      cylinder_3: null
+      cylinder_4: null
+      mark_16: null
+      mark_17: null
+      mark_18: null
+      mark_19: null
+      mark_20: null
+      mark_21: null
+      mark_22: null
+      mark_23: null
+      mark_24: null
+      mark_25: null
+      mark_26: null
+      mark_27: null
+      mark_28: null
+      mark_29: null
+      mark_30: null
+      mark_31: null
+      mark_32: null
+      mark_33: null
+      mark_34: null
+      mark_35: null
+      mark_36: null
+      mark_37: null
+      mark_38: null
+      mark_39: null
+      mark_40: null
+      mark_41: null
+      mark_42: null
+      mark_43: null
+  shape_4:
+    parts:
+      box_1: {size: [1.6, 0.012, 2.5]}
+      cylinder_1: {shape: cylinder, radius: 0.02, height: 2.55, color: [0.78, 0.8, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, pose: {x: -0.8, z: 0.05}}
+      cylinder_2: {pose: {x: 0.2}}
+      box_2: {size: [1.6, 0.06, 0.04], pose: {z: 2.6, x: null}}
+      box_3: {size: [1.6, 0.06, 0.05], pose: null}
+      mark_1: {pose: {x: 0.29121}}
+      mark_2: {pose: {x: -0.08126}}
+      mark_3: {pose: {x: 0.73679}}
+      mark_4: {pose: {x: 0.04289}}
+      mark_5: {pose: {x: -0.43631}}
+      mark_6: {pose: {x: -0.32413}}
+      mark_7: {pose: {x: -0.3337}}
+      mark_8: {pose: {x: 0.28959}}
+      mark_9: {pose: {x: 0.50575}}
+      mark_10: {pose: {x: 0.74914}}
+      mark_11: {shape: box, texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.6, roughness: 0.05, collides: false, sensed: false, pose: {x: 0.79846}}
+      mark_12: {shape: box, texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.6, roughness: 0.05, collides: false, sensed: false, pose: {x: -0.40586}}
+      mark_13: {shape: box, size: [0.00586, 0.00586, 0.00648], color: [0.506, 0.519, 0.538], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.42, metallic: 1, collides: false, sensed: false, pose: {x: 0.79795, y: -0.01097, z: 2.63392}}
+      mark_14: {shape: box, size: [0.0083, 0.0083, 0.00556], color: [0.452, 0.463, 0.481], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.42, metallic: 1, collides: false, sensed: false, pose: {x: -0.44345, y: -0.0271, z: 2.63484}}
+      mark_15: {shape: box, size: [0.00774, 0.00774, 0.01006], color: [0.398, 0.408, 0.423], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.42, metallic: 1, collides: false, sensed: false, pose: {x: 0.05951, y: -0.02729, z: 0.04034}}
+      mark_16: {shape: box, size: [0.0095, 0.0095, 0.01247], color: [0.431, 0.442, 0.459], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.42, metallic: 1, collides: false, sensed: false, pose: {x: -0.52045, y: -0.02667, z: 0.03793}}
+      box_4: null
+      cylinder_3: null
+      cylinder_4: null
+      cylinder_5: null
+      cylinder_6: null
+      box_5: null
+      box_6: null
+      mark_17: null
+      mark_18: null
+      mark_19: null
+      mark_20: null
+      mark_21: null
+      mark_22: null
+      mark_23: null
+      mark_24: null
+      mark_25: null
+      mark_26: null
+      mark_27: null
+      mark_28: null
+      mark_29: null
+      mark_30: null
+      mark_31: null
+      mark_32: null
+      mark_33: null
+      mark_34: null

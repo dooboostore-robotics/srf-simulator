@@ -8,7 +8,7 @@
 
 #include "srf_engine/config_file.hpp"
 #include "srf_engine/msgs.hpp"
-#include "srf_simulator/config/generator.hpp"
+#include "srf_simulator/config/seed.hpp"
 #include "srf_simulator/config/soft_config.hpp"
 #include "srf_simulator/object_physics.hpp"
 #include "srf_simulator/objects/solid/solid_part.hpp"
@@ -32,12 +32,22 @@ enum class BodyType { Static, Dynamic };
 
 // 부모와의 관계 (URDF 의 joint 와 같은 말, 다만 자식 쪽에 적는다). 원점 = 이 물건의 pose
 enum class JointType { Fixed, Revolute, Continuous, Prismatic };
+// 되풀이하는 관절 움직임: length 가 한 바퀴이고, 그동안 positions 를 차례로 지나 처음으로 돌아온다 (사이는 부드럽게 잇는다)
+struct CycleConfig {
+  double length = 1.0;
+  std::vector<double> positions;  // rad · m
+  bool operator==(const CycleConfig&) const = default;
+};
 struct JointConfig {
   JointType type = JointType::Fixed;
   std::array<double, 3> axis{1.0, 0.0, 0.0};
   std::optional<double> lower, upper;  // rad · m. Revolute · Prismatic 이면 있어야 한다
   double damping = 0.0, friction = 0.0;  // N·m·s/rad · N·m (Prismatic 은 N·s/m · N)
   double position = 0.0;                 // 처음 값: 0 = pose 그대로, 열어 둔 서랍 = 0.2
+  double stiffness = 0.0;                // N·m/rad · N/m: position 으로 되돌리는 용수철 (저절로 닫히는 문)
+  // 정해진 대로 움직인다 (걷는 사람의 다리): 걸음마다 각과 빠르기를 써 넣는다. 가고 있으면 walk, 서면 0.3 초쯤에 걸쳐 idle 로
+  std::optional<CycleConfig> walk;       // length = 맨 위 물건이 path 를 따라 간 거리 (m)
+  std::optional<CycleConfig> idle;       // length = 시간 (s). seed 마다 다른 데서 시작한다
   bool operator==(const JointConfig&) const = default;
 };
 
@@ -57,6 +67,13 @@ struct PathConfig {
   bool loop = true;             // 끝 점 다음은 첫 점. false = 끝 점에서 선다
   bool on = true;               // false = 그 자리에 서 있다
   bool operator==(const PathConfig&) const = default;
+};
+
+// 도는 벨트: 자리는 그대로이고 윗면만 +x 로 흐른다 (위에 놓인 것을 마찰로 나른다). x 방향 prismatic 관절로 틀에 단 물건에 적는다
+struct BeltConfig {
+  double speed = 0.35;   // m/s. 0 = 선다, 음수 = 거꾸로
+  bool recycle = false;  // 끝까지 간 물건을 처음 자리로 되돌린다 (순간 이동). 로봇이 닿아 있는 것 · 처음 자리가 막힌 것은 그대로 둔다
+  bool operator==(const BeltConfig&) const = default;
 };
 
 // 자리 셈: 자리 ↔ 변환, 관절이 position 만큼 간 변환 (안 붙은 것 · fixed 는 제자리). 안의 물건의 자리 = 부모 · transform_of(pose) · motion(joint)
@@ -92,13 +109,14 @@ struct ObjectConfig {
   ObjectPhysics physics;           // mass 도 여기. Dynamic 이면 mass 가 있어야 한다
   ObjectPose pose;
   std::vector<std::pair<std::string, SolidPart>> parts;  // 이름 "" = 물건 칸에 바로 적은 모양 하나 (shape: box …)
-  std::optional<GeneratorConfig> generator;  // 부품 · 빛 대신: 코드가 만든다
-  std::optional<Seed> seed;                  // generator 에. 없음 = 월드의 seed 와 이름에서
-  std::optional<SoftConfig> soft;            // 있으면 눌린다. 비운 칸은 그 물건 클래스의 값
+  std::vector<ObjectConfig> one_of;          // 다른 모양들 (저마다 name · parts · lights · contact_shadow 만). 파일에는 위의 모양에서 다른 칸만 적고, 여기에는 합친 것이 있다
+  std::optional<Seed> seed;                  // 모양을 고르는 수. 없음 = 월드의 seed 와 이름에서, 월드에도 없으면 0 (위의 모양 그대로)
+  std::optional<SoftConfig> soft;            // 있으면 눌린다. stiffness · core · yield 는 있어야 한다
   std::vector<Light> lights;
   ContactShadow contact_shadow = ContactShadow::Footprint;
   bool articulated = true;           // false = 나와 안의 물건들의 관절을 놓인 각 그대로 굳힌다 (걸음이 싸진다: 의자를 많이 놓을 때)
   std::optional<PathConfig> path;    // 있으면 길을 따라 움직인다
+  std::optional<BeltConfig> belt;    // 있으면 윗면이 흐른다
   std::optional<JointConfig> joint;  // 없음 = 부모에 안 붙었다 (자리만 부모 기준, body_type 대로 간다)
   std::vector<ObjectConfig> objects;  // 안의 물건들: pose 는 이 물건 기준. 월드에서의 이름은 "부모/자식"
   AboutConfig about;
@@ -106,6 +124,12 @@ struct ObjectConfig {
   LinkConfigs links;                             // urdf 일 때 파일의 objects: link 이름 → 덮는 값
   std::string source;                            // 물려받은 가장 가까운 물건 파일 ("" = 없음): 저장할 때 extends 로 살린다
   std::map<std::string, std::string> from_file;  // 물성 칸 → 그 값을 적은 파일 이름 (덮을 때 로그에)
+
+  // 이 seed 의 모양: 0 = 나, 1 부터 one_of 의 차례대로. 개수를 넘으면 처음부터 다시 센다
+  [[nodiscard]] const ObjectConfig& shape(std::uint32_t number) const {
+    const std::size_t at = number % (1 + one_of.size());
+    return at == 0 ? *this : one_of[at - 1];
+  }
 
   static ObjectConfig load(const std::string& path, const Packages& packages, const Texts& texts = {});
   static ObjectConfig from(const srf_engine::ConfigNode& node, const std::string& name);

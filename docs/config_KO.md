@@ -8,6 +8,7 @@
 |---|---|---|
 | 월드 | `gravity`, `seed`, `ground`, `lighting`, `objects`, `robots` | `WorldConfig::load` |
 | 물건 | 물건 하나, `extends` 로 부른다 | `ObjectConfig::load` |
+| 로봇 | 몸을 움직이는 법: `body`, `drive`, `lidar`, `imu`, `arm`, `fly`, `noise` (`robots/*_robot.yaml`) | `RobotConfig::load` |
 | 물성 | `ground`, `objects`, `robots`: 재서 얻은 값, 월드의 값을 덮는다 (`--physics`) | `PhysicsConfig::load` |
 
 ```yaml
@@ -16,10 +17,10 @@ ground: {friction: 0.6}
 objects:
   desk: {extends: package://srf_simulator/objects/desk.yaml, pose: {x: 2.0}}
   can_1: {extends: package://srf_simulator/objects/coca_cola_can.yaml, pose: {x: 0.5, yaw: 0.3}, friction: 0.35}
-  can_2: {extends: package://srf_simulator/objects/coca_cola_can.yaml, generator: {crushed: true}}
+  can_2: {extends: package://srf_simulator/objects/coca_cola_can_crushed.yaml}
 ```
 
-`extends` 는 파일을 물려받는다. 다른 칸만 적는다. `이름: null` 은 물려받은 물건을 뺀다. `srf_simulator_world --objects` 가 물건 파일의 목록을 보인다.
+`extends` 는 파일을 물려받는다. 다른 칸만 적는다. `이름: null` 은 물려받은 물건을 뺀다. `srf_simulator_world --objects` 가 물건 파일의 목록을 보인다. 만들어 둔 월드는 `data/worlds/` 에 있다: `arena`, `blue-maze`, `blue-maze-2`, `brick-room`, `cabinet`, `classroom`, `coworking`, `maze`, `office`, `recycling-facility`, `recycling-plant`, `room`, `town`. 코드에서는 `World world(WorldConfig::load("package://srf_simulator/worlds/office.yaml", with_simulator_package({})));`
 
 ## 물건
 
@@ -29,15 +30,27 @@ objects:
 | `pose` | 밑면 가운데의 `x`, `y`, `z`, `roll`, `pitch`, `yaw`. 부모 기준. `static` 은 `yaw` 로만 돌린다 |
 | `shape` … | 모양 하나: `box` (`size`), `cylinder` · `capsule` (`radius`, `height`), `sphere` (`radius`), `mesh` (`mesh`, `scale`; 그리기만) |
 | `parts` | 이름을 붙인 여러 모양, 저마다 `pose` |
-| `generator` | 모양을 코드가 만든다 (아래). `shape`, `parts`, `lights`, `contact_shadow` 와 같이 못 적는다 |
-| `seed` | generator 가 어느 모습을 만드나 |
+| `one_of` | 다른 모양들. `seed` 가 하나를 고른다 (아래) |
+| `seed` | 어느 모양인가: 0 = 적힌 그대로, 1, 2, … = `one_of` 의 차례. `one_of` 가 있을 때만 |
 | `soft` | 로봇이 누르면 눌린다 (아래). `joint` 없는 `dynamic` 에만. 안 적으면 단단하다 |
 | `objects` | 안의 물건들. 이름은 `부모/자식` |
-| `joint` | 부모에 어떻게 붙나: `type` (`fixed`, `revolute`, `continuous`, `prismatic`), `axis`, `limit`, `damping`, `friction`, `position` |
+| `joint` | 부모에 어떻게 붙나: `type` (`fixed`, `revolute`, `continuous`, `prismatic`), `axis`, `limit`, `damping`, `friction`, `position`, `stiffness` (`position` 으로 되돌리는 용수철: 저절로 닫히는 문), `walk` 와 `idle` ([`path`](#스스로-움직이는-물건-path) 참고) |
 | `articulated` | `false` 면 이 물건 안의 관절을 모두 그 자리에 굳힌다: 몸 하나가 되어 계산이 빠르다. 의자가 많은 월드에서 쓴다 |
 | `path` | `points` 를 따라 스스로 간다 (아래). 세상 바로 아래의 `dynamic` 에만, `soft` 와는 같이 못 적는다 |
+| `belt` | 윗면이 +x 로 흐르며 위에 놓인 것을 마찰로 나른다: `speed` (m/s, 음수 = 거꾸로), `recycle`. 부모에 x 방향 `prismatic` 관절로 단 물건에 적는다 |
 | `about` | `source`, `license`: 가져온 모델의 출처와 라이선스. 적어 두기만 하고 쓰지 않는다 |
 | `urdf` | URDF 의 link 와 joint. 그때 `objects` 는 link 이름으로 값을 덮는다 |
+
+모양 하나에 크기 말고 적는 칸: `color`, `texture`, `texture_size` (m), `gloss`, `roughness`, `metallic`, `opacity`, `contrast`, `emission`, 그리고
+
+| 칸 | 뜻 |
+|---|---|
+| `collides` | `false`: 아무것도 안 닿는다. `mesh` 는 늘 안 닿는다 |
+| `visible` | `false`: 물리와 센서만 안다 |
+| `sensed` | `false`: 라이다와 깊이 광선이 지나간다 |
+| `scanned` | `mesh` 에 `true`: 광선이 부딪히는 모양이 아니라 메시 그대로를 맞는다 |
+| `density` | 물건의 무게를 부품끼리 나누는 비 (보통 1) |
+| `overhead` | `true`: 방을 위에서 볼 때 숨긴다 (천장 · 조명) |
 
 ### 물성
 
@@ -81,19 +94,19 @@ truck:
 | `stop_distance` | m. 로봇이나 `path` 가 있는 다른 물건이 앞에 이만큼 가까우면 기다린다. 서로 기다리면 월드에 먼저 적힌 것이 간다 |
 | `on` | `false` 면 서 있다 |
 
-빠르기는 `objects/` 의 파일에, 점은 월드 파일에 적을 수 있다. 힘으로 가는 것이 아니라 정해진 대로 간다: 앞의 것을 밀고 저는 밀리지 않는다. 다만 무엇이 다른 것과의 사이에 1 cm 넘게 끼이면 선다. 시뮬레이션 시각으로만 가므로 다시 돌리면 똑같다. `worker.yaml` 은 간 거리만큼 팔다리를 젓고 `forklift.yaml` 은 바퀴를 굴린다. 작업자의 발이 몸을 받치는 것은 아니다.
+빠르기는 `objects/` 의 파일에, 점은 월드 파일에 적을 수 있다. 힘으로 가는 것이 아니라 정해진 대로 간다: 앞의 것을 밀고 저는 밀리지 않는다. 다만 무엇이 다른 것과의 사이에 1 cm 넘게 끼이면 선다. 시뮬레이션 시각으로만 가므로 다시 돌리면 똑같다. 안의 관절이 따라 움직일 수 있다: `walk: {distance: 1.44, positions: […]}` 은 1.44 m 갈 때마다 자리들을 한 바퀴 돌고, `idle: {time: 4, positions: […]}` 은 서 있는 동안 4 초마다 한 바퀴 돈다 (`seed` 가 다르면 다른 때에 시작한다). `worker.yaml` 이 팔다리를 젓고 `forklift.yaml` 이 바퀴를 굴리는 것이 이것이다. 작업자의 발이 몸을 받치는 것은 아니다.
 
-`conveyor.yaml` 의 벨트는 마찰로 나른다. 벨트의 generator 에 `recycle: true` 를 적으면 끝까지 간 것을 한 걸음에 처음 자리로 되돌린다 (로봇이 닿아 있거나 0.5 초 안에 닿았던 것은 두고).
+`conveyor.yaml` 은 `belt` 로 나른다. `objects: {belt: {belt: {recycle: true}}}` 를 적으면 끝까지 간 것을 한 걸음에 처음 자리로 되돌린다 (로봇이 닿아 있거나 0.5 초 안에 닿았던 것은 두고).
 
-점을 안 적은 `worker.yaml` 은 generator 의 `task` 대로 있다: `stand` (서기), `sort` (두 손을 번갈아 뻗는 시늉, 집지는 않는다), `step` (한 발 내디딘 채), `any` (seed 가 고른다). 캔 · 병 · 팩 파일의 generator 에 `brand: false` 를 적으면 찍은 상표 그림 대신 seed 가 고른 우리 그림을 쓴다.
+점을 안 적은 `worker.yaml` 은 서 있다. `worker_sort.yaml` 은 두 손을 번갈아 뻗는 시늉을 하고 (집지는 않는다) `worker_step.yaml` 은 한 발 내디딘 채 서 있다. 상표 없는 음료는 `plain_can.yaml` · `plain_bottle.yaml` · `plain_carton.yaml` 이고 저마다 `_crushed` 가 있다.
 
 움직이는 물건의 진짜 자리는 `World::objects()` 에서 읽는다. 라이브러리가 내는 토픽은 없다.
 
 ## 눌리는 물건 (`soft`)
 
 ```yaml
-can: {extends: package://srf_simulator/objects/coca_cola_can.yaml, soft: {}}          # 클래스의 값
-bottle: {extends: package://srf_simulator/objects/pokemon_soda_bottle.yaml, soft: {yield: 0.004}}
+can: {extends: package://srf_simulator/objects/coca_cola_can_soft.yaml}                  # 값이 그 파일에 있다
+bottle: {extends: package://srf_simulator/objects/pokemon_soda_bottle_soft.yaml, soft: {yield: 0.004}}
 ```
 
 | 칸 | 뜻 | 캔 | 빈 병 | 팩 |
@@ -103,43 +116,36 @@ bottle: {extends: package://srf_simulator/objects/pokemon_soda_bottle.yaml, soft
 | `yield` | m, 이보다 눌리면 자국이 남는다 | 0.0015 | 0.008 | 0.002 |
 | `residue` | 반대쪽에서 펴도 남는, 가장 깊던 자국의 몫, 0 – 1. 안 적으면 다 펼 수 있다 | | | |
 
-- 클래스의 값은 그리퍼가 쥘 수 있게 고른 어림이다. 다른 물건에는 값이 없다: `stiffness`, `core`, `yield` 를 적는다.
+- 이 값은 `coca_cola_can_soft.yaml`, `pokemon_soda_bottle_soft.yaml`, `emong_carton_choco_soft.yaml` 에 있다. 그리퍼가 쥘 수 있게 고른 어림이다. 다른 물건에는 `stiffness`, `core`, `yield` 를 적는다.
 - 껍질은 로봇과만 닿는다. 바닥과 다른 물건에는 단단한 모양이 닿는다. 옆으로 (물건의 x · y) 만 눌리고 높이로는 안 눌린다: 캔을 위에서 밟아도 그대로다.
 - 모서리 하나에 `stiffness` × `yield` (캔은 4.2 N) 를 넘으면 자국이 `core` 까지 계속 깊어진다.
 - `grip_friction: 0.5` 를 적으면 캔 · 병 · 팩이 누른 힘의 0.49 – 0.55 배에서 미끄러진다 (높이의 35 – 70 %, 5 – 15 N). 불룩한 자리를 살짝 (5 N) 쥔 빈 병만 0.83 까지 버틴다.
 - 눌리는 물건은 시간이 든다: 눌리는 캔 1 · 4 · 12 개일 때 2 ms 걸음 하나가 0.3 · 1.0 · 1.8 ms.
 - 0.1 rad 기운 로봇의 판 위에 세우면 눌리는 물건은 넘어진다. 단단한 것은 선다.
 - 자국은 저장되지 않는다. 읽은 월드의 물건은 멀쩡한 모습으로 시작한다.
-- 코드에서는 `Solid` 를 물려받은 클래스가 `soft_defaults()` (값), `kept_after(press)` (남는 만큼), `dented(part)` (그리는 모양) 를 덮는다.
+- 코드에서는 `Solid` 를 물려받은 클래스가 `kept_after(press)` (남는 만큼), `dented(part)` (그리는 모양) 를 덮는다.
 
-## generator 와 seed
+## 모양 여럿 (`one_of`) 과 `seed`
 
 ```yaml
-# data/objects/desk.yaml
-body_type: dynamic
-mass: 35
-generator: {name: desk, width: 2.0, depth: 0.8, color: [0.95, 0.95, 0.94]}
+# data/objects/coca_cola_can.yaml
+parts:                                  # 물건 그대로: seed 0
+  body:  {shape: mesh, mesh: meshes/coca_cola_can/body.obj, texture: ../textures/coca_cola_250ml_wrap.jpg}
+  solid: {shape: cylinder, radius: 0.02625, height: 0.133, visible: false}
+one_of:                                 # 다른 모양들: 위의 물건에서 다른 칸만
+  shape_2: {parts: {body: {mesh: meshes/coca_cola_can/body_dented_1.obj, pose: {yaw: 1.87}}}}   # seed 1
+  shape_3: {parts: {body: null, bag: {shape: box, size: [0.1, 0.1, 0.1]}}}                      # seed 2: null 은 부품을 뺀다
 ```
 
-무게와 움직이는지는 파일이 말하고, 부품은 코드가 만든다. 이름은 물건 파일에만 적는다. 월드 파일에서는 칸만 바꾼다 (`generator: {width: 1.2}`). 모르는 이름 · 칸, 틀린 값이면 아는 것을 말하고 멈춘다.
-
-- `seed` 는 0 – 4294967295 의 정수나 `random` 이다. 안 적은 물건은 월드의 seed 와 자기 이름에서 얻는다: 캔마다 모습이 다르고, 이름을 바꾸면 모습도 바뀐다. 월드에 안 적으면 0.
-- 코드가 만든 물건 안에 바로 적은 물건은 자기 `seed` 가 없으면 그 물건의 번호를 쓴다: 의자나 컨베이어의 조각끼리 크기와 색이 맞는다. 자기 `extends` 가 있는 것 (탁자 위의 캔) 은 저마다 다르다.
-- 보통 값이 0 인 크기는 번호가 흔한 크기에서 고른다 (`conveyor`: 길이 2 – 4 m, 폭 0.4 – 0.8 m). 적은 수는 그대로 지킨다.
-- `random` 은 켤 때 한 번 뽑아 로그에 적는다. 저장한 월드에는 `random` 이 아니라 그 숫자가 적힌다. 숫자를 적은 물건은 월드가 바뀌어도 모습이 그대로다.
-- `srf_simulator_world <월드.yaml> --seed <숫자>|random` 이 파일을 이긴다.
-- 저장한 월드에는 메시가 아니라 generator 와 seed 가 적힌다.
-
-표는 앱이 넘긴다. 그래서 앱의 물건도 똑같이 부른다:
-
-```cpp
-Generators table = library_generators();
-table["my_box"] = {srf_engine::yaml::parse("{side: 0.2}"),
-                   [](const srf_engine::Json& o, std::uint32_t seed) { return std::make_unique<MyBox>(o["side"].as_double(), seed); }};
-World world(WorldConfig::load(path, packages), make_robot, table);
-```
-
-맵은 받는 칸과 보통 값이다. 보통 값이 0 보다 큰 수는 0 보다 커야 한다.
+- **`seed: 0` 은 적힌 물건 그대로, 1 은 `one_of` 의 첫째, 2 는 둘째다.** 더 큰 수는 처음부터 다시 센다: 1 + 개수로 나눈 나머지.
+- **물건이 쓰는 seed**: 제 `seed`. 없으면 월드의 `seed` 와 제 이름에서 얻은 수 — 한 월드의 캔끼리 다르고, 이름을 바꾸면 모습도 바뀐다. 월드에도 `seed` 가 없으면 0. 아무 데도 `seed` 를 안 적은 월드는 모든 물건이 적힌 그대로 보인다.
+- 월드의 seed 는 모양만 고른다. 자리 · 크기 · 무게 · 문이 열린 각은 파일에 적힌 그대로다. 로봇에는 `one_of` 가 없다: 로봇의 seed 는 잡음에 쓴다.
+- 다른 모양에는 `shape` · `parts` · `lights` · `contact_shadow` 만 적는다. 무게와 물성은 모양이 달라도 같다.
+- `one_of` 가 있는 물건 안에 바로 적은 물건은 그 번호를 같이 쓴다: 의자의 조각끼리 크기와 색이 맞는다. 자기 `extends` 가 있는 것 (탁자 위의 캔) 은 저마다 다르다.
+- `seed` 는 0 – 4294967295 의 정수나 `random` 이다. `random` 은 켤 때 한 번 뽑아 로그에 적고, 저장한 월드에는 그 숫자가 적힌다.
+- 물려받는 쪽은 `parts` 로 모든 모양을 한꺼번에 바꾸고, `one_of` 에 이름을 더하고, `이름: null` 로 뺀다. `plain_can.yaml` 은 그림만 바꾼 예다.
+- `srf_simulator_world <월드.yaml> --seed <숫자>|random` 이 파일의 seed 를 이긴다. 코드에서는 `World(config)` 앞에 `config.seed = Seed{7};`.
+- `mesh` 는 그리기만 한다. 부딪히는 모양 (`visible: false` 인 상자 · 원기둥) 을 하나는 적는다.
 
 ## 저장
 

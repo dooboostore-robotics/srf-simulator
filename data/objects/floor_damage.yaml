@@ -1,3 +1,79 @@
 # 마루 손상 자리: 들뜬 · 빠진 마루 조각, 드러난 밑바닥, 깨진 조각, 긁힌 자국 (seed 로 크기 · 모양이 다르다). 위를 지나가도 부딪히지 않는다
 body_type: static
-generator: {name: floor_damage, size: 0.8}
+contact_shadow: none
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/floor_damage/mesh_1.obj, color: [0.62, 0.6, 0.57], texture: ../textures/concrete_2.jpg, texture_size: 0.5, gloss: 0.05, pose: {z: 0.0025, yaw: 2.61246}}
+  box_1: {shape: box, size: [0.17357, 0.003, 0.0004], color: [0.3, 0.28, 0.26], roughness: 0.67, collides: false, pose: {x: -0.04424, y: 0.38408, z: 0.0032, yaw: 1.68549}}
+  box_2: {shape: box, size: [0.21121, 0.003, 0.0004], color: [0.3, 0.28, 0.26], roughness: 0.67, collides: false, pose: {x: 0.38308, y: -0.13279, z: 0.0032, yaw: 5.94952}}
+  box_3: {shape: box, size: [0.11276, 0.003, 0.0004], color: [0.3, 0.28, 0.26], roughness: 0.67, collides: false, pose: {x: -0.35613, y: 0.00782, z: 0.0032, yaw: 3.11963}}
+  box_4: {shape: box, size: [0.35305, 0.07, 0.007], color: [0.9, 0.6, 0.5], texture: ../textures/parquet.jpg, texture_size: 1.6, gloss: 0.25, collides: false, pose: {x: -0.04963, y: 0.15194, z: 0.00425, pitch: -0.01713, yaw: 2.20898}}
+  box_5: {shape: box, size: [0.21412, 0.07, 0.007], color: [0.9, 0.6, 0.5], texture: ../textures/parquet.jpg, texture_size: 1.6, gloss: 0.25, collides: false, pose: {x: 0.03329, y: 0.097, z: 0.01073, pitch: 0.02701, yaw: 2.841}}
+  box_6: {shape: box, size: [0.25763, 0.07, 0.007], color: [0.9, 0.6, 0.5], texture: ../textures/parquet.jpg, texture_size: 1.6, gloss: 0.25, collides: false, pose: {x: -0.01568, y: 0.08808, z: 0.00437, pitch: 0.02141, yaw: 2.61527}}
+  box_7: {shape: box, size: [0.23841, 0.07, 0.007], color: [0.9, 0.6, 0.5], texture: ../textures/parquet.jpg, texture_size: 1.6, gloss: 0.25, collides: false, pose: {x: -0.05123, y: -0.01992, z: 0.0094, pitch: -0.00552, yaw: 2.2908}}
+  mesh_2: {shape: mesh, mesh: meshes/floor_damage/mesh_2.obj, color: [0.85, 0.55, 0.45], texture: ../textures/parquet.jpg, texture_size: 0.5, gloss: 0.2, pose: {x: -0.38408, y: 0.01759, z: 0.007, yaw: 4.99888}}
+  mesh_3: {shape: mesh, mesh: meshes/floor_damage/mesh_3.obj, color: [0.85, 0.55, 0.45], texture: ../textures/parquet.jpg, texture_size: 0.5, gloss: 0.2, pose: {x: -0.31384, y: -0.17571, z: 0.007, yaw: 4.55036}}
+  mesh_4: {shape: mesh, mesh: meshes/floor_damage/mesh_4.obj, color: [0.85, 0.55, 0.45], texture: ../textures/parquet.jpg, texture_size: 0.5, gloss: 0.2, pose: {x: -0.05235, y: 0.26936, z: 0.007, yaw: 5.96197}}
+  mesh_5: {shape: mesh, mesh: meshes/floor_damage/mesh_5.obj, color: [0.85, 0.55, 0.45], texture: ../textures/parquet.jpg, texture_size: 0.5, gloss: 0.2, pose: {x: 0.02921, y: 0.14442, z: 0.007, yaw: 5.50824}}
+  mesh_6: {shape: mesh, mesh: meshes/floor_damage/mesh_6.obj, color: [0.85, 0.55, 0.45], texture: ../textures/parquet.jpg, texture_size: 0.5, gloss: 0.2, pose: {x: -0.10029, y: 0.32845, z: 0.007, yaw: 1.3121}}
+  mesh_7: {shape: mesh, mesh: meshes/floor_damage/mesh_7.obj, color: [0.85, 0.55, 0.45], texture: ../textures/parquet.jpg, texture_size: 0.5, gloss: 0.2, pose: {x: 0.32647, y: -0.01654, z: 0.007, yaw: 5.93499}}
+  box_8: {shape: box, size: [0.21419, 0.005, 0.0004], color: [0.25, 0.14, 0.1], roughness: 0.67, collides: false, pose: {x: -0.02433, y: 0.5222, z: 0.0033, yaw: 2.73899}}
+  box_9: {shape: box, size: [0.61154, 0.005, 0.0004], color: [0.25, 0.14, 0.1], roughness: 0.67, collides: false, pose: {x: 0.0149, y: 0.30223, z: 0.0033, yaw: 2.81844}}
+  box_10: {shape: box, size: [0.44368, 0.005, 0.0004], color: [0.25, 0.14, 0.1], roughness: 0.67, collides: false, pose: {x: -0.11024, y: 0.29498, z: 0.0033, yaw: 2.47719}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/floor_damage/mesh_8.obj, pose: {yaw: 1.72392}}
+      box_1: {size: [0.3147, 0.07, 0.007], color: [0.9, 0.6, 0.5], texture: ../textures/parquet.jpg, texture_size: 1.6, gloss: 0.25, pose: {x: -0.05131, y: 0.09452, z: 0.00572, pitch: 0.01641, yaw: 1.30966}, roughness: null}
+      box_2: {size: [0.27925, 0.07, 0.007], color: [0.9, 0.6, 0.5], texture: ../textures/parquet.jpg, texture_size: 1.6, gloss: 0.25, pose: {x: -0.06139, y: 0.0421, z: 0.01001, pitch: -0.05058, yaw: 1.74112}, roughness: null}
+      box_3: {size: [0.32332, 0.07, 0.007], color: [0.9, 0.6, 0.5], texture: ../textures/parquet.jpg, texture_size: 1.6, gloss: 0.25, pose: {x: 0.09581, y: 0.07898, z: 0.00554, pitch: -0.02187, yaw: 1.47719}, roughness: null}
+      mesh_2: {mesh: meshes/floor_damage/mesh_9.obj, pose: {x: -0.07127, y: -0.12282, yaw: 5.10112}}
+      mesh_3: {mesh: meshes/floor_damage/mesh_10.obj, pose: {x: -0.01033, y: 0.18153, yaw: 4.32619}}
+      mesh_4: {mesh: meshes/floor_damage/mesh_11.obj, pose: {x: 0.19123, y: -0.39791, yaw: 1.8474}}
+      mesh_5: {mesh: meshes/floor_damage/mesh_12.obj, pose: {x: 0.29439, y: 0.00478, yaw: 1.04907}}
+      mesh_6: {mesh: meshes/floor_damage/mesh_13.obj, pose: {x: 0.24813, y: -0.38204, yaw: 0.46305}}
+      mesh_7: {mesh: meshes/floor_damage/mesh_14.obj, pose: {x: -0.00498, y: -0.20257, yaw: 2.47601}}
+      box_4: {size: [0.60715, 0.005, 0.0004], color: [0.25, 0.14, 0.1], roughness: 0.67, pose: {x: 0.03257, y: 0.21156, z: 0.0033, yaw: 1.95122, pitch: null}, texture: null, texture_size: null, gloss: null}
+      box_5: {size: [0.2018, 0.005, 0.0004], color: [0.25, 0.14, 0.1], roughness: 0.67, pose: {x: 0.37391, y: -0.15837, z: 0.0033, yaw: 1.65489, pitch: null}, texture: null, texture_size: null, gloss: null}
+      box_6: {size: [0.69509, 0.005, 0.0004], color: [0.25, 0.14, 0.1], roughness: 0.67, pose: {x: 0.07618, y: 0.24365, z: 0.0033, yaw: 1.91616, pitch: null}, texture: null, texture_size: null, gloss: null}
+      box_7: null
+      box_8: null
+      box_9: null
+      box_10: null
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/floor_damage/mesh_15.obj, pose: {yaw: null}}
+      box_1: {size: [0.15701, 0.003, 0.0004], pose: {x: 0.00266, y: -0.32906, yaw: 4.72049}}
+      box_2: {size: [0.20247, 0.003, 0.0004], pose: {x: -0.33704, y: -0.10084, yaw: 3.4323}}
+      box_3: {size: [0.33308, 0.07, 0.007], color: [0.9, 0.6, 0.5], texture: ../textures/parquet.jpg, texture_size: 1.6, gloss: 0.25, pose: {x: -0.14269, y: -0.15353, z: 0.00914, pitch: -0.00577, yaw: 0.79962}, roughness: null}
+      box_4: {size: [0.20691, 0.07, 0.007], pose: {x: -0.10889, y: 0.12532, z: 0.00846, pitch: 0.01287, yaw: 1.37752}}
+      box_5: {size: [0.42422, 0.07, 0.007], pose: {x: 0.12316, y: 0.15637, z: 0.00521, pitch: 0.01393, yaw: 0.51582}}
+      box_6: {size: [0.34927, 0.07, 0.007], pose: {x: 0.17176, y: -0.05609, z: 0.00628, pitch: -0.03629, yaw: 0.90833}}
+      mesh_2: {mesh: meshes/floor_damage/mesh_16.obj, pose: {x: -0.01548, y: -0.02257, yaw: 1.95872}}
+      mesh_3: {mesh: meshes/floor_damage/mesh_17.obj, pose: {x: 0.01279, y: -0.04253, yaw: 4.80091}}
+      box_7: {size: [0.28536, 0.005, 0.0004], color: [0.25, 0.14, 0.1], roughness: 0.67, pose: {x: 0.1736, y: -0.51692, z: 0.0033, yaw: 0.89085, pitch: null}, texture: null, texture_size: null, gloss: null}
+      box_8: {size: [0.56757, 0.005, 0.0004], pose: {x: 0.23782, y: -0.08805, yaw: 1.04376}}
+      box_9: {size: [0.26051, 0.005, 0.0004], pose: {x: -0.28022, y: 0.51357, yaw: 1.03028}}
+      mesh_4: null
+      mesh_5: null
+      mesh_6: null
+      mesh_7: null
+      box_10: null
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/floor_damage/mesh_18.obj, pose: {yaw: 2.51988}}
+      box_1: {size: [0.12072, 0.003, 0.0004], pose: {x: -0.31262, y: 0.0248, yaw: 3.06242}}
+      box_2: {size: [0.17223, 0.003, 0.0004], pose: {x: -0.20103, y: 0.27341, yaw: 2.20481}}
+      box_3: {size: [0.22867, 0.003, 0.0004], pose: {x: -0.30663, y: 0.20271, yaw: 2.55747}}
+      box_4: {size: [0.29951, 0.07, 0.007], pose: {x: -0.03248, y: -0.05305, z: 0.00692, pitch: 0.05688, yaw: 2.47702}}
+      box_5: {size: [0.38103, 0.07, 0.007], pose: {x: 0.10935, y: -0.12376, z: 0.01088, pitch: -0.00576, yaw: 2.29902}}
+      box_6: {size: [0.34526, 0.07, 0.007], pose: {x: 0.05446, y: -0.11005, z: 0.0074, pitch: 0.00124, yaw: 2.58026}}
+      mesh_2: {mesh: meshes/floor_damage/mesh_19.obj, pose: {x: 0.17442, y: 0.05643, yaw: 6.1228}}
+      mesh_3: {mesh: meshes/floor_damage/mesh_20.obj, pose: {x: 0.11075, y: 0.0082, yaw: 4.31333}}
+      mesh_4: {mesh: meshes/floor_damage/mesh_21.obj, pose: {x: 0.06779, y: 0.0812, yaw: 1.40086}}
+      mesh_5: {mesh: meshes/floor_damage/mesh_22.obj, pose: {x: 0.14523, y: -0.26672, yaw: 5.32181}}
+      box_7: {size: [0.52339, 0.005, 0.0004], color: [0.25, 0.14, 0.1], roughness: 0.67, pose: {x: -0.21385, y: -0.02699, z: 0.0033, yaw: 2.26791, pitch: null}, texture: null, texture_size: null, gloss: null}
+      box_8: {size: [0.65637, 0.005, 0.0004], pose: {x: -0.16996, y: -0.21882, yaw: 2.4723}}
+      box_9: {size: [0.22089, 0.005, 0.0004], pose: {x: -0.48113, y: 0.21342, yaw: 2.31666}}
+      mesh_6: null
+      mesh_7: null
+      box_10: null

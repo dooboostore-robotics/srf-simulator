@@ -1,2 +1,15 @@
+# 밟혀서 접힌 캔: 높이 110 mm. 무게 · 재질은 coca_cola_can.yaml 그대로, 모양은 여덟 (이름이 같은 것은 덮인다)
 extends: coca_cola_can.yaml
-generator: {crushed: true}
+parts:
+  body: {mesh: meshes/coca_cola_can/body_crushed_1.obj}
+  top: {pose: {z: -0.023}}
+  lid: {pose: {z: 0.1042}}
+  solid: {height: 0.11}
+one_of:
+  shape_2: {parts: {body: {mesh: meshes/coca_cola_can/body_crushed_2.obj}, top: {mesh: meshes/coca_cola_can/top.obj}}}
+  shape_3: {parts: {body: {mesh: meshes/coca_cola_can/body_crushed_3.obj}, top: {mesh: meshes/coca_cola_can/top_no_tab.obj}}}
+  shape_4: {parts: {body: {mesh: meshes/coca_cola_can/body_crushed_4.obj}}}
+  shape_5: {parts: {body: {mesh: meshes/coca_cola_can/body_crushed_5.obj}}}
+  shape_6: {parts: {body: {mesh: meshes/coca_cola_can/body_crushed_6.obj}}}
+  shape_7: {parts: {body: {mesh: meshes/coca_cola_can/body_crushed_7.obj, pose: {yaw: 1.97}}, top: {pose: {yaw: 1.65}}, lid: {pose: {yaw: 2.25}}}}
+  shape_8: {parts: {body: {mesh: meshes/coca_cola_can/body_crushed_8.obj, pose: {yaw: 1.74}}, top: {mesh: meshes/coca_cola_can/top_no_tab.obj, pose: {yaw: -1.03}}, lid: {pose: {yaw: -0.43}}}}

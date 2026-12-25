@@ -1,3 +1,23 @@
-# 살짝 물결치는 바닥 (화면에만 — 물리 바닥은 World 가 평평하게 가진다): 마루 · 타일 한 장 (texture) 을 ±2 cm 물결 위에 편다.
+# 살짝 물결치는 바닥 (화면에만 — 물리 바닥은 World 가 평평하게 가진다): 마루 · 타일 한 장 (texture) 을 ±5 mm 물결 위에 편다.
 body_type: static
-generator: {name: wavy_floor, width: 3.0, depth: 3.0, texture: package://srf_simulator/textures/parquet.jpg, texture_size: 1.2}
+pose: {z: 0.006}   # 가장 낮은 자리도 세상의 바닥 (z = 0) 위에 있게: 아니면 흰 바닥이 뚫고 보인다
+contact_shadow: none
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/wavy_floor/mesh_1.obj, color: [1, 1, 1], texture: ../textures/parquet.jpg, texture_size: 1.2, gloss: 0.25}
+  mesh_2: {shape: mesh, mesh: meshes/wavy_floor/mesh_2.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_3: {shape: mesh, mesh: meshes/wavy_floor/mesh_3.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_4: {shape: mesh, mesh: meshes/wavy_floor/mesh_4.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_5: {shape: mesh, mesh: meshes/wavy_floor/mesh_5.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_6: {shape: mesh, mesh: meshes/wavy_floor/mesh_6.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_7: {shape: mesh, mesh: meshes/wavy_floor/mesh_7.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+one_of:
+  shape_2: {parts: {mesh_2: {mesh: meshes/wavy_floor/mesh_8.obj}, mesh_3: {mesh: meshes/wavy_floor/mesh_9.obj}, mesh_4: null, mesh_5: null, mesh_6: null, mesh_7: null}}
+  shape_3: {parts: {mesh_1: {color: [0.992, 0.995, 0.991]}, mesh_2: {mesh: meshes/wavy_floor/mesh_8.obj}, mesh_3: {mesh: meshes/wavy_floor/mesh_9.obj}}}
+  shape_4:
+    parts:
+      mesh_4: {mesh: meshes/wavy_floor/mesh_10.obj}
+      mesh_5: {mesh: meshes/wavy_floor/mesh_11.obj}
+      mesh_6: {mesh: meshes/wavy_floor/mesh_4.obj}
+      mesh_7: {mesh: meshes/wavy_floor/mesh_5.obj}
+      mesh_8: {shape: mesh, mesh: meshes/wavy_floor/mesh_6.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+      mesh_9: {shape: mesh, mesh: meshes/wavy_floor/mesh_7.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}

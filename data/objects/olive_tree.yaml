@@ -1,4 +1,108 @@
 # 실내 올리브 나무: 휘어 올라가는 줄기 · 가지 (관) + 울퉁불퉁한 잎 덩어리 여럿 (seed 로 모양이 다르다). 화분 · 줄기가 부딪히고 광선에 맞는다. 잎 · 가지는 화면에만: 밀리면 휘는 것이라 막지 않는다
 body_type: dynamic
 mass: 60
-generator: {name: olive_tree}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/olive_tree/mesh_1.obj, color: [0.634, 0.651, 0.612], texture: ../textures/concrete_3.jpg, texture_size: 0.4, gloss: 0.1}
+  solid_1: {shape: cylinder, radius: 0.252, height: 0.45, color: [0.634, 0.651, 0.612], visible: false}
+  cylinder_1: {shape: cylinder, radius: 0.23184, height: 0.004, color: [0.3, 0.21, 0.15], texture: ../textures/soil.jpg, texture_size: 0.25, collides: false, pose: {z: 0.412}}
+  cylinder_2: {shape: cylinder, radius: 0.25704, height: 0.02, color: [0.634, 0.651, 0.612], texture: ../textures/concrete_3.jpg, texture_size: 0.4, gloss: 0.1, collides: false, pose: {z: 0.36}}
+  solid_2: {shape: capsule, radius: 0.035, height: 0.76903, color: [0.547, 0.453, 0.353], visible: false, pose: {x: -0.08238, y: 0.00938, z: 0.41252, pitch: 0.08779, yaw: 2.85978}}
+  solid_3: {shape: capsule, radius: 0.035, height: 0.69848, color: [0.547, 0.453, 0.353], visible: false, pose: {x: -0.17384, y: 0.00938, z: 1.17491, pitch: 0.17211, yaw: -2.9842}}
+  mesh_2: {shape: mesh, mesh: meshes/olive_tree/mesh_2.obj, color: [0.547, 0.453, 0.353], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1}
+  solid_4: {shape: capsule, radius: 0.035, height: 0.767, color: [0.547, 0.453, 0.353], visible: false, pose: {x: 0.03362, y: 0.00938, z: 0.41354, pitch: 0.04924, yaw: 2.62181}}
+  solid_5: {shape: capsule, radius: 0.035, height: 0.6924, color: [0.547, 0.453, 0.353], visible: false, pose: {x: -0.01984, y: 0.00938, z: 1.17795, pitch: 0.11068, yaw: -2.8939}}
+  mesh_3: {shape: mesh, mesh: meshes/olive_tree/mesh_3.obj, color: [0.547, 0.453, 0.353], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1}
+  mesh_4: {shape: mesh, mesh: meshes/olive_tree/mesh_4.obj, color: [0.547, 0.453, 0.353], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1}
+  mesh_5: {shape: mesh, mesh: meshes/olive_tree/mesh_5.obj, color: [0.564, 0.711, 0.456], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: -0.43089, y: 0.14843, z: 2.343, yaw: 2.52927}}
+  mesh_6: {shape: mesh, mesh: meshes/olive_tree/mesh_6.obj, color: [0.547, 0.453, 0.353], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1}
+  mesh_7: {shape: mesh, mesh: meshes/olive_tree/mesh_7.obj, color: [0.606, 0.75, 0.489], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: -0.08164, y: 0.11749, z: 2.14351, yaw: 0.70561}}
+  mesh_8: {shape: mesh, mesh: meshes/olive_tree/mesh_8.obj, color: [0.547, 0.453, 0.353], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1}
+  mesh_9: {shape: mesh, mesh: meshes/olive_tree/mesh_9.obj, color: [0.572, 0.722, 0.473], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: -0.56918, y: 0.05133, z: 1.93805, yaw: 2.99581}}
+  mesh_10: {shape: mesh, mesh: meshes/olive_tree/mesh_10.obj, color: [0.547, 0.453, 0.353], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1}
+  mesh_11: {shape: mesh, mesh: meshes/olive_tree/mesh_11.obj, color: [0.608, 0.754, 0.5], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: -0.22068, y: -0.27247, z: 1.85576, yaw: 4.70826}}
+  mesh_12: {shape: mesh, mesh: meshes/olive_tree/mesh_12.obj, color: [0.547, 0.453, 0.353], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1}
+  mesh_13: {shape: mesh, mesh: meshes/olive_tree/mesh_13.obj, color: [0.611, 0.786, 0.502], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: 0.04265, y: 0.25409, z: 1.82649, yaw: 0.76967}}
+  mesh_14: {shape: mesh, mesh: meshes/olive_tree/mesh_14.obj, color: [0.547, 0.453, 0.353], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1}
+  mesh_15: {shape: mesh, mesh: meshes/olive_tree/mesh_15.obj, color: [0.615, 0.747, 0.482], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: -0.27806, y: 0.19161, z: 2.18824, yaw: 1.86714}}
+  mesh_16: {shape: mesh, mesh: meshes/olive_tree/mesh_16.obj, color: [0.547, 0.453, 0.353], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1}
+  mesh_17: {shape: mesh, mesh: meshes/olive_tree/mesh_17.obj, color: [0.551, 0.69, 0.444], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: 0.04048, y: -0.09439, z: 2.33529, yaw: 5.93499}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/olive_tree/mesh_18.obj, color: [0.923, 0.92, 0.905], texture: ../textures/plastic.jpg, texture_size: 0.3, gloss: 0.2}
+      solid_1: {radius: 0.2464, color: [0.923, 0.92, 0.905]}
+      cylinder_1: {radius: 0.22669}
+      solid_2: {radius: 0.045, height: 0.64448, color: [0.462, 0.409, 0.308], pose: {x: 0.06883, z: 0.40642, pitch: 0.21728, yaw: 0.13537}}
+      solid_3: {radius: 0.045, height: 0.57773, color: [0.462, 0.409, 0.308], pose: {x: 0.19644, z: 1.03713, pitch: 0.20755, yaw: -0.15816}}
+      mesh_2: {mesh: meshes/olive_tree/mesh_19.obj, color: [0.462, 0.409, 0.308]}
+      mesh_3: {mesh: meshes/olive_tree/mesh_20.obj, color: [0.462, 0.409, 0.308]}
+      mesh_4: {mesh: meshes/olive_tree/mesh_21.obj, color: [0.625, 0.766, 0.502], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: 0.10732, y: -0.09809, z: 1.70886, yaw: 3.99241}}
+      mesh_5: {mesh: meshes/olive_tree/mesh_22.obj, color: [0.462, 0.409, 0.308], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1, pose: null}
+      mesh_6: {mesh: meshes/olive_tree/mesh_23.obj, color: [0.695, 0.848, 0.549], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: 0.10988, y: 0.28181, z: 1.49169, yaw: 1.85875}}
+      mesh_7: {mesh: meshes/olive_tree/mesh_24.obj, color: [0.462, 0.409, 0.308], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1, pose: null}
+      mesh_8: {mesh: meshes/olive_tree/mesh_25.obj, color: [0.697, 0.851, 0.567], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: 0.27326, y: -0.28865, z: 1.9744, yaw: 4.98247}}
+      mesh_9: {mesh: meshes/olive_tree/mesh_26.obj, color: [0.462, 0.409, 0.308], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1, pose: null}
+      mesh_10: {mesh: meshes/olive_tree/mesh_27.obj, color: [0.727, 0.865, 0.582], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: 0.40007, y: 0.00336, z: 1.67293, yaw: 0.01623}}
+      mesh_11: {mesh: meshes/olive_tree/mesh_28.obj, color: [0.462, 0.409, 0.308], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1, pose: null}
+      mesh_12: {mesh: meshes/olive_tree/mesh_29.obj, color: [0.711, 0.862, 0.572], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: 0.40126, y: 0.1038, z: 1.86104, yaw: 0.46305}}
+      cylinder_2: null
+      solid_4: null
+      solid_5: null
+      mesh_13: null
+      mesh_14: null
+      mesh_15: null
+      mesh_16: null
+      mesh_17: null
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/olive_tree/mesh_30.obj, color: [0.945, 0.938, 0.922], texture: ../textures/plastic.jpg, texture_size: 0.3, gloss: 0.2}
+      solid_1: {radius: 0.2464, color: [0.945, 0.938, 0.922]}
+      cylinder_1: {radius: 0.22669}
+      solid_2: {radius: 0.045, height: 0.71964, color: [0.48, 0.415, 0.321], pose: {x: 0.05043, z: 0.41033, pitch: 0.14304, yaw: 0.1838}}
+      solid_3: {radius: 0.045, height: 0.64455, color: [0.48, 0.415, 0.321], pose: {x: 0.13855, z: 1.12394, pitch: 0.1208, yaw: -0.24381}}
+      mesh_2: {mesh: meshes/olive_tree/mesh_31.obj, color: [0.48, 0.415, 0.321]}
+      mesh_3: {mesh: meshes/olive_tree/mesh_32.obj, color: [0.48, 0.415, 0.321]}
+      mesh_4: {mesh: meshes/olive_tree/mesh_33.obj, color: [0.614, 0.779, 0.488], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: -0.11394, y: 0.03686, z: 2.20209, yaw: 2.99372}}
+      mesh_5: {mesh: meshes/olive_tree/mesh_34.obj, color: [0.48, 0.415, 0.321], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1, pose: null}
+      mesh_6: {mesh: meshes/olive_tree/mesh_35.obj, color: [0.666, 0.83, 0.544], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: 0.10206, y: 0.15634, z: 2.27522, yaw: 1.76934}}
+      mesh_7: {mesh: meshes/olive_tree/mesh_36.obj, color: [0.48, 0.415, 0.321], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1, pose: null}
+      mesh_8: {mesh: meshes/olive_tree/mesh_37.obj, color: [0.583, 0.755, 0.487], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: 0.06456, y: 0.09665, z: 2.06173, yaw: 2.19046}}
+      mesh_9: {mesh: meshes/olive_tree/mesh_38.obj, color: [0.48, 0.415, 0.321], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1, pose: null}
+      mesh_10: {mesh: meshes/olive_tree/mesh_39.obj, color: [0.617, 0.792, 0.5], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: -0.02008, y: 0.07415, z: 2.53513, yaw: 2.69179}}
+      mesh_11: {mesh: meshes/olive_tree/mesh_40.obj, color: [0.48, 0.415, 0.321], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1, pose: null}
+      mesh_12: {mesh: meshes/olive_tree/mesh_41.obj, color: [0.612, 0.769, 0.501], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: 0.12302, y: -0.11198, z: 2.49497, yaw: 4.61899}}
+      mesh_13: {mesh: meshes/olive_tree/mesh_42.obj, color: [0.48, 0.415, 0.321], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1, pose: null}
+      mesh_14: {mesh: meshes/olive_tree/mesh_43.obj, color: [0.679, 0.888, 0.569], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: 0.01184, y: 0.16172, z: 1.78431, yaw: 2.2158}}
+      mesh_15: {mesh: meshes/olive_tree/mesh_44.obj, color: [0.48, 0.415, 0.321], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1, pose: null}
+      mesh_16: {mesh: meshes/olive_tree/mesh_45.obj, color: [0.665, 0.857, 0.54], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: 0.3313, y: 0.11019, z: 2.48801, yaw: 0.50826}}
+      cylinder_2: null
+      solid_4: null
+      solid_5: null
+      mesh_17: null
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/olive_tree/mesh_46.obj, color: [0.72, 0.392, 0.249], texture: ../textures/terracotta.jpg, texture_size: 0.35}
+      solid_1: {radius: 0.2464, color: [0.72, 0.392, 0.249]}
+      cylinder_1: {radius: 0.22669}
+      solid_2: {radius: 0.045, height: 0.79621, color: [0.526, 0.432, 0.353], pose: {x: -0.03021, z: 0.41274, pitch: 0.07954, yaw: 2.84069}}
+      solid_3: {radius: 0.045, height: 0.72158, color: [0.526, 0.432, 0.353], pose: {x: -0.11517, z: 1.20339, pitch: 0.15458, yaw: -2.97201}}
+      mesh_2: {mesh: meshes/olive_tree/mesh_47.obj, color: [0.526, 0.432, 0.353]}
+      mesh_3: {mesh: meshes/olive_tree/mesh_48.obj, color: [0.526, 0.432, 0.353]}
+      mesh_4: {mesh: meshes/olive_tree/mesh_49.obj, color: [0.675, 0.873, 0.54], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: 0.04089, y: -0.02794, z: 2.18431, yaw: 6.11991}}
+      mesh_5: {mesh: meshes/olive_tree/mesh_50.obj, color: [0.526, 0.432, 0.353], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1, pose: null}
+      mesh_6: {mesh: meshes/olive_tree/mesh_51.obj, color: [0.629, 0.798, 0.495], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: -0.07505, y: -0.27161, z: 2.07741, yaw: 4.90753}}
+      mesh_7: {mesh: meshes/olive_tree/mesh_52.obj, color: [0.526, 0.432, 0.353], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1, pose: null}
+      mesh_8: {mesh: meshes/olive_tree/mesh_53.obj, color: [0.573, 0.749, 0.469], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: 0.06359, y: 0.06222, z: 2.16299, yaw: 0.31288}}
+      mesh_9: {mesh: meshes/olive_tree/mesh_54.obj, color: [0.526, 0.432, 0.353], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1, pose: null}
+      mesh_10: {mesh: meshes/olive_tree/mesh_55.obj, color: [0.553, 0.725, 0.46], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: -0.19927, y: -0.16727, z: 1.73938, yaw: 4.31333}}
+      mesh_11: {mesh: meshes/olive_tree/mesh_56.obj, color: [0.526, 0.432, 0.353], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1, pose: null}
+      mesh_12: {mesh: meshes/olive_tree/mesh_57.obj, color: [0.599, 0.759, 0.473], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: -0.2415, y: 0.22732, z: 2.32203, yaw: 2.03128}}
+      mesh_13: {mesh: meshes/olive_tree/mesh_58.obj, color: [0.526, 0.432, 0.353], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1, pose: null}
+      mesh_14: {mesh: meshes/olive_tree/mesh_59.obj, color: [0.596, 0.762, 0.487], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: 0.09458, y: -0.10366, z: 1.98146, yaw: 5.84861}}
+      mesh_15: {mesh: meshes/olive_tree/mesh_60.obj, color: [0.526, 0.432, 0.353], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1, pose: null}
+      mesh_16: {mesh: meshes/olive_tree/mesh_61.obj, color: [0.623, 0.831, 0.513], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: -0.01881, y: -0.14511, z: 2.33711, yaw: 5.36069}}
+      mesh_17: {mesh: meshes/olive_tree/mesh_62.obj, color: [0.526, 0.432, 0.353], texture: ../textures/wood.jpg, texture_size: 0.3, gloss: 0.1, pose: null}
+      mesh_18: {shape: mesh, mesh: meshes/olive_tree/mesh_63.obj, color: [0.651, 0.85, 0.516], texture: ../textures/leaves.jpg, texture_size: 0.35, gloss: 0.05, pose: {x: -0.36654, y: 0.08677, z: 2.26469, yaw: 2.79173}}
+      cylinder_2: null
+      solid_4: null
+      solid_5: null

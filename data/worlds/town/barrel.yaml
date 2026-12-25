@@ -1,0 +1,39 @@
+# barrel_0.15_0.35 (크기 m)
+body_type: dynamic
+mass: 20
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/barrel_1.obj, color: [0.125, 0.287, 0.594], texture: ../../textures/plastic.jpg, texture_size: 0.5, gloss: 0.55}
+  mesh_2: {shape: mesh, mesh: meshes/barrel_2.obj, color: [0.106, 0.244, 0.505], texture: ../../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.5}
+  mesh_3: {shape: mesh, mesh: meshes/barrel_3.obj, color: [0.6, 0.6, 0.62], texture: ../../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.7, metallic: 1}
+  mesh_4: {shape: mesh, mesh: meshes/barrel_4.obj, color: [0.6, 0.6, 0.62], texture: ../../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.7, metallic: 1}
+  solid_1: {shape: cylinder, radius: 0.15, height: 0.11667, color: [0.125, 0.287, 0.594], visible: false}
+  solid_2: {shape: cylinder, radius: 0.15, height: 0.11667, color: [0.125, 0.287, 0.594], visible: false, pose: {z: 0.11667}}
+  solid_3: {shape: cylinder, radius: 0.15, height: 0.11667, color: [0.125, 0.287, 0.594], visible: false, pose: {z: 0.23333}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/barrel_5.obj, color: [0.121, 0.297, 0.625]}
+      mesh_2: {mesh: meshes/barrel_6.obj, color: [0.103, 0.253, 0.531]}
+      mesh_3: {mesh: meshes/barrel_7.obj}
+      solid_1: {radius: 0.15225, color: [0.121, 0.297, 0.625]}
+      solid_2: {radius: 0.1545, color: [0.121, 0.297, 0.625]}
+      solid_3: {radius: 0.15225, color: [0.121, 0.297, 0.625]}
+      mesh_4: null
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/barrel_8.obj, color: [0.125, 0.302, 0.637]}
+      mesh_2: {mesh: meshes/barrel_9.obj, color: [0.107, 0.256, 0.541]}
+      mesh_3: {mesh: meshes/barrel_10.obj}
+      solid_1: {radius: 0.15225, color: [0.125, 0.302, 0.637]}
+      solid_2: {radius: 0.1545, color: [0.125, 0.302, 0.637]}
+      solid_3: {radius: 0.15225, color: [0.125, 0.302, 0.637]}
+      mesh_4: null
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/barrel_11.obj, color: [0.581, 0.158, 0.109]}
+      solid_1: {radius: 0.15225, color: [0.581, 0.158, 0.109]}
+      solid_2: {radius: 0.1545, color: [0.581, 0.158, 0.109]}
+      solid_3: {radius: 0.15225, color: [0.581, 0.158, 0.109]}
+      mesh_2: null
+      mesh_3: null
+      mesh_4: null

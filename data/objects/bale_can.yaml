@@ -1,0 +1,10 @@
+# 압축 베일: 캔. 270 kg (약 200 kg/m³, 알루미늄 · 철 섞임). 어림. 나머지는 bale.yaml 그대로
+extends: bale.yaml
+mass: 270
+parts:
+  mesh_1: {texture: ../textures/bale_can.jpg, gloss: 0.5, roughness: 0.45}
+  mesh_2: {mesh: meshes/bale/pet_mesh_13.obj, texture: ../textures/bale_can.jpg, gloss: 0.5}
+one_of:
+  shape_2: {parts: {mesh_2: {mesh: meshes/bale/pet_mesh_14.obj}}}
+  shape_3: {parts: {mesh_2: {mesh: meshes/bale/pet_mesh_15.obj}}}
+  shape_4: {parts: {mesh_2: {mesh: meshes/bale/pet_mesh_16.obj}}}

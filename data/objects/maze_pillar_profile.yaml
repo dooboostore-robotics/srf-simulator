@@ -1,2 +1,38 @@
+# 미로 기둥: 알루미늄 프로파일. 나머지는 maze_pillar_connector.yaml 그대로
 extends: maze_pillar_connector.yaml
-generator: {type: profile}
+parts:
+  box_1: {size: [0.008, 0.001, 0.305], color: [0.3, 0.31, 0.33], collides: false, pose: {y: -0.0205}, texture: null, texture_size: null, gloss: null}
+  box_2: {shape: box, size: [0.04, 0.04, 0.305], color: [0.799, 0.814, 0.851], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 1.2, metallic: 1}
+  box_3: {shape: box, size: [0.001, 0.008, 0.305], color: [0.3, 0.31, 0.33], collides: false, pose: {x: 0.0205}}
+  box_4: {shape: box, size: [0.001, 0.008, 0.305], color: [0.3, 0.31, 0.33], collides: false, pose: {x: -0.0205}}
+  box_5: {shape: box, size: [0.008, 0.001, 0.305], color: [0.3, 0.31, 0.33], collides: false, pose: {y: 0.0205}}
+  cylinder_1: null
+  cylinder_2: null
+  cylinder_3: null
+  cylinder_4: null
+  cylinder_5: null
+  cylinder_6: null
+one_of:
+  shape_2:
+    parts:
+      box_1: {color: [0.3, 0.31, 0.33]}
+      box_2: {color: [0.782, 0.799, 0.836]}
+      mark_1: {color: [0.768, 0.785, 0.821], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.72, metallic: 1}
+      box_5: null
+      cylinder_1: null
+      cylinder_2: null
+      cylinder_3: null
+      cylinder_4: null
+  shape_3: {parts: {box_1: {color: [0.3, 0.31, 0.33]}, box_2: {color: [0.771, 0.794, 0.818]}, box_5: null, cylinder_1: null, cylinder_2: null, cylinder_3: null, cylinder_4: null, cylinder_5: null, cylinder_6: null}}
+  shape_4:
+    parts:
+      box_1: {color: [0.3, 0.31, 0.33]}
+      box_2: {color: [0.795, 0.811, 0.848]}
+      box_3: {size: [0.008, 0.001, 0.305], pose: {y: 0.0205, x: null}}
+      mark_1: {color: [0.389, 0.396, 0.415], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.72, metallic: 1}
+      box_4: null
+      box_5: null
+      cylinder_1: null
+      cylinder_2: null
+      cylinder_3: null
+      cylinder_4: null

@@ -1,0 +1,7 @@
+# 표지판 baler, 폭 1.5 m. 나머지는 sign.yaml 그대로
+extends: sign.yaml
+parts:
+  mesh_1: {mesh: meshes/sign/baler_mesh_16.obj, pose: {z: 0.1875}}
+  mesh_2: {mesh: meshes/sign/baler_mesh_18.obj}
+  solid_1: {size: [0.008, 1.5, 0.375]}
+  mesh_3: {mesh: meshes/sign/baler_mesh_17.obj, texture: ../textures/sign_baler.png, pose: {z: 0.1875}}

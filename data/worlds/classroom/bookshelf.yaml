@@ -1,0 +1,641 @@
+# bookshelf_0.35_1_1.8 (크기 m)
+body_type: dynamic
+mass: 40
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/bookshelf_1.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {y: -0.49, z: 0.9}}
+  solid_1: {shape: box, size: [0.342, 0.02, 1.8], color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, visible: false, pose: {y: -0.49}}
+  mesh_2: {shape: mesh, mesh: meshes/bookshelf_1.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {y: 0.49, z: 0.9}}
+  solid_2: {shape: box, size: [0.342, 0.02, 1.8], color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, visible: false, pose: {y: 0.49}}
+  box_1: {shape: box, size: [0.01, 1, 1.8], color: [0.7, 0.52, 0.35], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {x: -0.17}}
+  mesh_3: {shape: mesh, mesh: meshes/bookshelf_2.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 0.01}}
+  solid_3: {shape: box, size: [0.342, 0.96, 0.02], color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, visible: false}
+  box_2: {shape: box, size: [0.12812, 0.04289, 0.24835], color: [0.144, 0.415, 0.222], collides: false, visible: false, pose: {x: 0.03688, y: -0.45356, z: 0.02}}
+  box_3: {shape: box, size: [0.1442, 0.0432, 0.21616], color: [0.838, 0.703, 0.339], collides: false, visible: false, pose: {x: 0.0208, y: -0.40851, z: 0.02}}
+  box_4: {shape: box, size: [0.15422, 0.045, 0.25976], color: [0.21, 0.189, 0.243], collides: false, visible: false, pose: {x: 0.01078, y: -0.36241, z: 0.02}}
+  box_5: {shape: box, size: [0.15217, 0.03635, 0.24241], color: [0.785, 0.373, 0.125], collides: false, visible: false, pose: {x: 0.01283, y: -0.31973, z: 0.02}}
+  box_6: {shape: box, size: [0.13478, 0.04003, 0.23405], color: [0.725, 0.334, 0.119], collides: false, visible: false, pose: {x: 0.03022, y: -0.27954, z: 0.02}}
+  box_7: {shape: box, size: [0.1553, 0.02376, 0.21448], color: [0.838, 0.699, 0.349], collides: false, visible: false, pose: {x: 0.0097, y: -0.24565, z: 0.02}}
+  box_8: {shape: box, size: [0.15849, 0.02521, 0.19837], color: [0.223, 0.203, 0.255], collides: false, visible: false, pose: {x: 0.00651, y: -0.21916, z: 0.02}}
+  box_9: {shape: box, size: [0.14466, 0.03066, 0.25358], color: [0.154, 0.441, 0.237], collides: false, visible: false, pose: {x: 0.02034, y: -0.18923, z: 0.02}}
+  box_10: {shape: box, size: [0.16217, 0.03393, 0.29314], color: [0.229, 0.202, 0.251], collides: false, visible: false, pose: {x: 0.00283, y: -0.15494, z: 0.02}}
+  box_11: {shape: box, size: [0.13579, 0.0413, 0.23336], color: [0.123, 0.284, 0.523], collides: false, visible: false, pose: {x: 0.02921, y: -0.11532, z: 0.02}}
+  box_12: {shape: box, size: [0.13136, 0.04256, 0.19726], color: [0.604, 0.114, 0.101], collides: false, visible: false, pose: {x: 0.03364, y: -0.07139, z: 0.02}}
+  box_13: {shape: box, size: [0.12512, 0.02361, 0.27903], color: [0.872, 0.849, 0.798], collides: false, visible: false, pose: {x: 0.03988, y: -0.0363, z: 0.02}}
+  box_14: {shape: box, size: [0.15421, 0.01659, 0.17736], color: [0.867, 0.852, 0.803], collides: false, visible: false, pose: {x: 0.01079, y: -0.0142, z: 0.02}}
+  box_15: {shape: box, size: [0.12519, 0.04245, 0.21449], color: [0.899, 0.886, 0.823], collides: false, visible: false, pose: {x: 0.03981, y: 0.01732, z: 0.02}}
+  box_16: {shape: box, size: [0.13301, 0.04138, 0.23125], color: [0.611, 0.12, 0.106], collides: false, visible: false, pose: {x: 0.03199, y: 0.06123, z: 0.02}}
+  box_17: {shape: box, size: [0.14651, 0.03786, 0.17342], color: [0.772, 0.357, 0.116], collides: false, visible: false, pose: {x: 0.01849, y: 0.10285, z: 0.02}}
+  box_18: {shape: box, size: [0.13968, 0.01895, 0.25185], color: [0.768, 0.351, 0.116], collides: false, visible: false, pose: {x: 0.02532, y: 0.13326, z: 0.02}}
+  box_19: {shape: box, size: [0.15927, 0.02431, 0.21753], color: [0.212, 0.193, 0.24], collides: false, visible: false, pose: {x: 0.00573, y: 0.15689, z: 0.02}}
+  box_20: {shape: box, size: [0.13436, 0.04434, 0.18353], color: [0.236, 0.215, 0.257], collides: false, visible: false, pose: {x: 0.03064, y: 0.19321, z: 0.02}}
+  box_21: {shape: box, size: [0.14138, 0.02875, 0.1737], color: [0.12, 0.289, 0.53], collides: false, visible: false, pose: {x: 0.02362, y: 0.23175, z: 0.02}}
+  box_22: {shape: box, size: [0.12932, 0.03472, 0.23293], color: [0.884, 0.867, 0.816], collides: false, visible: false, pose: {x: 0.03568, y: 0.26549, z: 0.02}}
+  box_23: {shape: box, size: [0.16412, 0.03557, 0.18257], color: [0.901, 0.89, 0.821], collides: false, visible: false, pose: {x: 0.00088, y: 0.30263, z: 0.02}}
+  mesh_4: {shape: mesh, mesh: meshes/bookshelf_2.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 0.60333}}
+  solid_4: {shape: box, size: [0.342, 0.96, 0.02], color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, visible: false, pose: {z: 0.59333}}
+  box_24: {shape: box, size: [0.16499, 0.02127, 0.28521], color: [0.874, 0.743, 0.361], collides: false, visible: false, pose: {x: 0.00001, y: -0.46437, z: 0.61333}}
+  box_25: {shape: box, size: [0.14374, 0.03734, 0.17656], color: [0.126, 0.287, 0.522], collides: false, visible: false, pose: {x: 0.02126, y: -0.43306, z: 0.61333}}
+  box_26: {shape: box, size: [0.14751, 0.02259, 0.19478], color: [0.873, 0.853, 0.803], collides: false, visible: false, pose: {x: 0.01749, y: -0.4011, z: 0.61333}}
+  box_27: {shape: box, size: [0.1234, 0.02196, 0.26572], color: [0.887, 0.87, 0.808], collides: false, visible: false, pose: {x: 0.0416, y: -0.37682, z: 0.61333}}
+  box_28: {shape: box, size: [0.14495, 0.0304, 0.25015], color: [0.117, 0.273, 0.508], collides: false, visible: false, pose: {x: 0.02005, y: -0.34865, z: 0.61333}}
+  box_29: {shape: box, size: [0.16587, 0.03955, 0.27336], color: [0.765, 0.352, 0.123], collides: false, visible: false, pose: {x: -0.00087, y: -0.31167, z: 0.61333}}
+  box_30: {shape: box, size: [0.15115, 0.03271, 0.29954], color: [0.809, 0.684, 0.332], collides: false, visible: false, pose: {x: 0.01385, y: -0.27354, z: 0.61333}}
+  box_31: {shape: box, size: [0.12728, 0.02158, 0.17271], color: [0.221, 0.209, 0.257], collides: false, visible: false, pose: {x: 0.03772, y: -0.2444, z: 0.61333}}
+  box_32: {shape: box, size: [0.13312, 0.01839, 0.25621], color: [0.617, 0.123, 0.099], collides: false, visible: false, pose: {x: 0.03188, y: -0.22241, z: 0.61333}}
+  box_33: {shape: box, size: [0.12991, 0.01716, 0.18419], color: [0.224, 0.205, 0.251], collides: false, visible: false, pose: {x: 0.03509, y: -0.20263, z: 0.61333}}
+  box_34: {shape: box, size: [0.14874, 0.01751, 0.22581], color: [0.223, 0.197, 0.249], collides: false, visible: false, pose: {x: 0.01626, y: -0.1833, z: 0.61333}}
+  box_35: {shape: box, size: [0.15484, 0.03954, 0.23735], color: [0.226, 0.21, 0.258], collides: false, visible: false, pose: {x: 0.01016, y: -0.15278, z: 0.61333}}
+  box_36: {shape: box, size: [0.14204, 0.04135, 0.27131], color: [0.932, 0.904, 0.853], collides: false, visible: false, pose: {x: 0.02296, y: -0.11033, z: 0.61333}}
+  box_37: {shape: box, size: [0.12549, 0.04223, 0.28625], color: [0.63, 0.127, 0.103], collides: false, visible: false, pose: {x: 0.03951, y: -0.06654, z: 0.61333}}
+  box_38: {shape: box, size: [0.14379, 0.0238, 0.1924], color: [0.141, 0.413, 0.207], collides: false, visible: false, pose: {x: 0.02121, y: -0.03153, z: 0.61333}}
+  box_39: {shape: box, size: [0.14093, 0.02302, 0.19817], color: [0.124, 0.274, 0.514], collides: false, visible: false, pose: {x: 0.02407, y: -0.00612, z: 0.61333}}
+  box_40: {shape: box, size: [0.12336, 0.0412, 0.27715], color: [0.866, 0.731, 0.351], collides: false, visible: false, pose: {x: 0.04164, y: 0.02799, z: 0.61333}}
+  box_41: {shape: box, size: [0.13618, 0.02474, 0.1976], color: [0.935, 0.907, 0.849], collides: false, visible: false, pose: {x: 0.02882, y: 0.06296, z: 0.61333}}
+  box_42: {shape: box, size: [0.12582, 0.02462, 0.26429], color: [0.608, 0.122, 0.106], collides: false, visible: false, pose: {x: 0.03918, y: 0.08965, z: 0.61333}}
+  box_43: {shape: box, size: [0.14464, 0.03925, 0.27173], color: [0.771, 0.361, 0.125], collides: false, visible: false, pose: {x: 0.02036, y: 0.12358, z: 0.61333}}
+  box_44: {shape: box, size: [0.14289, 0.04445, 0.21802], color: [0.144, 0.426, 0.227], collides: false, visible: false, pose: {x: 0.02211, y: 0.16743, z: 0.61333}}
+  box_45: {shape: box, size: [0.13523, 0.03627, 0.2069], color: [0.154, 0.415, 0.216], collides: false, visible: false, pose: {x: 0.02977, y: 0.20979, z: 0.61333}}
+  box_46: {shape: box, size: [0.14699, 0.01878, 0.24201], color: [0.915, 0.888, 0.831], collides: false, visible: false, pose: {x: 0.01801, y: 0.23932, z: 0.61333}}
+  box_47: {shape: box, size: [0.16275, 0.02154, 0.2631], color: [0.147, 0.4, 0.207], collides: false, visible: false, pose: {x: 0.00225, y: 0.26148, z: 0.61333}}
+  box_48: {shape: box, size: [0.13541, 0.02776, 0.19176], color: [0.709, 0.337, 0.113], collides: false, visible: false, pose: {x: 0.02959, y: 0.28812, z: 0.61333}}
+  box_49: {shape: box, size: [0.14893, 0.02062, 0.17693], color: [0.656, 0.122, 0.109], collides: false, visible: false, pose: {x: 0.01607, y: 0.31432, z: 0.61333}}
+  box_50: {shape: box, size: [0.15711, 0.02286, 0.29636], color: [0.839, 0.709, 0.352], collides: false, visible: false, pose: {x: 0.00789, y: 0.33806, z: 0.61333}}
+  box_51: {shape: box, size: [0.12941, 0.01851, 0.27418], color: [0.207, 0.191, 0.233], collides: false, visible: false, pose: {x: 0.03559, y: 0.36074, z: 0.61333}}
+  box_52: {shape: box, size: [0.13904, 0.03103, 0.2449], color: [0.597, 0.116, 0.094], collides: false, visible: false, pose: {x: 0.02596, y: 0.38751, z: 0.61333}}
+  mesh_5: {shape: mesh, mesh: meshes/bookshelf_2.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.19667}}
+  solid_5: {shape: box, size: [0.342, 0.96, 0.02], color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, visible: false, pose: {z: 1.18667}}
+  box_53: {shape: box, size: [0.14569, 0.02592, 0.18007], color: [0.864, 0.733, 0.35], collides: false, visible: false, pose: {x: 0.01931, y: -0.46204, z: 1.20667}}
+  box_54: {shape: box, size: [0.15581, 0.01706, 0.21065], color: [0.596, 0.115, 0.103], collides: false, visible: false, pose: {x: 0.00919, y: -0.43855, z: 1.20667}}
+  box_55: {shape: box, size: [0.14166, 0.03227, 0.23308], color: [0.12, 0.297, 0.533], collides: false, visible: false, pose: {x: 0.02334, y: -0.41189, z: 1.20667}}
+  box_56: {shape: box, size: [0.14127, 0.0251, 0.17488], color: [0.738, 0.341, 0.117], collides: false, visible: false, pose: {x: 0.02373, y: -0.38121, z: 1.20667}}
+  box_57: {shape: box, size: [0.12779, 0.03344, 0.25175], color: [0.645, 0.125, 0.096], collides: false, visible: false, pose: {x: 0.03721, y: -0.34994, z: 1.20667}}
+  box_58: {shape: box, size: [0.14979, 0.01987, 0.25921], color: [0.221, 0.197, 0.258], collides: false, visible: false, pose: {x: 0.01521, y: -0.32128, z: 1.20667}}
+  box_59: {shape: box, size: [0.15107, 0.01809, 0.17151], color: [0.875, 0.847, 0.789], collides: false, visible: false, pose: {x: 0.01393, y: -0.3003, z: 1.20667}}
+  box_60: {shape: box, size: [0.12478, 0.02486, 0.29212], color: [0.619, 0.118, 0.107], collides: false, visible: false, pose: {x: 0.04022, y: -0.27682, z: 1.20667}}
+  box_61: {shape: box, size: [0.12745, 0.03416, 0.26508], color: [0.635, 0.122, 0.109], collides: false, visible: false, pose: {x: 0.03755, y: -0.24531, z: 1.20667}}
+  box_62: {shape: box, size: [0.16427, 0.04566, 0.24384], color: [0.726, 0.331, 0.118], collides: false, visible: false, pose: {x: 0.00073, y: -0.20341, z: 1.20667}}
+  box_63: {shape: box, size: [0.14221, 0.02856, 0.26058], color: [0.924, 0.895, 0.842], collides: false, visible: false, pose: {x: 0.02279, y: -0.1643, z: 1.20667}}
+  box_64: {shape: box, size: [0.13174, 0.03879, 0.25352], color: [0.756, 0.355, 0.118], collides: false, visible: false, pose: {x: 0.03326, y: -0.12863, z: 1.20667}}
+  box_65: {shape: box, size: [0.13577, 0.01783, 0.237], color: [0.121, 0.276, 0.522], collides: false, visible: false, pose: {x: 0.02923, y: -0.09832, z: 1.20667}}
+  box_66: {shape: box, size: [0.13171, 0.03951, 0.22469], color: [0.737, 0.348, 0.117], collides: false, visible: false, pose: {x: 0.03329, y: -0.06765, z: 1.20667}}
+  box_67: {shape: box, size: [0.13174, 0.02187, 0.18521], color: [0.157, 0.444, 0.231], collides: false, visible: false, pose: {x: 0.03326, y: -0.03496, z: 1.20667}}
+  box_68: {shape: box, size: [0.16607, 0.03828, 0.17656], color: [0.219, 0.195, 0.248], collides: false, visible: false, pose: {x: -0.00107, y: -0.00288, z: 1.20667}}
+  box_69: {shape: box, size: [0.12716, 0.01991, 0.24582], color: [0.825, 0.708, 0.341], collides: false, visible: false, pose: {x: 0.03784, y: 0.02822, z: 1.20667}}
+  box_70: {shape: box, size: [0.13659, 0.03129, 0.28438], color: [0.218, 0.199, 0.245], collides: false, visible: false, pose: {x: 0.02841, y: 0.05582, z: 1.20667}}
+  box_71: {shape: box, size: [0.13456, 0.02288, 0.25902], color: [0.867, 0.732, 0.353], collides: false, visible: false, pose: {x: 0.03044, y: 0.0849, z: 1.20667}}
+  box_72: {shape: box, size: [0.1558, 0.03195, 0.17916], color: [0.12, 0.28, 0.534], collides: false, visible: false, pose: {x: 0.0092, y: 0.11431, z: 1.20667}}
+  box_73: {shape: box, size: [0.12795, 0.046, 0.27645], color: [0.15, 0.421, 0.213], collides: false, visible: false, pose: {x: 0.03705, y: 0.15529, z: 1.20667}}
+  box_74: {shape: box, size: [0.13811, 0.03213, 0.22831], color: [0.233, 0.207, 0.256], collides: false, visible: false, pose: {x: 0.02689, y: 0.19635, z: 1.20667}}
+  box_75: {shape: box, size: [0.1602, 0.04203, 0.20731], color: [0.612, 0.115, 0.103], collides: false, visible: false, pose: {x: 0.0048, y: 0.23543, z: 1.20667}}
+  box_76: {shape: box, size: [0.15748, 0.03035, 0.29328], color: [0.212, 0.192, 0.242], collides: false, visible: false, pose: {x: 0.00752, y: 0.27362, z: 1.20667}}
+  box_77: {shape: box, size: [0.12596, 0.04117, 0.18745], color: [0.11, 0.265, 0.492], collides: false, visible: false, pose: {x: 0.03904, y: 0.31138, z: 1.20667}}
+  box_78: {shape: box, size: [0.14824, 0.02854, 0.22794], color: [0.228, 0.21, 0.253], collides: false, visible: false, pose: {x: 0.01676, y: 0.34823, z: 1.20667}}
+  box_79: {shape: box, size: [0.14793, 0.03571, 0.1779], color: [0.13, 0.288, 0.533], collides: false, visible: false, pose: {x: 0.01707, y: 0.38236, z: 1.20667}}
+  mesh_6: {shape: mesh, mesh: meshes/bookshelf_2.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.79}}
+  solid_6: {shape: box, size: [0.342, 0.96, 0.02], color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, visible: false, pose: {z: 1.78}}
+  mesh_7: {shape: mesh, mesh: meshes/bookshelf_3.obj, color: [0.62, 0.12, 0.1], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+  mesh_8: {shape: mesh, mesh: meshes/bookshelf_4.obj, color: [0.12, 0.28, 0.52], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+  mesh_9: {shape: mesh, mesh: meshes/bookshelf_5.obj, color: [0.15, 0.42, 0.22], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+  mesh_10: {shape: mesh, mesh: meshes/bookshelf_6.obj, color: [0.85, 0.72, 0.35], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+  mesh_11: {shape: mesh, mesh: meshes/bookshelf_7.obj, color: [0.22, 0.2, 0.25], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+  mesh_12: {shape: mesh, mesh: meshes/bookshelf_8.obj, color: [0.75, 0.35, 0.12], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+  mesh_13: {shape: mesh, mesh: meshes/bookshelf_9.obj, color: [0.9, 0.88, 0.82], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+  mesh_14: {shape: mesh, mesh: meshes/bookshelf_10.obj, color: [0.93, 0.9, 0.82], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.05}
+  mesh_15: {shape: mesh, mesh: meshes/bookshelf_11.obj, color: [0.93, 0.88, 0.72], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.2}
+  mark_1: {shape: box, size: [0.0004, 0.07158, 0.07204], color: [0.637, 0.473, 0.318], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1646, y: -0.29508, z: 0.24723}}
+  mark_2: {shape: box, size: [0.0004, 0.06185, 0.06207], color: [0.643, 0.477, 0.321], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1646, y: 0.32892, z: 0.38032}}
+  mark_3: {shape: box, size: [0.0004, 0.06949, 0.05537], color: [0.752, 0.559, 0.376], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1646, y: -0.46167, z: 1.25889}}
+  mark_4: {shape: box, size: [0.0004, 0.05434, 0.06131], color: [0.624, 0.463, 0.312], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1646, y: 0.16933, z: 0.17603}}
+  mark_5: {shape: box, size: [0.0004, 0.03609, 0.01981], color: [0.741, 0.55, 0.37], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1646, y: 0.22042, z: 0.11654}}
+  mark_6: {shape: box, size: [0.0004, 0.07912, 0.0732], color: [0.685, 0.509, 0.342], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1646, y: -0.32325, z: 0.27135}}
+  mark_7: {shape: box, size: [0.0004, 0.04278, 0.04288], color: [0.729, 0.542, 0.365], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1646, y: 0.22459, z: 0.10898}}
+  mark_8: {shape: box, size: [0.0004, 0.06384, 0.07492], color: [0.665, 0.494, 0.333], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1646, y: 0.20142, z: 0.87112}}
+  mark_9: {shape: box, size: [0.0004, 0.01283, 0.01207], color: [0.561, 0.417, 0.281], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1644, y: 0.1933, z: 1.07204}}
+  mark_10: {shape: box, size: [0.0004, 0.02907, 0.01693], color: [0.44, 0.327, 0.22], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1644, y: 0.29293, z: 1.00945}}
+  mark_11: {shape: box, size: [0.0004, 0.01553, 0.01642], color: [0.459, 0.341, 0.229], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1644, y: -0.3547, z: 0.66522}}
+  mark_12: {shape: box, size: [0.0004, 0.01818, 0.0193], color: [0.459, 0.341, 0.229], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1644, y: 0.26511, z: 0.26818}}
+  mark_13: {shape: box, size: [0.0004, 0.0517, 0.04098], color: [0.784, 0.582, 0.392], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1754, y: -0.38338, z: 0.01262}}
+  mark_14: {shape: box, size: [0.0004, 0.05991, 0.06302], color: [0.77, 0.572, 0.385], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1754, y: -0.04159, z: 0.51365}}
+  mark_15: {shape: box, size: [0.0004, 0.04859, 0.0485], color: [0.659, 0.49, 0.329], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1754, y: 0.32448, z: 0.52755}}
+  mark_16: {shape: box, size: [0.0004, 0.03797, 0.0411], color: [0.64, 0.475, 0.32], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1754, y: -0.43831, z: 0.60637}}
+  mark_17: {shape: box, size: [0.0004, 0.07191, 0.0446], color: [0.644, 0.479, 0.322], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1754, y: 0.23183, z: 0.10095}}
+  mark_18: {shape: box, size: [0.0004, 0.05432, 0.04914], color: [0.736, 0.547, 0.368], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1754, y: -0.2898, z: 0.61822}}
+  mark_19: {shape: box, size: [0.0004, 0.04463, 0.04573], color: [0.764, 0.567, 0.382], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1754, y: 0.45627, z: 0.04587}}
+  mark_20: {shape: box, size: [0.0004, 0.05712, 0.04761], color: [0.687, 0.51, 0.343], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1754, y: -0.38937, z: 1.64492}}
+  mark_21: {shape: box, size: [0.0004, 0.01931, 0.01574], color: [0.48, 0.356, 0.24], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1756, y: -0.19794, z: 1.31208}}
+  mark_22: {shape: box, size: [0.0004, 0.01678, 0.016], color: [0.48, 0.356, 0.24], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1756, y: -0.13138, z: 0.21572}}
+  mark_23: {shape: box, size: [0.0004, 0.02078, 0.01932], color: [0.48, 0.356, 0.24], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1756, y: -0.45788, z: 0.62152}}
+  mark_24: {shape: box, size: [0.0004, 0.0278, 0.02963], color: [0.436, 0.324, 0.218], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1756, y: 0.11658, z: 0.2849}}
+  mark_25: {shape: box, size: [0.0004, 0.0278, 0.01961], color: [0.436, 0.324, 0.218], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1756, y: 0.45983, z: 0.55657}}
+  mark_26: {shape: box, size: [0.0004, 0.01919, 0.0206], color: [0.57, 0.424, 0.285], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1756, y: 0.11627, z: 0.10953}}
+  mark_27: {shape: box, size: [0.0004, 0.0227, 0.02112], color: [0.57, 0.424, 0.285], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1756, y: 0.31057, z: 1.11711}}
+  mark_28: {shape: box, size: [0.004, 0.004, 0.00413], color: [0.409, 0.304, 0.205], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1664, y: 0.25158, z: 1.79627}}
+  mark_29: {shape: box, size: [0.004, 0.004, 0.00385], color: [0.419, 0.311, 0.209], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1664, y: -0.04575, z: 1.79655}}
+  mark_30: {shape: box, size: [0.004, 0.004, 0.00425], color: [0.385, 0.286, 0.193], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.17017, y: 0.4986, z: 1.79615}}
+  mark_31: {shape: box, size: [0.00328, 0.00328, 0.00431], color: [0.327, 0.243, 0.163], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.17385, y: -0.13258, z: 1.79609}}
+  mark_32: {shape: box, size: [0.004, 0.004, 0.00341], color: [0.413, 0.307, 0.207], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.16972, y: 0.4986, z: 1.79699}}
+  mark_33: {shape: box, size: [0.004, 0.004, 0.0053], color: [0.451, 0.335, 0.226], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.17038, y: 0.4986, z: 1.7951}}
+one_of:
+  shape_2:
+    parts:
+      mesh_1: {mesh: meshes/bookshelf_12.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg}
+      solid_1: {color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg}
+      mesh_2: {mesh: meshes/bookshelf_12.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg}
+      solid_2: {color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg}
+      box_1: {texture: ../../textures/wood_4.jpg}
+      mesh_3: {mesh: meshes/bookshelf_13.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg}
+      solid_3: {color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg}
+      box_2: {size: [0.12778, 0.02253, 0.29412], color: [0.823, 0.697, 0.342], pose: {x: 0.03722, y: -0.46374}}
+      box_3: {size: [0.145, 0.02622, 0.28391], color: [0.148, 0.406, 0.217], pose: {x: 0.02, y: -0.43736}}
+      box_4: {size: [0.14639, 0.04582, 0.26423], color: [0.733, 0.346, 0.113], pose: {x: 0.01861, y: -0.39934}}
+      box_5: {size: [0.13907, 0.04529, 0.27554], color: [0.129, 0.291, 0.528], pose: {x: 0.02593, y: -0.35178}}
+      box_6: {size: [0.16258, 0.02886, 0.29952], color: [0.883, 0.854, 0.8], pose: {x: 0.00242, y: -0.31271}}
+      box_7: {size: [0.16402, 0.02974, 0.19171], color: [0.157, 0.418, 0.224], pose: {x: 0.00098, y: -0.28141}}
+      box_8: {size: [0.13157, 0.01733, 0.22933], color: [0.835, 0.711, 0.34], pose: {x: 0.03343, y: -0.25588}}
+      box_9: {size: [0.12301, 0.04137, 0.23141], color: [0.781, 0.373, 0.121], pose: {x: 0.04199, y: -0.22453}}
+      box_10: {size: [0.1421, 0.02205, 0.27665], color: [0.119, 0.29, 0.54], pose: {x: 0.0229, y: -0.19081}}
+      box_11: {size: [0.12256, 0.0305, 0.28484], color: [0.826, 0.698, 0.343], pose: {x: 0.04244, y: -0.16253}}
+      box_12: {size: [0.15621, 0.01985, 0.2615], color: [0.942, 0.919, 0.851], pose: {x: 0.00879, y: -0.13536}}
+      box_13: {size: [0.12935, 0.02057, 0.24026], color: [0.638, 0.13, 0.098], pose: {x: 0.03565, y: -0.11315}}
+      box_14: {size: [0.13373, 0.03791, 0.18978], color: [0.773, 0.357, 0.13], pose: {x: 0.03127, y: -0.08191}}
+      box_15: {size: [0.16096, 0.03506, 0.26752], color: [0.873, 0.736, 0.364], pose: {x: 0.00404, y: -0.04342}}
+      box_16: {size: [0.14526, 0.0233, 0.17247], color: [0.638, 0.116, 0.098], pose: {x: 0.01974, y: -0.01224}}
+      box_17: {size: [0.16222, 0.02405, 0.18807], color: [0.64, 0.126, 0.102], pose: {x: 0.00278, y: 0.01343}}
+      box_18: {size: [0.15902, 0.02872, 0.26762], color: [0.835, 0.705, 0.343], pose: {x: 0.00598, y: 0.04182}}
+      box_19: {size: [0.13625, 0.03101, 0.19679], color: [0.643, 0.13, 0.107], pose: {x: 0.02875, y: 0.07368}}
+      box_20: {size: [0.15635, 0.03121, 0.2061], color: [0.625, 0.115, 0.095], pose: {x: 0.00865, y: 0.10679}}
+      box_21: {size: [0.1626, 0.01926, 0.19977], color: [0.834, 0.712, 0.346], pose: {x: 0.0024, y: 0.13402}}
+      box_22: {size: [0.1475, 0.02188, 0.28351], color: [0.717, 0.338, 0.113], pose: {x: 0.0175, y: 0.1566}}
+      box_23: {size: [0.16537, 0.04488, 0.19168], color: [0.207, 0.193, 0.244], pose: {x: -0.00037, y: 0.19198}}
+      box_24: {size: [0.15856, 0.03067, 0.19756], color: [0.15, 0.411, 0.207], pose: {x: 0.00644, y: 0.23175, z: 0.02}}
+      box_25: {size: [0.13879, 0.03386, 0.2268], color: [0.125, 0.271, 0.517], pose: {x: 0.02621, y: 0.26601, z: 0.02}}
+      box_26: {size: [0.15117, 0.01861, 0.25512], color: [0.726, 0.341, 0.122], pose: {x: 0.01383, y: 0.29425, z: 0.02}}
+      box_27: {size: [0.16002, 0.026, 0.2166], color: [0.729, 0.343, 0.111], pose: {x: 0.00498, y: 0.31856, z: 0.02}}
+      box_28: {size: [0.16253, 0.04491, 0.20789], color: [0.787, 0.37, 0.124], pose: {x: 0.00247, y: 0.35601, z: 0.02}}
+      box_29: {size: [0.14257, 0.01981, 0.28854], color: [0.22, 0.206, 0.263], pose: {x: 0.02243, y: 0.39038, z: 0.02}}
+      mesh_4: {mesh: meshes/bookshelf_13.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, pose: {z: 0.455}}
+      solid_4: {color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, pose: {z: 0.445}}
+      box_30: {size: [0.16279, 0.02401, 0.17794], color: [0.119, 0.29, 0.531], pose: {x: 0.00221, y: -0.463, z: 0.465}}
+      box_31: {size: [0.12271, 0.02455, 0.29755], color: [0.227, 0.198, 0.244], pose: {x: 0.04229, y: -0.43672, z: 0.465}}
+      box_32: {size: [0.15403, 0.02099, 0.29805], color: [0.771, 0.362, 0.125], pose: {x: 0.01097, y: -0.41195, z: 0.465}}
+      box_33: {size: [0.14493, 0.02142, 0.27132], color: [0.214, 0.193, 0.23], pose: {x: 0.02007, y: -0.38875, z: 0.465}}
+      box_34: {size: [0.16454, 0.02576, 0.22941], color: [0.16, 0.436, 0.22], pose: {x: 0.00046, y: -0.36316, z: 0.465}}
+      box_35: {size: [0.15092, 0.04155, 0.18407], color: [0.789, 0.369, 0.123], pose: {x: 0.01408, y: -0.3275, z: 0.465}}
+      box_36: {size: [0.14018, 0.01707, 0.25292], color: [0.156, 0.431, 0.222], pose: {x: 0.02482, y: -0.29619, z: 0.465}}
+      box_37: {size: [0.13284, 0.03556, 0.2461], color: [0.832, 0.71, 0.345], pose: {x: 0.03216, y: -0.26788, z: 0.465}}
+      box_38: {size: [0.13898, 0.02348, 0.19753], color: [0.949, 0.928, 0.858], pose: {x: 0.02602, y: -0.23636, z: 0.465}}
+      box_39: {size: [0.16034, 0.03048, 0.26606], color: [0.116, 0.272, 0.497], pose: {x: 0.00466, y: -0.20738, z: 0.465}}
+      box_40: {size: [0.16603, 0.03381, 0.19671], color: [0.114, 0.262, 0.507], pose: {x: -0.00103, y: -0.17323, z: 0.465}}
+      box_41: {size: [0.12422, 0.03885, 0.18988], color: [0.943, 0.91, 0.846], pose: {x: 0.04078, y: -0.1349, z: 0.465}}
+      box_42: {size: [0.15792, 0.0188, 0.22004], color: [0.121, 0.281, 0.521], pose: {x: 0.00708, y: -0.10408, z: 0.465}}
+      box_43: {size: [0.12576, 0.01871, 0.26648], color: [0.938, 0.925, 0.862], pose: {x: 0.03924, y: -0.08333, z: 0.465}}
+      box_44: {size: [0.13179, 0.04236, 0.25266], color: [0.218, 0.197, 0.247], pose: {x: 0.03321, y: -0.0508, z: 0.465}}
+      box_45: {size: [0.12847, 0.02484, 0.24623], color: [0.153, 0.445, 0.223], pose: {x: 0.03653, y: -0.0152, z: 0.465}}
+      box_46: {size: [0.12849, 0.02131, 0.27107], color: [0.891, 0.867, 0.803], pose: {x: 0.03651, y: 0.00987, z: 0.465}}
+      box_47: {size: [0.16048, 0.04534, 0.19285], color: [0.113, 0.271, 0.491], pose: {x: 0.00452, y: 0.0452, z: 0.465}}
+      box_48: {size: [0.14428, 0.016, 0.2362], color: [0.817, 0.687, 0.338], pose: {x: 0.02072, y: 0.07787, z: 0.465}}
+      box_49: {size: [0.16067, 0.03168, 0.28282], color: [0.855, 0.729, 0.353], pose: {x: 0.00433, y: 0.10372, z: 0.465}}
+      box_50: {size: [0.1456, 0.04492, 0.28636], color: [0.153, 0.421, 0.228], pose: {x: 0.0194, y: 0.14402, z: 0.465}}
+      box_51: {size: [0.1465, 0.01767, 0.21488], color: [0.142, 0.401, 0.204], pose: {x: 0.0185, y: 0.17731, z: 0.465}}
+      box_52: {size: [0.15999, 0.03025, 0.21047], color: [0.129, 0.297, 0.542], pose: {x: 0.00501, y: 0.20328, z: 0.465}}
+      box_53: {size: [0.14636, 0.04544, 0.22071], color: [0.141, 0.412, 0.21], pose: {x: 0.01864, y: 0.24312, z: 0.465}}
+      box_54: {size: [0.16071, 0.03661, 0.2465], color: [0.156, 0.419, 0.213], pose: {x: 0.00429, y: 0.28615, z: 0.465}}
+      box_55: {size: [0.14502, 0.02317, 0.18594], color: [0.816, 0.686, 0.342], pose: {x: 0.01998, y: 0.31804, z: 0.465}}
+      box_56: {size: [0.12558, 0.02906, 0.22507], color: [0.602, 0.113, 0.094], pose: {x: 0.03942, y: 0.34616, z: 0.465}}
+      mesh_5: {mesh: meshes/bookshelf_13.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, pose: {z: 0.9}}
+      solid_5: {color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, pose: {z: 0.89}}
+      box_57: {size: [0.13637, 0.02919, 0.26547], color: [0.892, 0.873, 0.802], pose: {x: 0.02863, y: -0.4604, z: 0.91}}
+      box_58: {size: [0.14646, 0.0181, 0.21243], color: [0.638, 0.124, 0.106], pose: {x: 0.01854, y: -0.43476, z: 0.91}}
+      box_59: {size: [0.14282, 0.02117, 0.27723], color: [0.656, 0.125, 0.111], pose: {x: 0.02218, y: -0.41312, z: 0.91}}
+      box_60: {size: [0.12398, 0.02734, 0.218], color: [0.144, 0.405, 0.22], pose: {x: 0.04102, y: -0.38686, z: 0.91}}
+      box_61: {size: [0.16458, 0.01626, 0.21613], color: [0.863, 0.844, 0.799], pose: {x: 0.00042, y: -0.36306, z: 0.91}}
+      box_62: {size: [0.1494, 0.02383, 0.25098], color: [0.886, 0.863, 0.8], pose: {x: 0.0156, y: -0.34101, z: 0.91}}
+      box_63: {size: [0.14799, 0.01859, 0.2912], color: [0.74, 0.35, 0.12], pose: {x: 0.01701, y: -0.3178, z: 0.91}}
+      box_64: {size: [0.12326, 0.02125, 0.27605], color: [0.114, 0.28, 0.513], pose: {x: 0.04174, y: -0.29588, z: 0.91}}
+      box_65: {size: [0.15086, 0.02642, 0.20055], color: [0.779, 0.359, 0.131], pose: {x: 0.01414, y: -0.27005, z: 0.91}}
+      box_66: {size: [0.14158, 0.03371, 0.18128], color: [0.22, 0.198, 0.246], pose: {x: 0.02342, y: -0.23798, z: 0.91}}
+      box_67: {size: [0.16179, 0.03493, 0.28031], color: [0.153, 0.406, 0.217], pose: {x: 0.00321, y: -0.20166, z: 0.91}}
+      box_68: {size: [0.15911, 0.03901, 0.19115], color: [0.935, 0.913, 0.857], pose: {x: 0.00589, y: -0.16269, z: 0.91}}
+      box_69: {size: [0.13355, 0.04367, 0.17614], color: [0.859, 0.846, 0.784], pose: {x: 0.03145, y: -0.11935, z: 0.91}}
+      box_70: {size: [0.13634, 0.02364, 0.25541], color: [0.139, 0.405, 0.205], pose: {x: 0.02866, y: -0.08369, z: 0.91}}
+      box_71: {size: [0.14926, 0.03327, 0.27982], color: [0.152, 0.443, 0.235], pose: {x: 0.01574, y: -0.05323, z: 0.91}}
+      box_72: {size: [0.1389, 0.0214, 0.25463], color: [0.154, 0.434, 0.222], pose: {x: 0.0261, y: -0.0239, z: 0.91}}
+      box_73: {size: [0.12483, 0.04493, 0.29393], color: [0.226, 0.205, 0.258], pose: {x: 0.04017, y: 0.01126, z: 0.91}}
+      box_74: {size: [0.12266, 0.03044, 0.17455], color: [0.114, 0.269, 0.505], pose: {x: 0.04234, y: 0.05095, z: 0.91}}
+      box_75: {size: [0.12598, 0.02906, 0.23851], color: [0.83, 0.703, 0.344], pose: {x: 0.03902, y: 0.08271, z: 0.91}}
+      box_76: {size: [0.12573, 0.03445, 0.2187], color: [0.224, 0.212, 0.261], pose: {x: 0.03927, y: 0.11646, z: 0.91}}
+      box_77: {size: [0.13792, 0.02667, 0.1881], color: [0.124, 0.281, 0.507], pose: {x: 0.02708, y: 0.14902, z: 0.91}}
+      box_78: {size: [0.1525, 0.04542, 0.19343], color: [0.866, 0.731, 0.356], pose: {x: 0.0125, y: 0.18706, z: 0.91}}
+      box_79: {size: [0.12327, 0.03462, 0.23125], color: [0.825, 0.7, 0.342], pose: {x: 0.04173, y: 0.22908, z: 0.91}}
+      box_80: {shape: box, size: [0.13332, 0.02369, 0.25392], color: [0.158, 0.431, 0.218], collides: false, visible: false, pose: {x: 0.03168, y: 0.26024, z: 0.91}}
+      box_81: {shape: box, size: [0.13389, 0.0386, 0.17837], color: [0.218, 0.192, 0.246], collides: false, visible: false, pose: {x: 0.03111, y: 0.29338, z: 0.91}}
+      box_82: {shape: box, size: [0.14455, 0.03688, 0.20438], color: [0.129, 0.299, 0.536], collides: false, visible: false, pose: {x: 0.02045, y: 0.33312, z: 0.91}}
+      box_83: {shape: box, size: [0.16111, 0.04599, 0.2971], color: [0.118, 0.295, 0.547], collides: false, visible: false, pose: {x: 0.00389, y: 0.37655, z: 0.91}}
+      box_84: {shape: box, size: [0.16103, 0.01952, 0.1933], color: [0.605, 0.124, 0.092], collides: false, visible: false, pose: {x: 0.00397, y: 0.4113, z: 0.91}}
+      mesh_6: {mesh: meshes/bookshelf_13.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, pose: {z: 1.345}}
+      solid_6: {color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, pose: {z: 1.335}}
+      box_85: {shape: box, size: [0.15542, 0.02667, 0.17896], color: [0.217, 0.198, 0.248], collides: false, visible: false, pose: {x: 0.00958, y: -0.46167, z: 1.355}}
+      box_86: {shape: box, size: [0.15773, 0.04592, 0.23662], color: [0.584, 0.109, 0.095], collides: false, visible: false, pose: {x: 0.00727, y: -0.42337, z: 1.355}}
+      box_87: {shape: box, size: [0.14335, 0.01746, 0.2074], color: [0.713, 0.336, 0.118], collides: false, visible: false, pose: {x: 0.02165, y: -0.38968, z: 1.355}}
+      box_88: {shape: box, size: [0.16167, 0.02799, 0.24096], color: [0.614, 0.122, 0.1], collides: false, visible: false, pose: {x: 0.00333, y: -0.36496, z: 1.355}}
+      box_89: {shape: box, size: [0.15626, 0.04188, 0.29743], color: [0.766, 0.36, 0.124], collides: false, visible: false, pose: {x: 0.00874, y: -0.32802, z: 1.355}}
+      box_90: {shape: box, size: [0.12299, 0.02276, 0.2433], color: [0.122, 0.28, 0.523], collides: false, visible: false, pose: {x: 0.04201, y: -0.2937, z: 1.355}}
+      box_91: {shape: box, size: [0.16534, 0.02819, 0.28332], color: [0.145, 0.4, 0.203], collides: false, visible: false, pose: {x: -0.00034, y: -0.26623, z: 1.355}}
+      box_92: {shape: box, size: [0.15382, 0.03738, 0.19962], color: [0.887, 0.756, 0.363], collides: false, visible: false, pose: {x: 0.01118, y: -0.23144, z: 1.355}}
+      box_93: {shape: box, size: [0.14925, 0.03126, 0.24906], color: [0.615, 0.123, 0.105], collides: false, visible: false, pose: {x: 0.01575, y: -0.19513, z: 1.355}}
+      box_94: {shape: box, size: [0.13644, 0.02743, 0.2354], color: [0.636, 0.117, 0.101], collides: false, visible: false, pose: {x: 0.02856, y: -0.16378, z: 1.355}}
+      box_95: {shape: box, size: [0.13251, 0.02391, 0.29068], color: [0.867, 0.85, 0.784], collides: false, visible: false, pose: {x: 0.03249, y: -0.13612, z: 1.355}}
+      box_96: {shape: box, size: [0.14196, 0.02172, 0.29854], color: [0.892, 0.762, 0.371], collides: false, visible: false, pose: {x: 0.02304, y: -0.11131, z: 1.355}}
+      box_97: {shape: box, size: [0.13777, 0.04373, 0.29846], color: [0.149, 0.417, 0.219], collides: false, visible: false, pose: {x: 0.02723, y: -0.07658, z: 1.355}}
+      box_98: {shape: box, size: [0.15631, 0.03704, 0.2398], color: [0.782, 0.363, 0.131], collides: false, visible: false, pose: {x: 0.00869, y: -0.0342, z: 1.355}}
+      box_99: {shape: box, size: [0.15453, 0.0391, 0.26819], color: [0.12, 0.276, 0.51], collides: false, visible: false, pose: {x: 0.01047, y: 0.00588, z: 1.355}}
+      box_100: {shape: box, size: [0.14102, 0.02525, 0.17051], color: [0.885, 0.741, 0.368], collides: false, visible: false, pose: {x: 0.02398, y: 0.04005, z: 1.355}}
+      box_101: {shape: box, size: [0.15579, 0.03265, 0.19336], color: [0.755, 0.358, 0.12], collides: false, visible: false, pose: {x: 0.00921, y: 0.071, z: 1.355}}
+      box_102: {shape: box, size: [0.1457, 0.01912, 0.2893], color: [0.153, 0.435, 0.224], collides: false, visible: false, pose: {x: 0.0193, y: 0.09889, z: 1.355}}
+      box_103: {shape: box, size: [0.14056, 0.03829, 0.27243], color: [0.149, 0.403, 0.214], collides: false, visible: false, pose: {x: 0.02444, y: 0.1296, z: 1.355}}
+      box_104: {shape: box, size: [0.15261, 0.03908, 0.23603], color: [0.208, 0.193, 0.248], collides: false, visible: false, pose: {x: 0.01239, y: 0.17028, z: 1.355}}
+      box_105: {shape: box, size: [0.16012, 0.02533, 0.29346], color: [0.861, 0.844, 0.786], collides: false, visible: false, pose: {x: 0.00488, y: 0.20449, z: 1.355}}
+      box_106: {shape: box, size: [0.14328, 0.01674, 0.22189], color: [0.591, 0.115, 0.089], collides: false, visible: false, pose: {x: 0.02172, y: 0.22753, z: 1.355}}
+      box_107: {shape: box, size: [0.1619, 0.04428, 0.23699], color: [0.92, 0.895, 0.838], collides: false, visible: false, pose: {x: 0.0031, y: 0.26004, z: 1.355}}
+      box_108: {shape: box, size: [0.16458, 0.0386, 0.27675], color: [0.116, 0.274, 0.501], collides: false, visible: false, pose: {x: 0.00042, y: 0.30347, z: 1.355}}
+      box_109: {shape: box, size: [0.16488, 0.02121, 0.26684], color: [0.835, 0.709, 0.345], collides: false, visible: false, pose: {x: 0.00012, y: 0.33538, z: 1.355}}
+      box_110: {shape: box, size: [0.12632, 0.02566, 0.2742], color: [0.887, 0.745, 0.367], collides: false, visible: false, pose: {x: 0.03868, y: 0.36082, z: 1.355}}
+      box_111: {shape: box, size: [0.16287, 0.04491, 0.247], color: [0.122, 0.279, 0.506], collides: false, visible: false, pose: {x: 0.00213, y: 0.3981, z: 1.355}}
+      mesh_7: {mesh: meshes/bookshelf_13.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.79}}
+      solid_7: {shape: box, size: [0.342, 0.96, 0.02], color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, visible: false, pose: {z: 1.78}}
+      mesh_8: {mesh: meshes/bookshelf_14.obj, color: [0.62, 0.12, 0.1]}
+      mesh_9: {mesh: meshes/bookshelf_15.obj, color: [0.12, 0.28, 0.52]}
+      mesh_10: {mesh: meshes/bookshelf_16.obj, color: [0.15, 0.42, 0.22]}
+      mesh_11: {mesh: meshes/bookshelf_17.obj, color: [0.85, 0.72, 0.35]}
+      mesh_12: {mesh: meshes/bookshelf_18.obj, color: [0.22, 0.2, 0.25]}
+      mesh_13: {mesh: meshes/bookshelf_19.obj, color: [0.75, 0.35, 0.12]}
+      mesh_14: {mesh: meshes/bookshelf_20.obj, color: [0.9, 0.88, 0.82], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+      mesh_15: {mesh: meshes/bookshelf_21.obj, color: [0.93, 0.9, 0.82], gloss: 0.05}
+      mesh_16: {shape: mesh, mesh: meshes/bookshelf_22.obj, color: [0.93, 0.88, 0.72], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.2}
+      mark_1: {size: [0.0004, 0.0253, 0.0163], color: [0.687, 0.511, 0.344], texture: ../../textures/wood_4.jpg, pose: {y: -0.17989, z: 0.03015}}
+      mark_2: {size: [0.0004, 0.03812, 0.02243], color: [0.627, 0.466, 0.314], texture: ../../textures/wood_4.jpg, pose: {y: 0.19513, z: 0.59018}}
+      mark_3: {size: [0.0004, 0.03244, 0.02099], color: [0.705, 0.524, 0.352], texture: ../../textures/wood_4.jpg, pose: {y: -0.45345, z: 0.33913}}
+      mark_4: {size: [0.0004, 0.04934, 0.04175], color: [0.695, 0.516, 0.347], texture: ../../textures/wood_4.jpg, pose: {y: 0.0336, z: 1.09541}}
+      mark_5: {size: [0.0004, 0.05076, 0.0522], color: [0.737, 0.548, 0.369], texture: ../../textures/wood_4.jpg, pose: {y: -0.22672, z: 1.03233}}
+      mark_6: {size: [0.0004, 0.02989, 0.02123], color: [0.732, 0.544, 0.366], texture: ../../textures/wood_4.jpg, pose: {y: -0.21706, z: 0.26725}}
+      mark_7: {size: [0.0004, 0.07408, 0.06749], color: [0.667, 0.496, 0.334], texture: ../../textures/wood_4.jpg, pose: {y: -0.19579, z: 0.57149}}
+      mark_8: {size: [0.0004, 0.0255, 0.02285], color: [0.743, 0.552, 0.371], texture: ../../textures/wood_4.jpg, pose: {y: 0.38473, z: 0.20249}}
+      mark_9: {size: [0.0004, 0.02584, 0.02896], color: [0.563, 0.418, 0.281], texture: ../../textures/wood_4.jpg, pose: {y: -0.26447, z: 0.30338}}
+      mark_10: {size: [0.0004, 0.02258, 0.0222], color: [0.563, 0.418, 0.281], texture: ../../textures/wood_4.jpg, pose: {y: -0.32943, z: 0.00323}}
+      mark_11: {size: [0.0004, 0.02246, 0.02471], color: [0.527, 0.392, 0.264], texture: ../../textures/wood_4.jpg, pose: {y: 0.03219, z: 1.09904}}
+      mark_12: {size: [0.0004, 0.017, 0.00932], color: [0.527, 0.392, 0.264], texture: ../../textures/wood_4.jpg, pose: {y: -0.27478, z: 0.03331}}
+      mark_13: {size: [0.0004, 0.02847, 0.02481], color: [0.527, 0.392, 0.264], texture: ../../textures/wood_4.jpg, pose: {x: -0.1644, y: 0.44205, z: 1.39612}}
+      mark_14: {size: [0.0004, 0.02642, 0.0175], color: [0.461, 0.342, 0.23], texture: ../../textures/wood_4.jpg, pose: {x: -0.1644, y: -0.46711, z: 0.10748}}
+      mark_15: {size: [0.0004, 0.01823, 0.01515], color: [0.461, 0.342, 0.23], texture: ../../textures/wood_4.jpg, pose: {x: -0.1644, y: -0.24762, z: 1.34074}}
+      mark_16: {size: [0.0004, 0.07385, 0.08702], color: [0.618, 0.459, 0.309], texture: ../../textures/wood_4.jpg, pose: {y: 0.27219, z: 0.00413}}
+      mark_17: {size: [0.0004, 0.0369, 0.03416], color: [0.779, 0.579, 0.389], texture: ../../textures/wood_4.jpg, pose: {y: -0.24092, z: 0.1931}}
+      mark_18: {size: [0.0004, 0.06368, 0.05192], color: [0.69, 0.512, 0.345], texture: ../../textures/wood_4.jpg, pose: {y: 0.36323, z: 0.05439}}
+      mark_19: {size: [0.0004, 0.06299, 0.03329], color: [0.703, 0.522, 0.351], texture: ../../textures/wood_4.jpg, pose: {y: -0.11539, z: 1.27891}}
+      mark_20: {size: [0.0004, 0.06826, 0.06381], color: [0.772, 0.574, 0.386], texture: ../../textures/wood_4.jpg, pose: {y: 0.22121, z: 0.45592}}
+      mark_21: {size: [0.0004, 0.028, 0.02668], color: [0.634, 0.471, 0.317], texture: ../../textures/wood_4.jpg, pose: {x: -0.1754, y: -0.30367, z: 0.49345}}
+      mark_22: {size: [0.0004, 0.04092, 0.02279], color: [0.777, 0.577, 0.388], texture: ../../textures/wood_4.jpg, pose: {x: -0.1754, y: 0.08982, z: 1.26113}}
+      mark_23: {size: [0.0004, 0.04761, 0.03444], color: [0.779, 0.578, 0.389], texture: ../../textures/wood_4.jpg, pose: {x: -0.1754, y: -0.2318, z: 1.15118}}
+      mark_24: {size: [0.0004, 0.02486, 0.02779], color: [0.555, 0.412, 0.277], texture: ../../textures/wood_4.jpg, pose: {y: -0.26934, z: 1.2097}}
+      mark_25: {size: [0.0004, 0.01455, 0.00818], color: [0.469, 0.348, 0.234], texture: ../../textures/wood_4.jpg, pose: {y: -0.20959, z: 0.03024}}
+      mark_26: {size: [0.0004, 0.02415, 0.02288], color: [0.469, 0.348, 0.234], texture: ../../textures/wood_4.jpg, pose: {y: -0.05045, z: 1.1523}}
+      mark_27: {size: [0.0004, 0.0135, 0.00712], color: [0.469, 0.348, 0.234], texture: ../../textures/wood_4.jpg, pose: {y: 0.3016, z: 0.27405}}
+      mark_28: {size: [0.0004, 0.01596, 0.00981], color: [0.55, 0.408, 0.275], texture: ../../textures/wood_4.jpg, pose: {x: -0.1756, y: -0.46982, z: 0.61495}}
+      mark_29: {size: [0.0004, 0.01826, 0.01068], color: [0.55, 0.408, 0.275], texture: ../../textures/wood_4.jpg, pose: {x: -0.1756, y: -0.36847, z: 1.0837}}
+      mark_30: {size: [0.004, 0.004, 0.00525], color: [0.396, 0.294, 0.198], texture: ../../textures/wood_4.jpg, pose: {x: -0.1664, y: 0.41967, z: 1.79515}}
+      mark_31: {size: [0.004, 0.004, 0.00303], color: [0.406, 0.302, 0.203], texture: ../../textures/wood_4.jpg, pose: {x: -0.17053, y: -0.4986, z: 1.79737}}
+      mark_32: {size: [0.004, 0.004, 0.00335], color: [0.407, 0.302, 0.204], texture: ../../textures/wood_4.jpg, pose: {x: -0.17089, z: 1.79705}}
+      mark_33: {size: [0.004, 0.004, 0.00316], color: [0.32, 0.238, 0.16], texture: ../../textures/wood_4.jpg, pose: {x: -0.17094, y: -0.4986, z: 1.79724}}
+      mark_34: {shape: box, size: [0.004, 0.004, 0.00281], color: [0.431, 0.32, 0.215], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1664, y: 0.10182, z: 1.79759}}
+      mark_35: {shape: box, size: [0.004, 0.004, 0.00547], color: [0.379, 0.281, 0.189], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.1736, y: 0.04907, z: 1.79493}}
+  shape_3:
+    parts:
+      mesh_1: {mesh: meshes/bookshelf_23.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg}
+      solid_1: {color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg}
+      mesh_2: {mesh: meshes/bookshelf_23.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg}
+      solid_2: {color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg}
+      box_1: {texture: ../../textures/wood_4.jpg}
+      mesh_3: {mesh: meshes/bookshelf_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg}
+      solid_3: {color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg}
+      box_2: {size: [0.13562, 0.02965, 0.28309], color: [0.754, 0.357, 0.125], pose: {x: 0.02938, y: -0.46017}}
+      box_3: {size: [0.15879, 0.03971, 0.25136], color: [0.119, 0.296, 0.549], pose: {x: 0.00621, y: -0.42349}}
+      box_4: {size: [0.14357, 0.03422, 0.28661], color: [0.113, 0.27, 0.506], pose: {x: 0.02143, y: -0.38452}}
+      box_5: {size: [0.16254, 0.03399, 0.23675], color: [0.893, 0.877, 0.811], pose: {x: 0.00246, y: -0.34842}}
+      box_6: {size: [0.15219, 0.03563, 0.27442], color: [0.74, 0.344, 0.119], pose: {x: 0.01281, y: -0.31161}}
+      box_7: {size: [0.12997, 0.0457, 0.26802], color: [0.611, 0.124, 0.107], pose: {x: 0.03503, y: -0.26894}}
+      box_8: {size: [0.12727, 0.02582, 0.17558], color: [0.875, 0.745, 0.359], pose: {x: 0.03773, y: -0.23118}}
+      box_9: {size: [0.1657, 0.03714, 0.18549], color: [0.906, 0.883, 0.812], pose: {x: -0.0007, y: -0.1977}}
+      box_10: {size: [0.1638, 0.04143, 0.29161], color: [0.11, 0.27, 0.497], pose: {x: 0.0012, y: -0.15642}}
+      box_11: {size: [0.14989, 0.03485, 0.21643], color: [0.827, 0.695, 0.344], pose: {x: 0.01511, y: -0.11628}}
+      box_12: {size: [0.12625, 0.04485, 0.24496], color: [0.867, 0.737, 0.354], pose: {x: 0.03875, y: -0.07443}}
+      box_13: {size: [0.1233, 0.024, 0.1967], color: [0.63, 0.123, 0.096], pose: {x: 0.0417, y: -0.03801}}
+      box_14: {size: [0.15315, 0.02161, 0.26248], color: [0.723, 0.344, 0.117], pose: {x: 0.01185, y: -0.01321}}
+      box_15: {size: [0.13854, 0.02238, 0.21465], color: [0.866, 0.853, 0.794], pose: {x: 0.02646, y: 0.01079}}
+      box_16: {size: [0.13384, 0.03369, 0.18132], color: [0.859, 0.733, 0.359], pose: {x: 0.03116, y: 0.04083}}
+      box_17: {size: [0.13369, 0.03429, 0.23616], color: [0.635, 0.123, 0.099], pose: {x: 0.03131, y: 0.07682}}
+      box_18: {size: [0.12765, 0.03638, 0.19404], color: [0.918, 0.894, 0.835], pose: {x: 0.03735, y: 0.11416}}
+      box_19: {size: [0.14158, 0.04116, 0.23329], color: [0.121, 0.279, 0.528], pose: {x: 0.02342, y: 0.15493}}
+      box_20: {size: [0.12292, 0.02933, 0.23917], color: [0.206, 0.187, 0.242], pose: {x: 0.04208, y: 0.19218}}
+      box_21: {size: [0.12316, 0.03804, 0.28871], color: [0.941, 0.915, 0.856], pose: {x: 0.04184, y: 0.22786}}
+      box_22: {size: [0.13103, 0.01655, 0.18951], color: [0.856, 0.717, 0.349], pose: {x: 0.03397, y: 0.25716}}
+      box_23: {size: [0.16409, 0.04564, 0.21915], color: [0.144, 0.423, 0.22], pose: {x: 0.00091, y: 0.29025}}
+      box_24: {size: [0.12945, 0.03049, 0.26498], color: [0.127, 0.295, 0.538], pose: {x: 0.03555, y: 0.33032, z: 0.02}}
+      box_25: {size: [0.13458, 0.03693, 0.17016], color: [0.653, 0.131, 0.102], pose: {x: 0.03042, y: 0.36603, z: 0.02}}
+      mesh_4: {mesh: meshes/bookshelf_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, pose: {z: 0.366}}
+      solid_4: {color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, pose: {z: 0.356}}
+      box_26: {size: [0.12727, 0.04123, 0.18484], color: [0.619, 0.123, 0.108], pose: {x: 0.03773, y: -0.45438, z: 0.376}}
+      box_27: {size: [0.16031, 0.02885, 0.2024], color: [0.875, 0.852, 0.794], pose: {x: 0.00469, y: -0.41734, z: 0.376}}
+      box_28: {size: [0.15516, 0.03148, 0.29435], color: [0.109, 0.272, 0.51], pose: {x: 0.00984, y: -0.38518, z: 0.376}}
+      box_29: {size: [0.12457, 0.02374, 0.28609], color: [0.226, 0.199, 0.255], pose: {x: 0.04043, y: -0.35557, z: 0.376}}
+      box_30: {size: [0.16031, 0.01664, 0.23802], color: [0.644, 0.126, 0.1], pose: {x: 0.00469, y: -0.33338, z: 0.376}}
+      box_31: {size: [0.13802, 0.01707, 0.24426], color: [0.851, 0.716, 0.352], pose: {x: 0.02698, y: -0.31453, z: 0.376}}
+      box_32: {size: [0.13775, 0.03127, 0.23609], color: [0.121, 0.289, 0.538], pose: {x: 0.02725, y: -0.28836, z: 0.376}}
+      box_33: {size: [0.12291, 0.02901, 0.28964], color: [0.879, 0.734, 0.361], pose: {x: 0.04209, y: -0.25622, z: 0.376}}
+      box_34: {size: [0.14423, 0.02295, 0.24707], color: [0.641, 0.124, 0.111], pose: {x: 0.02077, y: -0.22824, z: 0.376}}
+      box_35: {size: [0.14793, 0.0185, 0.22991], color: [0.162, 0.434, 0.234], pose: {x: 0.01707, y: -0.20552, z: 0.376}}
+      box_36: {size: [0.1476, 0.02351, 0.19246], color: [0.773, 0.36, 0.121], pose: {x: 0.0174, y: -0.18252, z: 0.376}}
+      box_37: {size: [0.14278, 0.02385, 0.26583], color: [0.218, 0.203, 0.251], pose: {x: 0.02222, y: -0.15684, z: 0.376}}
+      box_38: {size: [0.12835, 0.03089, 0.18988], color: [0.211, 0.203, 0.24], pose: {x: 0.03665, y: -0.12747, z: 0.376}}
+      box_39: {size: [0.14134, 0.04397, 0.19963], color: [0.627, 0.116, 0.1], pose: {x: 0.02366, y: -0.08804, z: 0.376}}
+      box_40: {size: [0.16324, 0.03015, 0.24872], color: [0.635, 0.12, 0.105], pose: {x: 0.00176, y: -0.04898, z: 0.376}}
+      box_41: {size: [0.12555, 0.03245, 0.18012], color: [0.605, 0.117, 0.105], pose: {x: 0.03945, y: -0.01568, z: 0.376}}
+      box_42: {size: [0.12832, 0.02121, 0.20102], color: [0.77, 0.358, 0.12], pose: {x: 0.03668, y: 0.01315, z: 0.376}}
+      box_43: {size: [0.13675, 0.01762, 0.26057], color: [0.65, 0.121, 0.105], pose: {x: 0.02825, y: 0.03457, z: 0.376}}
+      box_44: {size: [0.16034, 0.02342, 0.23543], color: [0.933, 0.911, 0.854], pose: {x: 0.00466, y: 0.05709, z: 0.376}}
+      box_45: {size: [0.1569, 0.04169, 0.17562], color: [0.114, 0.277, 0.524], pose: {x: 0.0081, y: 0.09164, z: 0.376}}
+      box_46: {size: [0.1515, 0.04583, 0.26819], color: [0.777, 0.363, 0.12], pose: {x: 0.0135, y: 0.1374, z: 0.376}}
+      box_47: {size: [0.1451, 0.01926, 0.29625], color: [0.865, 0.848, 0.796], pose: {x: 0.0199, y: 0.17195, z: 0.376}}
+      box_48: {size: [0.16306, 0.0413, 0.24158], color: [0.888, 0.869, 0.804], pose: {x: 0.00194, y: 0.20423, z: 0.376}}
+      box_49: {size: [0.14443, 0.03146, 0.20314], color: [0.884, 0.864, 0.802], pose: {x: 0.02057, y: 0.24261, z: 0.376}}
+      box_50: {size: [0.15028, 0.01712, 0.29874], color: [0.745, 0.342, 0.12], pose: {x: 0.01472, y: 0.26889, z: 0.376}}
+      box_51: {size: [0.15368, 0.01603, 0.17201], color: [0.161, 0.443, 0.227], pose: {x: 0.01132, y: 0.28747, z: 0.376}}
+      box_52: {size: [0.16508, 0.02742, 0.238], color: [0.721, 0.341, 0.121], pose: {x: -0.00008, y: 0.3112, z: 0.376}}
+      box_53: {size: [0.15287, 0.04394, 0.22839], color: [0.628, 0.125, 0.094], pose: {x: 0.01213, y: 0.34888, z: 0.376}}
+      mesh_5: {mesh: meshes/bookshelf_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, pose: {z: 0.722}}
+      solid_5: {color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, pose: {z: 0.712}}
+      box_54: {size: [0.14811, 0.02856, 0.24711], color: [0.621, 0.123, 0.105], pose: {x: 0.01689, y: -0.46072, z: 0.732}}
+      box_55: {size: [0.12877, 0.0277, 0.24064], color: [0.225, 0.203, 0.253], pose: {x: 0.03623, y: -0.43059, z: 0.732}}
+      box_56: {size: [0.13267, 0.03078, 0.23529], color: [0.144, 0.399, 0.203], pose: {x: 0.03233, y: -0.39936, z: 0.732}}
+      box_57: {size: [0.13842, 0.03294, 0.18416], color: [0.635, 0.118, 0.1], pose: {x: 0.02658, y: -0.36549, z: 0.732}}
+      box_58: {size: [0.12391, 0.02317, 0.28893], color: [0.625, 0.119, 0.102], pose: {x: 0.04109, y: -0.33544, z: 0.732}}
+      box_59: {size: [0.14164, 0.0433, 0.26892], color: [0.862, 0.719, 0.353], pose: {x: 0.02336, y: -0.3002, z: 0.732}}
+      box_60: {size: [0.13842, 0.03076, 0.28019], color: [0.123, 0.294, 0.538], pose: {x: 0.02658, y: -0.26117, z: 0.732}}
+      box_61: {size: [0.16227, 0.0375, 0.29609], color: [0.151, 0.422, 0.226], pose: {x: 0.00273, y: -0.22504, z: 0.732}}
+      box_62: {size: [0.16084, 0.02835, 0.22554], color: [0.124, 0.285, 0.523], pose: {x: 0.00416, y: -0.19012, z: 0.732}}
+      box_63: {size: [0.13771, 0.02572, 0.19718], color: [0.209, 0.19, 0.242], pose: {x: 0.02729, y: -0.16108, z: 0.732}}
+      box_64: {size: [0.14864, 0.03322, 0.20987], color: [0.146, 0.409, 0.21], pose: {x: 0.01636, y: -0.12961, z: 0.732}}
+      box_65: {size: [0.14358, 0.01725, 0.28392], color: [0.155, 0.419, 0.225], pose: {x: 0.02142, y: -0.10238, z: 0.732}}
+      box_66: {size: [0.16625, 0.02239, 0.26062], color: [0.151, 0.415, 0.212], pose: {x: -0.00125, y: -0.08056, z: 0.732}}
+      box_67: {size: [0.15131, 0.01819, 0.23521], color: [0.121, 0.272, 0.508], pose: {x: 0.01369, y: -0.05827, z: 0.732}}
+      box_68: {size: [0.15219, 0.04414, 0.29105], color: [0.223, 0.203, 0.259], pose: {x: 0.01281, y: -0.0251, z: 0.732}}
+      box_69: {size: [0.12818, 0.03153, 0.28173], color: [0.727, 0.33, 0.118], pose: {x: 0.03682, y: 0.01473, z: 0.732}}
+      box_70: {size: [0.13118, 0.01978, 0.28743], color: [0.126, 0.285, 0.531], pose: {x: 0.03382, y: 0.04239, z: 0.732}}
+      box_71: {size: [0.15058, 0.02969, 0.26422], color: [0.588, 0.118, 0.096], pose: {x: 0.01442, y: 0.06913, z: 0.732}}
+      box_72: {size: [0.15765, 0.04555, 0.18582], color: [0.141, 0.414, 0.22], pose: {x: 0.00735, y: 0.10875, z: 0.732}}
+      box_73: {size: [0.16395, 0.02482, 0.26623], color: [0.895, 0.888, 0.823], pose: {x: 0.00105, y: 0.14594, z: 0.732}}
+      box_74: {size: [0.14317, 0.01871, 0.19928], color: [0.862, 0.851, 0.781], pose: {x: 0.02183, y: 0.1697, z: 0.732}}
+      box_75: {size: [0.13627, 0.02757, 0.29735], color: [0.613, 0.116, 0.096], pose: {x: 0.02873, y: 0.19484, z: 0.732}}
+      box_76: {size: [0.15683, 0.02501, 0.27247], color: [0.597, 0.121, 0.103], pose: {x: 0.00817, y: 0.22313, z: 0.732}}
+      box_77: {size: [0.1501, 0.01867, 0.28305], color: [0.15, 0.406, 0.207], pose: {x: 0.0149, y: 0.24697, z: 0.732}}
+      box_78: {size: [0.1622, 0.03233, 0.29374], color: [0.879, 0.863, 0.806], pose: {x: 0.0028, y: 0.27447, z: 0.732}}
+      box_79: {size: [0.15752, 0.03234, 0.24797], color: [0.233, 0.203, 0.266], pose: {x: 0.00748, y: 0.30881, z: 0.732}}
+      box_80: {shape: box, size: [0.1296, 0.03662, 0.26018], color: [0.123, 0.287, 0.543], collides: false, visible: false, pose: {x: 0.0354, y: 0.34528, z: 0.732}}
+      mesh_6: {mesh: meshes/bookshelf_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, pose: {z: 1.078}}
+      solid_6: {color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, pose: {z: 1.068}}
+      box_81: {shape: box, size: [0.16092, 0.03657, 0.21217], color: [0.871, 0.862, 0.805], collides: false, visible: false, pose: {x: 0.00408, y: -0.45671, z: 1.088}}
+      box_82: {shape: box, size: [0.14844, 0.04042, 0.17057], color: [0.121, 0.268, 0.499], collides: false, visible: false, pose: {x: 0.01656, y: -0.41621, z: 1.088}}
+      box_83: {shape: box, size: [0.13472, 0.0185, 0.23589], color: [0.124, 0.286, 0.533], collides: false, visible: false, pose: {x: 0.03028, y: -0.38475, z: 1.088}}
+      box_84: {shape: box, size: [0.12575, 0.02492, 0.2794], color: [0.936, 0.927, 0.861], collides: false, visible: false, pose: {x: 0.03925, y: -0.36104, z: 1.088}}
+      box_85: {shape: box, size: [0.14504, 0.02854, 0.17342], color: [0.158, 0.428, 0.222], collides: false, visible: false, pose: {x: 0.01996, y: -0.33231, z: 1.088}}
+      box_86: {shape: box, size: [0.16281, 0.03975, 0.19041], color: [0.759, 0.362, 0.126], collides: false, visible: false, pose: {x: 0.00219, y: -0.29616, z: 1.088}}
+      box_87: {shape: box, size: [0.15827, 0.02393, 0.18033], color: [0.638, 0.126, 0.105], collides: false, visible: false, pose: {x: 0.00673, y: -0.26232, z: 1.088}}
+      box_88: {shape: box, size: [0.13383, 0.03967, 0.18273], color: [0.15, 0.433, 0.227], collides: false, visible: false, pose: {x: 0.03117, y: -0.22852, z: 1.088}}
+      box_89: {shape: box, size: [0.14383, 0.0365, 0.18097], color: [0.222, 0.202, 0.257], collides: false, visible: false, pose: {x: 0.02117, y: -0.18844, z: 1.088}}
+      box_90: {shape: box, size: [0.16205, 0.03239, 0.26659], color: [0.145, 0.426, 0.223], collides: false, visible: false, pose: {x: 0.00295, y: -0.15199, z: 1.088}}
+      box_91: {shape: box, size: [0.13386, 0.02427, 0.25672], color: [0.222, 0.196, 0.243], collides: false, visible: false, pose: {x: 0.03114, y: -0.12166, z: 1.088}}
+      box_92: {shape: box, size: [0.12616, 0.03066, 0.22483], color: [0.731, 0.336, 0.116], collides: false, visible: false, pose: {x: 0.03884, y: -0.09219, z: 1.088}}
+      box_93: {shape: box, size: [0.13713, 0.02234, 0.19088], color: [0.847, 0.718, 0.347], collides: false, visible: false, pose: {x: 0.02787, y: -0.06369, z: 1.088}}
+      box_94: {shape: box, size: [0.1301, 0.03012, 0.2983], color: [0.636, 0.128, 0.096], collides: false, visible: false, pose: {x: 0.0349, y: -0.03547, z: 1.088}}
+      box_95: {shape: box, size: [0.15881, 0.03613, 0.2642], color: [0.763, 0.35, 0.12], collides: false, visible: false, pose: {x: 0.00619, y: -0.00034, z: 1.088}}
+      box_96: {shape: box, size: [0.13638, 0.03365, 0.1886], color: [0.141, 0.408, 0.214], collides: false, visible: false, pose: {x: 0.02862, y: 0.03655, z: 1.088}}
+      box_97: {shape: box, size: [0.1451, 0.0245, 0.29031], color: [0.15, 0.422, 0.226], collides: false, visible: false, pose: {x: 0.0199, y: 0.06762, z: 1.088}}
+      box_98: {shape: box, size: [0.14735, 0.04445, 0.27287], color: [0.145, 0.409, 0.215], collides: false, visible: false, pose: {x: 0.01765, y: 0.10409, z: 1.088}}
+      box_99: {shape: box, size: [0.15724, 0.04208, 0.22606], color: [0.848, 0.709, 0.34], collides: false, visible: false, pose: {x: 0.00776, y: 0.14936, z: 1.088}}
+      box_100: {shape: box, size: [0.15318, 0.01736, 0.26481], color: [0.118, 0.284, 0.522], collides: false, visible: false, pose: {x: 0.01182, y: 0.18108, z: 1.088}}
+      box_101: {shape: box, size: [0.15512, 0.01692, 0.26963], color: [0.84, 0.712, 0.336], collides: false, visible: false, pose: {x: 0.00988, y: 0.20022, z: 1.088}}
+      box_102: {shape: box, size: [0.14337, 0.0408, 0.22426], color: [0.944, 0.924, 0.849], collides: false, visible: false, pose: {x: 0.02163, y: 0.23108, z: 1.088}}
+      box_103: {shape: box, size: [0.12548, 0.03149, 0.25396], color: [0.219, 0.198, 0.256], collides: false, visible: false, pose: {x: 0.03952, y: 0.26923, z: 1.088}}
+      box_104: {shape: box, size: [0.15243, 0.01975, 0.21138], color: [0.151, 0.424, 0.219], collides: false, visible: false, pose: {x: 0.01257, y: 0.29685, z: 1.088}}
+      box_105: {shape: box, size: [0.14586, 0.03355, 0.19142], color: [0.598, 0.122, 0.099], collides: false, visible: false, pose: {x: 0.01914, y: 0.32549, z: 1.088}}
+      box_106: {shape: box, size: [0.13004, 0.02616, 0.23738], color: [0.128, 0.284, 0.523], collides: false, visible: false, pose: {x: 0.03496, y: 0.35735, z: 1.088}}
+      box_107: {shape: box, size: [0.14535, 0.03317, 0.28306], color: [0.116, 0.267, 0.507], collides: false, visible: false, pose: {x: 0.01965, y: 0.38901, z: 1.088}}
+      mesh_7: {mesh: meshes/bookshelf_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.434}}
+      solid_7: {shape: box, size: [0.342, 0.96, 0.02], color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, visible: false, pose: {z: 1.424}}
+      box_108: {shape: box, size: [0.12794, 0.02343, 0.2699], color: [0.144, 0.411, 0.225], collides: false, visible: false, pose: {x: 0.03706, y: -0.46329, z: 1.444}}
+      box_109: {shape: box, size: [0.1437, 0.02561, 0.21521], color: [0.786, 0.357, 0.13], collides: false, visible: false, pose: {x: 0.0213, y: -0.43676, z: 1.444}}
+      box_110: {shape: box, size: [0.13186, 0.0255, 0.22499], color: [0.861, 0.837, 0.785], collides: false, visible: false, pose: {x: 0.03314, y: -0.40921, z: 1.444}}
+      box_111: {shape: box, size: [0.13941, 0.04317, 0.17559], color: [0.154, 0.413, 0.215], collides: false, visible: false, pose: {x: 0.02559, y: -0.37287, z: 1.444}}
+      box_112: {shape: box, size: [0.13781, 0.04568, 0.2463], color: [0.117, 0.274, 0.506], collides: false, visible: false, pose: {x: 0.02719, y: -0.32644, z: 1.444}}
+      box_113: {shape: box, size: [0.16216, 0.01629, 0.22473], color: [0.162, 0.435, 0.225], collides: false, visible: false, pose: {x: 0.00284, y: -0.29346, z: 1.444}}
+      box_114: {shape: box, size: [0.12978, 0.03575, 0.24931], color: [0.722, 0.342, 0.11], collides: false, visible: false, pose: {x: 0.03522, y: -0.26544, z: 1.444}}
+      box_115: {shape: box, size: [0.1651, 0.01646, 0.23722], color: [0.755, 0.357, 0.115], collides: false, visible: false, pose: {x: -0.0001, y: -0.23734, z: 1.444}}
+      box_116: {shape: box, size: [0.13082, 0.02738, 0.25268], color: [0.833, 0.703, 0.337], collides: false, visible: false, pose: {x: 0.03418, y: -0.21342, z: 1.444}}
+      box_117: {shape: box, size: [0.1361, 0.02634, 0.27855], color: [0.62, 0.121, 0.107], collides: false, visible: false, pose: {x: 0.0289, y: -0.18456, z: 1.444}}
+      box_118: {shape: box, size: [0.1226, 0.04395, 0.25565], color: [0.64, 0.125, 0.102], collides: false, visible: false, pose: {x: 0.0424, y: -0.14742, z: 1.444}}
+      box_119: {shape: box, size: [0.13187, 0.03458, 0.17608], color: [0.129, 0.299, 0.541], collides: false, visible: false, pose: {x: 0.03313, y: -0.10615, z: 1.444}}
+      box_120: {shape: box, size: [0.12717, 0.03905, 0.21576], color: [0.209, 0.191, 0.242], collides: false, visible: false, pose: {x: 0.03783, y: -0.06734, z: 1.444}}
+      box_121: {shape: box, size: [0.13415, 0.0282, 0.26826], color: [0.751, 0.347, 0.114], collides: false, visible: false, pose: {x: 0.03085, y: -0.03172, z: 1.444}}
+      box_122: {shape: box, size: [0.14485, 0.02102, 0.22639], color: [0.931, 0.899, 0.848], collides: false, visible: false, pose: {x: 0.02015, y: -0.0051, z: 1.444}}
+      box_123: {shape: box, size: [0.1373, 0.01807, 0.25564], color: [0.645, 0.121, 0.108], collides: false, visible: false, pose: {x: 0.0277, y: 0.01644, z: 1.444}}
+      box_124: {shape: box, size: [0.14844, 0.02039, 0.22672], color: [0.859, 0.843, 0.789], collides: false, visible: false, pose: {x: 0.01656, y: 0.03767, z: 1.444}}
+      box_125: {shape: box, size: [0.12958, 0.01856, 0.25026], color: [0.147, 0.415, 0.226], collides: false, visible: false, pose: {x: 0.03542, y: 0.05914, z: 1.444}}
+      box_126: {shape: box, size: [0.13659, 0.0229, 0.17537], color: [0.88, 0.735, 0.356], collides: false, visible: false, pose: {x: 0.02841, y: 0.08187, z: 1.444}}
+      box_127: {shape: box, size: [0.12633, 0.03198, 0.28797], color: [0.147, 0.427, 0.228], collides: false, visible: false, pose: {x: 0.03867, y: 0.11132, z: 1.444}}
+      box_128: {shape: box, size: [0.16323, 0.02301, 0.26404], color: [0.757, 0.354, 0.128], collides: false, visible: false, pose: {x: 0.00177, y: 0.14081, z: 1.444}}
+      box_129: {shape: box, size: [0.15434, 0.01827, 0.23345], color: [0.609, 0.115, 0.104], collides: false, visible: false, pose: {x: 0.01066, y: 0.16345, z: 1.444}}
+      box_130: {shape: box, size: [0.16485, 0.04232, 0.22168], color: [0.882, 0.857, 0.797], collides: false, visible: false, pose: {x: 0.00015, y: 0.19575, z: 1.444}}
+      box_131: {shape: box, size: [0.14773, 0.04503, 0.29153], color: [0.122, 0.278, 0.525], collides: false, visible: false, pose: {x: 0.01727, y: 0.24143, z: 1.444}}
+      box_132: {shape: box, size: [0.15506, 0.02424, 0.27273], color: [0.774, 0.363, 0.122], collides: false, visible: false, pose: {x: 0.00994, y: 0.27806, z: 1.444}}
+      box_133: {shape: box, size: [0.16357, 0.04548, 0.2252], color: [0.118, 0.268, 0.508], collides: false, visible: false, pose: {x: 0.00143, y: 0.31492, z: 1.444}}
+      box_134: {shape: box, size: [0.14524, 0.0257, 0.2745], color: [0.639, 0.116, 0.104], collides: false, visible: false, pose: {x: 0.01976, y: 0.35251, z: 1.444}}
+      box_135: {shape: box, size: [0.14624, 0.04147, 0.19184], color: [0.148, 0.421, 0.217], collides: false, visible: false, pose: {x: 0.01876, y: 0.3881, z: 1.444}}
+      box_136: {shape: box, size: [0.15949, 0.03964, 0.24083], color: [0.599, 0.119, 0.103], collides: false, visible: false, pose: {x: 0.00551, y: 0.43065, z: 1.444}}
+      mesh_8: {mesh: meshes/bookshelf_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.79}}
+      solid_8: {shape: box, size: [0.342, 0.96, 0.02], color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, visible: false, pose: {z: 1.78}}
+      mesh_9: {mesh: meshes/bookshelf_25.obj, color: [0.62, 0.12, 0.1]}
+      mesh_10: {mesh: meshes/bookshelf_26.obj, color: [0.12, 0.28, 0.52]}
+      mesh_11: {mesh: meshes/bookshelf_27.obj, color: [0.15, 0.42, 0.22]}
+      mesh_12: {mesh: meshes/bookshelf_28.obj, color: [0.85, 0.72, 0.35]}
+      mesh_13: {mesh: meshes/bookshelf_29.obj, color: [0.22, 0.2, 0.25]}
+      mesh_14: {mesh: meshes/bookshelf_30.obj, color: [0.75, 0.35, 0.12], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+      mesh_15: {mesh: meshes/bookshelf_31.obj, color: [0.9, 0.88, 0.82], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+      mesh_16: {shape: mesh, mesh: meshes/bookshelf_32.obj, color: [0.93, 0.9, 0.82], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.05}
+      mesh_17: {shape: mesh, mesh: meshes/bookshelf_33.obj, color: [0.93, 0.88, 0.72], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.2}
+      mark_1: {size: [0.0004, 0.03608, 0.02179], color: [0.7, 0.52, 0.35], texture: ../../textures/wood_4.jpg, pose: {y: -0.08859, z: 0.46735}}
+      mark_2: {size: [0.0004, 0.05415, 0.04562], color: [0.752, 0.558, 0.376], texture: ../../textures/wood_4.jpg, pose: {y: 0.04996, z: 1.25631}}
+      mark_3: {size: [0.0004, 0.03424, 0.03935], color: [0.653, 0.485, 0.326], texture: ../../textures/wood_4.jpg, pose: {y: -0.22423, z: 1.4978}}
+      mark_4: {size: [0.0004, 0.06001, 0.04925], color: [0.738, 0.548, 0.369], texture: ../../textures/wood_4.jpg, pose: {y: -0.28412, z: 0.4134}}
+      mark_5: {size: [0.0004, 0.02921, 0.03202], color: [0.671, 0.499, 0.336], texture: ../../textures/wood_4.jpg, pose: {y: -0.2112, z: 0.27404}}
+      mark_6: {size: [0.0004, 0.05686, 0.02898], color: [0.755, 0.561, 0.377], texture: ../../textures/wood_4.jpg, pose: {y: -0.40794, z: 0.11457}}
+      mark_7: {size: [0.0004, 0.05755, 0.06285], color: [0.777, 0.577, 0.388], texture: ../../textures/wood_4.jpg, pose: {y: 0.21575, z: 0.006}}
+      mark_8: {size: [0.0004, 0.02798, 0.01916], color: [0.75, 0.557, 0.375], texture: ../../textures/wood_4.jpg, pose: {y: 0.08589, z: 0.94818}}
+      mark_9: {size: [0.0004, 0.01938, 0.01323], color: [0.445, 0.331, 0.223], texture: ../../textures/wood_4.jpg, pose: {y: -0.11164, z: 0.50777}}
+      mark_10: {size: [0.0004, 0.0254, 0.01489], color: [0.487, 0.362, 0.243], texture: ../../textures/wood_4.jpg, pose: {y: -0.04692, z: 0.02305}}
+      mark_11: {size: [0.0004, 0.02906, 0.02631], color: [0.487, 0.362, 0.243], texture: ../../textures/wood_4.jpg, pose: {y: 0.42546, z: 1.07372}}
+      mark_12: {size: [0.0004, 0.06064, 0.07185], color: [0.779, 0.579, 0.389], texture: ../../textures/wood_4.jpg, pose: {x: -0.1754, y: 0.08648, z: 1.25441}}
+      mark_13: {size: [0.0004, 0.02672, 0.02575], color: [0.725, 0.539, 0.363], texture: ../../textures/wood_4.jpg, pose: {y: -0.45314, z: 0.68947}}
+      mark_14: {size: [0.0004, 0.0579, 0.05372], color: [0.709, 0.527, 0.355], texture: ../../textures/wood_4.jpg, pose: {y: -0.30147, z: 0.53188}}
+      mark_15: {size: [0.0004, 0.04103, 0.02883], color: [0.622, 0.462, 0.311], texture: ../../textures/wood_4.jpg, pose: {y: 0.37947, z: 1.23122}}
+      mark_16: {size: [0.0004, 0.07077, 0.04393], color: [0.676, 0.502, 0.338], texture: ../../textures/wood_4.jpg, pose: {y: 0.09095, z: 0.75038}}
+      mark_17: {size: [0.0004, 0.03125, 0.03639], color: [0.755, 0.561, 0.378], texture: ../../textures/wood_4.jpg, pose: {y: 0.22308, z: 0.07237}}
+      mark_18: {size: [0.0004, 0.07749, 0.07344], color: [0.669, 0.497, 0.334], texture: ../../textures/wood_4.jpg, pose: {y: 0.24185, z: 0.61785}}
+      mark_19: {size: [0.0004, 0.04679, 0.0405], color: [0.779, 0.579, 0.39], texture: ../../textures/wood_4.jpg, pose: {y: -0.40282, z: 0.08755}}
+      mark_20: {size: [0.0004, 0.01426, 0.01686], color: [0.473, 0.352, 0.237], texture: ../../textures/wood_4.jpg, pose: {x: -0.1756, y: 0.13707, z: 0.12995}}
+      mark_21: {size: [0.0004, 0.02143, 0.01508], color: [0.549, 0.408, 0.275], texture: ../../textures/wood_4.jpg, pose: {y: -0.21714, z: 0.32078}}
+      mark_22: {size: [0.0004, 0.01228, 0.01464], color: [0.549, 0.408, 0.275], texture: ../../textures/wood_4.jpg, pose: {y: -0.37239, z: 1.24445}}
+      mark_23: {size: [0.0004, 0.02348, 0.01613], color: [0.549, 0.408, 0.275], texture: ../../textures/wood_4.jpg, pose: {y: 0.18242, z: 1.09134}}
+      mark_24: {size: [0.0004, 0.02968, 0.01968], color: [0.527, 0.392, 0.264], texture: ../../textures/wood_4.jpg, pose: {y: -0.11799, z: 0.55289}}
+      mark_25: {size: [0.0004, 0.02628, 0.01879], color: [0.527, 0.392, 0.264], texture: ../../textures/wood_4.jpg, pose: {y: -0.00944, z: 0.57219}}
+      mark_26: {size: [0.0004, 0.02757, 0.02888], color: [0.527, 0.392, 0.264], texture: ../../textures/wood_4.jpg, pose: {y: -0.38754, z: 0.89069}}
+      mark_27: {size: [0.004, 0.004, 0.0054], color: [0.447, 0.332, 0.224], texture: ../../textures/wood_4.jpg, pose: {x: -0.1736, y: 0.25444, z: 1.795}}
+      mark_28: {size: [0.004, 0.004, 0.00252], color: [0.447, 0.332, 0.223], texture: ../../textures/wood_4.jpg, pose: {x: -0.17005, y: -0.4986, z: 1.79788}}
+      mark_29: {size: [0.004, 0.004, 0.00258], color: [0.317, 0.235, 0.158], texture: ../../textures/wood_4.jpg, pose: {x: -0.16925, y: -0.4986, z: 1.79782}}
+      mark_30: {size: [0.004, 0.004, 0.00484], color: [0.429, 0.319, 0.215], texture: ../../textures/wood_4.jpg, pose: {x: -0.1664, y: -0.39125, z: 1.79556}}
+      mark_31: {size: [0.004, 0.004, 0.00346], color: [0.322, 0.239, 0.161], texture: ../../textures/wood_4.jpg, pose: {x: -0.1664, y: -0.07058, z: 1.79694}}
+      mark_32: {size: [0.004, 0.004, 0.0025], color: [0.395, 0.294, 0.198], texture: ../../textures/wood_4.jpg, pose: {x: -0.17081, z: 1.7979}}
+      mark_33: null
+  shape_4:
+    parts:
+      mesh_1: {mesh: meshes/bookshelf_34.obj, color: [0.841, 0.63, 0.434]}
+      solid_1: {color: [0.841, 0.63, 0.434]}
+      mesh_2: {mesh: meshes/bookshelf_34.obj, color: [0.841, 0.63, 0.434]}
+      solid_2: {color: [0.841, 0.63, 0.434]}
+      mesh_3: {mesh: meshes/bookshelf_35.obj, color: [0.841, 0.63, 0.434]}
+      solid_3: {color: [0.841, 0.63, 0.434]}
+      box_1: {size: [0.16503, 0.03028, 0.26452], color: [0.155, 0.414, 0.214], collides: false, visible: false, pose: {x: -0.00003, y: -0.45986, z: 0.02}, texture: null, texture_size: null, gloss: null}
+      box_2: {size: [0.1323, 0.03862, 0.23206], color: [0.882, 0.851, 0.797], pose: {x: 0.0327, y: -0.42341}}
+      box_3: {size: [0.14725, 0.03339, 0.22351], color: [0.875, 0.741, 0.361], pose: {x: 0.01775, y: -0.3854}}
+      box_4: {size: [0.14322, 0.03131, 0.2631], color: [0.117, 0.279, 0.523], pose: {x: 0.02178, y: -0.35105}}
+      box_5: {size: [0.15538, 0.02814, 0.21703], color: [0.122, 0.273, 0.51], pose: {x: 0.00962, y: -0.31932}}
+      box_6: {size: [0.13225, 0.02728, 0.17276], color: [0.731, 0.344, 0.118], pose: {x: 0.03275, y: -0.28961}}
+      box_7: {size: [0.12451, 0.02664, 0.25408], color: [0.213, 0.203, 0.245], pose: {x: 0.04049, y: -0.26065}}
+      box_8: {size: [0.13467, 0.029, 0.27156], color: [0.114, 0.278, 0.52], pose: {x: 0.03033, y: -0.23083}}
+      box_9: {size: [0.15945, 0.02191, 0.25042], color: [0.121, 0.268, 0.495], pose: {x: 0.00555, y: -0.20338}}
+      box_10: {size: [0.14566, 0.03114, 0.27105], color: [0.119, 0.281, 0.517], pose: {x: 0.01934, y: -0.17486}}
+      box_11: {size: [0.12868, 0.041, 0.19799], color: [0.735, 0.342, 0.111], pose: {x: 0.03632, y: -0.13679}}
+      box_12: {size: [0.13475, 0.04243, 0.22493], color: [0.21, 0.19, 0.236], pose: {x: 0.03025, y: -0.09307}}
+      box_13: {size: [0.14978, 0.03182, 0.23116], color: [0.116, 0.287, 0.538], pose: {x: 0.01522, y: -0.05394}}
+      box_14: {size: [0.15429, 0.02888, 0.20791], color: [0.61, 0.119, 0.091], pose: {x: 0.01071, y: -0.02159}}
+      box_15: {size: [0.16579, 0.01651, 0.24973], color: [0.753, 0.349, 0.12], pose: {x: -0.00079, y: 0.00311}}
+      box_16: {size: [0.16333, 0.03125, 0.20984], color: [0.851, 0.831, 0.784], pose: {x: 0.00167, y: 0.02899}}
+      box_17: {size: [0.13738, 0.03958, 0.17614], color: [0.76, 0.353, 0.127], pose: {x: 0.02762, y: 0.0664}}
+      box_18: {size: [0.15396, 0.0261, 0.17939], color: [0.159, 0.422, 0.219], pose: {x: 0.01104, y: 0.10124}}
+      box_19: {size: [0.16335, 0.04225, 0.29271], color: [0.757, 0.354, 0.116], pose: {x: 0.00165, y: 0.13741}}
+      box_20: {size: [0.13624, 0.04519, 0.29106], color: [0.59, 0.122, 0.096], pose: {x: 0.02876, y: 0.18313}}
+      box_21: {size: [0.15169, 0.03046, 0.21308], color: [0.625, 0.12, 0.096], pose: {x: 0.01331, y: 0.22296}}
+      box_22: {size: [0.1452, 0.01842, 0.27711], color: [0.885, 0.864, 0.814], pose: {x: 0.0198, y: 0.2494}}
+      box_23: {size: [0.14275, 0.02915, 0.24661], color: [0.766, 0.364, 0.126], pose: {x: 0.02225, y: 0.27518}}
+      box_24: {size: [0.15458, 0.01999, 0.22744], color: [0.12, 0.288, 0.532], pose: {x: 0.01042, y: 0.30175, z: 0.02}}
+      box_25: {size: [0.1323, 0.02997, 0.2923], color: [0.158, 0.435, 0.232], pose: {x: 0.0327, y: 0.32873, z: 0.02}}
+      box_26: {size: [0.14047, 0.02543, 0.27362], color: [0.118, 0.269, 0.504], pose: {x: 0.02453, y: 0.35843, z: 0.02}}
+      box_27: {size: [0.14556, 0.02734, 0.25929], color: [0.611, 0.122, 0.105], pose: {x: 0.01944, y: 0.38681, z: 0.02}}
+      mesh_4: {mesh: meshes/bookshelf_35.obj, color: [0.841, 0.63, 0.434]}
+      solid_4: {color: [0.841, 0.63, 0.434]}
+      box_28: {size: [0.13011, 0.04001, 0.17248], color: [0.148, 0.437, 0.227], pose: {x: 0.03489, y: -0.455}}
+      box_29: {size: [0.1544, 0.02935, 0.25651], color: [0.61, 0.122, 0.101], pose: {x: 0.0106, y: -0.41832}}
+      box_30: {size: [0.1492, 0.01918, 0.17487], color: [0.143, 0.411, 0.218], pose: {x: 0.0158, y: -0.39205}}
+      box_31: {size: [0.14828, 0.02094, 0.21222], color: [0.871, 0.746, 0.363], pose: {x: 0.01672, y: -0.36999}}
+      box_32: {size: [0.13616, 0.01697, 0.2889], color: [0.112, 0.27, 0.496], pose: {x: 0.02884, y: -0.34903}}
+      box_33: {size: [0.15702, 0.03312, 0.22195], color: [0.142, 0.394, 0.204], pose: {x: 0.00798, y: -0.32198}}
+      box_34: {size: [0.14383, 0.03037, 0.2242], color: [0.597, 0.111, 0.092], pose: {x: 0.02117, y: -0.28823}}
+      box_35: {size: [0.14214, 0.0352, 0.25803], color: [0.114, 0.272, 0.509], pose: {x: 0.02286, y: -0.25345}}
+      box_36: {size: [0.15285, 0.0272, 0.27855], color: [0.219, 0.211, 0.251], pose: {x: 0.01215, y: -0.22025}}
+      box_37: {size: [0.14585, 0.04451, 0.29679], color: [0.739, 0.351, 0.112], pose: {x: 0.01915, y: -0.18239}}
+      box_38: {size: [0.16503, 0.03009, 0.25469], color: [0.871, 0.86, 0.805], pose: {x: -0.00003, y: -0.14309}}
+      box_39: {size: [0.14734, 0.03628, 0.20335], color: [0.115, 0.274, 0.522], pose: {x: 0.01766, y: -0.10791}}
+      box_40: {size: [0.16397, 0.02049, 0.28877], color: [0.212, 0.192, 0.242], pose: {x: 0.00103, y: -0.07752}}
+      box_41: {size: [0.12654, 0.01954, 0.20826], color: [0.747, 0.346, 0.115], pose: {x: 0.03846, y: -0.0555}}
+      box_42: {size: [0.16346, 0.03252, 0.2236], color: [0.823, 0.691, 0.342], pose: {x: 0.00154, y: -0.02747}}
+      box_43: {size: [0.13046, 0.03772, 0.28524], color: [0.865, 0.722, 0.351], pose: {x: 0.03454, y: 0.00964}}
+      box_44: {size: [0.12439, 0.04148, 0.17659], color: [0.875, 0.851, 0.791], pose: {x: 0.04061, y: 0.05124}}
+      box_45: {size: [0.14214, 0.01638, 0.27216], color: [0.917, 0.898, 0.839], pose: {x: 0.02286, y: 0.08217}}
+      box_46: {size: [0.13584, 0.01672, 0.19558], color: [0.841, 0.7, 0.344], pose: {x: 0.02916, y: 0.10072}}
+      box_47: {size: [0.15009, 0.03264, 0.24718], color: [0.115, 0.268, 0.495], pose: {x: 0.01491, y: 0.1274}}
+      box_48: {size: [0.13452, 0.03585, 0.19065], color: [0.148, 0.402, 0.215], pose: {x: 0.03048, y: 0.16364}}
+      box_49: {size: [0.13275, 0.01673, 0.21477], color: [0.721, 0.331, 0.118], pose: {x: 0.03225, y: 0.19193}}
+      box_50: {size: [0.14043, 0.02775, 0.17368], color: [0.148, 0.416, 0.226], pose: {x: 0.02457, y: 0.21617}}
+      box_51: {size: [0.12299, 0.01716, 0.21003], color: [0.903, 0.878, 0.831], pose: {x: 0.04201, y: 0.24063}}
+      box_52: {size: [0.14542, 0.01924, 0.1986], color: [0.878, 0.854, 0.803], pose: {x: 0.01958, y: 0.26083}}
+      box_53: {size: [0.12923, 0.04025, 0.1816], color: [0.905, 0.883, 0.832], pose: {x: 0.03577, y: 0.29257, z: 0.61333}}
+      box_54: {size: [0.13936, 0.02468, 0.19396], color: [0.747, 0.349, 0.115], pose: {x: 0.02564, y: 0.32703, z: 0.61333}}
+      box_55: {size: [0.14798, 0.04406, 0.23403], color: [0.841, 0.708, 0.348], pose: {x: 0.01702, y: 0.3634, z: 0.61333}}
+      mesh_5: {mesh: meshes/bookshelf_35.obj, color: [0.841, 0.63, 0.434]}
+      solid_5: {color: [0.841, 0.63, 0.434]}
+      box_56: {size: [0.14114, 0.01681, 0.28136], color: [0.218, 0.202, 0.24], pose: {x: 0.02386, y: -0.46659}}
+      box_57: {size: [0.14122, 0.03172, 0.18772], color: [0.122, 0.262, 0.505], pose: {x: 0.02378, y: -0.44033}}
+      box_58: {size: [0.13051, 0.04205, 0.29476], color: [0.751, 0.347, 0.113], pose: {x: 0.03449, y: -0.40144}}
+      box_59: {size: [0.16079, 0.02626, 0.27188], color: [0.829, 0.696, 0.344], pose: {x: 0.00421, y: -0.36529}}
+      box_60: {size: [0.16517, 0.02006, 0.25147], color: [0.146, 0.403, 0.203], pose: {x: -0.00017, y: -0.34013}}
+      box_61: {size: [0.12694, 0.03452, 0.28295], color: [0.748, 0.353, 0.124], pose: {x: 0.03806, y: -0.31084}}
+      box_62: {size: [0.16387, 0.01603, 0.19996], color: [0.219, 0.205, 0.242], pose: {x: 0.00113, y: -0.28356}}
+      box_63: {size: [0.15727, 0.03691, 0.28185], color: [0.887, 0.862, 0.802], pose: {x: 0.00773, y: -0.25509}}
+      box_64: {size: [0.14379, 0.02247, 0.26305], color: [0.154, 0.433, 0.218], pose: {x: 0.02121, y: -0.2234}}
+      box_65: {size: [0.15207, 0.04592, 0.27853], color: [0.873, 0.859, 0.804], pose: {x: 0.01293, y: -0.1872}}
+      box_66: {size: [0.13284, 0.03264, 0.2571], color: [0.148, 0.402, 0.206], pose: {x: 0.03216, y: -0.14591}}
+      box_67: {size: [0.13593, 0.02483, 0.27904], color: [0.119, 0.279, 0.529], pose: {x: 0.02907, y: -0.11518}}
+      box_68: {size: [0.15811, 0.03151, 0.20699], color: [0.597, 0.12, 0.09], pose: {x: 0.00689, y: -0.08501}}
+      box_69: {size: [0.1634, 0.02942, 0.2312], color: [0.597, 0.121, 0.099], pose: {x: 0.0016, y: -0.05254}}
+      box_70: {size: [0.13015, 0.02013, 0.20479], color: [0.152, 0.429, 0.22], pose: {x: 0.03485, y: -0.02577}}
+      box_71: {size: [0.12725, 0.02515, 0.21324], color: [0.144, 0.404, 0.211], pose: {x: 0.03775, y: -0.00113}}
+      box_72: {size: [0.13557, 0.03629, 0.26363], color: [0.89, 0.752, 0.372], pose: {x: 0.02943, y: 0.03159}}
+      box_73: {size: [0.15457, 0.0347, 0.2064], color: [0.883, 0.865, 0.805], pose: {x: 0.01043, y: 0.06908}}
+      box_74: {size: [0.15212, 0.02717, 0.206], color: [0.141, 0.406, 0.21], pose: {x: 0.01288, y: 0.10201}}
+      box_75: {size: [0.15668, 0.03454, 0.28971], color: [0.591, 0.111, 0.092], pose: {x: 0.00832, y: 0.13487}}
+      box_76: {size: [0.1331, 0.03445, 0.17008], color: [0.151, 0.431, 0.227], pose: {x: 0.0319, y: 0.17136}}
+      box_77: {size: [0.13743, 0.03904, 0.21275], color: [0.872, 0.846, 0.781], pose: {x: 0.02757, y: 0.21011}}
+      box_78: {size: [0.1321, 0.03654, 0.20098], color: [0.115, 0.269, 0.499], pose: {x: 0.0329, y: 0.2499}}
+      box_79: {size: [0.15954, 0.0194, 0.18887], color: [0.591, 0.11, 0.102], pose: {x: 0.00546, y: 0.27986}}
+      box_80: {shape: box, size: [0.13662, 0.04122, 0.18061], color: [0.873, 0.736, 0.363], collides: false, visible: false, pose: {x: 0.02838, y: 0.31217, z: 1.20667}}
+      mesh_6: {mesh: meshes/bookshelf_35.obj, color: [0.841, 0.63, 0.434]}
+      solid_6: {color: [0.841, 0.63, 0.434]}
+      mesh_7: {mesh: meshes/bookshelf_36.obj}
+      mesh_8: {mesh: meshes/bookshelf_37.obj}
+      mesh_9: {mesh: meshes/bookshelf_38.obj}
+      mesh_10: {mesh: meshes/bookshelf_39.obj}
+      mesh_11: {mesh: meshes/bookshelf_40.obj}
+      mesh_12: {mesh: meshes/bookshelf_41.obj}
+      mesh_13: {mesh: meshes/bookshelf_42.obj}
+      mesh_14: {mesh: meshes/bookshelf_43.obj}
+      mesh_15: {mesh: meshes/bookshelf_44.obj}
+      mark_1: null
+      mark_2: null
+      mark_3: null
+      mark_4: null
+      mark_5: null
+      mark_6: null
+      mark_7: null
+      mark_8: null
+      mark_9: null
+      mark_10: null
+      mark_11: null
+      mark_12: null
+      mark_13: null
+      mark_14: null
+      mark_15: null
+      mark_16: null
+      mark_17: null
+      mark_18: null
+      mark_19: null
+      mark_20: null
+      mark_21: null
+      mark_22: null
+      mark_23: null
+      mark_24: null
+      mark_25: null
+      mark_26: null
+      mark_27: null
+      mark_28: null
+      mark_29: null
+      mark_30: null
+      mark_31: null
+      mark_32: null
+      mark_33: null

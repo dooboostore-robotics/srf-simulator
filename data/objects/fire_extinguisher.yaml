@@ -6,4 +6,15 @@ torsional_friction: 0.03
 rolling_friction: 0.001
 restitution: 0.1
 contact_time: 0.006
-generator: {name: fire_extinguisher}
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/fire_extinguisher/mesh_2.obj, color: [0.05, 0.05, 0.05], texture: ../textures/rubber.jpg, texture_size: 0.1, gloss: 0.2}
+  mesh_2: {shape: mesh, mesh: meshes/fire_extinguisher/mesh_4.obj, color: [0.7, 0.71, 0.72], texture: ../textures/brushed_metal.jpg, texture_size: 0.05, gloss: 0.6, metallic: 1}
+  mesh_3: {shape: mesh, mesh: meshes/fire_extinguisher/mesh_5.obj, color: [0.05, 0.05, 0.05], texture: ../textures/rubber.jpg, texture_size: 0.1, gloss: 0.2}
+  solid_1: {shape: box, size: [0.14, 0.04, 0.1], color: [0.05, 0.05, 0.05], visible: false, pose: {x: -0.04, z: 0.39}}
+  mesh_4: {shape: mesh, mesh: meshes/fire_extinguisher/mesh_1.obj, color: [0.689, 0.04, 0.022], gloss: 0.8, roughness: 0.25}
+  mesh_5: {shape: mesh, mesh: meshes/fire_extinguisher/mesh_3.obj, color: [0.86, 0.86, 0.83], texture: ../textures/label_extinguisher.png, gloss: 0.4, roughness: 0.4, pose: {z: 0.14, yaw: 0.26526}}
+  solid_2: {shape: cylinder, radius: 0.072, height: 0.39, color: [0.689, 0.04, 0.022], visible: false}
+one_of:
+  shape_2: {parts: {mesh_4: {color: [0.651, 0.036, 0.02]}, mesh_5: {pose: {yaw: 0.03899}}, solid_2: {color: [0.651, 0.036, 0.02]}}}
+  shape_3: {parts: {mesh_4: {color: [0.674, 0.026, 0.019]}, mesh_5: {pose: {yaw: -0.16155}}, solid_2: {color: [0.674, 0.026, 0.019]}}}
+  shape_4: {parts: {mesh_4: {color: [0.659, 0.035, 0.029]}, mesh_5: {pose: {yaw: 0.24168}}, solid_2: {color: [0.659, 0.035, 0.029]}}}

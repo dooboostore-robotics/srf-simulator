@@ -1,3 +1,46 @@
 # 빨강 · 흰 줄무늬 기둥 (고정): 아래 받침 · 윗 뚜껑. 모양 4 가지 (seed): 둥근 기둥 (줄무늬 그림) · 띠를 따로 쌓은 둥근 기둥 (띠 폭이 seed 마다 다르다)
 body_type: static
-generator: {name: striped_pillar, radius: 0.08, height: 0.5}
+parts:
+  cylinder_1: {shape: cylinder, radius: 0.092, height: 0.03, color: [0.5, 0.5, 0.5], texture: ../textures/concrete_3.jpg, texture_size: 0.5}
+  cylinder_2: {shape: cylinder, radius: 0.08, height: 0.5, color: [0.914, 0.918, 0.913], texture: ../textures/stripes_red.png, texture_size: 0.25, gloss: 0.1, roughness: 0.52}
+  cylinder_3: {shape: cylinder, radius: 0.084, height: 0.02, color: [0.6, 0.6, 0.6], texture: ../textures/metal_4.jpg, texture_size: 0.3, gloss: 0.5, metallic: 1, collides: false, pose: {z: 0.48}}
+one_of:
+  shape_2:
+    parts:
+      cylinder_1: {texture: ../textures/concrete_2.jpg}
+      cylinder_2: {height: 0.05771, color: [0.85, 0.16, 0.14], texture: null, texture_size: null, gloss: null}
+      cylinder_3: {radius: 0.08, height: 0.04378, color: [0.94, 0.94, 0.93], roughness: 0.52, pose: {z: 0.05571}, texture: null, texture_size: null, gloss: null, metallic: null, collides: null}
+      cylinder_4: {shape: cylinder, radius: 0.08, height: 0.07572, color: [0.85, 0.16, 0.14], roughness: 0.52, pose: {z: 0.09749}}
+      cylinder_5: {shape: cylinder, radius: 0.08, height: 0.04686, color: [0.94, 0.94, 0.93], roughness: 0.52, pose: {z: 0.17121}}
+      cylinder_6: {shape: cylinder, radius: 0.08, height: 0.0592, color: [0.85, 0.16, 0.14], roughness: 0.52, pose: {z: 0.21607}}
+      cylinder_7: {shape: cylinder, radius: 0.08, height: 0.06922, color: [0.94, 0.94, 0.93], roughness: 0.52, pose: {z: 0.27327}}
+      cylinder_8: {shape: cylinder, radius: 0.08, height: 0.06688, color: [0.85, 0.16, 0.14], roughness: 0.52, pose: {z: 0.3405}}
+      cylinder_9: {shape: cylinder, radius: 0.08, height: 0.05857, color: [0.94, 0.94, 0.93], roughness: 0.52, pose: {z: 0.40537}}
+      cylinder_10: {shape: cylinder, radius: 0.08, height: 0.04006, color: [0.85, 0.16, 0.14], roughness: 0.52, pose: {z: 0.46194}}
+      cylinder_11: {shape: cylinder, radius: 0.084, height: 0.02, color: [0.6, 0.6, 0.6], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, metallic: 1, collides: false, pose: {z: 0.48}}
+  shape_3:
+    parts:
+      cylinder_1: {texture: ../textures/concrete_2.jpg}
+      cylinder_2: {height: 0.0628, color: [0.85, 0.16, 0.14], texture: null, texture_size: null, gloss: null}
+      cylinder_3: {radius: 0.08, height: 0.07967, color: [0.94, 0.94, 0.93], roughness: 0.52, pose: {z: 0.0608}, texture: null, texture_size: null, gloss: null, metallic: null, collides: null}
+      cylinder_4: {shape: cylinder, radius: 0.08, height: 0.04974, color: [0.85, 0.16, 0.14], roughness: 0.52, pose: {z: 0.13847}}
+      cylinder_5: {shape: cylinder, radius: 0.08, height: 0.04515, color: [0.94, 0.94, 0.93], roughness: 0.52, pose: {z: 0.18621}}
+      cylinder_6: {shape: cylinder, radius: 0.08, height: 0.03814, color: [0.85, 0.16, 0.14], roughness: 0.52, pose: {z: 0.22936}}
+      cylinder_7: {shape: cylinder, radius: 0.08, height: 0.07081, color: [0.94, 0.94, 0.93], roughness: 0.52, pose: {z: 0.26551}}
+      cylinder_8: {shape: cylinder, radius: 0.08, height: 0.05606, color: [0.85, 0.16, 0.14], roughness: 0.52, pose: {z: 0.33432}}
+      cylinder_9: {shape: cylinder, radius: 0.08, height: 0.06158, color: [0.94, 0.94, 0.93], roughness: 0.52, pose: {z: 0.38838}}
+      cylinder_10: {shape: cylinder, radius: 0.08, height: 0.05404, color: [0.85, 0.16, 0.14], roughness: 0.52, pose: {z: 0.44796}}
+      cylinder_11: {shape: cylinder, radius: 0.084, height: 0.02, color: [0.6, 0.6, 0.6], texture: ../textures/metal_4.jpg, texture_size: 0.3, gloss: 0.5, metallic: 1, collides: false, pose: {z: 0.48}}
+  shape_4:
+    parts:
+      cylinder_1: {texture: ../textures/concrete_1.jpg}
+      cylinder_2: {height: 0.06364, color: [0.85, 0.16, 0.14], texture: null, texture_size: null, gloss: null}
+      cylinder_3: {radius: 0.08, height: 0.03953, color: [0.94, 0.94, 0.93], roughness: 0.52, pose: {z: 0.06164}, texture: null, texture_size: null, gloss: null, metallic: null, collides: null}
+      cylinder_4: {shape: cylinder, radius: 0.08, height: 0.07234, color: [0.85, 0.16, 0.14], roughness: 0.52, pose: {z: 0.09917}}
+      cylinder_5: {shape: cylinder, radius: 0.08, height: 0.06922, color: [0.94, 0.94, 0.93], roughness: 0.52, pose: {z: 0.1695}}
+      cylinder_6: {shape: cylinder, radius: 0.08, height: 0.07125, color: [0.85, 0.16, 0.14], roughness: 0.52, pose: {z: 0.23672}}
+      cylinder_7: {shape: cylinder, radius: 0.08, height: 0.05893, color: [0.94, 0.94, 0.93], roughness: 0.52, pose: {z: 0.30597}}
+      cylinder_8: {shape: cylinder, radius: 0.08, height: 0.04472, color: [0.85, 0.16, 0.14], roughness: 0.52, pose: {z: 0.36291}}
+      cylinder_9: {shape: cylinder, radius: 0.08, height: 0.05279, color: [0.94, 0.94, 0.93], roughness: 0.52, pose: {z: 0.40563}}
+      cylinder_10: {shape: cylinder, radius: 0.08, height: 0.04558, color: [0.85, 0.16, 0.14], roughness: 0.52, pose: {z: 0.45642}}
+      cylinder_11: {shape: cylinder, radius: 0.084, height: 0.02, color: [0.6, 0.6, 0.6], texture: ../textures/metal_3.jpg, texture_size: 0.3, gloss: 0.5, metallic: 1, collides: false, pose: {z: 0.48}}

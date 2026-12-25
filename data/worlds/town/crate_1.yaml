@@ -1,0 +1,211 @@
+# crate_0.5_0.3 (크기 m)
+body_type: dynamic
+mass: 8
+parts:
+  box_1: {shape: box, size: [0.476, 0.476, 0.3], color: [0.55, 0.42, 0.28], texture: ../../textures/wood.jpg, texture_size: 0.5, gloss: 0.2}
+  mesh_1: {shape: mesh, mesh: meshes/crate_1_1.obj, color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, pose: {x: -0.244, z: 0.0375}}
+  box_2: {shape: box, size: [0.012, 0.46, 0.067], color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, collides: false, visible: false, pose: {x: -0.244, z: 0.004}}
+  mesh_2: {shape: mesh, mesh: meshes/crate_1_2.obj, color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, pose: {y: -0.244, z: 0.0375}}
+  box_3: {shape: box, size: [0.46, 0.012, 0.067], color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, collides: false, visible: false, pose: {y: -0.244, z: 0.004}}
+  mesh_3: {shape: mesh, mesh: meshes/crate_1_1.obj, color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, pose: {x: 0.244, z: 0.0375}}
+  box_4: {shape: box, size: [0.012, 0.46, 0.067], color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, collides: false, visible: false, pose: {x: 0.244, z: 0.004}}
+  mesh_4: {shape: mesh, mesh: meshes/crate_1_2.obj, color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, pose: {y: 0.244, z: 0.0375}}
+  box_5: {shape: box, size: [0.46, 0.012, 0.067], color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, collides: false, visible: false, pose: {y: 0.244, z: 0.004}}
+  mesh_5: {shape: mesh, mesh: meshes/crate_1_1.obj, color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, pose: {x: -0.244, z: 0.1125}}
+  box_6: {shape: box, size: [0.012, 0.46, 0.067], color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, collides: false, visible: false, pose: {x: -0.244, z: 0.079}}
+  mesh_6: {shape: mesh, mesh: meshes/crate_1_2.obj, color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, pose: {y: -0.244, z: 0.1125}}
+  box_7: {shape: box, size: [0.46, 0.012, 0.067], color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, collides: false, visible: false, pose: {y: -0.244, z: 0.079}}
+  mesh_7: {shape: mesh, mesh: meshes/crate_1_1.obj, color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, pose: {x: 0.244, z: 0.1125}}
+  box_8: {shape: box, size: [0.012, 0.46, 0.067], color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, collides: false, visible: false, pose: {x: 0.244, z: 0.079}}
+  mesh_8: {shape: mesh, mesh: meshes/crate_1_2.obj, color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, pose: {y: 0.244, z: 0.1125}}
+  box_9: {shape: box, size: [0.46, 0.012, 0.067], color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, collides: false, visible: false, pose: {y: 0.244, z: 0.079}}
+  mesh_9: {shape: mesh, mesh: meshes/crate_1_1.obj, color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, pose: {x: -0.244, z: 0.1875}}
+  box_10: {shape: box, size: [0.012, 0.46, 0.067], color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, collides: false, visible: false, pose: {x: -0.244, z: 0.154}}
+  mesh_10: {shape: mesh, mesh: meshes/crate_1_2.obj, color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, pose: {y: -0.244, z: 0.1875}}
+  box_11: {shape: box, size: [0.46, 0.012, 0.067], color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, collides: false, visible: false, pose: {y: -0.244, z: 0.154}}
+  mesh_11: {shape: mesh, mesh: meshes/crate_1_1.obj, color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, pose: {x: 0.244, z: 0.1875}}
+  box_12: {shape: box, size: [0.012, 0.46, 0.067], color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, collides: false, visible: false, pose: {x: 0.244, z: 0.154}}
+  mesh_12: {shape: mesh, mesh: meshes/crate_1_2.obj, color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, pose: {y: 0.244, z: 0.1875}}
+  box_13: {shape: box, size: [0.46, 0.012, 0.067], color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, collides: false, visible: false, pose: {y: 0.244, z: 0.154}}
+  mesh_13: {shape: mesh, mesh: meshes/crate_1_1.obj, color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, pose: {x: -0.244, z: 0.2625}}
+  box_14: {shape: box, size: [0.012, 0.46, 0.067], color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, collides: false, visible: false, pose: {x: -0.244, z: 0.229}}
+  mesh_14: {shape: mesh, mesh: meshes/crate_1_2.obj, color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, pose: {y: -0.244, z: 0.2625}}
+  box_15: {shape: box, size: [0.46, 0.012, 0.067], color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, collides: false, visible: false, pose: {y: -0.244, z: 0.229}}
+  mesh_15: {shape: mesh, mesh: meshes/crate_1_1.obj, color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, pose: {x: 0.244, z: 0.2625}}
+  box_16: {shape: box, size: [0.012, 0.46, 0.067], color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, collides: false, visible: false, pose: {x: 0.244, z: 0.229}}
+  mesh_16: {shape: mesh, mesh: meshes/crate_1_2.obj, color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, pose: {y: 0.244, z: 0.2625}}
+  box_17: {shape: box, size: [0.46, 0.012, 0.067], color: [0.825, 0.646, 0.446], texture: ../../textures/wood.jpg, texture_size: 0.45, gloss: 0.25, collides: false, visible: false, pose: {y: 0.244, z: 0.229}}
+  mesh_17: {shape: mesh, mesh: meshes/crate_1_3.obj, color: [0.5, 0.5, 0.52], texture: ../../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.5, metallic: 1}
+  mark_1: {shape: box, size: [0.0004, 0.07158, 0.07204], color: [0.5, 0.382, 0.255], texture: ../../textures/wood.jpg, texture_size: 0.5, gloss: 0.12, collides: false, sensed: false, pose: {x: 0.2384, y: -0.12854, z: 0.03262}}
+  mark_2: {shape: box, size: [0.0004, 0.07178, 0.07654], color: [0.579, 0.442, 0.295], texture: ../../textures/wood.jpg, texture_size: 0.5, gloss: 0.12, collides: false, sensed: false, pose: {x: -0.2384, y: -0.04573, z: 0.15906}}
+  mark_3: {shape: box, size: [0.0004, 0.01483, 0.01619], color: [0.402, 0.307, 0.205], texture: ../../textures/wood.jpg, texture_size: 0.5, gloss: 0.12, collides: false, sensed: false, pose: {x: -0.2386, y: -0.22506, z: 0.01011}}
+  mark_4: {shape: box, size: [0.0004, 0.02943, 0.0213], color: [0.402, 0.307, 0.205], texture: ../../textures/wood.jpg, texture_size: 0.5, gloss: 0.12, collides: false, sensed: false, pose: {x: -0.2386, y: -0.03111, z: 0.14859}}
+  mark_5: {shape: box, size: [0.02843, 0.0004, 0.01786], color: [0.516, 0.394, 0.263], texture: ../../textures/wood.jpg, texture_size: 0.5, gloss: 0.12, collides: false, sensed: false, pose: {x: -0.10125, y: 0.2384, z: 0.24872}}
+  mark_6: {shape: box, size: [0.02435, 0.0004, 0.02422], color: [0.356, 0.272, 0.181], texture: ../../textures/wood.jpg, texture_size: 0.5, gloss: 0.12, collides: false, sensed: false, pose: {x: -0.14637, y: -0.2386, z: 0.039}}
+  mark_7: {shape: box, size: [0.09735, 0.04404, 0.0002], color: [0.575, 0.439, 0.293], texture: ../../textures/wood.jpg, texture_size: 0.5, gloss: 0.12, collides: false, sensed: false, pose: {x: 0.05772, y: -0.00739, z: 0.3004, yaw: 1.13518}}
+  mark_8: {shape: box, size: [0.00802, 0.00802, 0.00878], color: [0.256, 0.195, 0.13], texture: ../../textures/wood.jpg, texture_size: 0.5, gloss: 0.12, collides: false, sensed: false, pose: {x: -0.17882, y: 0.23519, z: 0.29162}}
+  mark_9: {shape: box, size: [0.01147, 0.01147, 0.00746], color: [0.278, 0.212, 0.141], texture: ../../textures/wood.jpg, texture_size: 0.5, gloss: 0.12, collides: false, sensed: false, pose: {x: 0.23399, y: 0.12834, z: 0.29294}}
+  mark_10: {shape: box, size: [0.00426, 0.00426, 0.0055], color: [0.279, 0.213, 0.142], texture: ../../textures/wood.jpg, texture_size: 0.5, gloss: 0.12, collides: false, sensed: false, pose: {x: -0.0168, y: 0.23651, z: 0.2949}}
+  mark_11: {shape: box, size: [0.00601, 0.00601, 0.00629], color: [0.301, 0.23, 0.153], texture: ../../textures/wood.jpg, texture_size: 0.5, gloss: 0.12, collides: false, sensed: false, pose: {x: 0.2359, y: -0.08987, z: 0.29411}}
+  mark_12: {shape: box, size: [0.01199, 0.01199, 0.00813], color: [0.324, 0.247, 0.165], texture: ../../textures/wood.jpg, texture_size: 0.5, gloss: 0.12, collides: false, sensed: false, pose: {x: 0.07142, y: -0.2338, z: 0.29227}}
+  mark_13: {shape: box, size: [0.00662, 0.00662, 0.00814], color: [0.299, 0.228, 0.152], texture: ../../textures/wood.jpg, texture_size: 0.5, gloss: 0.12, collides: false, sensed: false, pose: {x: -0.23568, y: -0.02047, z: 0.29226}}
+one_of:
+  shape_2:
+    parts:
+      box_1: {size: [0.5, 0.5, 0.01], color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4}
+      mesh_1: {mesh: meshes/crate_1_4.obj, color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.24, z: 0.15}}
+      solid_1: {shape: box, size: [0.02, 0.5, 0.3], color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, visible: false, pose: {x: -0.24}}
+      mesh_2: {mesh: meshes/crate_1_5.obj, color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.24, z: 0.15}}
+      solid_2: {shape: box, size: [0.48, 0.02, 0.3], color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, visible: false, pose: {y: -0.24}}
+      mesh_3: {mesh: meshes/crate_1_4.obj, color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.24, z: 0.15}}
+      solid_3: {shape: box, size: [0.02, 0.5, 0.3], color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, visible: false, pose: {x: 0.24}}
+      mesh_4: {mesh: meshes/crate_1_5.obj, color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.24, z: 0.15}}
+      solid_4: {shape: box, size: [0.48, 0.02, 0.3], color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, visible: false, pose: {y: 0.24}}
+      mesh_5: {mesh: meshes/crate_1_6.obj, color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.252, z: 0.106}}
+      box_2: {size: [0.004, 0.45, 0.012], color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.252, z: 0.1}}
+      mesh_6: {mesh: meshes/crate_1_7.obj, color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.252, z: 0.106}}
+      box_3: {size: [0.45, 0.004, 0.012], color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.252, z: 0.1}}
+      mesh_7: {mesh: meshes/crate_1_6.obj, color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.252, z: 0.106}}
+      box_4: {size: [0.004, 0.45, 0.012], color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.252, z: 0.1}}
+      mesh_8: {mesh: meshes/crate_1_7.obj, color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.252, z: 0.106}}
+      box_5: {size: [0.45, 0.004, 0.012], color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.252, z: 0.1}}
+      mesh_9: {mesh: meshes/crate_1_6.obj, color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.252, z: 0.206}}
+      box_6: {size: [0.004, 0.45, 0.012], color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.252, z: 0.2}}
+      mesh_10: {mesh: meshes/crate_1_7.obj, color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.252, z: 0.206}}
+      box_7: {size: [0.45, 0.004, 0.012], color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.252, z: 0.2}}
+      mesh_11: {mesh: meshes/crate_1_6.obj, color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.252, z: 0.206}}
+      box_8: {size: [0.004, 0.45, 0.012], color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.252, z: 0.2}}
+      mesh_12: {mesh: meshes/crate_1_7.obj, color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.252, z: 0.206}}
+      box_9: {size: [0.45, 0.004, 0.012], color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.252, z: 0.2}}
+      mesh_13: {mesh: meshes/crate_1_8.obj, color: [0.294, 0.603, 0.344], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: null}
+      box_10: {size: [0.003, 0.125, 0.036], color: [0.12, 0.12, 0.13], pose: {x: -0.2515, z: 0.21}, texture: null, texture_size: null, gloss: null, visible: null}
+      box_11: {size: [0.003, 0.125, 0.036], color: [0.12, 0.12, 0.13], pose: {x: 0.2515, z: 0.21, y: null}, texture: null, texture_size: null, gloss: null, visible: null}
+      box_12: null
+      box_13: null
+      box_14: null
+      mesh_14: null
+      box_15: null
+      mesh_15: null
+      box_16: null
+      mesh_16: null
+      box_17: null
+      mesh_17: null
+      mark_1: null
+      mark_2: null
+      mark_3: null
+      mark_4: null
+      mark_5: null
+      mark_6: null
+      mark_7: null
+      mark_8: null
+      mark_9: null
+      mark_10: null
+      mark_11: null
+      mark_12: null
+      mark_13: null
+  shape_3:
+    parts:
+      box_1: {size: [0.5, 0.5, 0.01], color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4}
+      mesh_1: {mesh: meshes/crate_1_9.obj, color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.24, z: 0.15}}
+      solid_1: {shape: box, size: [0.02, 0.5, 0.3], color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, visible: false, pose: {x: -0.24}}
+      mesh_2: {mesh: meshes/crate_1_10.obj, color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.24, z: 0.15}}
+      solid_2: {shape: box, size: [0.48, 0.02, 0.3], color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, visible: false, pose: {y: -0.24}}
+      mesh_3: {mesh: meshes/crate_1_9.obj, color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.24, z: 0.15}}
+      solid_3: {shape: box, size: [0.02, 0.5, 0.3], color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, visible: false, pose: {x: 0.24}}
+      mesh_4: {mesh: meshes/crate_1_10.obj, color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.24, z: 0.15}}
+      solid_4: {shape: box, size: [0.48, 0.02, 0.3], color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, visible: false, pose: {y: 0.24}}
+      mesh_5: {mesh: meshes/crate_1_11.obj, color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.252, z: 0.081}}
+      box_2: {size: [0.004, 0.45, 0.012], color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.252, z: 0.075}}
+      mesh_6: {mesh: meshes/crate_1_12.obj, color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.252, z: 0.081}}
+      box_3: {size: [0.45, 0.004, 0.012], color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.252, z: 0.075}}
+      mesh_7: {mesh: meshes/crate_1_11.obj, color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.252, z: 0.081}}
+      box_4: {size: [0.004, 0.45, 0.012], color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.252, z: 0.075}}
+      mesh_8: {mesh: meshes/crate_1_12.obj, color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.252, z: 0.081}}
+      box_5: {size: [0.45, 0.004, 0.012], color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.252, z: 0.075}}
+      mesh_9: {mesh: meshes/crate_1_11.obj, color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.252, z: 0.156}}
+      box_6: {size: [0.004, 0.45, 0.012], color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.252, z: 0.15}}
+      mesh_10: {mesh: meshes/crate_1_12.obj, color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.252, z: 0.156}}
+      box_7: {size: [0.45, 0.004, 0.012], color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.252, z: 0.15}}
+      mesh_11: {mesh: meshes/crate_1_11.obj, color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.252, z: 0.156}}
+      box_8: {size: [0.004, 0.45, 0.012], color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.252, z: 0.15}}
+      mesh_12: {mesh: meshes/crate_1_12.obj, color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.252, z: 0.156}}
+      box_9: {size: [0.45, 0.004, 0.012], color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.252, z: 0.15}}
+      mesh_13: {mesh: meshes/crate_1_11.obj, color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.252, z: 0.231}}
+      box_10: {size: [0.004, 0.45, 0.012], color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.252, z: 0.225}}
+      mesh_14: {mesh: meshes/crate_1_12.obj, color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.252, z: 0.231}}
+      box_11: {size: [0.45, 0.004, 0.012], color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.252, z: 0.225}}
+      mesh_15: {mesh: meshes/crate_1_11.obj, color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.252, z: 0.231}}
+      box_12: {size: [0.004, 0.45, 0.012], color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.252, z: 0.225}}
+      mesh_16: {mesh: meshes/crate_1_12.obj, color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.252, z: 0.231}}
+      box_13: {size: [0.45, 0.004, 0.012], color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.252, z: 0.225}}
+      mesh_17: {mesh: meshes/crate_1_13.obj, color: [0.309, 0.601, 0.348], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, metallic: null}
+      box_14: {size: [0.003, 0.125, 0.036], color: [0.12, 0.12, 0.13], pose: {x: -0.2515, z: 0.21}, texture: null, texture_size: null, gloss: null, visible: null}
+      box_15: {size: [0.003, 0.125, 0.036], color: [0.12, 0.12, 0.13], pose: {x: 0.2515, z: 0.21, y: null}, texture: null, texture_size: null, gloss: null, visible: null}
+      box_16: null
+      box_17: null
+      mark_1: null
+      mark_2: null
+      mark_3: null
+      mark_4: null
+      mark_5: null
+      mark_6: null
+      mark_7: null
+      mark_8: null
+      mark_9: null
+      mark_10: null
+      mark_11: null
+      mark_12: null
+      mark_13: null
+  shape_4:
+    parts:
+      box_1: {size: [0.5, 0.5, 0.01], color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4}
+      mesh_1: {mesh: meshes/crate_1_14.obj, color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.24, z: 0.15}}
+      solid_1: {shape: box, size: [0.02, 0.5, 0.3], color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, visible: false, pose: {x: -0.24}}
+      mesh_2: {mesh: meshes/crate_1_15.obj, color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.24, z: 0.15}}
+      solid_2: {shape: box, size: [0.48, 0.02, 0.3], color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, visible: false, pose: {y: -0.24}}
+      mesh_3: {mesh: meshes/crate_1_14.obj, color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.24, z: 0.15}}
+      solid_3: {shape: box, size: [0.02, 0.5, 0.3], color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, visible: false, pose: {x: 0.24}}
+      mesh_4: {mesh: meshes/crate_1_15.obj, color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.24, z: 0.15}}
+      solid_4: {shape: box, size: [0.48, 0.02, 0.3], color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, visible: false, pose: {y: 0.24}}
+      mesh_5: {mesh: meshes/crate_1_16.obj, color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.252, z: 0.081}}
+      box_2: {size: [0.004, 0.45, 0.012], color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.252, z: 0.075}}
+      mesh_6: {mesh: meshes/crate_1_17.obj, color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.252, z: 0.081}}
+      box_3: {size: [0.45, 0.004, 0.012], color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.252, z: 0.075}}
+      mesh_7: {mesh: meshes/crate_1_16.obj, color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.252, z: 0.081}}
+      box_4: {size: [0.004, 0.45, 0.012], color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.252, z: 0.075}}
+      mesh_8: {mesh: meshes/crate_1_17.obj, color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.252, z: 0.081}}
+      box_5: {size: [0.45, 0.004, 0.012], color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.252, z: 0.075}}
+      mesh_9: {mesh: meshes/crate_1_16.obj, color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.252, z: 0.156}}
+      box_6: {size: [0.004, 0.45, 0.012], color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.252, z: 0.15}}
+      mesh_10: {mesh: meshes/crate_1_17.obj, color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.252, z: 0.156}}
+      box_7: {size: [0.45, 0.004, 0.012], color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.252, z: 0.15}}
+      mesh_11: {mesh: meshes/crate_1_16.obj, color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.252, z: 0.156}}
+      box_8: {size: [0.004, 0.45, 0.012], color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.252, z: 0.15}}
+      mesh_12: {mesh: meshes/crate_1_17.obj, color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.252, z: 0.156}}
+      box_9: {size: [0.45, 0.004, 0.012], color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.252, z: 0.15}}
+      mesh_13: {mesh: meshes/crate_1_16.obj, color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.252, z: 0.231}}
+      box_10: {size: [0.004, 0.45, 0.012], color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: -0.252, z: 0.225}}
+      mesh_14: {mesh: meshes/crate_1_17.obj, color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.252, z: 0.231}}
+      box_11: {size: [0.45, 0.004, 0.012], color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: -0.252, z: 0.225}}
+      mesh_15: {mesh: meshes/crate_1_16.obj, color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.252, z: 0.231}}
+      box_12: {size: [0.004, 0.45, 0.012], color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {x: 0.252, z: 0.225}}
+      mesh_16: {mesh: meshes/crate_1_17.obj, color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.252, z: 0.231}}
+      box_13: {size: [0.45, 0.004, 0.012], color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, pose: {y: 0.252, z: 0.225}}
+      mesh_17: {mesh: meshes/crate_1_18.obj, color: [0.195, 0.428, 0.71], texture: ../../textures/plastic.jpg, texture_size: 0.3, gloss: 0.4, metallic: null}
+      box_14: {size: [0.003, 0.125, 0.036], color: [0.12, 0.12, 0.13], pose: {x: -0.2515, z: 0.21}, texture: null, texture_size: null, gloss: null, visible: null}
+      box_15: {size: [0.003, 0.125, 0.036], color: [0.12, 0.12, 0.13], pose: {x: 0.2515, z: 0.21, y: null}, texture: null, texture_size: null, gloss: null, visible: null}
+      box_16: null
+      box_17: null
+      mark_1: null
+      mark_2: null
+      mark_3: null
+      mark_4: null
+      mark_5: null
+      mark_6: null
+      mark_7: null
+      mark_8: null
+      mark_9: null
+      mark_10: null
+      mark_11: null
+      mark_12: null
+      mark_13: null

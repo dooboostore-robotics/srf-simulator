@@ -4,9 +4,10 @@
 #include <set>
 
 #include "srf_simulator/sensors/lidar_3d.hpp"
-#include "srf_simulator/worlds/brick_room_world.hpp"
+#include "srf_simulator/world.hpp"
 
 #include "test_framework.hpp"
+#include "world_file.hpp"
 
 namespace {
 using srf_simulator::sensors::Lidar3dOptions;
@@ -49,7 +50,7 @@ SRF_TEST(lidar_3d_pattern_covers_fov_in_time_order) {
 // 광선: 벽돌 방 (남쪽 벽 y −1.5) 을 수평 광선으로 — 거리가 맞고, 필드가 x · y · z · intensity · time, 장 안에서 몸이 움직이면 뒤 광선은 새 자리에서 쏜다
 SRF_TEST(lidar_3d_casts_against_world_physics) {
   using namespace srf_simulator;
-  worlds::BrickRoomWorld room;
+  World room(world_file("brick-room"));
   room.step(0.01);
   RaySnapshot world(*room.physics());
   Lidar3dOptions o;

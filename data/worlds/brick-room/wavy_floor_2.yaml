@@ -1,0 +1,69 @@
+# wavy_floor_2.5_4tile_floor.png_0.3_2.75_0.5 (크기 m)
+body_type: static
+pose: {z: 0.006}   # 가장 낮은 자리도 세상의 바닥 (z = 0) 위에 있게: 아니면 흰 바닥이 뚫고 보인다
+contact_shadow: none
+parts:
+  mesh_1: {shape: mesh, mesh: meshes/wavy_floor_2_1.obj, color: [1, 1, 1], texture: ../../textures/tile_floor.png, texture_size: 0.3, gloss: 0.25}
+  mesh_2: {shape: mesh, mesh: meshes/wavy_floor_2_2.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_3: {shape: mesh, mesh: meshes/wavy_floor_2_3.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_4: {shape: mesh, mesh: meshes/wavy_floor_2_4.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_5: {shape: mesh, mesh: meshes/wavy_floor_2_5.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_6: {shape: mesh, mesh: meshes/wavy_floor_2_6.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_7: {shape: mesh, mesh: meshes/wavy_floor_2_7.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_8: {shape: mesh, mesh: meshes/wavy_floor_2_8.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_9: {shape: mesh, mesh: meshes/wavy_floor_2_9.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_10: {shape: mesh, mesh: meshes/wavy_floor_2_10.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_11: {shape: mesh, mesh: meshes/wavy_floor_2_11.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_12: {shape: mesh, mesh: meshes/wavy_floor_2_12.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  mesh_13: {shape: mesh, mesh: meshes/wavy_floor_2_13.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+one_of:
+  shape_2:
+    parts:
+      mesh_2: {mesh: meshes/wavy_floor_2_14.obj}
+      mesh_3: {mesh: meshes/wavy_floor_2_15.obj}
+      mesh_4: {mesh: meshes/wavy_floor_2_16.obj}
+      mesh_5: {mesh: meshes/wavy_floor_2_17.obj}
+      mesh_6: {mesh: meshes/wavy_floor_2_18.obj}
+      mesh_7: {mesh: meshes/wavy_floor_2_19.obj}
+      mesh_8: {mesh: meshes/wavy_floor_2_20.obj}
+      mesh_9: {mesh: meshes/wavy_floor_2_21.obj}
+      mesh_10: {mesh: meshes/wavy_floor_2_22.obj}
+      mesh_11: {mesh: meshes/wavy_floor_2_23.obj}
+      mesh_12: null
+      mesh_13: null
+  shape_3:
+    parts:
+      mesh_1: {color: [0.992, 0.995, 0.991]}
+      mesh_2: {mesh: meshes/wavy_floor_2_14.obj}
+      mesh_3: {mesh: meshes/wavy_floor_2_15.obj}
+      mesh_4: {mesh: meshes/wavy_floor_2_16.obj}
+      mesh_5: {mesh: meshes/wavy_floor_2_17.obj}
+      mesh_6: {mesh: meshes/wavy_floor_2_18.obj}
+      mesh_7: {mesh: meshes/wavy_floor_2_19.obj}
+      mesh_8: {mesh: meshes/wavy_floor_2_20.obj}
+      mesh_9: {mesh: meshes/wavy_floor_2_21.obj}
+      mesh_10: {mesh: meshes/wavy_floor_2_22.obj}
+      mesh_11: {mesh: meshes/wavy_floor_2_23.obj}
+      mesh_12: {mesh: meshes/wavy_floor_2_10.obj}
+      mesh_13: {mesh: meshes/wavy_floor_2_11.obj}
+      mesh_14: {shape: mesh, mesh: meshes/wavy_floor_2_12.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+      mesh_15: {shape: mesh, mesh: meshes/wavy_floor_2_13.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+  shape_4:
+    parts:
+      mesh_10: {mesh: meshes/wavy_floor_2_24.obj}
+      mesh_11: {mesh: meshes/wavy_floor_2_18.obj}
+      mesh_12: {mesh: meshes/wavy_floor_2_25.obj}
+      mesh_13: {mesh: meshes/wavy_floor_2_19.obj}
+      mesh_14: {shape: mesh, mesh: meshes/wavy_floor_2_26.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+      mesh_15: {shape: mesh, mesh: meshes/wavy_floor_2_20.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+      mesh_16: {shape: mesh, mesh: meshes/wavy_floor_2_27.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+      mesh_17: {shape: mesh, mesh: meshes/wavy_floor_2_21.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+      mesh_18: {shape: mesh, mesh: meshes/wavy_floor_2_28.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+      mesh_19: {shape: mesh, mesh: meshes/wavy_floor_2_22.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+      mesh_20: {shape: mesh, mesh: meshes/wavy_floor_2_29.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+      mesh_21: {shape: mesh, mesh: meshes/wavy_floor_2_23.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+      mesh_22: {shape: mesh, mesh: meshes/wavy_floor_2_30.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+      mesh_23: {shape: mesh, mesh: meshes/wavy_floor_2_10.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+      mesh_24: {shape: mesh, mesh: meshes/wavy_floor_2_11.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+      mesh_25: {shape: mesh, mesh: meshes/wavy_floor_2_12.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
+      mesh_26: {shape: mesh, mesh: meshes/wavy_floor_2_13.obj, color: [0.62, 0.6, 0.56], roughness: 0.56, sensed: false}
