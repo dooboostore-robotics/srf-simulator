@@ -223,7 +223,7 @@ SRF_TEST(config_mistakes_stop_with_their_place) {
   CHECK(refuses("objects:\n  a: {body_type: kinematic, shape: box, size: [1, 1, 1]}\n", "kinematic"));
   CHECK(refuses("objects:\n  a/b: {" + can + "}\n", "/"));
   CHECK(refuses("objects:\n  a: {" + can + ", frction: 0.3}\n", "frction"));
-  CHECK(refuses("objects:\n  a: {extends: package://nowhere/a.yaml}\n", "w.yaml 2번째 줄: package 를 못 푼다: package://nowhere/a.yaml (표에 있는 이름: srf_simulator)"));
+  CHECK(refuses("objects:\n  a: {extends: package://nowhere/a.yaml}\n", "w.yaml:2: unknown package: package://nowhere/a.yaml (known: srf_simulator)"));
   CHECK(refuses("objects:\n  a: {" + can + ", friction: -1}\n", "friction"));
   CHECK(refuses("objects:\n  a: {body_type: static, shape: mesh, mesh: /tmp/a.obj}\n", "mesh"));
 }

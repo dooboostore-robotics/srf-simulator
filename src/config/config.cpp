@@ -248,7 +248,7 @@ std::optional<Seed> read_seed(const ConfigNode& node) {
   try {
     return Seed::parse(value.is_string() ? value.as_string() : whole ? std::to_string(value.as_int()) : value.dump());
   } catch (const std::runtime_error& error) {
-    node.fail("seed", error.what());
+    node.fail("seed", std::string(error.what()));
   }
 }
 const std::vector<std::pair<const char*, std::optional<double> SoftConfig::*>> kSoft{{"stiffness", &SoftConfig::stiffness}, {"core", &SoftConfig::core}, {"yield", &SoftConfig::yield}, {"residue", &SoftConfig::residue}};
@@ -299,7 +299,7 @@ SolidPart read_part(const ConfigNode& node) {
     try {
       part.mesh = load_mesh(part.mesh_file, part.mesh_scale);
     } catch (const std::runtime_error& error) {
-      node.fail("mesh", error.what());
+      node.fail("mesh", std::string(error.what()));
     }
     part.a = part.b = part.height = 0.0;
   } else {
