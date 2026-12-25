@@ -188,6 +188,32 @@ SRF_TEST(config_rebuild_equals_a_fresh_world) {
   change([&](auto& objects) { std::erase_if(objects, [](const auto& o) { return o.name == "can_1"; }); });
 }
 
+// 앱의 자기 패키지 (app.yaml 의 packages): 물건 파일과 그 안의 mesh · texture · urdf 를 읽고, 저장한 글에도 그 이름으로 남는다
+SRF_TEST(config_reads_and_saves_the_package_of_an_app) {
+  const Folder app, elsewhere;
+  const std::string data = kPackages.at("srf_simulator");
+  for (const char* sub : {"objects", "meshes", "textures", "urdf"}) fs::create_directories(app.path / sub);
+  fs::copy_file(data + "/textures/parquet.jpg", app.path / "textures/wood.jpg");
+  fs::copy_file(data + "/objects/two_drawers.urdf", app.path / "urdf/drawers.urdf");
+  app.write("meshes/wedge.obj", "v 0 0 0\nv 0.2 0 0\nv 0 0.2 0\nv 0 0 0.2\nf 1 3 2\nf 1 2 4\nf 1 4 3\nf 2 3 4\n");
+  app.write("objects/wedge.yaml", "body_type: static\nshape: mesh\nmesh: package://mine/meshes/wedge.obj\ntexture: ../textures/wood.jpg\n");
+  app.write("objects/drawers.yaml", "urdf: package://mine/urdf/drawers.urdf\nbody_type: static\n");
+  const auto packages = with_simulator_package({{"mine", app.path.string()}});
+  const std::string file = elsewhere.write("w.yaml", "objects:\n  wedge: {extends: package://mine/objects/wedge.yaml}\n  drawers: {extends: package://mine/objects/drawers.yaml, pose: {x: 2}}\n");
+  World world(WorldConfig::load(file, packages), make_robot, library_generators());
+  world.step(0.002);
+  const std::string saved = (elsewhere.path / "saved.yaml").string(), whole = (elsewhere.path / "wedge.yaml").string();
+  world.config().save(saved, packages);
+  ObjectConfig::load((app.path / "objects/wedge.yaml").string(), packages).save(whole, packages);
+  const auto text = [](const std::string& path) { std::ifstream in(path); return std::string(std::istreambuf_iterator<char>(in), {}); };
+  for (const char* uri : {"package://mine/objects/wedge.yaml", "package://mine/objects/drawers.yaml"}) CHECK(text(saved).find(uri) != std::string::npos);
+  for (const char* uri : {"package://mine/meshes/wedge.obj", "package://mine/textures/wood.jpg"}) CHECK(text(whole).find(uri) != std::string::npos);
+  for (const auto& path : {saved, whole}) CHECK(text(path).find(app.path.string()) == std::string::npos);  // 이 PC 의 경로가 안 남는다
+  World again(WorldConfig::load(saved, packages), make_robot, library_generators());
+  again.step(0.002);
+  CHECK(same_model(world, again));
+}
+
 SRF_TEST(config_mistakes_stop_with_their_place) {
   const std::string can = "extends: package://srf_simulator/objects/coca_cola_can.yaml";
   CHECK(refuses("objects:\n  a: {shape: box, size: [1, 1, 1]}\n", "body_type"));
@@ -197,7 +223,7 @@ SRF_TEST(config_mistakes_stop_with_their_place) {
   CHECK(refuses("objects:\n  a: {body_type: kinematic, shape: box, size: [1, 1, 1]}\n", "kinematic"));
   CHECK(refuses("objects:\n  a/b: {" + can + "}\n", "/"));
   CHECK(refuses("objects:\n  a: {" + can + ", frction: 0.3}\n", "frction"));
-  CHECK(refuses("objects:\n  a: {extends: package://nowhere/a.yaml}\n", "nowhere"));
+  CHECK(refuses("objects:\n  a: {extends: package://nowhere/a.yaml}\n", "w.yaml 2번째 줄: package 를 못 푼다: package://nowhere/a.yaml (표에 있는 이름: srf_simulator)"));
   CHECK(refuses("objects:\n  a: {" + can + ", friction: -1}\n", "friction"));
   CHECK(refuses("objects:\n  a: {body_type: static, shape: mesh, mesh: /tmp/a.obj}\n", "mesh"));
 }
