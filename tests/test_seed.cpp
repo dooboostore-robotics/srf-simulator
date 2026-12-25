@@ -1,6 +1,7 @@
 // 물건 파일의 one_of · seed: 고르는 것이 되풀이되나, 저장 · 도는 중 바꾸기
 #include <unistd.h>
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <map>
