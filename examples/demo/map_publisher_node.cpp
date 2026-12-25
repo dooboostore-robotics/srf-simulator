@@ -91,7 +91,7 @@ void MapPublisherNode::publish_map(const std::vector<srf_simulator::Wall>& walls
     }
   }
   publish("map", std::move(grid), srf_engine::QOS_LATCHED);
-  logger().info("지도: %dx%d (%.1f x %.1f m, resolution %.2f)", width, height, width * kResolution,
+  logger().info("map: %dx%d (%.1f x %.1f m, resolution %.2f)", width, height, width * kResolution,
                 height * kResolution, kResolution);
 }
 

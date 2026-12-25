@@ -10,19 +10,22 @@
 
 #include "srf_engine/math.hpp"
 #include "srf_engine/urdf.hpp"
+#include "srf_engine/util/i18n.hpp"
 
 namespace srf_simulator::robots {
+
+namespace i18n = srf_engine::i18n;
 
 namespace {
 std::string text_of(const std::string& path) {
   std::ifstream stream(path);
   std::stringstream text;
   text << stream.rdbuf();
-  if (text.str().empty()) throw std::runtime_error("로봇의 URDF 를 읽지 못했다: " + path);
+  if (text.str().empty()) throw i18n::Error("cannot read the URDF of the robot: %s", path.c_str());
   return text.str();
 }
 const FlyConfig& fly_of(const RobotConfig& robot) {
-  if (!robot.fly) throw std::runtime_error("robots." + robot.name + ": fly 가 없다");
+  if (!robot.fly) throw i18n::Error("robots.%s: has no fly", robot.name.c_str());
   return *robot.fly;
 }
 }  // namespace
@@ -37,7 +40,7 @@ FlyingRobot::FlyingRobot(const RobotConfig& robot, const std::string& urdf_path,
 }
 
 void FlyingRobot::apply(const RobotConfig& next) {
-  if (!next.same_build(robot_)) throw std::runtime_error("robots." + next.name + ": 만든 뒤에는 fly 의 값을 바꿀 수 없다");
+  if (!next.same_build(robot_)) throw i18n::Error("robots.%s: fly cannot change once the robot is made", next.name.c_str());
   SimulatorRobot::apply(next);
   robot_ = next;
 }

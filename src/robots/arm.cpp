@@ -1,4 +1,5 @@
 #include "srf_simulator/robots/arm.hpp"
+#include "srf_engine/util/i18n.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -16,6 +17,8 @@
 #include "srf_simulator/objects/urdf/urdf_object.hpp"
 
 namespace srf_simulator::robots {
+
+namespace i18n = srf_engine::i18n;
 
 namespace {
 
@@ -38,12 +41,12 @@ void add_position_motor(mjSpec* spec, const std::string& name, const std::string
 
 }  // namespace
 
-Arm::Arm(const ArmConfig& config, const std::string& urdf_path, std::string trunk) : config_(config), trunk_(std::move(trunk)) {
+Arm::Arm(const ArmConfig& config, const std::string& urdf_path, std::string trunk, const Packages& packages) : config_(config), trunk_(std::move(trunk)) {
   for (const auto& [name, motor] : config_.joints) names_.push_back(name);
   if (config_.gripper) {
     const auto joints = joints_of_links(urdf_path);
     for (const auto& finger : {config_.gripper->left, config_.gripper->right})
-      if (joints.count(finger) == 0) throw std::runtime_error("arm.gripper: 움직이는 관절로 붙은 link 가 아니다: " + finger);
+      if (joints.count(finger) == 0) throw i18n::Error("arm.gripper: the link is not joined by a moving joint: %s", finger.c_str());
     names_.push_back(joints.at(config_.gripper->left)), right_joint_ = joints.at(config_.gripper->right);
   }
   std::ifstream stream(urdf_path);
@@ -52,16 +55,16 @@ Arm::Arm(const ArmConfig& config, const std::string& urdf_path, std::string trun
   const auto urdf = srf_engine::parse_urdf(text.str());
   for (const auto& name : names_) {
     const auto joint = std::find_if(urdf.joints.begin(), urdf.joints.end(), [&](const auto& one) { return one.name == name; });
-    if (joint == urdf.joints.end()) throw std::runtime_error("arm.joints: URDF 에 없는 관절: " + name);
+    if (joint == urdf.joints.end()) throw i18n::Error("arm.joints: the URDF has no such joint: %s", name.c_str());
     lower_.push_back(joint->lower), upper_.push_back(joint->upper);
   }
   for (Joints* values : {&manual_position_, &manual_target_, &controller_position_, &controller_target_, &measured_, &velocity_, &effort_}) values->assign(names_.size(), 0.0);
   profile_q_.assign(joint_count(), 0.0), profile_v_.assign(joint_count(), 0.0);
   if (config_.srdf.empty()) return;
   try {
-    collision_ = std::make_unique<ArmCollision>(urdf_path, config_.srdf);
+    collision_ = std::make_unique<ArmCollision>(urdf_path, config_.srdf, packages);
   } catch (const std::exception& error) {
-    std::fprintf(stderr, "[arm] 충돌 모델을 만들지 못했다 (충돌 검사 없이 돈다): %s\n", error.what());
+    std::fprintf(stderr, i18n::tr("[arm] no collision model, running without the collision check: %s\n"), i18n::local_message(error).c_str());
   }
 }
 
@@ -371,7 +374,7 @@ void Arm::move(Joints& position, const Joints& next) {
     }
   }
   const std::string by = blocked ? to_string(blocking) : std::string{};
-  if (by != blocked_by_ && !by.empty()) std::fprintf(stderr, "[arm] 팔 충돌로 멈춤: %s\n", by.c_str());
+  if (by != blocked_by_ && !by.empty()) std::fprintf(stderr, i18n::tr("[arm] stopped, the arm would collide: %s\n"), by.c_str());
   blocked_by_ = by;
 }
 

@@ -1,3 +1,4 @@
+#include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/view/simulator_view.hpp"
 
 #include <QFocusEvent>
@@ -11,6 +12,8 @@
 #include "srf_simulator/view/render/gpu_renderer.hpp"
 
 namespace srf_simulator {
+
+namespace i18n = srf_engine::i18n;
 
 SimulatorView::SimulatorView(std::vector<Wall> walls, SnapshotStore& store, srf_engine::Node& node, std::string teleop_topic, QWidget* parent)
     : QWidget(parent), store_(store), scene_(std::move(walls)), teleop_(node, std::move(teleop_topic)) {
@@ -38,7 +41,7 @@ SimulatorView::SimulatorView(std::vector<Wall> walls, SnapshotStore& store, srf_
 SimulatorView::~SimulatorView() = default;
 
 void SimulatorView::use_cpu_renderer() {
-  qWarning("[srf_simulator] GPU 렌더링 실패 — CPU (QPainter) 로 내려간다");
+  qWarning("%s", i18n::tr("[srf_simulator] rendering on the GPU failed, using the CPU (QPainter)"));
   gpu_.reset();
   if (overlay_ != nullptr) {
     overlay_->hide();

@@ -1,3 +1,4 @@
+#include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/world.hpp"
 
 #include <algorithm>
@@ -15,6 +16,8 @@
 #include "srf_simulator/robot.hpp"
 
 namespace srf_simulator {
+
+namespace i18n = srf_engine::i18n;
 
 namespace {
 constexpr double kEpsilon = 1e-12;
@@ -149,7 +152,7 @@ void WorldObject::sync(const Physics& physics) {
 
 World::World(const WorldConfig& config, const MakeRobot& make_robot) : World(config.gravity) {
   enable_physics();
-  seed_ = settled(config.seed, {}, "월드");
+  seed_ = settled(config.seed, {}, "world");
   path_ = config.path, lighting_ = config.lighting, robots_ = config.robots;
   set_ground_physics(config.ground);
   for (const auto& object : config.objects) {
@@ -162,7 +165,7 @@ World::World(const WorldConfig& config, const MakeRobot& make_robot) : World(con
       add(std::make_unique<UrdfObject>(object));
       continue;
     }
-    if (!make_robot) throw std::runtime_error("로봇 " + robot->name + " 을 만들 함수가 없다 (World 의 make_robot)");
+    if (!make_robot) throw i18n::Error("no function to make the robot %s (make_robot of the World)", robot->name.c_str());
     auto body = make_robot(object, *robot);
     body->apply(*robot);
     add(std::move(body));
@@ -217,14 +220,14 @@ bool World::apply(const WorldConfig& config) {
   std::vector<std::string> gone;
   for (const auto& object : objects_) {
     if (object->name.empty() || listed.count(object->name) > 0) continue;
-    if (is_robot(object.get())) throw std::runtime_error("도는 중에 로봇을 뺄 수 없다: " + object->name);
+    if (is_robot(object.get())) throw i18n::Error("a robot cannot be removed while running: %s", object->name.c_str());
     gone.push_back(object->name);
   }
   const bool same_robots = config.robots.size() == robots_.size() && std::all_of(config.robots.begin(), config.robots.end(), [&](const RobotConfig& next) {
     return std::any_of(robots_.begin(), robots_.end(), [&](const RobotConfig& now) { return now.name == next.name && now.object == next.object && now.same_build(next); });
   });
-  if (!same_robots) throw std::runtime_error("도는 중에 robots 를 더하거나 빼거나 object · drive · arm · 센서의 값을 바꿀 수 없다 (speed_ratio · current_ratio · 늦음은 된다)");
-  seed_ = settled(config.seed, seed_, "월드");
+  if (!same_robots) throw i18n::Error("while running, robots cannot be added or removed, nor their object, drive, arm or sensors changed (speed_ratio, current_ratio and delays can)");
+  seed_ = settled(config.seed, seed_, "world");
   for (const auto& name : gone) remove(find(name)), rebuild = true;  // 부모와 함께 이미 치워졌으면 아무 일도 없다
   path_ = config.path, lighting_ = config.lighting;
   if (gravity_ != config.gravity) {
@@ -276,7 +279,7 @@ WorldConfig World::config() const {
   };
   for (const auto& wall : walls_) {
     if (!wall.lidar_visible) {
-      refuse("라이다가 지나치는 벽 (" + std::to_string(wall.center_x) + ", " + std::to_string(wall.center_y) + ")");
+      refuse(i18n::text("a wall the lidar passes through (%f, %f)", wall.center_x, wall.center_y));
       continue;
     }
     ObjectConfig object;
@@ -319,24 +322,24 @@ WorldConfig World::config() const {
       refuse(object->kind());
     }
   }
-  if (!refused.empty()) throw std::runtime_error("파일로 못 적는 것이 있다: " + refused);
+  if (!refused.empty()) throw i18n::Error("some things cannot be written to a file: %s", refused.c_str());
   return out;
 }
 
 void SimulatorRobot::apply(const RobotConfig& next) {
-  if (next.physics != RobotPhysics{}) throw std::runtime_error("robots." + next.name + ": " + kind() + " 은 늦음 · 비율을 모른다");
+  if (next.physics != RobotPhysics{}) throw i18n::Error("robots.%s: %s knows no delays or ratios", next.name.c_str(), kind().c_str());
 }
 
 bool SimulatorRobot::apply(const ObjectConfig& next) {
-  if (!(next.links == config_.links)) throw std::runtime_error(next.name + ": " + kind() + " 은 도는 중에 link 값을 못 바꾼다");
-  if (next.urdf != config_.urdf) throw std::runtime_error("도는 중에 로봇의 urdf 를 바꿀 수 없다: " + next.name);
+  if (!(next.links == config_.links)) throw i18n::Error("%s: %s cannot change link values while running", next.name.c_str(), kind().c_str());
+  if (next.urdf != config_.urdf) throw i18n::Error("the urdf of a robot cannot change while running: %s", next.name.c_str());
   if (!(next.pose == config_.pose)) move_to({next.pose.x, next.pose.y, next.pose.yaw}, 0.0);
   config_ = next;
   return false;
 }
 
 ObjectConfig SimulatorRobot::config() const {
-  if (config_.urdf.empty()) throw std::runtime_error(kind() + ": urdf 에서 만든 로봇이 아니다");
+  if (config_.urdf.empty()) throw i18n::Error("%s: not a robot made from a urdf", kind().c_str());
   ObjectConfig out = config_;
   if (std::hypot(pose.x - out.pose.x, pose.y - out.pose.y) > 1e-3 || std::abs(std::remainder(pose.theta - out.pose.yaw, 6.283185307179586)) > 1e-3) {
     const auto round = [](double value) { return std::round(value * 1e6) / 1e6 + 0.0; };

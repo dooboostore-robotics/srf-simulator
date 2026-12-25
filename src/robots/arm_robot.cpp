@@ -1,21 +1,23 @@
 #include "srf_simulator/robots/arm_robot.hpp"
 
 #include <algorithm>
-#include <stdexcept>
 
+#include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/robots/flying_robot.hpp"
 
 namespace srf_simulator::robots {
 
+namespace i18n = srf_engine::i18n;
+
 namespace {
 const ArmConfig& arm_of(const RobotConfig& robot) {
-  if (!robot.arm) throw std::runtime_error("robots." + robot.name + ": arm 이 없다");
+  if (!robot.arm) throw i18n::Error("robots.%s: has no arm", robot.name.c_str());
   return *robot.arm;
 }
 }  // namespace
 
-ArmRobot::ArmRobot(const RobotConfig& robot, std::string urdf_path, bool noisy, std::optional<std::uint32_t> seed)
-    : WheeledRobot(robot, std::move(urdf_path), noisy, seed), arm_(arm_of(robot), WheeledRobot::urdf_path(), robot.body.link), encoder_offset_(arm_.joint_count(), 0.0) {}
+ArmRobot::ArmRobot(const RobotConfig& robot, std::string urdf_path, bool noisy, std::optional<std::uint32_t> seed, const Packages& packages)
+    : WheeledRobot(robot, std::move(urdf_path), noisy, seed, packages), arm_(arm_of(robot), WheeledRobot::urdf_path(), robot.body.link, packages), encoder_offset_(arm_.joint_count(), 0.0) {}
 
 void ArmRobot::tick_parts(Physics* physics, double /*time*/, double dt) { arm_.tick(physics, dt); }
 
@@ -37,8 +39,8 @@ void ArmRobot::links_changed(const LinkConfigs& next, const LinkConfigs& before)
     if (!link.encoder_offset && !link.joint_position) continue;
     const std::string joint = joints.at(name);  // 관절이 있는 link 인지는 읽을 때 보았다
     const auto i = static_cast<std::size_t>(std::find(names.begin(), names.end(), joint) - names.begin());
-    if (link.encoder_offset && i >= count) throw std::runtime_error(name + ": joint.encoder.offset 은 팔의 관절 (" + names.front() + " – " + names[count - 1] + ") 에만 있다");
-    if (const auto& hand = arm_.config().gripper; hand && name == hand->right) throw std::runtime_error(name + ": 오른 손가락은 왼 손가락을 따라간다 (joint.position 은 " + hand->left + " 에)");
+    if (link.encoder_offset && i >= count) throw i18n::Error("%s: only the joints of the arm (%s to %s) have joint.encoder.offset", name.c_str(), names.front().c_str(), names[count - 1].c_str());
+    if (const auto& hand = arm_.config().gripper; hand && name == hand->right) throw i18n::Error("%s: the right finger follows the left one (write joint.position at %s)", name.c_str(), hand->left.c_str());
     if (link.encoder_offset) offset[i] = *link.encoder_offset;
     const auto old = before.find(name);
     if (link.joint_position && i < names.size() && (old == before.end() || old->second.joint_position != link.joint_position)) start[i] = link.joint_position;

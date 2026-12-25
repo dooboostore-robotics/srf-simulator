@@ -19,7 +19,7 @@ namespace srf_simulator::robots {
 //   - 팔 링크(회전·직선 관절 아래 링크)만 움직이므로 팔이 낀 쌍만 본다. 팔 링크는 바닥(z<0)도 본다.
 class ArmCollision {
  public:
-  ArmCollision(const std::string& urdf_path, const std::string& srdf_path);
+  ArmCollision(const std::string& urdf_path, const std::string& srdf_path, const std::map<std::string, std::string>& packages = {});
   ~ArmCollision();
 
   struct Contact {

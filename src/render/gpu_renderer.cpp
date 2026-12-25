@@ -1,3 +1,4 @@
+#include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/render/gpu_renderer.hpp"
 
 #include <algorithm>
@@ -26,6 +27,8 @@
 #include "surface_glsl.hpp"
 
 namespace srf_simulator::render {
+
+namespace i18n = srf_engine::i18n;
 
 namespace {
 
@@ -448,7 +451,7 @@ class GpuRenderer {
       if (!ok) {
         char log[2048];
         glGetShaderInfoLog(s, sizeof(log), nullptr, log);
-        std::fprintf(stderr, "[camera gpu] 셰이더 컴파일 실패: %s\n", log);
+        std::fprintf(stderr, i18n::tr("[camera gpu] the shader does not compile: %s\n"), log);
         return 0;
       }
       return s;
@@ -562,21 +565,21 @@ std::string render_camera(const Camera& camera, const std::vector<Instance>& ins
       auto r = std::make_unique<GpuRenderer>();
       if (r->init(gpu.name)) {
         gpu.renderer = std::move(r);
-        std::fprintf(stderr, "[camera] 카메라 렌더: %s\n", gpu.name.c_str());
+        std::fprintf(stderr, i18n::tr("[camera] camera rendering: %s\n"), gpu.name.c_str());
       } else {
-        std::fprintf(stderr, "[camera] GPU 를 못 써 CPU 렌더로 그린다%s\n", m == "gpu" ? " (SRF_SIM_CAMERA_RENDER=gpu 인데!)" : "");
+        std::fprintf(stderr, i18n::tr("[camera] no GPU to use, rendering on the CPU%s\n"), m == "gpu" ? " (SRF_SIM_CAMERA_RENDER=gpu)" : "");
       }
     }
     if (gpu.renderer) {
       if (gpu.renderer->render(camera, instances, lighting, frame, options)) return gpu.name;
-      std::fprintf(stderr, "[camera] GPU 렌더 실패 → 이후 CPU 로 그린다\n");
+      std::fprintf(stderr, i18n::tr("[camera] rendering on the GPU failed, on the CPU from now on\n"));
       gpu.renderer.reset();
     }
   }
 #else
   if (m == "gpu") {
     static bool warned = false;
-    if (!warned) std::fprintf(stderr, "[camera] 이 빌드에는 GPU 렌더가 없다 (EGL · CGL 없음) → CPU\n");
+    if (!warned) std::fprintf(stderr, i18n::tr("[camera] this build has no GPU rendering (no EGL or CGL), using the CPU\n"));
     warned = true;
   }
 #endif

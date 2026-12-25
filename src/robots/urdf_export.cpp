@@ -1,3 +1,4 @@
+#include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/robots/urdf_export.hpp"
 
 #include <cmath>
@@ -35,8 +36,8 @@ std::string export_urdf(const mjModel* m, const std::string& root_body, const st
   const auto link_name = [&](int body) { return body == root ? std::string("base_link") : name_of(m, mjOBJ_BODY, body); };
   std::ostringstream out;
   out << "<?xml version=\"1.0\"?>\n"
-      << "<!-- 시뮬레이터 몸에서 생성 (tests/simulator/tools/generate_mobile_manipulator_urdf). 그 뒤로는 이 파일이 작업 쪽의 로봇 설명이다:\n"
-      << "     진실 (시뮬레이터) 과 따로 고쳐도 된다. 다시 뽑으면 덮어쓴다. -->\n"
+      << "<!-- Made from the body in the simulator (tests/simulator/tools/generate_mobile_manipulator_urdf). From then on this file is the robot description of the app:\n"
+      << "     it may be edited apart from the simulator. Making it again overwrites it. -->\n"
       << "<robot name=\"" << robot_name << "\">\n";
   // 뿌리: 바닥 (base_footprint) → base_link (바닥 상자 가운데)
   out << "  <link name=\"base_footprint\"/>\n"

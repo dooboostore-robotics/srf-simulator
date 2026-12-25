@@ -12,10 +12,13 @@
 #include <array>
 #include <cstring>
 
+#include "srf_engine/util/i18n.hpp"
 #include "../../render/surface_glsl.hpp"
 #include "gpu_scene.hpp"
 
 namespace srf_simulator {
+
+namespace i18n = srf_engine::i18n;
 
 namespace {
 
@@ -124,7 +127,7 @@ QShader bake(const char* source, QShader::Stage stage) {
   });
   baker.setSourceString(QByteArray(source), stage);
   const QShader shader = baker.bake();
-  if (!shader.isValid()) qWarning().noquote() << "[srf_simulator] 셰이더 변환 실패:" << baker.errorMessage();
+  if (!shader.isValid()) qWarning().noquote() << i18n::tr("[srf_simulator] the shader cannot be converted:") << baker.errorMessage();
   return shader;
 }
 
@@ -164,7 +167,7 @@ struct GpuSurface::Resources {
       QImage image;
       if (!file.empty()) {
         image.load(QString::fromStdString(file));
-        if (image.isNull() && warn) qWarning().noquote() << "[srf_simulator] 그림을 못 읽었다 (흰색으로 그린다):" << QString::fromStdString(file);
+        if (image.isNull() && warn) qWarning().noquote() << i18n::tr("[srf_simulator] cannot read the image, drawing white:") << QString::fromStdString(file);
       }
       if (image.isNull()) {
         image = QImage(1, 1, QImage::Format_RGBA8888);
@@ -256,7 +259,7 @@ void GpuSurface::initialize(QRhiCommandBuffer*) {
       pipeline->setDepthBias(2);
       pipeline->setSlopeScaledDepthBias(2.0F);
     }
-    if (!pipeline->create()) qWarning() << "[srf_simulator] GPU 파이프라인 생성 실패";
+    if (!pipeline->create()) qWarning() << i18n::tr("[srf_simulator] cannot make the GPU pipeline");
     return pipeline;
   };
   res_->triangles = make(QRhiGraphicsPipeline::Triangles, true, true);

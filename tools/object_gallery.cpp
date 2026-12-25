@@ -14,9 +14,12 @@
 
 #include "srf_engine/math.hpp"
 #include "srf_simulator/config/world_config.hpp"
+#include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/render/scene_renderer.hpp"
 #include "srf_simulator/render/scene_source.hpp"
 #include "srf_simulator/world.hpp"
+
+namespace i18n = srf_engine::i18n;
 
 namespace {
 namespace render = srf_simulator::render;
@@ -46,6 +49,7 @@ std::pair<std::array<double, 3>, double> bounds(const srf_simulator::World& worl
 
 int main(int argc, char** argv) {
   using namespace srf_simulator;
+  i18n::set_language(i18n::choose_language());
   std::string name, out = "gallery.png";
   int seeds = 4, size = 480;
   const Packages packages = with_simulator_package({});
@@ -64,7 +68,7 @@ int main(int argc, char** argv) {
     else name = a;
   }
   if (name.empty()) {
-    std::fprintf(stderr, "사용: srf_simulator_object_gallery <이름 또는 파일.yaml> [--seeds 4] [--out gallery.png] [--size 480]   (이름: --list)\n");
+    std::fprintf(stderr, i18n::tr("usage: srf_simulator_object_gallery <name or file.yaml> [--seeds 4] [--out gallery.png] [--size 480]   (names: --list)\n"));
     return 1;
   }
   const std::string file = name.ends_with(".yaml") ? std::filesystem::absolute(name).string() : folder + name + ".yaml";
@@ -95,11 +99,11 @@ int main(int argc, char** argv) {
       std::copy_n(frame.rgb.data() + static_cast<std::size_t>(y) * frame.width * 3, static_cast<std::size_t>(frame.width) * 3, sheet.scanLine(y) + static_cast<std::size_t>(s) * size * 3);
     }
   } catch (const std::exception& error) {
-    std::fprintf(stderr, "%s\n", error.what());
+    std::fprintf(stderr, "%s\n", i18n::local_message(error).c_str());
     return 1;
   }
   if (!sheet.save(QString::fromStdString(out))) {
-    std::fprintf(stderr, "저장하지 못했다: %s\n", out.c_str());
+    std::fprintf(stderr, i18n::tr("cannot save: %s\n"), out.c_str());
     return 1;
   }
   std::printf("%s (%s × %d seeds)\n", out.c_str(), name.c_str(), seeds);

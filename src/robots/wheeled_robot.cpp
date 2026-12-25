@@ -1,4 +1,5 @@
 #include "srf_simulator/robots/wheeled_robot.hpp"
+#include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/objects/urdf/urdf_object.hpp"
 
 #include <algorithm>
@@ -17,6 +18,8 @@
 #include "srf_simulator/robots/robot_descriptions.hpp"
 
 namespace srf_simulator::robots {
+
+namespace i18n = srf_engine::i18n;
 
 namespace {
 
@@ -44,7 +47,7 @@ std::string text_of(const std::string& path) {
   std::ifstream stream(path);
   std::stringstream text;
   text << stream.rdbuf();
-  if (text.str().empty()) throw std::runtime_error("로봇의 URDF 를 읽지 못했다: " + path);
+  if (text.str().empty()) throw i18n::Error("cannot read the URDF of the robot: %s", path.c_str());
   return text.str();
 }
 
@@ -67,22 +70,22 @@ void add_velocity_motor(mjSpec* spec, const char* name, const char* joint, doubl
 
 }  // namespace
 
-WheeledRobot::WheeledRobot(const RobotConfig& robot, std::string urdf_path, bool noisy, std::optional<std::uint32_t> seed)
-    : robot_(robot), urdf_(srf_engine::parse_urdf(text_of(urdf_path))), visualizer_(text_of(urdf_path)), urdf_path_(std::move(urdf_path)), noisy_(noisy), rng_(seed ? *seed : std::random_device{}()) {
+WheeledRobot::WheeledRobot(const RobotConfig& robot, std::string urdf_path, bool noisy, std::optional<std::uint32_t> seed, const Packages& packages)
+    : robot_(robot), urdf_(srf_engine::parse_urdf(text_of(urdf_path))), visualizer_(text_of(urdf_path)), urdf_path_(std::move(urdf_path)), packages_(packages), noisy_(noisy), rng_(seed ? *seed : std::random_device{}()) {
   radius = robot_.body.radius;
   height = robot_.body.height;
   movable = false;
   const auto joints = joints_of_links(urdf_path_);
   for (const auto& [link, joint] : {std::pair{&robot_.left, &left_joint_}, std::pair{&robot_.right, &right_joint_}}) {
     if (!robot_.drive) continue;
-    if (joints.count(*link) == 0) throw std::runtime_error("robots." + robot_.name + ".drive: 도는 관절로 붙은 link 가 아니다: " + *link);
+    if (joints.count(*link) == 0) throw i18n::Error("robots.%s.drive: the link is not joined by a turning joint: %s", robot_.name.c_str(), link->c_str());
     *joint = joints.at(*link);
   }
   if (robot_.lidar) {  // 관절이 0 일 때 라이다의 자리
     srf_engine::msgs::Transform at;
     for (std::string link = robot_.lidar->link; link != urdf_.root;) {
       const auto up = std::find_if(urdf_.joints.begin(), urdf_.joints.end(), [&](const auto& joint) { return joint.child == link; });
-      if (up == urdf_.joints.end()) throw std::runtime_error("robots." + robot_.name + ".lidar: URDF 에 없는 link: " + link);
+      if (up == urdf_.joints.end()) throw i18n::Error("robots.%s.lidar: the URDF has no such link: %s", robot_.name.c_str(), link.c_str());
       at = srf_engine::math::compose({{up->xyz[0], up->xyz[1], up->xyz[2]}, srf_engine::math::from_rpy(up->rpy[0], up->rpy[1], up->rpy[2])}, at);
       link = up->parent;
     }
@@ -102,14 +105,14 @@ void WheeledRobot::attach_physics(Physics& physics) {
   attached_ = true;
   name_prefix_ = physics.claim_robot_prefix();  // 물리 이름 앞머리 — 이 월드의 첫 로봇은 "" (이름 그대로)
   std::string error;
-  robot_spec_ = read_urdf(urdf_path_, error);
+  robot_spec_ = read_urdf(urdf_path_, error, packages_);
   if (robot_spec_ == nullptr) {
-    std::fprintf(stderr, "[robot] MuJoCo URDF 파싱 실패 (%s): %s\n", urdf_path_.c_str(), error.c_str());
+    std::fprintf(stderr, i18n::tr("[robot] MuJoCo cannot read the URDF (%s): %s\n"), urdf_path_.c_str(), error.c_str());
     return;
   }
   mjsBody* base = mjs_findBody(robot_spec_, urdf_.root.c_str());
   if (base == nullptr) {
-    std::fprintf(stderr, "[robot] URDF 에 뿌리 link 가 없다: %s\n", urdf_path_.c_str());
+    std::fprintf(stderr, i18n::tr("[robot] the URDF has no root link: %s\n"), urdf_path_.c_str());
     return;
   }
   // 자유 관절에는 이름을 붙인다 — 다시 컴파일할 때 상태를 관절 이름으로 옮긴다 (이름이 없으면 원점으로 돌아가 겹쳐 튄다)
@@ -156,7 +159,7 @@ void WheeledRobot::attach_physics(Physics& physics) {
   frame->quat[3] = std::sin(pose.theta / 2.0);
   mjsBody* attached = mjs_attachBody(frame, base, name_prefix_.c_str(), "");
   if (attached == nullptr) {
-    std::fprintf(stderr, "[robot] MuJoCo: 로봇을 붙이지 못했다: %s\n", mjs_getError(physics.spec()));
+    std::fprintf(stderr, i18n::tr("[robot] MuJoCo: cannot attach the robot: %s\n"), mjs_getError(physics.spec()));
     return;
   }
   body = name_prefix_ + urdf_.root;  // 이 로봇의 뿌리 몸 (WorldObject::sync 가 자세를 읽는다)
@@ -229,15 +232,15 @@ bool WheeledRobot::apply(const ObjectConfig& next) {
 }
 
 void WheeledRobot::apply(const RobotConfig& next) {
-  if (!next.same_build(robot_)) throw std::runtime_error("robots." + next.name + ": 만든 뒤에는 drive · arm · 센서의 값을 바꿀 수 없다");
-  if (next.physics.current_ratio && !robot_.arm) throw std::runtime_error("robots." + next.name + ".current_ratio: " + kind() + " 에는 팔이 없다");
+  if (!next.same_build(robot_)) throw i18n::Error("robots.%s: drive, arm and sensors cannot change once the robot is made", next.name.c_str());
+  if (next.physics.current_ratio && !robot_.arm) throw i18n::Error("robots.%s.current_ratio: %s has no arm", next.name.c_str(), kind().c_str());
   robot_ = next;
   left_ratio_ = next.physics.left_speed_ratio.value_or(1.0), right_ratio_ = next.physics.right_speed_ratio.value_or(1.0), current_ratio_ = next.physics.current_ratio.value_or(1.0);
   command_delay_ = next.physics.command_delay.value_or(0.0), status_delay_ = next.physics.status_delay.value_or(0.0);
 }
 
 void WheeledRobot::links_changed(const LinkConfigs& now, const LinkConfigs& /*before*/) {
-  for (const auto& [name, link] : now) if (link.encoder_offset) throw std::runtime_error(name + ": joint.encoder.offset 은 팔의 관절에만 있다");
+  for (const auto& [name, link] : now) if (link.encoder_offset) throw i18n::Error("%s: only joints of the arm have joint.encoder.offset", name.c_str());
 }
 
 srf_engine::msgs::Twist WheeledRobot::command() const {

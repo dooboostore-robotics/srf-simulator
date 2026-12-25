@@ -1,3 +1,4 @@
+#include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/scene/gpu_scene_view.hpp"
 
 #include <QFont>
@@ -25,6 +26,8 @@
 #include "srf_engine/qos.hpp"
 
 namespace srf_simulator {
+
+namespace i18n = srf_engine::i18n;
 
 namespace {
 
@@ -211,7 +214,7 @@ void GpuSceneView::initializeGL() {
   program_->bindAttributeLocation("a_normal", 1);
   program_->bindAttributeLocation("a_uv", 2);
   if (!program_->link()) {
-    std::fprintf(stderr, "[gpu view] shader link 실패: %s\n", program_->log().toUtf8().constData());
+    std::fprintf(stderr, i18n::tr("[gpu view] the shader does not link: %s\n"), program_->log().toUtf8().constData());
     program_.reset();
     return;
   }
@@ -247,7 +250,7 @@ void GpuSceneView::initializeGL() {
   point_program_->bindAttributeLocation("a_position", 0);
   point_program_->bindAttributeLocation("a_color", 1);
   if (!point_program_->link()) {
-    std::fprintf(stderr, "[gpu view] point shader link 실패: %s\n", point_program_->log().toUtf8().constData());
+    std::fprintf(stderr, i18n::tr("[gpu view] the point shader does not link: %s\n"), point_program_->log().toUtf8().constData());
     point_program_.reset();
   }
 }

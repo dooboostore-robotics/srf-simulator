@@ -118,7 +118,7 @@ int main(int argc, char** argv) {
 
   const std::string urdf = read_text(SRF_SIMULATOR_URDF);
   if (urdf.empty()) {
-    std::cerr << "URDF를 읽지 못했다: " << SRF_SIMULATOR_URDF << "\n";
+    std::cerr << "cannot read the URDF: " << SRF_SIMULATOR_URDF << "\n";
     return 1;
   }
   world->step(0.002);  // 첫 걸음에 물리 모델을 만든다

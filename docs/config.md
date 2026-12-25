@@ -39,7 +39,7 @@ objects:
 | `path` | the object goes along `points`, see below. Only on a `dynamic` object directly in the world, not with `soft` |
 | `belt` | the top of this object flows along +x and carries what lies on it by friction: `speed` (m/s, negative = backwards), `recycle`. For an object joined to its parent by a `prismatic` joint along x |
 | `about` | `source`, `license`: where an imported model comes from. Kept in the file, not used |
-| `urdf` | links and joints from a URDF; `objects` then covers its links by name |
+| `urdf` | links and joints from a URDF; `objects` then covers its links by name. `package://` in it: the App's `packages`, the URDF's own package, or a robot of this library |
 
 Fields of one shape besides its size: `color`, `texture`, `texture_size` (m), `gloss`, `roughness`, `metallic`, `opacity`, `contrast`, `emission`, and
 

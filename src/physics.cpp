@@ -1,3 +1,4 @@
+#include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/physics.hpp"
 
 #include "srf_simulator/mesh/mesh.hpp"
@@ -9,6 +10,8 @@
 #include <string>
 
 namespace srf_simulator {
+
+namespace i18n = srf_engine::i18n;
 
 double Pose3D::yaw() const {
   const double w = q[0], x = q[1], y = q[2], z = q[3];
@@ -23,7 +26,7 @@ namespace {
 Physics::Physics(double timestep) : timestep_(timestep) {
   mju_user_error = throw_error;
   spec_ = mj_makeSpec();
-  if (spec_ == nullptr) throw std::runtime_error("MuJoCo: spec 을 만들지 못했다");
+  if (spec_ == nullptr) throw i18n::Error("MuJoCo: cannot make a spec");
   spec_->option.timestep = timestep;
   spec_->compiler.degree = 0;  // 각도는 라디안 (URDF·srf 가 다 라디안이다 — 기본값 도(°)로 읽으면 관절 한계가 1/57 이 된다)
   spec_->option.integrator = mjINT_IMPLICITFAST;  // 위치 모터(높은 강성)도 안정하게
@@ -308,7 +311,7 @@ namespace {
 //      물건이 받는 힘이 로봇이 준 힘의 1–2 배가 된다. 닿은 자리에서 가장 가까운 꼭짓점의 접촉으로 바꾸면 몫이 1 이다. 힘이 걸리는 자리는 그대로다
 //   2. 껍질은 층층이 쌓은 조각이라, 파고든 패드의 모서리가 층 사이의 안쪽 면 (겉에 없는 면) 에 턱처럼 걸린다: 축 방향으로 미는 접촉은 양 끝이 아니면 뺀다
 //   shortcut: 껍질이 있는 모델은 제약을 두 번 만든다. MuJoCo 를 4.0.0 뒤로 올리면 1 은 지운다 (2 는 그때 다시 잰다)
-static_assert(mjVERSION_HEADER == 330, "MuJoCo 를 바꿨다: step_with_flex 의 두 고침이 아직 있어야 하는지 다시 잰다 (시험 soft_grip_friction_is_what_is_written)");
+static_assert(mjVERSION_HEADER == 330, "MuJoCo changed: measure again whether both corrections of step_with_flex are still needed (test soft_grip_friction_is_what_is_written)");
 bool inside_seam(const mjModel* model, const mjData* data, const mjContact& contact, int flex) {
   if (model->flex_interp[flex] == 0) return false;
   const int first = model->flex_nodeadr[flex], last = first + model->flex_nodenum[flex] - 1;  // 낮은 모서리 · 높은 모서리
@@ -350,7 +353,7 @@ void step_with_flex(const mjModel* model, mjData* data) {
 void Physics::step(double dt) {
   if (dirty_) {
     std::string error;
-    if (!compile(error)) throw std::runtime_error("MuJoCo 컴파일: " + error);
+    if (!compile(error)) throw i18n::Error("MuJoCo compile: %s", error.c_str());
   }
   if (model_ == nullptr) return;
   carry_ += dt;

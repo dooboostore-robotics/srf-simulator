@@ -305,3 +305,6 @@ if(Qt6_FOUND)
   install(TARGETS srf_simulator_qt ARCHIVE DESTINATION lib)
 endif()
 install(DIRECTORY include/ DESTINATION include)
+
+# lang/ko.json 을 글이 있는 라이브러리에 (데모 · 도구는 이들을 통해 받는다)
+srf_engine_translations(srf_simulator_core)

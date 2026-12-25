@@ -9,6 +9,7 @@
 #include <stdexcept>
 
 #include "srf_engine/app_config.hpp"
+#include "srf_engine/util/i18n.hpp"
 #include "srf_engine/urdf.hpp"
 #include "srf_engine/util/yaml.hpp"
 #include "srf_simulator/config/world_config.hpp"
@@ -16,6 +17,8 @@
 #include "srf_simulator/objects/solid/texture_path.hpp"
 
 namespace srf_simulator {
+
+namespace i18n = srf_engine::i18n;
 
 using srf_engine::ConfigNode;
 using srf_engine::Json;
@@ -90,7 +93,7 @@ void checked(const ConfigNode& node, const Physics& physics, const std::string& 
   try {
     check(physics, where);
   } catch (const std::invalid_argument& error) {
-    throw std::runtime_error(node.file() + ": " + error.what());
+    throw i18n::Error(i18n::Both{node.file() + ": " + error.what(), node.file() + ": " + i18n::local_message(error)});
   }
 }
 SurfacePhysics read_surface(const ConfigNode& node, const std::string& where) {
@@ -185,7 +188,7 @@ RobotPhysics read_robot_physics(const ConfigNode& node) {
   for (const auto& entry : kRobot) {
     const ConfigNode at = holder(node, entry.path);
     const auto value = at.number(entry.path.back());
-    if (value && (*value < 0.0 || (entry.positive && *value == 0.0))) at.fail(entry.path.back(), entry.positive ? "0 보다 커야 한다" : "0 이상이어야 한다");
+    if (value && (*value < 0.0 || (entry.positive && *value == 0.0))) at.fail(entry.path.back(), entry.positive ? "takes a number above 0" : "takes a number from 0 up");
     out.*entry.field = value;
   }
   return out;
@@ -209,11 +212,11 @@ LinkConfigs read_links(const ConfigNode& node, const std::string& urdf) {
     if (!urdf.empty() && known.count(name) == 0) {
       std::string names;
       for (const auto& link : known) names += " " + link;
-      node.fail(name, "urdf 에 없는 link 다 (있는 link:" + names + ")");
+      node.fail(name, "the urdf has no such link (known:%s)", names.c_str());
     }
-    if (value.is_null()) node.fail(name, "urdf 의 link 를 빼는 것은 아직 없다");
+    if (value.is_null()) node.fail(name, "removing a link of the urdf is not supported yet");
     const ConfigNode link = node.map(name), joint = link.map("joint");
-    if (!urdf.empty() && link.has("joint") && movable.count(name) == 0) link.fail("joint", "움직이는 관절이 없는 link 다");
+    if (!urdf.empty() && link.has("joint") && movable.count(name) == 0) link.fail("joint", "the link has no moving joint");
     link.only({"mass", "friction", "radius", "shape", "pose", "joint"}), link.map("pose").only({"x", "y", "z"}), joint.only({"damping", "friction", "position", "encoder", "motor"});
     joint.map("encoder").only({"offset"}), joint.map("motor").only({"gain", "max_force"});
     LinkConfig one;
@@ -221,10 +224,10 @@ LinkConfigs read_links(const ConfigNode& node, const std::string& urdf) {
       const ConfigNode at = holder(link, entry.path);
       one.*entry.field = at.number(entry.path.back());
       const auto& read = one.*entry.field;
-      if (read && entry.range != LinkEntry::Any && (*read < 0.0 || (entry.range == LinkEntry::Positive && *read == 0.0))) at.fail(entry.path.back(), entry.range == LinkEntry::Positive ? "0 보다 커야 한다" : "0 이상이어야 한다");
+      if (read && entry.range != LinkEntry::Any && (*read < 0.0 || (entry.range == LinkEntry::Positive && *read == 0.0))) at.fail(entry.path.back(), entry.range == LinkEntry::Positive ? "takes a number above 0" : "takes a number from 0 up");
     }
     one.shape = link.text("shape");
-    if (one.shape && *one.shape != "ellipsoid") link.fail("shape", "ellipsoid 만 있다 (안 적으면 urdf 의 모양)");
+    if (one.shape && *one.shape != "ellipsoid") link.fail("shape", "only ellipsoid is known (left out: the shape of the urdf)");
     out[name] = one;
   }
   return out;
@@ -248,7 +251,7 @@ std::optional<Seed> read_seed(const ConfigNode& node) {
   try {
     return Seed::parse(value.is_string() ? value.as_string() : whole ? std::to_string(value.as_int()) : value.dump());
   } catch (const std::runtime_error& error) {
-    node.fail("seed", std::string(error.what()));
+    node.fail("seed", error);
   }
 }
 const std::vector<std::pair<const char*, std::optional<double> SoftConfig::*>> kSoft{{"stiffness", &SoftConfig::stiffness}, {"core", &SoftConfig::core}, {"yield", &SoftConfig::yield}, {"residue", &SoftConfig::residue}};
@@ -256,10 +259,10 @@ SoftConfig read_soft(const ConfigNode& node) {
   node.only({"stiffness", "core", "yield", "residue"});
   SoftConfig out;
   for (const auto& [name, field] : kSoft) out.*field = node.number(name);
-  if (out.stiffness && !(*out.stiffness > 0.0)) node.fail("stiffness", "0 보다 커야 한다 (N/m)");
-  if (out.core && !(*out.core > 0.0 && *out.core < 1.0)) node.fail("core", "0 과 1 사이여야 한다 (끝까지 눌린 굵기 비)");
-  if (out.yield && !(*out.yield >= 0.0)) node.fail("yield", "0 이상이어야 한다 (m)");
-  if (out.residue && !(*out.residue >= 0.0 && *out.residue <= 1.0)) node.fail("residue", "0 – 1 이어야 한다");
+  if (out.stiffness && !(*out.stiffness > 0.0)) node.fail("stiffness", "takes a number above 0 (N/m)");
+  if (out.core && !(*out.core > 0.0 && *out.core < 1.0)) node.fail("core", "takes a number between 0 and 1 (thickness left when pressed all the way)");
+  if (out.yield && !(*out.yield >= 0.0)) node.fail("yield", "takes a number from 0 up (m)");
+  if (out.residue && !(*out.residue >= 0.0 && *out.residue <= 1.0)) node.fail("residue", "takes a number from 0 to 1");
   return out;
 }
 Json write_soft(const SoftConfig& soft) {
@@ -276,30 +279,30 @@ SolidPart read_part(const ConfigNode& node) {
   SolidPart part;
   const std::string shape = node.text("shape").value_or("");
   const auto found = std::find_if(kShapes.begin(), kShapes.end(), [&](const auto& entry) { return entry.first == shape; });
-  if (found == kShapes.end()) node.fail("shape", "box · cylinder · sphere · capsule · mesh 가운데 하나를 적는다");
+  if (found == kShapes.end()) node.fail("shape", "takes one of box, cylinder, sphere, capsule, mesh");
   part.shape = found->second;
   const auto need = [&](const char* key) {
     const auto value = node.number(key);
-    if (!value || !(*value > 0.0)) node.fail(key, shape + " 에는 0 보다 큰 " + key + " 가 있어야 한다");
+    if (!value || !(*value > 0.0)) node.fail(key, "%s needs %s above 0", shape.c_str(), std::string(key).c_str());
     return *value;
   };
   const auto unused = [&](std::initializer_list<const char*> keys) {
-    for (const char* key : keys) if (node.has(key)) node.fail(key, shape + " 에는 쓰지 않는 칸이다");
+    for (const char* key : keys) if (node.has(key)) node.fail(key, "%s does not use this field", shape.c_str());
   };
   if (part.shape == SolidShape::Box) {
     unused({"radius", "height", "mesh", "scale"});
     const auto size = node.numbers("size", 3);
-    if (!size || !std::all_of(size->begin(), size->end(), [](double v) { return v > 0.0; })) node.fail("size", "box 에는 [x 길이, y 두께, z 높이] (m) 가 있어야 한다");
+    if (!size || !std::all_of(size->begin(), size->end(), [](double v) { return v > 0.0; })) node.fail("size", "box needs [x length, y depth, z height] (m)");
     part.a = (*size)[0] / 2.0, part.b = (*size)[1] / 2.0, part.height = (*size)[2];
   } else if (part.shape == SolidShape::Mesh) {
     unused({"size", "radius", "height"});
     const auto mesh = node.text("mesh");
-    if (!mesh) node.fail("mesh", "shape: mesh 에는 메시 파일이 있어야 한다");
+    if (!mesh) node.fail("mesh", "shape: mesh needs a mesh file");
     part.mesh_file = *mesh, part.mesh_scale = node.has("scale") ? need("scale") : 1.0;
     try {
       part.mesh = load_mesh(part.mesh_file, part.mesh_scale);
     } catch (const std::runtime_error& error) {
-      node.fail("mesh", std::string(error.what()));
+      node.fail("mesh", error);
     }
     part.a = part.b = part.height = 0.0;
   } else {
@@ -308,14 +311,17 @@ SolidPart read_part(const ConfigNode& node) {
     if (part.shape == SolidShape::Sphere) unused({"height"}), part.height = 2.0 * part.a;
     else part.height = need("height");
   }
-  if (const auto color = node.numbers("color", 3)) part.color = three(*color);
+  if (const auto color = node.numbers("color", 3)) {
+    if (std::any_of(color->begin(), color->end(), [](double v) { return v < 0.0 || v > 2.0; })) node.fail("color", "takes red, green, blue from 0 to 1, like [0.8, 0.1, 0.1] (up to 2 brightens a texture)");
+    part.color = three(*color);
+  }
   if (const auto texture = node.text("texture")) {
-    if (!fs::exists(*texture)) node.fail("texture", "그림 파일이 없다: " + *texture);
+    if (!fs::exists(*texture)) node.fail("texture", "no such image file: %s", texture->c_str());
     part.surface.texture = *texture;
   }
   const auto unit = [&](const char* key, double usual, double most = 1.0) {
     const double value = node.number(key).value_or(usual);
-    if (value < 0.0 || value > most) node.fail(key, "0 – " + std::to_string(most) + " 이어야 한다");
+    if (value < 0.0 || value > most) node.fail(key, "takes a number from 0 to %g", static_cast<double>(most));
     return value;
   };
   if (node.has("texture_size")) part.surface.size = need("texture_size");
@@ -323,10 +329,10 @@ SolidPart read_part(const ConfigNode& node) {
   if (node.has("roughness")) part.surface.roughness = unit("roughness", 1.0);
   part.surface.metallic = unit("metallic", 0.0), part.emission = unit("emission", 0.0, 100.0);
   part.collides = node.flag("collides").value_or(part.shape != SolidShape::Mesh);
-  if (part.shape == SolidShape::Mesh && part.collides) node.fail("collides", "mesh 는 화면에만 쓴다: 부딪히는 모양은 box · cylinder 부품으로 따로 적는다 (visible: false)");
+  if (part.shape == SolidShape::Mesh && part.collides) node.fail("collides", "a mesh is only drawn: write what collides as box or cylinder parts (visible: false)");
   part.visible = node.flag("visible").value_or(true), part.sensed = node.flag("sensed").value_or(true);
   if (node.has("density")) {
-    if (!part.collides) node.fail("density", "부딪히는 조각에만 적는다");
+    if (!part.collides) node.fail("density", "only a part that collides takes it");
     part.density = need("density");
   }
   part.scan_mesh = node.flag("scanned").value_or(false), part.overhead = node.flag("overhead").value_or(false);
@@ -368,8 +374,8 @@ Json inherit(const Json& now, const std::string& source, const Json& base, const
 }
 
 void refuse_overwrite(const std::string& path, const std::string& base) {
-  if (base.empty()) throw std::runtime_error("차이만 저장하려면 읽은 파일이 있어야 한다 (코드로 만든 것은 save)");
-  if (fs::weakly_canonical(fs::absolute(path)) == fs::weakly_canonical(fs::absolute(base))) throw std::runtime_error("읽은 파일 위에는 차이를 쓸 수 없다: " + path + " (다른 이름으로)");
+  if (base.empty()) throw i18n::Error("saving only the changes needs the file it was read from (made in code: use save)");
+  if (fs::weakly_canonical(fs::absolute(path)) == fs::weakly_canonical(fs::absolute(base))) throw i18n::Error("the changes cannot be written over the file they were read from: %s (use another name)", path.c_str());
 }
 
 }  // namespace
@@ -385,7 +391,7 @@ LinkConfigs merged(LinkConfigs base, const LinkConfigs& over) {
 Packages with_simulator_package(Packages packages) {
   const std::string data = fs::path(texture_path("x")).parent_path().parent_path().string();
   if (const auto found = packages.find("srf_simulator"); found != packages.end())
-    throw std::runtime_error("package 이름 srf_simulator 는 라이브러리의 것이다 (앱이 적은 폴더: " + found->second + ")");
+    throw i18n::Error("the package name srf_simulator belongs to the library (the App gave the folder: %s)", found->second.c_str());
   packages["srf_simulator"] = data;
   return packages;
 }
@@ -400,40 +406,40 @@ std::optional<JointConfig> read_joint(const ConfigNode& node) {
   const std::string type = node.text("type").value_or("");
   if (type == "floating") return std::nullopt;  // 안 적은 것과 같다: 자리만 부모 기준이고 안 붙었다
   const auto found = std::find_if(kJoints.begin(), kJoints.end(), [&](const auto& entry) { return entry.first == type; });
-  if (found == kJoints.end()) node.fail("type", "fixed · revolute · continuous · prismatic · floating 가운데 하나를 적는다");
+  if (found == kJoints.end()) node.fail("type", "takes one of fixed, revolute, continuous, prismatic, floating");
   JointConfig out;
   out.type = found->second;
   if (out.type == JointType::Fixed) {
-    for (const char* key : {"axis", "limit", "damping", "friction", "position", "stiffness", "walk", "idle"}) if (node.has(key)) node.fail(key, "fixed 에는 쓰지 않는 칸이다");
+    for (const char* key : {"axis", "limit", "damping", "friction", "position", "stiffness", "walk", "idle"}) if (node.has(key)) node.fail(key, "fixed does not use this field");
     return out;
   }
   if (const auto axis = node.numbers("axis", 3)) out.axis = three(*axis);
-  if (std::hypot(out.axis[0], out.axis[1], out.axis[2]) < 1e-6) node.fail("axis", "방향이 있어야 한다");
+  if (std::hypot(out.axis[0], out.axis[1], out.axis[2]) < 1e-6) node.fail("axis", "needs a direction");
   const ConfigNode limit = node.map("limit");
   limit.only({"lower", "upper"});
   out.lower = limit.number("lower"), out.upper = limit.number("upper");
   if (out.type == JointType::Continuous) {
-    if (out.lower || out.upper) node.fail("limit", "continuous 는 끝없이 돈다 (끝이 있으면 revolute)");
+    if (out.lower || out.upper) node.fail("limit", "continuous turns without end (with an end: revolute)");
   } else if (!out.lower || !out.upper || !(*out.lower < *out.upper)) {
-    node.fail("limit", type + " 에는 {lower, upper} 가 있어야 한다 (lower < upper)");
+    node.fail("limit", "%s needs {lower, upper} (lower < upper)", type.c_str());
   }
   const auto positive = [&](const char* key) {
     const double value = node.number(key).value_or(0.0);
-    if (value < 0.0) node.fail(key, "0 이상이어야 한다");
+    if (value < 0.0) node.fail(key, "takes a number from 0 up");
     return value;
   };
   out.damping = positive("damping"), out.friction = positive("friction"), out.position = node.number("position").value_or(0.0);
-  if (out.lower && (out.position < *out.lower || out.position > *out.upper)) node.fail("position", "limit 밖이다");
+  if (out.lower && (out.position < *out.lower || out.position > *out.upper)) node.fail("position", "outside the limit");
   out.stiffness = positive("stiffness");
   const auto cycle = [&](const char* key, const char* length) -> std::optional<CycleConfig> {
     if (!node.has(key)) return std::nullopt;
     const ConfigNode one = node.map(key);
     one.only({length, "positions"});
     CycleConfig value{one.number(length).value_or(1.0), {}};
-    if (!(value.length > 0.0)) one.fail(length, "0 보다 커야 한다");
+    if (!(value.length > 0.0)) one.fail(length, "must be above 0");
     const Json positions = one.value()["positions"];
     if (positions.is_array()) for (const auto& at : positions.as_array()) if (at.is_number()) value.positions.push_back(at.as_double());
-    if (value.positions.empty() || value.positions.size() != positions.as_array().size()) one.fail("positions", "[0.0, 0.3, …] 로 적는다");
+    if (value.positions.empty() || value.positions.size() != positions.as_array().size()) one.fail("positions", "takes a list of numbers like [0.0, 0.3, 0.0]");
     return value;
   };
   out.walk = cycle("walk", "distance"), out.idle = cycle("idle", "time");
@@ -463,21 +469,21 @@ PathConfig read_path(const ConfigNode& node) {
   PathConfig out;
   const auto at_least = [&](const char* key, double usual, bool zero) {
     const double value = node.number(key).value_or(usual);
-    if (value < 0.0 || (value == 0.0 && !zero)) node.fail(key, zero ? "0 이상이어야 한다" : "0 보다 커야 한다");
+    if (value < 0.0 || (value == 0.0 && !zero)) node.fail(key, zero ? "takes a number from 0 up" : "takes a number above 0");
     return value;
   };
   out.speed = at_least("speed", out.speed, false), out.turn_speed = at_least("turn_speed", out.turn_speed, false), out.stop_distance = at_least("stop_distance", out.stop_distance, true);
   out.loop = node.flag("loop").value_or(true), out.on = node.flag("on").value_or(true);
   if (!node.has("points")) return out;
   const Json& points = node.value()["points"];
-  if (!points.is_array()) node.fail("points", "[{x: 1.0, y: 2.0, wait: 3.0}, …] 로 적는다");
+  if (!points.is_array()) node.fail("points", "takes [{x: 1.0, y: 2.0, wait: 3.0}, …]");
   for (const auto& one : points.as_array()) {
-    if (!one.is_object()) node.fail("points", "[{x: 1.0, y: 2.0, wait: 3.0}, …] 로 적는다");
+    if (!one.is_object()) node.fail("points", "takes [{x: 1.0, y: 2.0, wait: 3.0}, …]");
     const ConfigNode point(one, Json(), "path.points");
     point.only({"x", "y", "wait", "reverse"});
-    if (!point.has("x") || !point.has("y")) node.fail("points", "점마다 x · y 가 있어야 한다");
+    if (!point.has("x") || !point.has("y")) node.fail("points", "every point needs x and y");
     out.points.push_back({*point.number("x"), *point.number("y"), point.number("wait").value_or(0.0), point.flag("reverse").value_or(false)});
-    if (out.points.back().wait < 0.0) node.fail("points", "wait 은 0 이상이어야 한다");
+    if (out.points.back().wait < 0.0) node.fail("points", "wait takes a number from 0 up");
   }
   return out;
 }
@@ -503,16 +509,16 @@ Json write_path(const PathConfig& path) {
 void check_joint(const ConfigNode& node, const ObjectConfig& child, const ObjectConfig* parent) {
   const bool moves = child.body_type == BodyType::Dynamic;
   if (parent == nullptr) {
-    if (child.joint) node.fail("joint", "세상 바로 아래에는 붙일 부모가 없다 (안 붙은 것은 joint 를 안 적는다)");
+    if (child.joint) node.fail("joint", "an object right under the world has no parent to join (leave joint out)");
     return;
   }
   const bool parent_moves = parent->body_type == BodyType::Dynamic;
   if (!child.joint) {
-    if (!moves && parent_moves) node.fail("body_type", "움직이는 " + parent->name + " 안의 static 은 joint: {type: fixed} 로 붙이고 dynamic · mass 를 적는다");
+    if (!moves && parent_moves) node.fail("body_type", "%s moves: join what is inside with joint: {type: fixed}, and write dynamic and mass", parent->name.c_str());
   } else if (child.joint->type == JointType::Fixed) {
-    if (moves != parent_moves) node.fail("body_type", parent_moves ? "움직이는 " + parent->name + " 에 붙은 것은 같이 움직인다: dynamic 과 mass 를 적는다" : "고정된 " + parent->name + " 에 붙은 것은 고정이다: static 을 적는다 (mass 는 null)");
+    if (moves != parent_moves) node.fail("body_type", parent_moves ? "%s moves, and what is joined to it moves along: write dynamic and mass" : "%s is fixed, and so is what is joined to it: write static (mass: null)", parent->name.c_str());
   } else if (!moves) {
-    node.fail("body_type", "관절로 움직이는 것은 dynamic 이다 (mass 도 적는다)");
+    node.fail("body_type", "what a joint moves is dynamic (write mass too)");
   }
 }
 
@@ -531,7 +537,7 @@ const std::vector<std::string> kShapeFields = [] {
 // 모양의 칸만 (kShapeFields)
 void read_shape(const ConfigNode& node, ObjectConfig& out) {
   if (node.has("shape")) out.parts.emplace_back("", read_part(node));
-  else for (const auto& field : kPartFields) if (node.has(field)) node.fail(field, "shape 없이 적었다");
+  else for (const auto& field : kPartFields) if (node.has(field)) node.fail(field, "needs a shape next to it");
   for (const auto& [part_name, part_node] : node.map("parts").maps()) {
     std::vector<std::string> fields = kPartFields;
     fields.push_back("pose");
@@ -551,12 +557,12 @@ void read_shape(const ConfigNode& node, ObjectConfig& out) {
     out.lights.push_back(value);
   }
   const std::string shadow = node.text("contact_shadow").value_or("footprint");
-  if (shadow != "footprint" && shadow != "edge" && shadow != "none") node.fail("contact_shadow", "footprint · edge · none 가운데 하나");
+  if (shadow != "footprint" && shadow != "edge" && shadow != "none") node.fail("contact_shadow", "takes one of footprint, edge, none");
   out.contact_shadow = shadow == "edge" ? ContactShadow::Edge : shadow == "none" ? ContactShadow::None : ContactShadow::Footprint;
 }
 
 ObjectConfig read_object(const ConfigNode& node, const std::string& name, const ObjectConfig* parent) {
-  if (node.has("sensor")) node.fail("sensor", "아직 없는 칸이다");
+  if (node.has("sensor")) node.fail("sensor", "this field is not supported yet");
   std::vector<std::string> known{"urdf", "body_type", "pose", "joint", "objects", "one_of", "seed", "soft", "path", "belt", "articulated", "about"};
   for (const auto& field : names(true)) known.push_back(field);
   known.insert(known.end(), kShapeFields.begin(), kShapeFields.end());
@@ -564,17 +570,17 @@ ObjectConfig read_object(const ConfigNode& node, const std::string& name, const 
 
   ObjectConfig out;
   out.name = name;
-  if (name.empty() || name.find('/') != std::string::npos) node.fail("", "물건 이름에 / 를 쓸 수 없다");
+  if (name.empty() || name.find('/') != std::string::npos) node.fail("", "the name of an object cannot hold /");
   for (const auto& file : node.inherited()) out.files.push_back(stem(file)), out.source = file;
   const ConfigNode about = node.map("about");
   about.only({"source", "license"});
   out.about = {about.text("source").value_or(""), about.text("license").value_or("")};
   if (const auto urdf = node.text("urdf")) {
-    for (const auto& field : known) if (field != "urdf" && field != "pose" && field != "body_type" && field != "objects" && field != "about" && node.has(field)) node.fail(field, "urdf 와 같이 적는 것은 아직 없다 (pose · body_type · objects · about 만)");
-    if (parent != nullptr) node.fail("urdf", "다른 물건 안의 urdf 는 아직 없다");
-    if (!fs::exists(*urdf)) node.fail("urdf", "파일이 없다: " + *urdf);
+    for (const auto& field : known) if (field != "urdf" && field != "pose" && field != "body_type" && field != "objects" && field != "about" && node.has(field)) node.fail(field, "cannot stand next to urdf yet (only pose, body_type, objects, about)");
+    if (parent != nullptr) node.fail("urdf", "a urdf inside another object is not supported yet");
+    if (!fs::exists(*urdf)) node.fail("urdf", "no such file: %s", urdf->c_str());
     const std::string body = node.text("body_type").value_or("dynamic");  // static = 뿌리 link 를 세상에 고정 (서랍장)
-    if (body != "static" && body != "dynamic") node.fail("body_type", "static 이나 dynamic 을 적는다");
+    if (body != "static" && body != "dynamic") node.fail("body_type", "takes static or dynamic");
     out.urdf = *urdf, out.body_type = body == "static" ? BodyType::Static : BodyType::Dynamic;
     out.links = read_links(node.map("objects"), out.urdf);
     out.pose = read_pose(node.map("pose"), {"x", "y", "yaw"});
@@ -583,23 +589,23 @@ ObjectConfig read_object(const ConfigNode& node, const std::string& name, const 
   const ConfigNode inside = node.map("objects");
   const bool group = !node.has("one_of") && !node.has("shape") && !node.has("parts") && !inside.maps().empty();  // 모양 없이 안의 물건들만
   const std::string body = node.text("body_type").value_or(group ? "static" : "");
-  if (body == "kinematic") node.fail("body_type", "kinematic 은 아직 없다");
-  if (body != "static" && body != "dynamic") node.fail("body_type", "static (고정) 이나 dynamic (밀리고 집힌다) 을 적는다");
+  if (body == "kinematic") node.fail("body_type", "kinematic is not supported yet");
+  if (body != "static" && body != "dynamic") node.fail("body_type", "takes static (fixed) or dynamic (can be pushed and picked up)");
   out.body_type = body == "static" ? BodyType::Static : BodyType::Dynamic;
   out.physics = read_physics(node, name);
-  if (out.body_type == BodyType::Dynamic && !out.physics.mass) node.fail("mass", "dynamic 에는 mass (kg) 가 있어야 한다");
+  if (out.body_type == BodyType::Dynamic && !out.physics.mass) node.fail("mass", "dynamic needs mass (kg)");
   if (out.body_type == BodyType::Static)
-    for (const char* key : {"mass", "grip_friction"}) if (node.has(key)) node.fail(key, "static 에는 쓰지 않는 칸이다");
+    for (const char* key : {"mass", "grip_friction"}) if (node.has(key)) node.fail(key, "static does not use this field");
   for (const auto& field : names(true))
     if (node.has(field)) out.from_file[field] = file_name(node.file(field));
   out.pose = read_pose(node.map("pose"));
-  if (out.body_type == BodyType::Static && (out.pose.roll != 0.0 || out.pose.pitch != 0.0)) node.fail("pose", "static 은 yaw 로만 돌린다 (기운 모양은 parts 의 pitch)");
+  if (out.body_type == BodyType::Static && (out.pose.roll != 0.0 || out.pose.pitch != 0.0)) node.fail("pose", "static turns only by yaw (tilted shapes: pitch of the parts)");
   out.seed = read_seed(node);
   if (out.seed && !node.has("one_of")) {
-    node.fail("seed", "one_of 가 있는 물건에만 듣는다");
+    node.fail("seed", "works only on an object with one_of");
   }
   read_shape(node, out);
-  if (out.parts.empty() && !group) node.fail("", "모양이 없다: extends 로 물건 파일을 물려받거나 shape · parts 를 적는다");
+  if (out.parts.empty() && !group) node.fail("", "no shape: inherit an object file with extends, or write shape or parts");
   if (node.has("one_of")) {
     Json base = Json::object();
     for (const auto& field : kShapeFields) if (node.has(field)) base[field] = node.value()[field];
@@ -608,25 +614,25 @@ ObjectConfig read_object(const ConfigNode& node, const std::string& name, const 
       ObjectConfig shape;
       shape.name = choice_name;
       read_shape(ConfigNode(srf_engine::yaml::merge(base, choice.value()), Json(), node.file("one_of") + ": " + name + ".one_of." + choice_name), shape);
-      if (shape.parts.empty()) choice.fail("", "모양이 없다: 부품을 다 지웠다");
+      if (shape.parts.empty()) choice.fail("", "no shape: every part is removed");
       out.one_of.push_back(std::move(shape));
     }
   }
   const auto solid = [](const ObjectConfig& shape) { return std::any_of(shape.parts.begin(), shape.parts.end(), [](const auto& part) { return part.second.collides; }); };
   if (out.body_type == BodyType::Dynamic && (!solid(out) || !std::all_of(out.one_of.begin(), out.one_of.end(), solid)))
-    node.fail("parts", "dynamic 에는 부딪히는 부품이 하나는 있어야 한다");
+    node.fail("parts", "dynamic needs at least one part that collides");
   if (node.has("joint")) out.joint = read_joint(node.map("joint"));
   if (node.has("soft")) {
-    if (out.body_type == BodyType::Static || out.joint) node.fail("soft", "joint 없는 dynamic 에만 적는다");
+    if (out.body_type == BodyType::Static || out.joint) node.fail("soft", "only for a dynamic object without a joint");
     out.soft = read_soft(node.map("soft"));
   }
   out.articulated = node.flag("articulated").value_or(true);
   if (node.has("path")) {
-    if (out.body_type == BodyType::Static || parent != nullptr || out.soft) node.fail("path", "세상 바로 아래의 dynamic 에만 적는다 (soft 와 같이 못 쓴다)");
+    if (out.body_type == BodyType::Static || parent != nullptr || out.soft) node.fail("path", "only for a dynamic object right under the world (not together with soft)");
     out.path = read_path(node.map("path"));
   }
   if (node.has("belt")) {
-    if (!out.joint || out.joint->type != JointType::Prismatic || out.joint->axis != std::array<double, 3>{1.0, 0.0, 0.0}) node.fail("belt", "joint: {type: prismatic, axis: [1, 0, 0]} 인 물건에만 적는다");
+    if (!out.joint || out.joint->type != JointType::Prismatic || out.joint->axis != std::array<double, 3>{1.0, 0.0, 0.0}) node.fail("belt", "only an object with joint: {type: prismatic, axis: [1, 0, 0]} takes it");
     const ConfigNode belt = node.map("belt");
     belt.only({"speed", "recycle"});
     out.belt = BeltConfig{belt.number("speed").value_or(BeltConfig{}.speed), belt.flag("recycle").value_or(false)};
@@ -640,7 +646,7 @@ ObjectConfig read_object(const ConfigNode& node, const std::string& name, const 
 ObjectConfig ObjectConfig::load(const std::string& name, const Packages& packages, const Texts& texts) {
   const std::string path = file_of(name, packages);
   ObjectConfig out = from(read(path, packages, texts), stem(path));
-  out.source = path;
+  out.source = path, out.packages = packages;
   return out;
 }
 
@@ -896,9 +902,9 @@ void read_entries(const ConfigNode& node, const Entries<T>& entries, T& out) {
   using Kind = typename Entry<T>::Kind;
   for (const auto& entry : entries) {
     const auto value = node.number(entry.name);
-    if (!value && (entry.kind == Kind::Positive || entry.kind == Kind::Zero)) node.fail(entry.name, "적어야 한다 (제공하는 로봇이면 extends: package://srf_simulator/robots/<이름>_robot.yaml)");
+    if (!value && (entry.kind == Kind::Positive || entry.kind == Kind::Zero)) node.fail(entry.name, "is missing (for a provided robot, write extends: package://srf_simulator/robots/<name>_robot.yaml)");
     if (!value) continue;
-    if (entry.kind != Kind::Any && (*value < 0.0 || (entry.kind == Kind::Positive && *value == 0.0))) node.fail(entry.name, entry.kind == Kind::Positive ? "0 보다 커야 한다" : "0 이상이어야 한다");
+    if (entry.kind != Kind::Any && (*value < 0.0 || (entry.kind == Kind::Positive && *value == 0.0))) node.fail(entry.name, entry.kind == Kind::Positive ? "must be above 0" : "must be 0 or more");
     out.*entry.field = *value;
   }
 }
@@ -920,16 +926,16 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
     for (const auto& link : robot.links) links.insert(link.name);
     for (const auto& joint : robot.joints) if (joint.movable()) joints.insert(joint.name);
   }
-  const auto known = [](const ConfigNode& at, const char* key, const std::string& name, const std::set<std::string>& all, const char* what) {
+  const auto known = [](const ConfigNode& at, const char* key, const std::string& name, const std::set<std::string>& all, const char* format) {
     if (all.empty() || all.count(name) > 0) return;
     std::string list;
     for (const auto& one : all) list += " " + one;
-    at.fail(key, std::string("urdf 에 없는 ") + what + " 다: " + name + " (있는 것:" + list + ")");
+    at.fail(key, format, name.c_str(), list.c_str());
   };
   const auto link_of = [&](const ConfigNode& at, const char* key) {
     const auto name = at.text(key);
-    if (!name) at.fail(key, "link 의 이름을 적는다");
-    known(at, key, *name, links, "link");
+    if (!name) at.fail(key, "takes the name of a link");
+    known(at, key, *name, links, "the urdf has no such link: %s (it has:%s)");
     return *name;
   };
   RobotConfig out;
@@ -941,7 +947,7 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
     read_entries(body, kBody, out.body);
     if (body.has("link")) out.body.link = link_of(body, "link");
     if (const auto at = body.numbers("center_of_mass", 3)) out.body.center_of_mass = three(*at);
-    if (out.body.center_of_mass && out.body.link.empty()) body.fail("link", "center_of_mass 를 적으면 어느 link 인지도 적는다");
+    if (out.body.center_of_mass && out.body.link.empty()) body.fail("link", "center_of_mass needs the link it belongs to");
   }
   if (node.has("drive")) {
     const ConfigNode drive = node.map("drive");
@@ -954,7 +960,7 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
       link[*to]["joint"] = Json::object();
       if (!urdf.empty()) (void)read_links(ConfigNode(link, Json(), node.file() + ": drive." + side), urdf);  // 관절로 움직이는 link 인가
     }
-    if (out.left == out.right) drive.fail("right", "두 바퀴가 같은 link 다: " + out.left);
+    if (out.left == out.right) drive.fail("right", "both wheels are the same link: %s", out.left.c_str());
     out.drive.emplace();
     read_entries(drive, kDrive, *out.drive);
     drive.map("motor").only(names_of(kWheelMotor));
@@ -986,15 +992,15 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
     read_entries(arm, kArm, *out.arm);
     out.arm->tool = link_of(arm, "tool");
     out.arm->srdf = arm.text("srdf").value_or("");
-    if (!out.arm->srdf.empty() && !fs::exists(out.arm->srdf)) arm.fail("srdf", "파일이 없다: " + out.arm->srdf);
+    if (!out.arm->srdf.empty() && !fs::exists(out.arm->srdf)) arm.fail("srdf", "no such file: %s", out.arm->srdf.c_str());
     for (const auto& [name, joint] : arm.map("joints").maps()) {
-      known(arm, "joints", name, joints, "움직이는 관절");
+      known(arm, "joints", name, joints, "the urdf has no such moving joint: %s (it has:%s)");
       joint.only(names_of(kMotor, {"armature"}));
       auto& motor = out.arm->joints.emplace_back(name, MotorConfig{}).second;
       read_entries(joint, kMotor, motor);
       motor.armature = joint.number("armature");
     }
-    if (out.arm->joints.empty()) arm.fail("joints", "관절을 하나 넘게 적는다: {joint1: {gain: …, speed_gain: …, max_force: …}}");
+    if (out.arm->joints.empty()) arm.fail("joints", "takes at least one joint: {joint1: {gain: 40, speed_gain: 2, max_force: 3}}");
     if (arm.has("gripper")) {
       const ConfigNode gripper = arm.map("gripper"), pad = gripper.map("pad");
       gripper.only(names_of(kGripper, {"left", "right", "motor", "pad"}));
@@ -1005,13 +1011,13 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
       read_entries(gripper.map("motor"), kMotor, hand.motor);
       pad.only(names_of(kPad, {"size"}));
       const auto size = pad.numbers("size", 3);
-      if (!size) pad.fail("size", "[길이, 두께, 높이] (m) 를 적는다");
+      if (!size) pad.fail("size", "takes [length, thickness, height] in m");
       hand.pad_size = three(*size);
       read_entries(pad, kPad, hand);
     }
   }
   if (node.has("fly")) {
-    if (out.drive || out.arm) node.fail("fly", "drive · arm 과 같이 적지 않는다");
+    if (out.drive || out.arm) node.fail("fly", "cannot stand next to drive or arm");
     const ConfigNode fly = node.map("fly");
     fly.only(names_of(kFly));
     out.fly.emplace();
@@ -1026,12 +1032,12 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
 RobotConfig read_robot(const ConfigNode& node, const std::string& name, const std::vector<ObjectConfig>& objects) {
   std::string names;
   for (const auto& object : objects) if (!object.urdf.empty()) names += " " + object.name;
-  if (!node.has("object")) node.fail("object", "이 로봇의 몸인 물건의 이름을 적는다 (urdf 인 물건:" + names + ")");
+  if (!node.has("object")) node.fail("object", "takes the name of the object that is the body of this robot (objects with a urdf:%s)", names.c_str());
   const std::string object = *node.text("object");
   const ObjectConfig* body = find_object(objects, object);
-  if (body == nullptr || body->urdf.empty()) node.fail("object", (body == nullptr ? "objects 에 없는 이름이다: " : "urdf 로 된 물건이 아니다: ") + object + " (urdf 인 물건:" + names + ")");
+  if (body == nullptr || body->urdf.empty()) node.fail("object", body == nullptr ? "objects has no such name: %s (objects with a urdf:%s)" : "not an object with a urdf: %s (objects with a urdf:%s)", object.c_str(), names.c_str());
   RobotConfig out = read_robot_values(node, body->urdf);
-  if (!out.drive && !out.arm && !out.fly) node.fail("", "drive · arm · fly 가운데 하나는 있어야 한다 (제공하는 로봇이면 extends: package://srf_simulator/robots/<이름>_robot.yaml)");
+  if (!out.drive && !out.arm && !out.fly) node.fail("", "needs drive, arm or fly (for a provided robot, write extends: package://srf_simulator/robots/<name>_robot.yaml)");
   out.name = name;
   return out;
 }
@@ -1098,7 +1104,7 @@ WorldConfig WorldConfig::load(const std::string& name, const Packages& packages,
   WorldConfig out;
   out.path = path;
   out.gravity = root.number("gravity").value_or(out.gravity);
-  if (out.gravity < 0.0 || out.gravity > 100.0) root.fail("gravity", "0 – 100 m/s² 이어야 한다 (아래로 당기는 크기)");
+  if (out.gravity < 0.0 || out.gravity > 100.0) root.fail("gravity", "takes 0 to 100 m/s² (how hard it pulls down)");
   out.seed = read_seed(root);
   const ConfigNode ground = root.map("ground"), lighting = root.map("lighting");
   ground.only(names(false));
@@ -1107,11 +1113,11 @@ WorldConfig WorldConfig::load(const std::string& name, const Packages& packages,
   for (const auto& [name, field] : kBrightness) out.lighting.*field = lighting.number(name);
   for (const auto& [name, field] : kLightColors)
     if (const auto value = lighting.numbers(name, 3)) out.lighting.*field = three(*value);
-  for (const auto& [name, node] : root.map("objects").maps()) out.objects.push_back(ObjectConfig::from(node, name));
+  for (const auto& [name, node] : root.map("objects").maps()) out.objects.push_back(ObjectConfig::from(node, name)), out.objects.back().packages = packages;
   std::map<std::string, std::string> bodies;
   for (const auto& [name, node] : root.map("robots").maps()) {
     out.robots.push_back(read_robot(node, name, out.objects));
-    if (const auto [other, added] = bodies.emplace(out.robots.back().object, name); !added) node.fail("object", out.robots.back().object + " 는 이미 " + other->second + " 의 몸이다");
+    if (const auto [other, added] = bodies.emplace(out.robots.back().object, name); !added) node.fail("object", "%s is already the body of %s", out.robots.back().object.c_str(), other->second.c_str());
   }
   return out;
 }
@@ -1124,9 +1130,9 @@ std::vector<std::string> WorldConfig::apply(const PhysicsConfig& physics) {
       const std::optional<double> value = over.*field;
       if (!value) continue;
       if (now.*field && *(now.*field) != *value) {
-        const auto text = [](double v) { std::string t = srf_engine::Json(v).dump(); return t; };
+        const auto number = [](double v) { std::string t = srf_engine::Json(v).dump(); return t; };
         const std::string before = files != nullptr && files->count(name) > 0 ? " (" + files->at(name) + ")" : "";
-        notes.push_back("덮음: " + where + "." + name + " " + text(*(now.*field)) + before + " → " + text(*value) + (from.empty() ? "" : " (" + from + ")"));
+        notes.push_back(i18n::tr("changed: ") + where + "." + name + " " + number(*(now.*field)) + before + " → " + number(*value) + (from.empty() ? "" : " (" + from + ")"));
       }
       now.*field = value;
       if (files != nullptr) (*files)[name] = from;
@@ -1145,7 +1151,7 @@ std::vector<std::string> WorldConfig::apply(const PhysicsConfig& physics) {
         for (const auto& entry : kLink) {
           const std::optional<double> now = object.links.count(link) > 0 ? object.links.at(link).*entry.field : std::nullopt;
           if (!(value.*entry.field) || now == value.*entry.field) continue;
-          notes.push_back("덮음: " + full + "/" + link + dotted(entry.path) + " " + (now ? Json(*now).dump() : std::string("(urdf)")) + " → " + Json(*(value.*entry.field)).dump() + (from.empty() ? "" : " (" + from + ")"));
+          notes.push_back(i18n::tr("changed: ") + full + "/" + link + dotted(entry.path) + " " + (now ? Json(*now).dump() : std::string("(urdf)")) + " → " + Json(*(value.*entry.field)).dump() + (from.empty() ? "" : " (" + from + ")"));
         }
       }
       object.links = merged(object.links, over);
@@ -1157,7 +1163,7 @@ std::vector<std::string> WorldConfig::apply(const PhysicsConfig& physics) {
     ObjectPhysics over;
     for (const auto& key : keys)
       if (const auto found = physics.objects.find(key); found != physics.objects.end()) over = merged(over, found->second), used.insert(key);
-    if (object.body_type == BodyType::Static && (over.mass || over.grip_friction)) throw std::runtime_error(from + ": 고정 물건 " + full + " 에는 mass · grip_friction 을 줄 수 없다");
+    if (object.body_type == BodyType::Static && (over.mass || over.grip_friction)) throw i18n::Error("%s: %s is fixed: it takes no mass or grip_friction", from.c_str(), full.c_str());
     cover(static_cast<SurfacePhysics&>(object.physics), static_cast<const SurfacePhysics&>(over), kSurface, full, &object.from_file);
     cover(object.physics, over, kObject, full, &object.from_file);
     for (auto& child : object.objects) visit(child, full + "/");
@@ -1174,18 +1180,18 @@ std::vector<std::string> WorldConfig::apply(const PhysicsConfig& physics) {
       for (const auto& entry : kRobot) {
         const std::optional<double> value = found->second.*entry.field, now = robot.physics.*entry.field;
         if (!value || now == value) continue;
-        notes.push_back("덮음: robots." + robot.name + dotted(entry.path) + " " + (now ? Json(*now).dump() : std::string("(없음)")) + " → " + Json(*value).dump() + (from.empty() ? "" : " (" + from + ")"));
+        notes.push_back(i18n::tr("changed: ") + ("robots." + robot.name) + dotted(entry.path) + " " + (now ? Json(*now).dump() : std::string(i18n::tr("(none)"))) + " → " + Json(*value).dump() + (from.empty() ? "" : " (" + from + ")"));
         robot.physics.*entry.field = value;
       }
     }
   }
   for (const auto& [name, values] : physics.robots)
-    if (used_robots.count(name) == 0) notes.push_back("안 쓰임: " + from + " 의 robots." + name + " 을 물려받은 로봇이 이 월드에 없다");
+    if (used_robots.count(name) == 0) notes.push_back(i18n::text("not used: %s: no robot of this world inherits robots.%s", from.c_str(), name.c_str()));
   std::set<std::string> given;
   for (const auto& [name, values] : physics.objects) given.insert(name);
   for (const auto& [name, values] : physics.links) given.insert(name);
   for (const auto& name : given)
-    if (used.count(name) == 0) notes.push_back("안 쓰임: " + from + " 의 objects." + name + " 을 물려받은 물건이 이 월드에 없다");
+    if (used.count(name) == 0) notes.push_back(i18n::text("not used: %s: no object of this world inherits objects.%s", from.c_str(), name.c_str()));
   return notes;
 }
 

@@ -1,3 +1,4 @@
+#include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/objects/urdf/urdf_object.hpp"
 
 #include <algorithm>
@@ -15,6 +16,8 @@
 #include "srf_simulator/robots/robot_descriptions.hpp"
 
 namespace srf_simulator {
+
+namespace i18n = srf_engine::i18n;
 
 namespace {
 namespace math = srf_engine::math;
@@ -36,8 +39,8 @@ mjsJoint* joint_of(mjsBody* body) {
 srf_engine::msgs::Transform transform_of(const Pose3D& p) { return {{p.x, p.y, p.z}, {p.q[1], p.q[2], p.q[3], p.q[0]}}; }
 }  // namespace
 
-mjSpec* read_urdf(const std::string& path, std::string& error) {
-  std::string urdf = robots::resolve_packages(text_of(path), folder_of(path));
+mjSpec* read_urdf(const std::string& path, std::string& error, const std::map<std::string, std::string>& packages) {
+  std::string urdf = robots::resolve_packages(text_of(path), folder_of(path), packages);
   if (const std::size_t robot = urdf.find("<robot"); robot != std::string::npos)
     urdf.insert(urdf.find('>', robot) + 1, "<mujoco><compiler strippath=\"false\" discardvisual=\"true\" fusestatic=\"false\" balanceinertia=\"true\"/></mujoco>");
   char why[1024] = "";
@@ -83,15 +86,15 @@ void UrdfLinks::attach(mjSpec* world, mjsBody* root, const std::string& prefix, 
 void UrdfLinks::check(const LinkConfigs& links) const {
   for (const auto& [name, value] : links) {
     const auto found = links_.find(name);
-    if (found == links_.end()) throw std::runtime_error("urdf 에 없는 link: " + name);
+    if (found == links_.end()) throw i18n::Error("the urdf has no such link: %s", name.c_str());
     const Link& link = found->second;
-    if (value.mass && !(link.mass > 0.0)) throw std::runtime_error(name + ": urdf 에 무게 (inertial) 가 없어 mass 를 덮을 수 없다");
-    if (value.friction && link.geoms.empty()) throw std::runtime_error(name + ": 부딪히는 모양이 없어 friction 을 덮을 수 없다");
+    if (value.mass && !(link.mass > 0.0)) throw i18n::Error("%s: mass cannot be changed, the urdf gives no inertial", name.c_str());
+    if (value.friction && link.geoms.empty()) throw i18n::Error("%s: friction cannot be changed, nothing of the link collides", name.c_str());
     const mjsGeom* round = round_geom(link.geoms);
-    if (value.radius && round == nullptr) throw std::runtime_error(name + ": 부딪히는 모양이 원통이나 공이 아니라 radius 를 덮을 수 없다");
-    if (value.shape && (round == nullptr || round->type == mjGEOM_SPHERE)) throw std::runtime_error(name + ": 부딪히는 모양이 원통이 아니라 shape: ellipsoid 로 못 바꾼다");
-    if ((value.joint_damping || value.joint_friction || value.joint_position) && link.joint == nullptr) throw std::runtime_error(name + ": 움직이는 관절이 없는 link 다");
-    if ((value.motor_gain || value.motor_force) && link.motor == nullptr) throw std::runtime_error(name + ": 모터가 없는 link 다 (motor.gain · max_force)");
+    if (value.radius && round == nullptr) throw i18n::Error("%s: radius cannot be changed, what collides is no cylinder or sphere", name.c_str());
+    if (value.shape && (round == nullptr || round->type == mjGEOM_SPHERE)) throw i18n::Error("%s: shape cannot become ellipsoid, what collides is no cylinder", name.c_str());
+    if ((value.joint_damping || value.joint_friction || value.joint_position) && link.joint == nullptr) throw i18n::Error("%s: the link has no moving joint", name.c_str());
+    if ((value.motor_gain || value.motor_force) && link.motor == nullptr) throw i18n::Error("%s: the link has no motor (motor.gain, max_force)", name.c_str());
   }
 }
 
@@ -168,7 +171,7 @@ bool UrdfLinks::apply(Physics& physics, const LinkConfigs& links) {
 namespace {
 void check_no_motors(const ObjectConfig& config) {
   for (const auto& [link, value] : config.links)
-    if (value.motor_gain || value.motor_force || value.encoder_offset) throw std::runtime_error(config.name + "/" + link + ": 모터 · 엔코더는 robots 가 가리키는 물건에만 있다");
+    if (value.motor_gain || value.motor_force || value.encoder_offset) throw i18n::Error("%s: motors and encoders are only in an object that robots points at", (config.name + "/" + link).c_str());
 }
 }  // namespace
 
@@ -187,8 +190,8 @@ UrdfObject::UrdfObject(const ObjectConfig& config) : config_(config), urdf_(srf_
         case srf_engine::UrdfGeometryType::Cylinder: v.type = RobotVisualType::Cylinder, v.radius = g.radius, v.length = g.length; break;
         case srf_engine::UrdfGeometryType::Sphere: v.type = RobotVisualType::Sphere, v.radius = g.radius; break;
         case srf_engine::UrdfGeometryType::Mesh:
-          if (g.scale[0] != g.scale[1] || g.scale[0] != g.scale[2]) throw std::runtime_error(name + "/" + link.name + ": 축마다 다른 메시 scale 은 아직 없다");
-          v.type = RobotVisualType::Mesh, v.mesh = load_mesh(robots::resolve_package_path(folder_of(config.urdf), g.filename), g.scale[0]);
+          if (g.scale[0] != g.scale[1] || g.scale[0] != g.scale[2]) throw i18n::Error("%s: a mesh scale that differs by axis is not supported yet", (name + "/" + link.name).c_str());
+          v.type = RobotVisualType::Mesh, v.mesh = load_mesh(robots::resolve_package_path(folder_of(config.urdf), g.filename, config.packages), g.scale[0]);
           break;
         case srf_engine::UrdfGeometryType::None: continue;
       }
@@ -211,11 +214,11 @@ void UrdfObject::tick(double, double) {
   if (root_ != nullptr || world == nullptr || world->physics() == nullptr) return;
   Physics& physics = *world->physics();
   std::string error;
-  const std::unique_ptr<mjSpec, void (*)(mjSpec*)> source(read_urdf(config_.urdf, error), [](mjSpec* s) { mj_deleteSpec(s); });  // 붙인 몸은 월드의 spec 이 같이 쥔다
+  const std::unique_ptr<mjSpec, void (*)(mjSpec*)> source(read_urdf(config_.urdf, error, config_.packages), [](mjSpec* s) { mj_deleteSpec(s); });  // 붙인 몸은 월드의 spec 이 같이 쥔다
   mjSpec* spec = source.get();
-  if (spec == nullptr) throw std::runtime_error(name + ": MuJoCo 가 urdf 를 못 읽었다: " + error);
+  if (spec == nullptr) throw i18n::Error("%s: MuJoCo cannot read the urdf: %s", name.c_str(), error.c_str());
   mjsBody* root = mjs_findBody(spec, urdf_.root.c_str());
-  if (root == nullptr) throw std::runtime_error(name + ": urdf 의 뿌리 link 가 몸으로 안 남았다: " + urdf_.root);
+  if (root == nullptr) throw i18n::Error("%s: the root link of the urdf is not among the bodies: %s", name.c_str(), urdf_.root.c_str());
   if (!is_static) mjs_setString(mjs_addFreeJoint(root)->name, "free");
   for (mjsElement* e = mjs_firstElement(spec, mjOBJ_GEOM); e != nullptr; e = mjs_nextElement(spec, e)) {
     mjsGeom* g = mjs_asGeom(e);
@@ -227,7 +230,7 @@ void UrdfObject::tick(double, double) {
   frame->pos[0] = pose.x, frame->pos[1] = pose.y, frame->pos[2] = z;
   for (int i = 0; i < 4; ++i) frame->quat[i] = orientation[static_cast<std::size_t>(i)];
   root_ = mjs_attachBody(frame, root, prefix.c_str(), "");
-  if (root_ == nullptr) throw std::runtime_error(name + ": MuJoCo 에 붙이지 못했다: " + mjs_getError(physics.spec()));
+  if (root_ == nullptr) throw i18n::Error("%s: cannot attach to MuJoCo: %s", name.c_str(), mjs_getError(physics.spec()));
   body = prefix + urdf_.root;
   links_.attach(physics.spec(), root_, prefix, spec->compiler.degree != 0);
   links_.apply(physics, config_.links);

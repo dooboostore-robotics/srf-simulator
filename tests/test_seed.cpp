@@ -138,7 +138,7 @@ SRF_TEST(one_of_is_chosen_by_the_seed) {
   // 틀린 것은 자리를 말한다
   const auto said = [&](const std::string& fields) { return error_of([&] { (void)world(fields); }); };
   CHECK(has(said(", one_of: {shape_2: {mass: 1}}"), "shape_2"));
-  CHECK(has(said(", one_of: {shape_2: {parts: {solid: null}}}"), "부딪히는"));
+  CHECK(has(said(", one_of: {shape_2: {parts: {solid: null}}}"), "collides"));
   CHECK(has(said(", one_of: {shape_2: {parts: {body: {mesh: none.obj}}}}"), "none.obj"));
 }
 

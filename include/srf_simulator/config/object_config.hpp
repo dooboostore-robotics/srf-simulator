@@ -121,6 +121,7 @@ struct ObjectConfig {
   std::vector<ObjectConfig> objects;  // 안의 물건들: pose 는 이 물건 기준. 월드에서의 이름은 "부모/자식"
   AboutConfig about;
   std::string urdf;                              // 푼 경로. 부품 · 안의 물건 대신 URDF 의 link 와 joint 가 나무다
+  Packages packages;                             // urdf 안의 package:// 를 푸는 표 (load 가 받은 것). 파일에는 안 적는다
   LinkConfigs links;                             // urdf 일 때 파일의 objects: link 이름 → 덮는 값
   std::string source;                            // 물려받은 가장 가까운 물건 파일 ("" = 없음): 저장할 때 extends 로 살린다
   std::map<std::string, std::string> from_file;  // 물성 칸 → 그 값을 적은 파일 이름 (덮을 때 로그에)

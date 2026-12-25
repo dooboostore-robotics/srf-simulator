@@ -39,7 +39,7 @@ objects:
 | `path` | `points` 를 따라 스스로 간다 (아래). 세상 바로 아래의 `dynamic` 에만, `soft` 와는 같이 못 적는다 |
 | `belt` | 윗면이 +x 로 흐르며 위에 놓인 것을 마찰로 나른다: `speed` (m/s, 음수 = 거꾸로), `recycle`. 부모에 x 방향 `prismatic` 관절로 단 물건에 적는다 |
 | `about` | `source`, `license`: 가져온 모델의 출처와 라이선스. 적어 두기만 하고 쓰지 않는다 |
-| `urdf` | URDF 의 link 와 joint. 그때 `objects` 는 link 이름으로 값을 덮는다 |
+| `urdf` | URDF 의 link 와 joint. 그때 `objects` 는 link 이름으로 값을 덮는다. 그 안의 `package://` 는 앱의 `packages`, URDF 가 든 패키지, 이 라이브러리의 로봇에서 찾는다 |
 
 모양 하나에 크기 말고 적는 칸: `color`, `texture`, `texture_size` (m), `gloss`, `roughness`, `metallic`, `opacity`, `contrast`, `emission`, 그리고
 

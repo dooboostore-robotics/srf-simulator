@@ -29,7 +29,7 @@ class Arm {
   using Joints = std::vector<double>;  // 관절 (rad, 적힌 차례), 그리퍼가 있으면 끝에 한 칸 (m, 한쪽 손가락이 벌어진 거리)
 
   // urdf_path: 이 팔을 단 로봇 전체의 몸. trunk = 몸통의 link (상판에 실린 물체를 알아본다)
-  Arm(const ArmConfig& config, const std::string& urdf_path, std::string trunk);
+  Arm(const ArmConfig& config, const std::string& urdf_path, std::string trunk, const Packages& packages = {});
   ~Arm();
 
   [[nodiscard]] const ArmConfig& config() const { return config_; }

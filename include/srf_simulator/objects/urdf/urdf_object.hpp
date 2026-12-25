@@ -13,7 +13,7 @@
 namespace srf_simulator {
 
 // URDF 파일 → MuJoCo 명세 (link 마다 몸 하나가 남는다). 못 읽으면 nullptr 이고 error 에 까닭
-[[nodiscard]] mjSpec* read_urdf(const std::string& path, std::string& error);
+[[nodiscard]] mjSpec* read_urdf(const std::string& path, std::string& error, const std::map<std::string, std::string>& packages = {});
 // 관절로 움직이는 link → 그 관절의 이름 (URDF 의)
 [[nodiscard]] std::map<std::string, std::string> joints_of_links(const std::string& urdf);
 

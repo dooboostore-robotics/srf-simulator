@@ -1,3 +1,4 @@
+#include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/simulator.hpp"
 
 #include <algorithm>
@@ -12,6 +13,8 @@
 
 namespace srf_simulator {
 
+namespace i18n = srf_engine::i18n;
+
 struct Simulator::Impl final : SimHost {
   Impl(World& world_value, const SimulatorOptions& options) : world_ref(world_value), recorder(world_value), runner_ref(world_value, options.step_hz) {
     runner_ref.add_listener([this](World& current) {
@@ -23,8 +26,8 @@ struct Simulator::Impl final : SimHost {
   ~Impl() override { runner_ref.stop(); }
 
   RobotSlot& add(SimulatorRobot& robot, srf_engine::Context& context, srf_engine::App* app) {
-    if (robot.world != &world_ref) throw std::invalid_argument("SimulatorRobot을 먼저 World::add()로 월드에 넣어야 한다");
-    if (started) throw std::logic_error("add_robot 은 start() 전에 부른다");
+    if (robot.world != &world_ref) throw i18n::ErrorOf<std::invalid_argument>("put the SimulatorRobot into the world first, with World::add()");
+    if (started) throw i18n::ErrorOf<std::logic_error>("call add_robot before start()");
     slots.push_back(std::make_unique<RobotSlot>(robot, context, app));
     if (auto* time_source = dynamic_cast<srf_engine::SimulatedTimeSource*>(&context.time_source())) {
       if (std::find(time_sources.begin(), time_sources.end(), time_source) == time_sources.end()) time_sources.push_back(time_source);
@@ -78,7 +81,7 @@ void Simulator::add_plugin(ISimPlugin& plugin, RobotSlot& robot) {
 }
 
 void Simulator::add_plugin(ISimPlugin& plugin) {
-  if (impl_->slots.empty()) throw std::logic_error("add_plugin: 로봇이 없다 (add_robot 먼저)");
+  if (impl_->slots.empty()) throw i18n::ErrorOf<std::logic_error>("add_plugin: no robot (add_robot first)");
   add_plugin(plugin, *impl_->slots.front());
 }
 
@@ -100,7 +103,7 @@ void Simulator::stop() {
 
 World& Simulator::world() { return impl_->world_ref; }
 SimulatorRobot& Simulator::robot() {
-  if (impl_->slots.empty()) throw std::logic_error("Simulator::robot: 로봇이 없다");
+  if (impl_->slots.empty()) throw i18n::ErrorOf<std::logic_error>("Simulator::robot: no robot");
   return impl_->slots.front()->robot();
 }
 SimulationRunner& Simulator::runner() { return impl_->runner_ref; }

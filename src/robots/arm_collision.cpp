@@ -1,3 +1,4 @@
+#include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/robots/arm_collision.hpp"
 
 #include <algorithm>
@@ -11,6 +12,8 @@
 #include <stdexcept>
 
 namespace srf_simulator::robots {
+
+namespace i18n = srf_engine::i18n;
 
 using srf_simulator::render::Pose;
 using srf_simulator::render::Vec3;
@@ -29,7 +32,7 @@ double axis_of(const Vec3& v, int axis) { return axis == 0 ? v.x : axis == 1 ? v
 std::string read_file(const std::string& path, const char* what) {
   std::ifstream file(path);
   if (!file) {
-    throw std::runtime_error(std::string(what) + "를 열 수 없다: " + path);
+    throw i18n::Error("cannot open the %s: %s", what, path.c_str());
   }
   std::stringstream text;
   text << file.rdbuf();
@@ -247,7 +250,7 @@ std::set<std::pair<std::string, std::string>> ArmCollision::parse_disabled_pairs
   return pairs;
 }
 
-ArmCollision::ArmCollision(const std::string& urdf_path, const std::string& srdf_path) {
+ArmCollision::ArmCollision(const std::string& urdf_path, const std::string& srdf_path, const std::map<std::string, std::string>& packages) {
   robot_ = srf_engine::parse_urdf(read_file(urdf_path, "URDF"));
   const auto disabled = parse_disabled_pairs(read_file(srdf_path, "SRDF"));
   const std::string urdf_dir = std::filesystem::path(urdf_path).parent_path().string();
@@ -267,7 +270,7 @@ ArmCollision::ArmCollision(const std::string& urdf_path, const std::string& srdf
             bodies_.push_back({link.name, Pose::rpy(collision.xyz, collision.rpy), found->second});
             continue;
           }
-          mesh = srf_simulator::render::load_stl(srf_simulator::render::resolve_mesh_path(urdf_dir, g.filename), g.scale);
+          mesh = srf_simulator::render::load_stl(srf_simulator::render::resolve_mesh_path(urdf_dir, g.filename, packages), g.scale);
           break;
         }
         case srf_engine::UrdfGeometryType::None: continue;

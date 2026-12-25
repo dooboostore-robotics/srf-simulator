@@ -1,3 +1,4 @@
+#include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/render/scene_renderer.hpp"
 #include "srf_simulator/mesh/mesh.hpp"
 #include "srf_simulator/robots/robot_descriptions.hpp"
@@ -15,6 +16,8 @@
 #include <thread>
 
 namespace srf_simulator::render {
+
+namespace i18n = srf_engine::i18n;
 
 namespace {
 
@@ -337,7 +340,7 @@ std::shared_ptr<Mesh> make_quad(double sx, double sy) {
 std::shared_ptr<Mesh> load_stl(const std::string& path, const std::array<double, 3>& scale) {
   std::ifstream file(path, std::ios::binary);
   if (!file) {
-    throw std::runtime_error("STL을 열 수 없다: " + path);
+    throw i18n::Error("cannot open the STL: %s", path.c_str());
   }
   const std::string data((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
   auto mesh = std::make_shared<Mesh>();
@@ -869,7 +872,7 @@ namespace {
 std::string read_urdf(const std::string& urdf_path) {
   std::ifstream file(urdf_path);
   if (!file) {
-    throw std::runtime_error("URDF를 열 수 없다: " + urdf_path);
+    throw i18n::Error("cannot open the URDF: %s", urdf_path.c_str());
   }
   std::stringstream text;
   text << file.rdbuf();
@@ -877,10 +880,10 @@ std::string read_urdf(const std::string& urdf_path) {
 }
 }  // namespace
 
-RobotMesh::RobotMesh(const std::string& urdf_path)
-    : RobotMesh(read_urdf(urdf_path), std::filesystem::path(urdf_path).parent_path().string()) {}
+RobotMesh::RobotMesh(const std::string& urdf_path, const std::map<std::string, std::string>& packages)
+    : RobotMesh(read_urdf(urdf_path), std::filesystem::path(urdf_path).parent_path().string(), packages) {}
 
-RobotMesh::RobotMesh(const std::string& urdf_text, const std::string& urdf_dir) {
+RobotMesh::RobotMesh(const std::string& urdf_text, const std::string& urdf_dir, const std::map<std::string, std::string>& packages) {
   robot_ = srf_engine::parse_urdf(urdf_text);
   urdf_dir_ = urdf_dir;
   std::map<std::string, std::shared_ptr<const Mesh>> cache;
@@ -893,7 +896,7 @@ RobotMesh::RobotMesh(const std::string& urdf_text, const std::string& urdf_dir) 
           const std::string key = g.filename + "@" + std::to_string(g.scale[0]);
           auto& cached = cache[key];
           if (!cached) {
-            cached = load_stl(resolve_mesh_path(urdf_dir_, g.filename), g.scale);
+            cached = load_stl(resolve_mesh_path(urdf_dir_, g.filename, packages), g.scale);
           }
           mesh = cached;
           break;
@@ -924,7 +927,7 @@ RobotMesh::RobotMesh(const std::string& urdf_text, const std::string& urdf_dir) 
   }
 }
 
-std::string resolve_mesh_path(const std::string& urdf_dir, const std::string& filename) { return robots::resolve_package_path(urdf_dir, filename); }
+std::string resolve_mesh_path(const std::string& urdf_dir, const std::string& filename, const std::map<std::string, std::string>& packages) { return robots::resolve_package_path(urdf_dir, filename, packages); }
 
 std::map<std::string, Pose> forward_kinematics(const srf_engine::UrdfRobot& robot, const srf_engine::msgs::Pose2D& base,
                                                const std::map<std::string, double>& joints) {
@@ -971,7 +974,7 @@ Pose RobotMesh::link_pose(const std::string& link, const srf_engine::msgs::Pose2
   const auto poses = forward_kinematics(robot_, base, joints);
   const auto found = poses.find(link);
   if (found == poses.end()) {
-    throw std::runtime_error("URDF에 링크가 없다: " + link);
+    throw i18n::Error("the URDF has no such link: %s", link.c_str());
   }
   return found->second;
 }

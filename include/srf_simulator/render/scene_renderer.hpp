@@ -194,14 +194,14 @@ void render(const Camera& camera, const std::vector<Instance>& instances, const 
 [[nodiscard]] std::map<std::string, Pose> forward_kinematics(const srf_engine::UrdfRobot& robot, const srf_engine::msgs::Pose2D& base,
                                                              const std::map<std::string, double>& joints);
 // URDF 안의 메시 경로(package://, file://, 상대경로) → 파일 경로.
-[[nodiscard]] std::string resolve_mesh_path(const std::string& urdf_dir, const std::string& filename);
+[[nodiscard]] std::string resolve_mesh_path(const std::string& urdf_dir, const std::string& filename, const std::map<std::string, std::string>& packages = {});
 
 // URDF 로봇의 시각 메시. 메시 파일은 한 번만 읽고, 관절값마다 링크 자세만 다시 계산한다.
 class RobotMesh {
  public:
-  explicit RobotMesh(const std::string& urdf_path);
-  // URDF 글 (robot_description 토픽 등) 로 — package:// 메시는 urdf_dir (그 패키지의 urdf/ 폴더) 기준으로 찾는다
-  RobotMesh(const std::string& urdf_text, const std::string& urdf_dir);
+  explicit RobotMesh(const std::string& urdf_path, const std::map<std::string, std::string>& packages = {});
+  // URDF 글 (robot_description 토픽 등) 로 — urdf_dir = 그 패키지의 urdf/ 폴더, packages = app.yaml 의 것 (robots::resolve_package_path)
+  RobotMesh(const std::string& urdf_text, const std::string& urdf_dir, const std::map<std::string, std::string>& packages = {});
 
   // base_footprint를 base(2D 자세)에 두고 joints로 FK를 풀어 시각 메시를 out에 더한다.
   void add_instances(const srf_engine::msgs::Pose2D& base, const std::map<std::string, double>& joints,

@@ -21,6 +21,8 @@
 #include "srf_simulator/robots/arm_robot.hpp"
 #include "srf_simulator/world.hpp"
 
+namespace i18n = srf_engine::i18n;
+
 namespace {
 
 using namespace srf_simulator;
@@ -34,7 +36,7 @@ void picture(const World& world, const LightingConfig& light, const std::string&
     x0 = std::min(x0, object->pose.x), x1 = std::max(x1, object->pose.x), y0 = std::min(y0, object->pose.y), y1 = std::max(y1, object->pose.y);
     top = std::max(top, object->z + object->height);
     if (const auto* robot = dynamic_cast<const SimulatorRobot*>(object.get())) {
-      render::RobotMesh mesh(robot->config().urdf);
+      render::RobotMesh mesh(robot->config().urdf, robot->config().packages);
       mesh.hide_link("end_effector_link");  // 표시용 빨간 상자
       mesh.add_instances(robot->pose, robot->state().joints, instances);
     }
@@ -58,7 +60,7 @@ void picture(const World& world, const LightingConfig& light, const std::string&
   render::render(camera, instances, lighting, frame, options);
   QImage image(frame.width, frame.height, QImage::Format_RGB888);
   for (int y = 0; y < frame.height; ++y) std::copy_n(frame.rgb.data() + static_cast<std::size_t>(y) * frame.width * 3, static_cast<std::size_t>(frame.width) * 3, image.scanLine(y));
-  if (!image.save(QString::fromStdString(path))) throw std::runtime_error("그림을 쓰지 못했다: " + path);
+  if (!image.save(QString::fromStdString(path))) throw i18n::Error("cannot write the image: %s", path.c_str());
 }
 
 int run(int argc, char** argv) {
@@ -71,7 +73,7 @@ int run(int argc, char** argv) {
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
     const auto next = [&]() -> std::string {
-      if (i + 1 >= argc) throw std::runtime_error(a + " 뒤에 값이 있어야 한다");
+      if (i + 1 >= argc) throw i18n::Error("%s needs a value", a.c_str());
       return argv[++i];
     };
     if (a == "--physics") physics_file = next();
@@ -84,15 +86,15 @@ int run(int argc, char** argv) {
     else if (a == "--view") {
       std::stringstream numbers(next());
       for (std::string one; std::getline(numbers, one, ',');) view.push_back(std::stod(one));
-      if (view.size() != 6) throw std::runtime_error("--view 는 수 여섯 개: 볼 자리 x,y,z 와 바라볼 점 x,y,z");
+      if (view.size() != 6) throw i18n::Error("--view takes six numbers: the place to look from x,y,z and the point to look at x,y,z");
     }
     else if (a == "--objects") list = true;
     else if (a == "--package") {
       const std::string value = next();
       const auto at = value.find('=');
-      if (at == std::string::npos || at == 0 || at + 1 == value.size()) throw std::runtime_error("--package 이름=폴더: " + value);
-      if (!packages.emplace(value.substr(0, at), value.substr(at + 1)).second) throw std::runtime_error("같은 package 이름이 두 번: " + value.substr(0, at));
-    } else if (a.rfind("--", 0) == 0 || !world_file.empty()) throw std::runtime_error("모르는 인자: " + a);
+      if (at == std::string::npos || at == 0 || at + 1 == value.size()) throw i18n::Error("--package takes name=folder: %s", value.c_str());
+      if (!packages.emplace(value.substr(0, at), value.substr(at + 1)).second) throw i18n::Error("the same package name twice: %s", value.substr(0, at).c_str());
+    } else if (a.rfind("--", 0) == 0 || !world_file.empty()) throw i18n::Error("unknown argument: %s", a.c_str());
     else world_file = a;
   }
   packages = with_simulator_package(packages);
@@ -106,7 +108,7 @@ int run(int argc, char** argv) {
     }
     return 0;
   }
-  if (world_file.empty()) throw std::runtime_error("월드 파일을 준다: srf_simulator_world <월드.yaml>");
+  if (world_file.empty()) throw i18n::Error("give a world file: srf_simulator_world <world.yaml>");
   for (const auto& [name, folder] : packages) std::printf("package %s = %s\n", name.c_str(), folder.c_str());
   WorldConfig config = WorldConfig::load(world_file, packages);
   if (!seed.empty()) config.seed = Seed::parse(seed);
@@ -116,7 +118,7 @@ int run(int argc, char** argv) {
   const auto start = std::chrono::steady_clock::now();
   for (int i = 0; i < static_cast<int>(std::lround(seconds / 0.01)); ++i) world.step(0.01);
   const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
-  std::printf("%s: 물건 %zu, 몸 %d, 형상 %d, 접촉 %d. %.1f 초를 %.2f 초에 (실시간의 %.1f 배)\n", world_file.c_str(), config.objects.size(), static_cast<int>(world.physics()->model()->nbody), static_cast<int>(world.physics()->model()->ngeom), static_cast<int>(world.physics()->data()->ncon), seconds, took, seconds / std::max(took, 1e-9));
+  std::printf(i18n::tr("%s: %zu objects, %d bodies, %d shapes, %d contacts. %.1f s in %.2f s (%.1f times real time)\n"), world_file.c_str(), config.objects.size(), static_cast<int>(world.physics()->model()->nbody), static_cast<int>(world.physics()->model()->ngeom), static_cast<int>(world.physics()->data()->ncon), seconds, took, seconds / std::max(took, 1e-9));
   if (!picture_file.empty()) picture(world, config.lighting, picture_file, view, fov);
   if (!save_file.empty()) world.config().save(save_file, packages);
   if (!changes_file.empty()) world.config().save_changes(changes_file, packages);

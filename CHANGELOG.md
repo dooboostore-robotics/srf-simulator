@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `town`, `brick-room`, `office`, `coworking`, `classroom`, `maze` and `room` were drawn too bright (white pavement, neon grass) by `srf_simulator_world`: they have a `lighting` of their own. Application windows still use the light the application sets.
 - The CPU truth view painted contact shadows as white plates.
 - Small wheelie bins: the label was tilted the wrong way and half inside the bin. Crushed cartons showed white gaps at the corners. `reception_counter`: trim floated in front of the counter in three shapes. The object gallery draws objects made from a URDF.
+- `package://` in a URDF: the App's `packages` come first (`ObjectConfig::packages`, `RobotMesh(…, packages)`), then the package of the URDF and the robots of this library. Another name stops with that name; the folder next to it is no longer guessed.
+- A `color` below 0 or above 2 is refused; `[255, 0, 0]` was taken as it was. Above 1 brightens a texture (`box_stack.yaml`).
 - Soft objects (`flex`) held 1 – 2 times the friction written: contacts on the shell pushed the object harder than the robot pressed (MuJoCo 3.3.0) and pad edges caught on the faces between the layers of the shell. `Physics::step` corrects both; `grip_friction: 0.5` now slips at 0.49 – 0.55. The class values of `stiffness` are lower to keep the same dents.
 - `restitution` is the measured rebound now, for boxes, cylinders and balls (0.2 – 0.8 within 0.04 when dropped from 0.3 m or more; it used to give 0.39 for 0.3 and 0.14 for 0). An object with `restitution` and no `contact_time` gets a contact time of 0.005 s.
 - Two cameras on one robot: the second took the first one's callback and the first stayed dark. `CameraMount::set_camera_callback(camera, callback)` and `CameraClock::set(camera, callback)` now take the camera that asks, each has its own callback, and an empty one detaches only that camera. Robots with their own mount pass the new argument on.
@@ -53,6 +55,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `one_of` in object files: an object can vary without C++; `seed` picks the shape. Curved shapes are OBJ meshes in `data/objects/meshes`.
 - Worlds as files: `arena`, `brick-room`, `classroom`, `coworking`, `maze`, `office`, `recycling-facility`, `room`, `town`.
 - Robot files: `body`, `drive`, `lidar`, `imu`, `arm`, `fly`, `noise`. `belt` (a top that carries what lies on it), `joint.stiffness`, `joint.walk` and `joint.idle` (legs, arms and wheels that move with the way covered or with time), `density` and `scanned` on parts.
+- Messages in English or Korean by the language of the system (`lang/ko.json`).
 - `data/worlds/recycling-plant.yaml`: a 24 × 14 m recycling plant, and its objects: `worker`, `jumbo_bag`, `pallet`, `box_stack`, `pallet_boxes`, `bale`, `steel_column`, `bollard`, `roller_shutter`, `sign`, `hopper`, `baler`, `wheelie_bin`, `mesh_cage`, `workbench`, `fire_extinguisher`, `sorting_basket`.
 - `path` in object files: the object goes along points and waits for robots. `articulated: false`: joints inside an object are set stiff. `recycle` on the conveyor belt.
 - `srf_simulator_world --view x,y,z,x,y,z --fov <degrees>`, and it prints how much faster than real time the world ran.

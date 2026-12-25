@@ -20,8 +20,8 @@ class ArmRobot : public WheeledRobot, public mounts::ArmMount {
  public:
   using Joints = Arm::Joints;
 
-  ArmRobot(const RobotConfig& robot, std::string urdf_path, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt);
-  ArmRobot(const ObjectConfig& body, const RobotConfig& robot, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt) : ArmRobot(robot, body.urdf, noisy, seed) { configure(body), links_changed(body.links, {}); }
+  ArmRobot(const RobotConfig& robot, std::string urdf_path, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt, const Packages& packages = {});
+  ArmRobot(const ObjectConfig& body, const RobotConfig& robot, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt) : ArmRobot(robot, body.urdf, noisy, seed, body.packages) { configure(body), links_changed(body.links, {}); }
 
   [[nodiscard]] std::map<std::string, double> joint_positions() const override;  // 바퀴 + 팔 + 두 손가락
   void sync(const Physics& physics) override;

@@ -190,7 +190,7 @@ SRF_TEST(soft_from_a_file_without_a_class) {
   Squeeze s(head + "    soft: {stiffness: 3000, core: 0.8, yield: 0.001}\n", 0.1);
   s.run(10.0, 0.5);
   CHECK(s.most() > 0.0003);
-  CHECK(has(error_of(head + "    soft: {stiffness: 3000}\n"), "stiffness · core · yield"));
+  CHECK(has(error_of(head + "    soft: {stiffness: 3000}\n"), "write stiffness, core and yield"));
   CHECK(has(error_of(head + "    soft: {stiffness: 3000, core: 1.2, yield: 0.001}\n"), "core"));
   CHECK(has(error_of("objects:\n  item: {body_type: static, shape: box, size: [1, 1, 1], soft: {}}\n"), "soft"));
   CHECK(has(error_of(item("coca_cola_can_soft", "    soft: {spring: 3}\n")), "spring"));

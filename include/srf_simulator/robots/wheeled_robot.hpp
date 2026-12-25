@@ -51,8 +51,8 @@ struct Noise {
 //   바퀴 · IMU (DriveMount) · 라이다 (LidarMount) · 카메라 (CameraMount)
 class WheeledRobot : public SimulatorRobot, public mounts::DriveMount, public mounts::LidarMount, public mounts::CameraMount {
  public:
-  WheeledRobot(const RobotConfig& robot, std::string urdf_path, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt);
-  WheeledRobot(const ObjectConfig& body, const RobotConfig& robot, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt) : WheeledRobot(robot, body.urdf, noisy, seed) { configure(body), links_changed(body.links, {}); }
+  WheeledRobot(const RobotConfig& robot, std::string urdf_path, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt, const Packages& packages = {});
+  WheeledRobot(const ObjectConfig& body, const RobotConfig& robot, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt) : WheeledRobot(robot, body.urdf, noisy, seed, body.packages) { configure(body), links_changed(body.links, {}); }
   ~WheeledRobot() override;
 
   [[nodiscard]] const RobotConfig& robot() const { return robot_; }
@@ -122,6 +122,7 @@ class WheeledRobot : public SimulatorRobot, public mounts::DriveMount, public mo
   DelayLine<std::array<double, 4>> wheel_line_;                     // state_mutex_
 
   std::string urdf_path_;
+  Packages packages_;
   bool attached_ = false;
   std::string name_prefix_;  // 물리 이름 앞머리 — 물리 몸을 붙일 때 정한다 (Physics::claim_robot_prefix)
   mjSpec* robot_spec_ = nullptr;  // URDF 에서 읽은 spec (월드 spec 에 붙인 원본)

@@ -27,6 +27,7 @@
 #include <utility>
 #include <vector>
 
+#include "srf_engine/util/i18n.hpp"
 #include "srf_engine/msgs.hpp"
 #include "srf_simulator/physics.hpp"
 #include "srf_simulator/runner.hpp"
@@ -154,7 +155,7 @@ class SimulatedLidar3d final : public SimPlugin {
 
   void initialize(SimHost& host, RobotSlot& /*robot*/) override {
     if (host.world().physics() == nullptr) {
-      std::fprintf(stderr, "[srf_simulator::lidar_3d] 이 월드는 물리 (World::enable_physics) 가 없다 — 3D 라이다가 쏠 형상이 없어 점이 안 나온다\n");
+      std::fprintf(stderr, srf_engine::i18n::tr("[srf_simulator::lidar_3d] this world has no physics (World::enable_physics): the 3D lidar has nothing to hit and gives no points\n"));
       return;
     }
     if (!worker_.joinable()) worker_ = std::thread([this] { loop(); });
@@ -233,7 +234,7 @@ class SimulatedLidar3d final : public SimPlugin {
         dropped = stats_.dropped;
       }
       if (scan == 1 || scan % 100 == 0) {  // 최근 100 장의 쏘기 평균 · 밀려 버린 장
-        std::fprintf(stderr, "[srf_simulator::lidar_3d] %llu 장 · 점 %u / 광선 %d · 쏘기 평균 %.1f ms · 내보내기 (앞 장들) 평균 %.1f ms · 버린 장 %llu\n", static_cast<unsigned long long>(scan),
+        std::fprintf(stderr, srf_engine::i18n::tr("[srf_simulator::lidar_3d] %llu scans, %u points of %d rays, casting %.1f ms on average, sending (scans before) %.1f ms on average, %llu scans dropped\n"), static_cast<unsigned long long>(scan),
                      cloud.width, options_.points_per_scan, sum_ms / count, sum_publish_ms / count, static_cast<unsigned long long>(dropped));
         sum_ms = 0.0, sum_publish_ms = 0.0, count = 0;
       }

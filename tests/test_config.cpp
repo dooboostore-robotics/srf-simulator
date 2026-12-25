@@ -214,7 +214,25 @@ SRF_TEST(config_reads_and_saves_the_package_of_an_app) {
   CHECK(same_model(world, again));
 }
 
+// package:// 는 표가 먼저, 그다음 URDF 의 패키지와 라이브러리가 주는 로봇. 그 밖의 이름은 짐작하지 않고 말하고 멈춘다
+SRF_TEST(urdf_packages_come_from_the_table) {
+  const std::string dir = "/apps/my_robot/urdf", wheel = "package://turtlebot3_description/meshes/wheel.stl";
+  CHECK_EQ(std::string("/apps/my_robot/meshes/a.stl"), robots::resolve_package_path(dir, "package://my_robot/meshes/a.stl"));
+  CHECK_EQ(robots::robots_directory() + "/robotis/turtlebot3_description/meshes/wheel.stl", robots::resolve_package_path(dir, wheel));
+  CHECK_EQ(std::string("/mine/meshes/wheel.stl"), robots::resolve_package_path(dir, wheel, {{"turtlebot3_description", "/mine"}}));
+  CHECK_EQ(std::string("/apps/my_robot/urdf/a.stl"), robots::resolve_package_path(dir, "a.stl"));
+  CHECK_EQ(std::string("<!-- package://a and package://b: stock --><mesh filename=\"/mine/a.stl\"/>"), robots::resolve_packages("<!-- package://a and package://b: stock --><mesh filename=\"package://m/a.stl\"/>", dir, {{"m", "/mine"}}));
+  std::string why;
+  try {
+    (void)robots::resolve_package_path(dir, "package://their_robot/a.stl", {{"mine", "/mine"}});
+  } catch (const std::runtime_error& error) {
+    why = error.what();
+  }
+  CHECK(why.find("their_robot") != std::string::npos && why.find("known: my_robot, mine") != std::string::npos && why.find("app.yaml") != std::string::npos);
+}
+
 SRF_TEST(config_mistakes_stop_with_their_place) {
+  CHECK(refuses("objects:\n  a: {body_type: static, shape: box, size: [1, 1, 1], color: [255, 0, 0]}\n", "from 0 to 1"));
   const std::string can = "extends: package://srf_simulator/objects/coca_cola_can.yaml";
   CHECK(refuses("objects:\n  a: {shape: box, size: [1, 1, 1]}\n", "body_type"));
   CHECK(refuses("objects:\n  a: {body_type: dynamic, shape: box, size: [1, 1, 1]}\n", "mass"));
@@ -330,13 +348,13 @@ SRF_TEST(config_joint_rules_stop) {
     return "objects:\n  p:\n    " + parent + "\n    shape: box\n    size: [1, 1, 1]\n    objects:\n      c: {shape: box, size: [1, 1, 1], " + child + "}\n";
   };
   const std::string still = "body_type: static", moving = "body_type: dynamic\n    mass: 1";
-  CHECK(refuses(inside(moving, "body_type: static"), "static"));
+  CHECK(refuses(inside(moving, "body_type: static"), "write dynamic and mass"));
   CHECK(refuses(inside(moving, "body_type: static, joint: {type: fixed}"), "dynamic"));
   CHECK(refuses(inside(still, "body_type: dynamic, mass: 1, joint: {type: fixed}"), "static"));
   CHECK(refuses(inside(still, "body_type: static, joint: {type: continuous}"), "dynamic"));
   CHECK(refuses(inside(still, "body_type: dynamic, mass: 1, joint: {type: revolute}"), "limit"));
   CHECK(refuses("objects:\n  a: {extends: package://srf_simulator/objects/drawer_cabinet.yaml, objects: {top_drawr: null}}\n", "top_drawr"));
-  CHECK(refuses("objects:\n  a: {body_type: static, shape: box, size: [1, 1, 1], joint: {type: fixed}}\n", "부모"));
+  CHECK(refuses("objects:\n  a: {body_type: static, shape: box, size: [1, 1, 1], joint: {type: fixed}}\n", "has no parent"));
 }
 
 SRF_TEST(config_urdf_object_reads_links_and_covers_them) {
@@ -363,8 +381,8 @@ SRF_TEST(config_urdf_object_reads_links_and_covers_them) {
   second.step(0.01);
   CHECK_NEAR(0.3, second.physics()->data()->qpos[second.physics()->model()->jnt_qposadr[second.physics()->joint("a/shelf_to_drawer_2")]], 2e-3);
   CHECK(refuses("objects:\n  a: {" + drawers + ", objects: {drawr_1: {mass: 1}}}\n", "drawr_1"));
-  CHECK(refuses("objects:\n  a: {" + drawers + ", objects: {drawer_1: {joint: {motor: {gain: 3}}}}}\n", "모터"));
-  CHECK(refuses("objects:\n  a: {" + drawers + ", objects: {shelf: {joint: {friction: 3}}}}\n", "관절이 없는"));
+  CHECK(refuses("objects:\n  a: {" + drawers + ", objects: {drawer_1: {joint: {motor: {gain: 3}}}}}\n", "only in an object that robots points at"));
+  CHECK(refuses("objects:\n  a: {" + drawers + ", objects: {shelf: {joint: {friction: 3}}}}\n", "no moving joint"));
 }
 
 // 로봇의 URDF 를 고치지 않고 두 길 (로봇 클래스 · 그냥 물건) 로 읽어도 link · 무게 · 관절이 같다. link 에 덮은 값은 로봇에도 먹는다
@@ -404,8 +422,8 @@ SRF_TEST(config_robots_point_at_an_object) {
   CHECK(refuses(body + "  pak: {drive: {left: {link: wheel_left_link}}}\n", "robots.pak.object"));
   CHECK(refuses(body + "  pak: {object: robot2}\n", "robot1"));
   CHECK(refuses(body + "  pak: {object: box}\n", "urdf"));
-  CHECK(refuses(body + "  pak: {object: robot1}\n", "drive · arm · fly"));
-  CHECK(refuses(body + "  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1}\n  pa23: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1}\n", "이미 pak"));
+  CHECK(refuses(body + "  pak: {object: robot1}\n", "needs drive, arm or fly"));
+  CHECK(refuses(body + "  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1}\n  pa23: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1}\n", "already the body of pak"));
   CHECK(refuses(body + "  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1, lidar: {link: scan}}\n", "scan"));
   CHECK(refuses(body + "  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1, arm: {joints: {joint9: {gain: 1, speed_gain: 0, max_force: 1}}}}\n", "joint9"));
   CHECK(refuses(body + "  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1, drive: {wheel_radius: 0}}\n", "wheel_radius"));
