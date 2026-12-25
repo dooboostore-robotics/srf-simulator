@@ -7,6 +7,7 @@
 #include <optional>
 #include <random>
 #include <string>
+#include <vector>
 
 #include "srf_engine/msgs.hpp"
 #include "srf_simulator/mounts/camera_mount.hpp"
@@ -47,6 +48,7 @@ class FlyingRobot : public SimulatorRobot, public mounts::CameraMount {
   [[nodiscard]] double base_height() const override { return z; }
 
  private:
+  [[nodiscard]] std::vector<Wall> solids_around() const;
   void collide();
 
   mutable std::mutex command_mutex_;

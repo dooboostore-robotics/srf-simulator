@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Flying robots went through every wall and building of a world file; only walls added in code stopped them.
 - The truth view cut off everything more than 40 m from the eye: seen from far, the back of `office` was missing.
 - The drawn ground ended 20 m from the origin: in the east 9 m of `office` cameras and depth sensors saw no floor. It reaches 50 m now.
 - `town`, `brick-room`, `office`, `coworking`, `classroom`, `maze` and `room` were drawn too bright (white pavement, neon grass) by `srf_simulator_world`: they have a `lighting` of their own. Application windows still use the light the application sets.

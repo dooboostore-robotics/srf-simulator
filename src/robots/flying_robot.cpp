@@ -1,6 +1,7 @@
 #include "srf_simulator/robots/flying_robot.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <fstream>
 #include <sstream>
@@ -11,6 +12,7 @@
 #include "srf_engine/math.hpp"
 #include "srf_engine/urdf.hpp"
 #include "srf_engine/util/i18n.hpp"
+#include "srf_simulator/physics.hpp"
 
 namespace srf_simulator::robots {
 
@@ -110,13 +112,40 @@ void FlyingRobot::tick(double time, double dt) {
 void FlyingRobot::collide() {
   if (world == nullptr) return;
   std::tie(pose.x, pose.y) = world->push_out(pose.x, pose.y, radius, z);
+  const std::vector<Wall> solids = solids_around();
   for (int iteration = 0; iteration < 4; ++iteration) {
+    for (const auto& solid : solids)
+      if (const auto hit = circle_vs_box(solid, pose.x, pose.y, radius)) pose.x += hit->nx * hit->depth, pose.y += hit->ny * hit->depth;
     for (const auto& object : world->objects()) {
       if (object.get() == this || object->radius <= 0.0 || object->z + object->height <= z || object->z >= z + height) continue;
       if (const auto hit = circle_vs_circle(object->pose.x, object->pose.y, object->radius, pose.x, pose.y, radius))
         pose.x += hit->nx * hit->depth, pose.y += hit->ny * hit->depth;
     }
   }
+}
+
+// 월드 파일의 물건 (Solid) 은 3D 물리에만 있고 이 로봇의 몸은 물리에 없다: 내 높이에 걸리고 가까이 있는 형상을 위에서 본 상자로
+//   ponytail: 원기둥 · 메시도 둘러싼 상자다. 모서리가 두꺼워 못 지나는 곳이 나오면 로봇의 형상을 물리에 넣고 mj_geomDistance 로
+std::vector<Wall> FlyingRobot::solids_around() const {
+  std::vector<Wall> out;
+  const Physics* physics = std::as_const(*world).physics();
+  const mjModel* m = physics != nullptr ? physics->model() : nullptr;
+  if (m == nullptr) return out;
+  const mjData* d = physics->data();
+  for (int g = 0; g < m->ngeom; ++g) {
+    if ((m->geom_contype[g] & kEnvironmentContype) == 0 || m->geom_type[g] == mjGEOM_PLANE) continue;
+    const mjtNum *at = d->geom_xpos + 3 * g, *r = d->geom_xmat + 9 * g, *box = m->geom_aabb + 6 * g;  // aabb: 형상 좌표의 가운데 셋 · 반 크기 셋
+    if (std::hypot(at[0] - pose.x, at[1] - pose.y) > m->geom_rbound[g] + radius) continue;
+    std::array<double, 3> center{}, half{};
+    for (int i = 0; i < 3; ++i) {
+      center[i] = at[i];
+      for (int k = 0; k < 3; ++k) center[i] += r[3 * i + k] * box[k], half[i] += std::abs(r[3 * i + k]) * box[3 + k];
+    }
+    if (center[2] + half[2] <= z || center[2] - half[2] >= z + height) continue;
+    const bool upright = std::abs(r[8]) > 0.9999;  // 서 있으면 돌아간 그대로, 기울었으면 월드 축의 상자
+    out.push_back({center[0], center[1], upright ? box[3] : half[0], upright ? box[4] : half[1], half[2], true, upright ? std::atan2(r[3], r[0]) : 0.0});
+  }
+  return out;
 }
 
 }  // namespace srf_simulator::robots

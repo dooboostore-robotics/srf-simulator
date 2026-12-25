@@ -200,6 +200,21 @@ SRF_TEST(drone_hovers_flies_over_low_walls_and_stops_at_tall_ones) {
   CHECK_NEAR(0.5, drone->z, 1e-3);
 }
 
+SRF_TEST(drone_stops_at_the_solids_of_a_world_file) {
+  srf_simulator::World world;
+  world.enable_physics();
+  const auto wall = [&](double x, double z0, double height, double yaw) { world.add(std::make_unique<srf_simulator::Solid>(std::vector{srf_simulator::box(0, 0, 0.05, 1.0, z0, height, {1, 1, 1})}, 0.0), srf_engine::msgs::Pose2D{x, 0.0, yaw}); };
+  wall(0.6, 0.0, 0.10, 0.0);  // 낮은 턱은 넘고
+  wall(0.9, 1.0, 1.0, 0.0);   // 머리 위의 것은 밑으로 지나고
+  wall(1.6, 0.0, 1.0, M_PI);  // 높은 벽에는 막힌다
+  auto* drone = static_cast<srf_simulator::robots::FlyingRobot*>(world.add(std::make_unique<srf_simulator::robots::FlyingRobot>(library_robot("drone"), kDrone)));
+  for (int i = 0; i < 200; ++i) world.step(0.01);
+  drone->set_command({{0.5, 0.0, 0.0}, {0.0, 0.0, 0.0}});
+  for (int i = 0; i < 600; ++i) world.step(0.01);
+  CHECK_NEAR(1.55 - drone->radius, drone->pose.x, 1e-3);
+  CHECK_NEAR(0.0, drone->pose.y, 1e-3);
+}
+
 SRF_TEST(turtlebot3_manipulation_arm_follows_targets_without_physics) {
   srf_simulator::World world;  // 물리 없는 월드: 바닥은 기구학, 팔은 명령한 곳에 그대로 (수동은 1.2 rad/s 로 따라간다)
   auto* robot = static_cast<srf_simulator::robots::ArmRobot*>(
