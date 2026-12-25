@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `srf_simulator` opens its port with `--port PORT` (was `--server PORT`).
 - Colour images of provided objects with bare metal parts change (door handles and metal doors, window and partition frames, silver laptops, monitor stands, chair columns, can lids, …): they are drawn as metal and look darker than before from most angles. Depth, object ids and lidar do not change.
 - Colour images of provided objects change: brick, roof and floor tiles, grass, rug, town ground, building facade, keyboard, cardboard and `carpet_floor` have normal and roughness maps, and surfaces without a map have a roughness by material (`roughness.hpp`), robots included. `SimulatorWindow` uses these values as well.
 - Robot camera images draw the normal and roughness maps of a surface, as the truth views do. Colour images of worlds whose textures have maps (office, coworking, classroom, …) change; images of materials without maps, depth, object ids and lidar do not. `RenderOptions::surface_maps = false` gives the earlier images.
