@@ -966,7 +966,7 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
     drive.map("motor").only(names_of(kWheelMotor));
     read_entries(drive.map("motor"), kWheelMotor, out.drive->motor);
     for (const auto& [name, caster] : drive.map("casters").maps()) {
-      known(drive, "casters", name, links, "link");
+      known(drive, "casters", name, links, "srf-simulator.config.the_urdf_has_no_such_link_known");
       caster.only(names_of(kCaster));
       read_entries(caster, kCaster, out.drive->casters[name]);
     }
