@@ -1,6 +1,7 @@
 #include "srf_simulator/objects/urdf/urdf_object.hpp"
 
 #include <algorithm>
+#include <memory>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -210,7 +211,8 @@ void UrdfObject::tick(double, double) {
   if (root_ != nullptr || world == nullptr || world->physics() == nullptr) return;
   Physics& physics = *world->physics();
   std::string error;
-  mjSpec* spec = read_urdf(config_.urdf, error);
+  const std::unique_ptr<mjSpec, void (*)(mjSpec*)> source(read_urdf(config_.urdf, error), [](mjSpec* s) { mj_deleteSpec(s); });  // 붙인 몸은 월드의 spec 이 같이 쥔다
+  mjSpec* spec = source.get();
   if (spec == nullptr) throw std::runtime_error(name + ": MuJoCo 가 urdf 를 못 읽었다: " + error);
   mjsBody* root = mjs_findBody(spec, urdf_.root.c_str());
   if (root == nullptr) throw std::runtime_error(name + ": urdf 의 뿌리 link 가 몸으로 안 남았다: " + urdf_.root);
