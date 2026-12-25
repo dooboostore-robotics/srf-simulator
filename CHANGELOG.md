@@ -53,8 +53,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- `srf_simulator_editor`: a window that makes and changes worlds and objects, starting from an empty space. Files of the library are saved under another name only.
-- `SceneEdits::select`, `selected`, `place`: a truth view where a click chooses an object and dragging it needs no Ctrl. `SharedScene::look` points the view at a place. `pick_surface` finds the visible surface under a pixel.
+- `srf_simulator_editor`: a window that makes and changes worlds and objects, starting from an empty space: drag files from the list into the 3D view, move and turn things with arrows and a ring. Files of the library are saved under another name only.
+- `SceneEdits::select`, `grabs`, `place`: a truth view where a click chooses an object and dragging it needs no Ctrl. `SceneEdits::handles`: arrows and a ring on the chosen object. `SharedScene::camera`: the camera the view draws with. `SharedScene::look` points the view at a place. `pick_surface` finds the visible surface under a pixel.
 - `one_of` in object files: an object can vary without C++; `seed` picks the shape. Curved shapes are OBJ meshes in `data/objects/meshes`.
 - Worlds as files: `arena`, `brick-room`, `classroom`, `coworking`, `maze`, `office`, `recycling-facility`, `room`, `town`.
 - Robot files: `body`, `drive`, `lidar`, `imu`, `arm`, `fly`, `noise`. `belt` (a top that carries what lies on it), `joint.stiffness`, `joint.walk` and `joint.idle` (legs, arms and wheels that move with the way covered or with time), `density` and `scanned` on parts.

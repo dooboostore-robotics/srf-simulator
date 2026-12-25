@@ -39,6 +39,7 @@ class Documents : public QObject {
   void set_text(const std::string& path, const std::string& text, const std::string& tag = {});
   void set(const std::string& path, const Keys& at, const srf_engine::Json& value, const std::string& tag = {});
   void remove(const std::string& path, const Keys& at, const std::string& tag = {});  // 물려받은 칸이면 null 을 적는다
+  void forget(const std::string& path, const Keys& at);  // 이 파일에 적은 것만 지운다: 물려받은 값이 있으면 그 값이 된다
   void rename(const std::string& path, const Keys& at, const std::string& name, const std::string& tag = {});
   void revert(const std::string& path);  // 디스크의 글로 (되돌리기로 다시 살릴 수 있다)
   void undo(const std::string& path);

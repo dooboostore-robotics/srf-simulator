@@ -1,19 +1,21 @@
 #include "stage.hpp"
 
-#include <QEvent>
+#include <QDragEnterEvent>
+#include <QMimeData>
+#include <QMouseEvent>
+#include <QUrl>
 #include <QVBoxLayout>
 
 #include <algorithm>
 #include <cmath>
-#include <cstdio>
 
 #include "srf_engine/math.hpp"
 #include "srf_engine/util/i18n.hpp"
-#include "srf_engine/util/yaml.hpp"
 #include "srf_simulator/objects/solid/solid.hpp"
 #include "srf_simulator/render/scene_source.hpp"
 #include "srf_simulator/robots/arm_robot.hpp"
 #include "srf_simulator/scene/gpu_scene_view.hpp"
+#include "srf_simulator/scene/scene_pick.hpp"
 
 namespace srf_simulator::editor {
 
@@ -22,17 +24,9 @@ using srf_engine::math::compose;
 using srf_engine::math::inverse;
 
 namespace {
-render::Lighting lighting(const LightingConfig& light) {
-  render::Lighting out;
-  // 보통 빛은 어두운 제품 사진에 맞춘 것이라 칠한 면이 하얗게 난다 (data/worlds/room.yaml)
-  out.key *= 0.6F, out.fill *= 0.6F;
-  for (auto* color : {&out.sky, &out.ground}) for (auto& value : *color) value *= 0.6F;
-  if (light.key) out.key = static_cast<float>(*light.key);
-  if (light.fill) out.fill = static_cast<float>(*light.fill);
-  const auto direction = [](const auto& from, render::Vec3& to) { if (from) to = {(*from)[0], (*from)[1], (*from)[2]}; };
-  const auto color = [](const auto& from, render::Color& to) { if (from) to = {static_cast<float>((*from)[0]), static_cast<float>((*from)[1]), static_cast<float>((*from)[2])}; };
-  direction(light.key_direction, out.key_direction), direction(light.fill_direction, out.fill_direction);
-  color(light.sky, out.sky), color(light.ground, out.ground), color(light.background, out.background);
+render::Instance piece(std::shared_ptr<const render::Mesh> mesh, const render::Pose& pose, const render::Material& material) {
+  render::Instance out;
+  out.mesh = std::move(mesh), out.pose = pose, out.material = material;
   return out;
 }
 
@@ -52,8 +46,8 @@ void add_axes(double length, std::vector<render::Instance>& out, std::vector<Sha
   for (int i = 0; i < 3; ++i) {
     render::Material material;
     material.color = colors[i], material.emissive = 1.0F;
-    out.push_back({render::make_cylinder(radius, length, 12), along[i] * render::Pose::translation(0, 0, length / 2), material});
-    out.push_back({render::make_frustum(radius * 3.2, 0.0, head, 16), along[i] * render::Pose::translation(0, 0, length + head / 2), material});
+    out.push_back(piece(render::make_cylinder(radius, length, 12), along[i] * render::Pose::translation(0, 0, length / 2), material));
+    out.push_back(piece(render::make_frustum(radius * 3.2, 0.0, head, 16), along[i] * render::Pose::translation(0, 0, length + head / 2), material));
     labels.push_back({(along[i] * render::Pose::translation(0, 0, length + head * 2.0)).t, names[i]});
   }
 }
@@ -64,6 +58,8 @@ Stage::Stage(Documents& documents, srf_engine::Node& node, Kind kind, QWidget* p
   auto* column = new QVBoxLayout(this);
   column->setContentsMargins(0, 0, 0, 0);
   auto* view = make_scene_view(scene_, snapshots_, node, "cmd_vel", this);
+  view->setMouseTracking(true);  // 가리킨 손잡이를 밝힌다
+  view->setAcceptDrops(true);
   view->installEventFilter(this);
   column->addWidget(view);
 
@@ -73,18 +69,30 @@ Stage::Stage(Documents& documents, srf_engine::Node& node, Kind kind, QWidget* p
   connect(&documents_, &Documents::changed, this, [this] { if (!path_.empty() && !reload_.isActive()) reload_.start(); });
   connect(&documents_, &Documents::moved, this, [this](const QString& from, const QString& to) { if (from.toStdString() == path_) path_ = to.toStdString(); });
 
-  scene_.edits.select = [this](int id, const render::Vec3& at) {
-    if (place_) {
-      const auto done = std::exchange(place_, nullptr);
-      unsetCursor();
-      return done({rounded(at.x), rounded(at.y), std::max(0.0, rounded(at.z))});
-    }
-    selected_ = id > 0 ? targets_[static_cast<std::size_t>(id - 1)].at : Keys{};
-    show_scene();
+  scene_.edits.select = [this](int id, const render::Vec3&) {
+    select(id > 0 ? targets_[static_cast<std::size_t>(id - 1)].at : Keys{});
     emit selected(selected_);
   };
-  scene_.edits.selected = [this](int id) { return !place_ && id > 0 && !selected_.empty() && targets_[static_cast<std::size_t>(id - 1)].at == selected_; };
-  scene_.edits.place = [this](int id) { return place_of(id); };
+  scene_.edits.grabs = [this](int id) {  // 고른 것과, 월드의 움직이는 물건 · 로봇. 벽 · 바닥은 먼저 골라야 끌린다 (둘러보다가 옮기지 않게)
+    if (id < 1) return false;
+    const Keys& at = targets_[static_cast<std::size_t>(id - 1)].at;
+    if (at == selected_) return true;
+    const Json object = kind_ == Kind::World ? Documents::at(documents_.effective(path_), at) : Json();
+    return object["body_type"].as_string() == "dynamic" || object.contains("urdf");
+  };
+  scene_.edits.place = [this](int id) {
+    const auto at = place_of(id).translation;
+    return render::Vec3{at.x, at.y, at.z};
+  };
+  scene_.edits.handles = [this]() -> std::optional<SceneEdits::Handles> {
+    if (selected_.empty() || coming_at_) return std::nullopt;
+    for (std::size_t i = 0; i < targets_.size(); ++i) {
+      if (targets_[i].at != selected_) continue;
+      const auto at = place_of(static_cast<int>(i) + 1);
+      return SceneEdits::Handles{static_cast<int>(i) + 1, {at.translation.x, at.translation.y, at.translation.z}, srf_engine::math::yaw_of(at.rotation)};
+    }
+    return std::nullopt;
+  };
   scene_.edits.move = [this](int id, double x, double y) { drag(id, x, y, {}, {}); };
   scene_.edits.lift = [this](int id, double z, bool hold) { if (hold) drag(id, {}, {}, z, {}); };
   scene_.edits.rotate = [this](int id, double yaw) { drag(id, {}, {}, {}, yaw); };
@@ -109,10 +117,18 @@ void Stage::set_shape(std::uint32_t seed) {
   reload();
 }
 
-void Stage::ask_place(std::function<void(const render::Vec3&)> done) {
-  place_ = std::move(done);
-  if (place_) setCursor(Qt::CrossCursor);
-  else unsetCursor();
+void Stage::set_grid(bool on) {
+  grid_.clear();
+  render::Material line;
+  line.color = {0.42F, 0.44F, 0.47F}, line.emissive = 1.0F;
+  if (on) {
+    const auto along = render::make_box(40.0, 0.006, 0.001), across = render::make_box(0.006, 40.0, 0.001);
+    for (int i = -20; i <= 20; ++i) {
+      grid_.push_back(piece(along, render::Pose::translation(0, i, 0), line));
+      grid_.push_back(piece(across, render::Pose::translation(i, 0, 0), line));
+    }
+  }
+  show_scene();
 }
 
 int Stage::target(const Keys& at, const ObjectPose& pose, const srf_engine::msgs::Transform& parent) {
@@ -120,19 +136,37 @@ int Stage::target(const Keys& at, const ObjectPose& pose, const srf_engine::msgs
   return static_cast<int>(targets_.size());
 }
 
-render::Vec3 Stage::place_of(int id) const {
+srf_engine::msgs::Transform Stage::place_of(int id) const {
   const Target& target = targets_[static_cast<std::size_t>(id - 1)];
-  const auto at = compose(target.parent, transform_of(target.pose)).translation;
-  return {at.x, at.y, at.z};
+  return compose(target.parent, transform_of(dragged_ && dragged_->id == id ? dragged_->pose : target.pose));
 }
+
+bool Stage::inside(int id, const Keys& at) const {
+  if (id < 1 || at.empty()) return false;
+  const Keys& own = targets_[static_cast<std::size_t>(id - 1)].at;
+  return own.size() >= at.size() && std::equal(at.begin(), at.end(), own.begin());
+}
+
+std::pair<Keys, render::Vec3> Stage::under(const QPointF& at) const {
+  const auto camera = scene_.camera();
+  if (const auto surface = pick_surface(instances_, camera, at.x(), at.y())) return {targets_[static_cast<std::size_t>(surface->first - 1)].at, surface->second};
+  const auto ground = ground_point(camera, at.x(), at.y());
+  return {{}, ground ? render::Vec3{ground->first, ground->second, 0.0} : render::Vec3{}};
+}
+
+render::Vec3 Stage::middle() const { return under({width() / 2.0, height() / 2.0}).second; }
 
 void Stage::drag(int id, std::optional<double> x, std::optional<double> y, std::optional<double> z, std::optional<double> yaw) {
   const Target& target = targets_[static_cast<std::size_t>(id - 1)];
   if (!dragged_ || dragged_->id != id) {
-    Json pose = Documents::at(documents_.written(path_), target.at)["pose"];
+    const Json pose = Documents::at(documents_.written(path_), target.at)["pose"];
     dragged_ = Dragged{id, target.pose, pose.is_object() ? pose : Json::object()};
   }
-  const auto now = compose(target.parent, transform_of(dragged_->pose)).translation;
+  const auto now = place_of(id).translation;
+  if (snap_) {  // 움직인 축만 맞춘다
+    const auto fit = [](std::optional<double>& value, double old, double step) { if (value && std::fabs(*value - old) > 1e-9) value = std::round(*value / step) * step; };
+    fit(x, now.x, 0.05), fit(y, now.y, 0.05), fit(z, now.z, 0.05), fit(yaw, 1e9, M_PI / 12.0);
+  }
   srf_engine::msgs::Transform goal;
   goal.translation = {x.value_or(now.x), y.value_or(now.y), z.value_or(now.z)};
   goal.rotation = {0, 0, 0, 1};
@@ -140,26 +174,100 @@ void Stage::drag(int id, std::optional<double> x, std::optional<double> y, std::
   auto& [_, pose, written] = *dragged_;
   if (x || y) written["x"] = pose.x = rounded(local.x), written["y"] = pose.y = rounded(local.y);
   if (z) written["z"] = pose.z = rounded(local.z);
-  if (yaw) {
-    const auto up = target.parent.rotation;
-    written["yaw"] = pose.yaw = rounded(*yaw - std::atan2(2.0 * (up.w * up.z + up.x * up.y), 1.0 - 2.0 * (up.y * up.y + up.z * up.z)));
-  }
+  if (yaw) written["yaw"] = pose.yaw = rounded(std::remainder(*yaw - srf_engine::math::yaw_of(target.parent.rotation), 2.0 * M_PI));
   show_scene();
 }
 
-bool Stage::eventFilter(QObject*, QEvent* event) {
-  if (event->type() != QEvent::MouseButtonRelease || !dragged_) return false;
+void Stage::finish_drag() {
+  if (!dragged_) return;
   const Dragged done = *dragged_;
   Keys at = targets_[static_cast<std::size_t>(done.id - 1)].at;
   at.push_back("pose");
   try {
-    documents_.set(path_, at, done.written);
+    documents_.set(path_, at, done.written);  // 다시 읽을 때 (draw) 끈 것이 풀린다
   } catch (const std::exception& error) {
     dragged_.reset();
     show_scene();
     emit failed(QString::fromStdString(srf_engine::i18n::local_message(error)));
   }
-  return false;  // 화면도 놓은 것을 안다
+}
+
+namespace {
+QString file_of(const QMimeData* mime) {
+  if (mime->hasFormat(kFileMime)) return QString::fromUtf8(mime->data(kFileMime));
+  const auto urls = mime->urls();  // Finder · 탐색기에서
+  return !urls.isEmpty() && urls.front().toLocalFile().endsWith(".yaml") ? urls.front().toLocalFile() : QString();
+}
+}  // namespace
+
+bool Stage::preview(const QString& path) {
+  coming_.clear();
+  try {
+    const WorldConfig config = alone(documents_.open(path.toStdString()), documents_.packages(), documents_.texts());
+    const World world(config);
+    std::vector<render::Instance> overhead;
+    for (const auto& object : world.objects()) draw_object(*object, config.objects[0], -1, robots_, coming_, overhead);
+    coming_.insert(coming_.end(), overhead.begin(), overhead.end());
+    return true;
+  } catch (const std::exception&) {  // 월드이거나 틀린 파일: 받은 쪽이 놓을 때 말한다
+    return false;
+  }
+}
+
+bool Stage::eventFilter(QObject*, QEvent* event) {
+  switch (event->type()) {
+    case QEvent::MouseButtonPress:
+      pressed_ = static_cast<QMouseEvent*>(event)->position();
+      return false;
+    case QEvent::MouseButtonRelease: {
+      finish_drag();
+      const auto* mouse = static_cast<QMouseEvent*>(event);
+      if (mouse->button() == Qt::RightButton && (mouse->position() - pressed_).manhattanLength() < 5.0) {
+        select(under(mouse->position()).first);
+        emit selected(selected_);
+        QMetaObject::invokeMethod(this, [this, at = mouse->globalPosition().toPoint()] { emit menu_wanted(selected_, at); }, Qt::QueuedConnection);
+      }
+      return false;  // 화면도 놓은 것을 안다
+    }
+    case QEvent::MouseButtonDblClick: {
+      const Keys at = under(static_cast<QMouseEvent*>(event)->position()).first;
+      if (!at.empty()) QMetaObject::invokeMethod(this, [this, at] { emit activated(at); }, Qt::QueuedConnection);
+      return true;
+    }
+    case QEvent::DragEnter: {
+      auto* drag = static_cast<QDragEnterEvent*>(event);
+      const QString path = file_of(drag->mimeData());
+      if (path.isEmpty()) return true;
+      (void)preview(path);
+      drag->setDropAction(Qt::CopyAction);
+      drag->accept();
+      return true;
+    }
+    case QEvent::DragMove: {
+      auto* drag = static_cast<QDragMoveEvent*>(event);
+      coming_at_ = under(drag->position()).second;
+      show_scene();
+      drag->setDropAction(Qt::CopyAction);
+      drag->accept();
+      return true;
+    }
+    case QEvent::DragLeave:
+      coming_at_.reset();
+      show_scene();
+      return true;
+    case QEvent::Drop: {
+      auto* drop = static_cast<QDropEvent*>(event);
+      const render::Vec3 at = under(drop->position()).second;
+      coming_at_.reset();
+      show_scene();
+      drop->setDropAction(Qt::CopyAction);
+      drop->accept();
+      const QString path = file_of(drop->mimeData());
+      QMetaObject::invokeMethod(this, [this, path, at] { emit dropped(path, rounded(at.x), rounded(at.y), std::max(0.0, rounded(at.z))); }, Qt::QueuedConnection);
+      return true;
+    }
+    default: return false;
+  }
 }
 
 void Stage::reload() {
@@ -168,26 +276,17 @@ void Stage::reload() {
     if (kind_ == Kind::World) {
       next = WorldConfig::load(path_, documents_.packages(), documents_.texts());
     } else {
-      Texts texts = documents_.texts();
-      if (documents_.effective(path_).contains("joint")) {  // 다른 물건 안에 들어가는 것 (서랍): 여기서는 관절 없이 혼자 보인다
-        const Json written = documents_.written(path_);
-        Json alone = Json::object();
-        for (const auto& [key, value] : written.as_object()) if (key != "joint") alone[key] = value;
-        if (written.contains("extends")) alone["joint"] = Json();
-        texts[path_] = srf_engine::yaml::update(documents_.text(path_), alone);
-      }
-      ObjectConfig object = ObjectConfig::load(path_, documents_.packages(), texts);
-      shapes_ = 1 + static_cast<int>(object.one_of.size());
+      next = alone(path_, documents_.packages(), documents_.texts());
+      shapes_ = 1 + static_cast<int>(next.objects[0].one_of.size());
       shape_ = shapes_ > 1 ? shape_ % static_cast<std::uint32_t>(shapes_) : 0;
-      object.name = "object";
-      object.pose = {};
-      if (shapes_ > 1) object.seed = Seed{shape_, false};
-      next.objects.push_back(std::move(object));
+      if (shapes_ > 1) next.objects[0].seed = Seed{shape_, false};
     }
     auto world = std::make_unique<World>(next, robots::make_robot);
     config_ = std::move(next);
     world_ = std::move(world);
   } catch (const std::exception& error) {
+    dragged_.reset();
+    show_scene();
     emit failed(QString::fromStdString(srf_engine::i18n::local_message(error)));
     return;
   }
@@ -217,22 +316,12 @@ void Stage::draw() {
     Keys at;
     if (inner == 0) at = {"objects", names[0]};
     ObjectPose placed = config->pose;
-    if (!config->urdf.empty()) {
-      auto& mesh = robots_[config->urdf];
-      if (!mesh) mesh = std::make_shared<render::RobotMesh>(config->urdf, config->packages), mesh->hide_link("end_effector_link");
-      const std::size_t first = instances_.size();
-      const auto* robot = dynamic_cast<const SimulatorRobot*>(object.get());
-      mesh->add_instances(object->pose, robot != nullptr ? robot->state().joints : std::map<std::string, double>{}, instances_);
-      const int id = kind_ == Kind::World ? target(at, placed, transform_of({})) : -1;
-      for (std::size_t i = first; i < instances_.size(); ++i) instances_[i].id = id, instances_[i].pose.t.z += placed.z;
+    if (kind_ == Kind::World || !config->urdf.empty()) {  // 월드에서는 놓은 물건 통째로
+      draw_object(*object, *config, kind_ == Kind::World ? target(at, placed, transform_of({})) : -1, robots_, instances_, overhead_);
       continue;
     }
     visuals.clear();
     object->visuals(visuals);
-    if (kind_ == Kind::World) {  // 월드에서는 놓은 물건 통째로
-      render::add_visual_instances(visuals, target(at, placed, transform_of({})), instances_, &overhead_);
-      continue;
-    }
     const ObjectConfig* chosen = config;
     for (std::size_t i = inner; i < names.size() && chosen != nullptr; ++i) {
       at.insert(at.end(), {"objects", names[i]});
@@ -244,6 +333,9 @@ void Stage::draw() {
     own.translation = {object->pose.x, object->pose.y, object->z};
     own.rotation = object->is_static ? srf_engine::math::from_yaw(object->pose.theta)
                                      : srf_engine::msgs::Quaternion{object->orientation[1], object->orientation[2], object->orientation[3], object->orientation[0]};
+    // 안의 물건이 놓이는 기준 (부모): 거꾸로 셈한다
+    const auto parent = compose(own, inverse(compose(transform_of(chosen->pose), chosen->joint ? motion(*chosen->joint) : transform_of({}))));
+    const int whole = chosen != config ? target(at, chosen->pose, parent) : -1;
     const ObjectConfig& shape = chosen->shape(solid->seed);
     if (&shape != chosen) at.insert(at.end(), {"one_of", shape.name});
     // 조각 = (접촉 그림자) + 보이는 부품들 차례로 + (벨트 이음매)
@@ -254,50 +346,41 @@ void Stage::draw() {
       if (!part.visible || next >= visuals.size()) continue;
       Keys part_at = at;
       if (!name.empty()) part_at.insert(part_at.end(), {"parts", name});
-      int id = -1;
-      if (!name.empty()) id = target(part_at, {part.x, part.y, part.z0, 0.0, part.pitch, part.yaw}, own);
-      else if (chosen != config)  // 모양을 바로 적은 안의 물건: 그 물건이 움직인다
-        id = target(at, chosen->pose, compose(own, inverse(compose(transform_of(chosen->pose), chosen->joint ? motion(*chosen->joint) : transform_of({})))));
+      const int id = name.empty() ? whole : target(part_at, {part.x, part.y, part.z0, 0.0, part.pitch, part.yaw}, own);  // 모양을 바로 적은 안의 물건은 통째로
       render::add_visual_instances({visuals[next]}, id, instances_, nullptr);
       ++next;
     }
     render::add_visual_instances({visuals.begin() + static_cast<std::ptrdiff_t>(next), visuals.end()}, -1, instances_, &overhead_);
   }
 
-  if (look_) {  // 다 보이게: 꼭짓점의 상자
-    render::Vec3 low{1e9, 1e9, 1e9}, high{-1e9, -1e9, -1e9};
-    for (const auto& instance : instances_) {
-      if (!instance.mesh) continue;
-      for (const auto& triangle : instance.mesh->positions) {
-        for (const auto& corner : triangle) {
-          const render::Vec3 p = instance.pose.apply({corner.x, corner.y, corner.z});
-          low = {std::min(low.x, p.x), std::min(low.y, p.y), std::min(low.z, p.z)};
-          high = {std::max(high.x, p.x), std::max(high.y, p.y), std::max(high.z, p.z)};
-        }
-      }
-    }
-    const bool empty = high.x < low.x;
-    if (!empty) span_ = std::max(0.03, std::hypot(high.x - low.x, high.y - low.y, high.z - low.z));
-    std::lock_guard<std::mutex> lock(scene_.mutex);
-    scene_.look = empty ? SharedScene::Look{{0.0, 0.0, 0.3}, 3.0} : SharedScene::Look{{(low.x + high.x) / 2, (low.y + high.y) / 2, (low.z + high.z) / 2}, std::min(40.0, span_ * (kind_ == Kind::World ? 1.15 : 1.5))};
-    look_ = false;
+  if (std::exchange(look_, false)) {
+    Box box;
+    for (const auto& instance : instances_) box.add(instance);
+    if (!box.empty()) span_ = std::max(0.03, box.span());
+    look(box);
   }
   show_scene();
 }
 
+void Stage::look(const Box& box) {
+  std::lock_guard<std::mutex> lock(scene_.mutex);
+  scene_.look = box.empty() ? SharedScene::Look{{0.0, 0.0, 0.3}, 3.0} : SharedScene::Look{box.middle(), std::clamp(box.span() * (box.span() > 8.0 ? 1.1 : 1.5), 0.06, 40.0)};
+}
+
+void Stage::look_at(const Keys& at) {
+  Box box;
+  for (const auto* list : {&instances_, &overhead_}) for (const auto& instance : *list) if (at.empty() ? list == &instances_ : inside(instance.id, at)) box.add(instance);
+  look(box);
+}
+
 void Stage::show_scene() {
   std::vector<render::Instance> shown = instances_, overhead = overhead_;
-  const auto inside = [this](int id, const Keys& at) {  // 그것이거나 그 안의 것
-    if (id < 1 || at.empty()) return false;
-    const Keys& own = targets_[static_cast<std::size_t>(id - 1)].at;
-    return own.size() >= at.size() && std::equal(at.begin(), at.end(), own.begin());
-  };
   render::Pose moved;
   Keys moving;
   if (dragged_) {
     const Target& target = targets_[static_cast<std::size_t>(dragged_->id - 1)];
     moving = target.at;
-    const auto change = compose(compose(target.parent, transform_of(dragged_->pose)), inverse(compose(target.parent, transform_of(target.pose))));
+    const auto change = compose(place_of(dragged_->id), inverse(compose(target.parent, transform_of(target.pose))));
     const auto& q = change.rotation;
     const double sine = std::sqrt(q.x * q.x + q.y * q.y + q.z * q.z);
     moved = render::Pose::translation(change.translation.x, change.translation.y, change.translation.z);
@@ -307,11 +390,18 @@ void Stage::show_scene() {
     for (auto& instance : *list) {
       if (inside(instance.id, moving)) instance.pose = moved * instance.pose;
       if (!inside(instance.id, selected_)) continue;
-      auto& color = instance.material.color;
-      color = {color[0] * 0.5F + 0.05F, color[1] * 0.5F + 0.25F, color[2] * 0.5F + 0.6F};
-      instance.material.emissive = std::max(instance.material.emissive, 0.35F);
+      auto& color = instance.material.color;  // 고른 것은 푸르게 물들인다
+      color = {color[0] * 0.65F + 0.03F, color[1] * 0.65F + 0.16F, color[2] * 0.65F + 0.4F};
+      instance.material.emissive = std::max(instance.material.emissive, 0.25F);
     }
   }
+  if (coming_at_) {
+    for (auto instance : coming_) {
+      instance.pose = render::Pose::translation(coming_at_->x, coming_at_->y, std::max(0.0, coming_at_->z)) * instance.pose;
+      shown.push_back(std::move(instance));
+    }
+  }
+  shown.insert(shown.end(), grid_.begin(), grid_.end());
   std::vector<SharedScene::Label> labels;
   add_axes(kind_ == Kind::World ? 1.0 : span_ * 0.45, shown, labels);
 
@@ -319,12 +409,7 @@ void Stage::show_scene() {
   scene_.instances = std::move(shown);
   scene_.overhead = std::move(overhead);
   scene_.labels = std::move(labels);
-  scene_.lighting = lighting(config_.lighting);
-}
-
-void Stage::look_at_all() {
-  look_ = true;
-  draw();
+  scene_.lighting = lighting_of(config_.lighting);
 }
 
 }  // namespace srf_simulator::editor

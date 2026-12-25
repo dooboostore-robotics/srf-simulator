@@ -20,6 +20,7 @@ int main(int argc, char** argv) {
   QApplication::setOrganizationName("dooboostore-robotics");
   QApplication::setApplicationName("srf_simulator_editor");
   QApplication::setApplicationDisplayName("srf simulator");
+  srf_simulator::editor::dress(qt);
   try {
     std::string language, file;
     Packages packages;

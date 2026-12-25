@@ -18,6 +18,7 @@ enum class Whole { World, Object };
 [[nodiscard]] const std::vector<Field>& fields_of(const Keys& at, Whole whole);
 [[nodiscard]] const char* label_of(const std::string& name);  // 번역 키. 모르는 칸 (이름을 붙인 것) 은 ""
 [[nodiscard]] std::vector<std::string> choices_of(const std::string& name, const Keys& at);  // 고르는 칸의 값들
+[[nodiscard]] const char* choice_label(const std::string& choice);  // 번역 키
 [[nodiscard]] bool takes_file(const std::string& name);
 // 이름을 붙인 것들의 맵인가 (parts · objects · one_of · lights): 그 안의 칸은 이름이다
 [[nodiscard]] bool names_things(const std::string& name);

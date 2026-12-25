@@ -1,90 +1,99 @@
 #pragma once
-// 편집기의 창 둘: 시작 창 (빈 공간 또는 월드 하나 + 열 수 있는 파일의 목록) 과 물건 하나를 고치는 창
+// 편집기의 창 둘. 배치는 같다: 왼쪽 = 든 것, 가운데 = 3D, 오른쪽 = 고른 것의 속성. 시작 창 (월드) 은 아래에 파일 목록이 더 있다
 #include <QMainWindow>
 
+#include <functional>
 #include <map>
 #include <string>
+#include <vector>
 
 #include "documents.hpp"
+#include "fields.hpp"
+#include "stage.hpp"
 
+class QApplication;
 class QCloseEvent;
 class QLabel;
-class QLineEdit;
-class QListWidget;
+class QMenu;
 class QPlainTextEdit;
-class QSpinBox;
-class QTreeWidget;
-class QTreeWidgetItem;
-
-namespace srf_engine {
-class Node;
-}
+class QToolBar;
 
 namespace srf_simulator::editor {
 
-class Properties;
-class Stage;
+class Inspector;
+class Library;
+class Outline;
+
+void dress(QApplication& application);  // 어두운 편집기 색
 
 // 저장할지, 덮어쓸지 다른 이름으로 쓸지 묻는다. 라이브러리가 주는 파일은 다른 이름으로만. 저장한 파일 ("" = 그만뒀다)
 std::string save_with_question(QWidget* parent, Documents& documents, const std::string& path);
 std::string save_as_with_question(QWidget* parent, Documents& documents, const std::string& path);
 
-class ObjectWindow : public QMainWindow {
+class DocumentWindow : public QMainWindow {
   Q_OBJECT
 
  public:
-  ObjectWindow(Documents& documents, srf_engine::Node& node, std::string path, QWidget* parent = nullptr);
   [[nodiscard]] const std::string& path() const { return path_; }
+  void choose(const Keys& at);  // 세 곳 (든 것 · 3D · 속성) 이 같은 것을 고른다
 
- private:
+ signals:
+  void open_wanted(const QString& path);  // 물건 파일을 편집 창으로
+
+ protected:
+  DocumentWindow(Documents& documents, srf_engine::Node& node, Whole whole);
+  void show_document(const std::string& path);
   void show_title();
+  void node_menu(QMenu& menu, const Keys& at);
+  void guarded(const std::function<void()>& what);
+  void edit_source(const Keys& at);  // 물려받는 파일을 연다
+  void duplicate(const Keys& at);
+  void remove(const Keys& at);
+  void rename(const Keys& at, const std::string& name);
+  [[nodiscard]] std::vector<std::string> robots_of(const std::string& object) const;  // 이 물건을 몸으로 쓰는 로봇들
+  [[nodiscard]] std::string free_name(const Keys& in, const std::string& base) const;  // base_1, base_2 …
 
   Documents& documents_;
+  srf_engine::Node& node_;
+  Whole whole_;
   std::string path_;
+  Keys chosen_;
   Stage* stage_;
-  Properties* properties_;
+  Outline* outline_;
+  Inspector* inspector_;
   QPlainTextEdit* text_;
-  QSpinBox* shape_;
   QLabel* problem_;
+  QToolBar* bar_;
+  QMenu *file_, *edit_, *view_;
 };
 
-class MainWindow : public QMainWindow {
+class ObjectWindow : public DocumentWindow {
+  Q_OBJECT
+
+ public:
+  ObjectWindow(Documents& documents, srf_engine::Node& node, const std::string& path);
+};
+
+class MainWindow : public DocumentWindow {
   Q_OBJECT
 
  public:
   MainWindow(Documents& documents, srf_engine::Node& node);
-  void open(const std::string& path);  // 월드면 이 창에, 물건이면 새 창에
+  void open(const std::string& path);  // 월드면 이 창에, 물건이면 편집 창에
   void load(const std::string& path);  // 월드면 이 창에, 물건이면 목록에 (고른 채로)
   void open_world(const std::string& path);
   ObjectWindow* open_object(const std::string& path);
   void new_world();
+  void place(const std::string& object, const render::Vec3& at);
 
  protected:
   void closeEvent(QCloseEvent* event) override;
-  void keyPressEvent(QKeyEvent* event) override;
 
  private:
-  void list_files();
-  void mark_modified();
-  void list_things();
-  void open_item(QTreeWidgetItem* item);
-  void place(const std::string& object);  // 다음에 누르는 자리에 놓는다
   void packages();
-  void remember(const std::string& path);  // package 밖의 파일도 다음에 목록에 있게
   void moved(const std::string& from, const std::string& to);
-  void show_title();
-  [[nodiscard]] std::vector<std::string> robots_of(const std::string& object) const;  // 이 물건을 몸으로 쓰는 로봇들
-  [[nodiscard]] std::string picked() const;  // 목록에서 고른 파일
 
-  Documents& documents_;
-  srf_engine::Node& node_;
-  std::string world_;
-  Stage* stage_;
-  Properties* properties_;
-  QTreeWidget* files_;
-  QListWidget* things_;
-  QLineEdit* find_;
-  QLabel* problem_;
+  Library* library_;
   std::map<std::string, ObjectWindow*> windows_;
 };
 

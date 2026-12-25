@@ -7,6 +7,7 @@
 #include <QOpenGLContext>
 #include <QOpenGLShaderProgram>
 #include <QPainter>
+#include <QPainterPath>
 #include <QTime>
 #include <QSurfaceFormat>
 #include <QTimer>
@@ -149,6 +150,7 @@ GpuSceneView::GpuSceneView(SharedScene& scene, SnapshotStore& snapshots, srf_eng
   setFormat(format);
 
   setFocusPolicy(Qt::StrongFocus);
+  scene_.camera = [this] { return make_camera(width(), height()); };
   setMinimumSize(480, 320);
 
   auto* repaint = new QTimer(this);
@@ -640,10 +642,13 @@ void GpuSceneView::paintGL() {
       box.adjust(-4, -2, 4, 2);
       box.moveCenter(at);
       painter.fillRect(box, QColor(0, 0, 0, 190));
-      painter.setPen(QColor(255, 210, 40));
-      painter.drawText(box, Qt::AlignCenter, text);
+      QPainterPath letters;  // drawText 의 글자 텍스처가 위의 GL 과 섞여 깨진다: 윤곽을 칠한다
+      letters.addText(at.x() - metrics.horizontalAdvance(text) / 2.0, box.top() + 2 + metrics.ascent(), font, text);
+      painter.fillPath(letters, QColor(255, 210, 40));
     }
   }
+
+  editor_.paint(painter, scene_, make_camera(width(), height()));
 
   // HUD
   ++frames_;

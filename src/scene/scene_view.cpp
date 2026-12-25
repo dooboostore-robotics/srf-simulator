@@ -44,6 +44,7 @@ SceneView::SceneView(SharedScene& scene, SnapshotStore& snapshots, srf_engine::N
                              std::string teleop_topic, QWidget* parent)
     : QWidget(parent), scene_(scene), snapshots_(snapshots), node_(node), teleop_topic_(std::move(teleop_topic)) {
   setFocusPolicy(Qt::StrongFocus);
+  scene_.camera = [this] { return make_camera(width(), height()); };
   setMinimumSize(480, 320);
   auto* repaint = new QTimer(this);
   connect(repaint, &QTimer::timeout, this, [this] { update(); });
@@ -150,6 +151,8 @@ void SceneView::paintEvent(QPaintEvent* event) {
                           2.0, 2.0);
     }
   }
+
+  editor_.paint(painter, scene_, make_camera(width(), height()));
 
   // HUD
   ++frames_;

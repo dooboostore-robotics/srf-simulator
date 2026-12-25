@@ -486,12 +486,14 @@ World world(WorldConfig::load("corridor.yaml", with_simulator_package({})));   /
 
 `srf_simulator_editor` 는 이 파일들을 창에서 만들고 고친다: `./build/srf_simulator_editor [월드.yaml | 물건.yaml] [--package 이름=폴더] [--lang ko|en]`. 파일을 주지 않으면 좌표계만 있는 빈 공간에서 시작한다.
 
-![편집기: 왼쪽은 파일, 가운데는 월드, 오른쪽은 월드에 놓인 것과 고른 것의 항목](docs/images/editor.png)
+![편집기: 왼쪽은 월드에 놓인 것, 가운데는 3D 화면, 오른쪽은 고른 것의 속성, 아래는 그림이 있는 파일 목록](docs/images/editor.png)
 
 - **메뉴**: 월드 열기, 오브젝트 열기, 새 월드, 새 오브젝트, 저장, 다른 이름으로 저장, package 경로 설정, 종료.
-- **왼쪽**: package 마다의 월드 · 오브젝트 · 로봇. 메뉴로 연 오브젝트는 이 목록의 *내 파일* 에 들어온다. 월드를 두 번 누르면 이 창에, 오브젝트는 따로 뜨는 창에 열린다. *월드에 놓기* 를 누르고 자리를 누르면 놓인다. 로봇은 `robots` 항목도 같이 적힌다. 저장하지 않은 파일은 *수정됨* 으로 보이고, 열린 월드에는 고친 모습이 바로 나온다.
-- **3D 화면**: 누르면 고른다. 고른 것을 끌면 옮겨지고, Shift 는 위아래, Alt 는 돌리기다. 물리는 돌지 않는다: 파일에 적힌 자리 그대로다.
-- **항목**: 굵은 것은 이 파일에 적힌 것, 흐린 것은 `extends` 로 물려받은 것. *+ 더하기* 가 여기 맞는 항목을 (오브젝트 창에서는 부품도) 보인다. 오브젝트 창에는 YAML 글도 있다. 틀린 값은 빨간 줄이 까닭을 말하고 마지막으로 맞던 모습이 남는다.
+- **파일** (아래): package 마다의 오브젝트 · 로봇 · 월드가 그림으로 보인다. 화면으로 끌어다 놓으면 바닥에, 또는 커서 밑에 있는 것 위에 놓인다. 로봇은 `robots` 항목도 같이 적힌다. 오브젝트를 두 번 누르면 따로 뜨는 창에서 고치고, 월드는 이 창에 열린다. 메뉴로 연 파일은 *내 오브젝트* · *내 월드* 에 남는다. 주황 ● 는 저장하지 않은 파일이고, 열린 월드에는 고친 모습이 바로 나온다.
+- **3D 화면**: 눌러서 고르고, 화살표 (x · y · z 로 옮기기) 나 고리 (돌리기) 를 끈다. 움직이는 물건과 로봇은 몸통을 바로 끌어도 옮겨진다. 벽 · 바닥은 한 번 누른 뒤에만 끌린다 (둘러보다가 옮기지 않게). 빈 곳 끌기 = 둘러보기, 오른쪽 끌기 = 화면 옮기기, 휠 = 확대, 오른쪽 클릭 = 메뉴. *맞춰 옮기기* 는 5 cm · 15° 씩 움직인다. 물리는 돌지 않는다: 파일에 적힌 자리 그대로다.
+- **나무** (왼쪽): 월드나 오브젝트에 든 모든 것. 두 번 누르면 그 물건의 원본 파일이 열린다.
+- **속성** (오른쪽): 밝은 이름은 이 파일에 적힌 것, 흐린 이름은 `extends` 로 물려받은 것. ↺ 는 물려받은 값으로 되돌린다. 숫자 앞의 글자나 화살표를 좌우로 끌면 값이 바뀐다. 둘째 탭은 YAML 글이다. 틀린 값은 빨간 줄이 까닭을 말하고 마지막으로 맞던 모습이 남는다.
+- **단축키**: Ctrl+Z / Ctrl+Shift+Z 되돌리기 · 다시 하기, Ctrl+D 복제, Delete 지우기, F2 이름 바꾸기, F 고른 것 보기, A 전체 보기 (맥은 Cmd).
 - **저장**: 덮어쓰기 또는 다른 이름으로 저장. 라이브러리가 주는 파일은 다른 이름으로만 저장된다.
 
 ### 로봇 만들기
@@ -596,7 +598,7 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 - `examples/demo/` — `srf_simulator` 데모(`main.cpp`, `robot_bridge_node.*`, `map_publisher_node.*`)
 - `tests/test_sim.cpp`(코어, 로봇), `test_lidar_3d.cpp`, `test_phone_imu.cpp`, `test_surface_maps.cpp`, `test_config.cpp`, `test_library.cpp`(`data/` 의 모든 파일), `test_seed.cpp`
 - `tools/` — `object_gallery.cpp`(타깃 `srf_simulator_object_gallery`: 제공하는 물건의 그림), `world.cpp`(타깃 `srf_simulator_world`: 월드 파일을 창 없이 돌린다)
-- `src/main.cpp`, `src/editor/` — 편집기 (타깃 `srf_simulator_editor`): `documents` (연 파일 · 되돌리기 · 저장), `stage` (3D 화면), `properties` + `fields` (파일의 항목), `windows`
+- `src/main.cpp`, `src/editor/` — 편집기 (타깃 `srf_simulator_editor`): `documents` (연 파일 · 되돌리기 · 저장), `stage` + `drawing` (3D 화면 · 그림), `library` (파일 목록), `outline` (나무), `inspector` + `fields` (속성), `windows`
 
 ## 디렉터리 구성
 

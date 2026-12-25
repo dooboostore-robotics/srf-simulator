@@ -216,7 +216,10 @@ if(Qt6_FOUND)
       src/main.cpp
       src/editor/documents.cpp src/editor/documents.hpp
       src/editor/fields.cpp
-      src/editor/properties.cpp src/editor/properties.hpp
+      src/editor/drawing.cpp
+      src/editor/inspector.cpp src/editor/inspector.hpp
+      src/editor/library.cpp src/editor/library.hpp
+      src/editor/outline.cpp src/editor/outline.hpp
       src/editor/stage.cpp src/editor/stage.hpp
       src/editor/windows.cpp src/editor/windows.hpp)
     target_link_libraries(srf_simulator_editor PRIVATE srf_simulator_scene srf_simulator_robots)

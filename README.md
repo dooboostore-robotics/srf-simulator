@@ -493,12 +493,14 @@ A `seed` in the world changes what the objects look like, not where they stand o
 
 `srf_simulator_editor` makes and changes these files in a window: `./build/srf_simulator_editor [world.yaml | object.yaml] [--package name=folder] [--lang ko|en]`. Without a file it starts with an empty space and its axes.
 
-![The editor: files on the left, the world in the middle, the objects of the world and the fields of the chosen one on the right](docs/images/editor.png)
+![The editor: what is in the world on the left, the 3D view in the middle, the properties of the chosen object on the right, the files with pictures below](docs/images/editor.png)
 
 - **Menu**: open a world, open an object, new world, new object, save, save as, package folders, quit.
-- **Left**: the worlds, objects and robots of every package. An object opened from the menu is added to this list under *My files*. Double-click a world to open it here, an object to change it in a window of its own. *Put in the world* and a click place an object; a robot gets its `robots` entry too. A file with changes that are not saved says *modified*, and the open world shows them already.
-- **3D view**: click to choose. Drag what is chosen to move it, with Shift up and down, with Alt to turn it. No physics runs: things stay where the file puts them.
-- **Fields**: bold is written in this file, grey comes from `extends`. *+ Add* offers the fields (and in an object window the parts) that fit. The object window also has the YAML text. A wrong value is explained in red and the last good picture stays.
+- **Files** (below): the objects, robots and worlds of every package, with pictures. Drag one into the view to place it: on the floor or on top of what is under the cursor. A robot gets its `robots` entry too. Double-click an object to change it in a window of its own, a world to open it here. A file opened from the menu is kept under *My objects* or *My worlds*. An orange ● marks changes that are not saved; the open world shows them already.
+- **3D view**: click to choose, then drag the arrows (move along x, y, z) or the ring (turn). Things that can move and robots can also be dragged by their body at once; walls and floors only after a click, so that looking around does not move them. Drag empty space to look around, right drag to shift, wheel to zoom, right click for a menu. *Snap* moves in steps of 5 cm and 15°. No physics runs: things stay where the file puts them.
+- **Tree** (left): everything in the world or object. Double-click opens the file an object comes from.
+- **Properties** (right): a bright name is written in this file, a dim one comes from `extends`; ↺ goes back to the inherited value. Drag the letter or arrow before a number to change it. The YAML text is in the second tab. A wrong value is explained in red and the last good picture stays.
+- **Keys**: Ctrl+Z / Ctrl+Shift+Z undo and redo, Ctrl+D duplicate, Delete remove, F2 rename, F see the chosen one, A see all (Cmd on a Mac).
 - **Saving**: overwrite or save under another name. Files that come with the library are saved under another name only.
 
 ### Building a robot
@@ -603,7 +605,7 @@ They are a service, a starting point: the simulator does not claim they match an
 - `examples/demo/` — `srf_simulator` demo (`main.cpp`, `robot_bridge_node.*`, `map_publisher_node.*`)
 - `tests/test_sim.cpp` (core, robots), `test_lidar_3d.cpp`, `test_phone_imu.cpp`, `test_surface_maps.cpp`, `test_config.cpp`, `test_library.cpp` (every file under `data/`), `test_seed.cpp`
 - `tools/` — `object_gallery.cpp` (target `srf_simulator_object_gallery`: pictures of the provided objects), `world.cpp` (target `srf_simulator_world`: runs a world file without a window)
-- `src/main.cpp`, `src/editor/` — the editor (target `srf_simulator_editor`): `documents` (open files, undo, save), `stage` (the 3D view), `properties` + `fields` (the fields of a file), `windows`
+- `src/main.cpp`, `src/editor/` — the editor (target `srf_simulator_editor`): `documents` (open files, undo, save), `stage` + `drawing` (the 3D view, the pictures), `library` (the files), `outline` (the tree), `inspector` + `fields` (the properties), `windows`
 
 ## Layout
 

@@ -147,6 +147,12 @@ void Documents::remove(const std::string& path, const Keys& at, const std::strin
   set_text(path, yaml::update(text(path), root), tag);
 }
 
+void Documents::forget(const std::string& path, const Keys& at) {
+  Json root = written(path);
+  put(root, at, 0, std::nullopt);
+  set_text(path, yaml::update(text(path), root));
+}
+
 void Documents::rename(const std::string& path, const Keys& at, const std::string& name, const std::string& tag) {
   Keys to = at;
   to.back() = name;

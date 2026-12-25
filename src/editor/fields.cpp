@@ -136,6 +136,24 @@ std::vector<std::string> choices_of(const std::string& name, const Keys& at) {
   return {};
 }
 
+const char* choice_label(const std::string& choice) {
+  if (choice == "static") return tr_later("srf-simulator.choice.static");
+  if (choice == "dynamic") return tr_later("srf-simulator.choice.dynamic");
+  if (choice == "box") return tr_later("srf-simulator.choice.box");
+  if (choice == "cylinder") return tr_later("srf-simulator.choice.cylinder");
+  if (choice == "sphere") return tr_later("srf-simulator.choice.sphere");
+  if (choice == "capsule") return tr_later("srf-simulator.choice.capsule");
+  if (choice == "mesh") return tr_later("srf-simulator.choice.mesh");
+  if (choice == "footprint") return tr_later("srf-simulator.choice.footprint");
+  if (choice == "edge") return tr_later("srf-simulator.choice.edge");
+  if (choice == "none") return tr_later("srf-simulator.choice.none");
+  if (choice == "fixed") return tr_later("srf-simulator.choice.fixed");
+  if (choice == "revolute") return tr_later("srf-simulator.choice.revolute");
+  if (choice == "continuous") return tr_later("srf-simulator.choice.continuous");
+  if (choice == "prismatic") return tr_later("srf-simulator.choice.prismatic");
+  return "";
+}
+
 bool takes_file(const std::string& name) { return name == "mesh" || name == "texture" || name == "urdf"; }
 bool names_things(const std::string& name) { return name == "parts" || name == "objects" || name == "one_of" || name == "lights" || name == "robots"; }
 

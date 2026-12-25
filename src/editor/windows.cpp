@@ -1,6 +1,7 @@
 #include "windows.hpp"
 
 #include <QAction>
+#include <QActionGroup>
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDialog>
@@ -12,36 +13,32 @@
 #include <QFontDatabase>
 #include <QHBoxLayout>
 #include <QHeaderView>
-#include <QInputDialog>
-#include <QKeyEvent>
 #include <QLabel>
-#include <QLineEdit>
-#include <QListWidget>
+#include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSettings>
-#include <QSpinBox>
 #include <QStandardPaths>
 #include <QStatusBar>
+#include <QStyleFactory>
 #include <QTabWidget>
 #include <QTableWidget>
 #include <QTimer>
 #include <QToolBar>
-#include <QTreeWidget>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <cctype>
 #include <filesystem>
-#include <functional>
-#include <set>
-#include <tuple>
 
-#include "properties.hpp"
+#include "inspector.hpp"
+#include "library.hpp"
+#include "outline.hpp"
 #include "srf_engine/util/i18n.hpp"
 #include "srf_engine/util/yaml.hpp"
-#include "stage.hpp"
 
 namespace srf_simulator::editor {
 
@@ -50,35 +47,51 @@ namespace i18n = srf_engine::i18n;
 using srf_engine::Json;
 
 namespace {
-constexpr int kPath = Qt::UserRole, kKind = Qt::UserRole + 1, kName = Qt::UserRole + 2;
-enum Kind { kGroup, kWorldFile, kObjectFile };
-const QColor kChanged(224, 122, 20);
-
 QString tr_text(const char* key) { return QString::fromUtf8(i18n::tr(key)); }
 QString qt(const std::string& text) { return QString::fromStdString(text); }
 QString stem(const std::string& path) { return qt(fs::path(path).stem().string()); }
 void say_error(QWidget* parent, const std::exception& error) { QMessageBox::warning(parent, qApp->applicationDisplayName(), qt(i18n::local_message(error))); }
 
-QLabel* problem_label() {
-  auto* label = new QLabel;
-  label->setWordWrap(true);
-  label->setTextInteractionFlags(Qt::TextSelectableByMouse);
-  label->setStyleSheet("background: #b3261e; color: white; padding: 6px;");
-  label->hide();
-  return label;
-}
-void show_problem(QLabel* label, const QString& why) {
-  label->setText(why);
-  label->setVisible(!why.isEmpty());
-}
-
-// 월드 파일인가 물건 파일인가: 폴더가 아니라 글을 본다
-bool is_world(Documents& documents, const std::string& path) {
-  const Json all = documents.effective(documents.open(path));
-  const bool object = all.contains("parts") || all.contains("shape") || all.contains("body_type") || all.contains("urdf") || all.contains("one_of");
-  return !object && (all.contains("objects") || all.contains("robots") || all.contains("lighting") || all.contains("gravity") || all.contains("ground"));
+std::string base_of(const std::string& name) {  // desk_3 → desk
+  const auto at = name.find_last_not_of("0123456789");
+  return at != std::string::npos && at + 1 < name.size() && name[at] == '_' ? name.substr(0, at) : name;
 }
 }  // namespace
+
+void dress(QApplication& application) {
+  application.setStyle(QStyleFactory::create("Fusion"));
+  QPalette colors;
+  const QColor back(43, 45, 49), field(30, 31, 34), text(222, 224, 228), faint(128, 132, 140), accent(53, 116, 240);
+  for (const auto role : {QPalette::Window, QPalette::Button, QPalette::AlternateBase}) colors.setColor(role, back);
+  colors.setColor(QPalette::Base, field), colors.setColor(QPalette::ToolTipBase, field);
+  for (const auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText, QPalette::ToolTipText, QPalette::BrightText}) colors.setColor(role, text);
+  colors.setColor(QPalette::PlaceholderText, faint);
+  for (const auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText}) colors.setColor(QPalette::Disabled, role, faint);
+  colors.setColor(QPalette::Highlight, accent), colors.setColor(QPalette::HighlightedText, Qt::white), colors.setColor(QPalette::Link, accent);
+  application.setPalette(colors);
+  application.setStyleSheet(R"(
+    QMainWindow::separator { background: #1e1f22; width: 4px; height: 4px; }
+    QMenuBar { background: #2b2d31; padding: 2px; } QMenuBar::item { padding: 4px 10px; border-radius: 4px; } QMenuBar::item:selected { background: #3d4047; }
+    QMenu { background: #2b2d31; border: 1px solid #45484f; padding: 4px; } QMenu::item { padding: 5px 26px 5px 14px; border-radius: 4px; } QMenu::item:selected { background: #3574f0; }
+    QMenu::item:disabled { color: #80848c; } QMenu::separator { height: 1px; background: #45484f; margin: 4px 8px; }
+    QToolBar { background: #2b2d31; border: none; border-bottom: 1px solid #1e1f22; padding: 4px 6px; spacing: 3px; } QToolBar::separator { background: #45484f; width: 1px; margin: 5px 6px; }
+    QToolButton { font-size: 13px; padding: 5px 9px; border: 1px solid transparent; border-radius: 5px; } QToolButton:hover { background: #3d4047; } QToolButton:checked { background: #2e436e; border-color: #3574f0; } QToolButton:disabled { color: #6a6e76; }
+    QToolButton::menu-indicator { image: none; }
+    QPushButton { background: #3d4047; border: 1px solid #4e5157; border-radius: 5px; padding: 4px 12px; } QPushButton:hover { background: #484c54; } QPushButton:default { background: #3574f0; border-color: #3574f0; }
+    QLineEdit, QDoubleSpinBox, QComboBox { background: #1e1f22; border: 1px solid #45484f; border-radius: 4px; padding: 3px 6px; selection-background-color: #3574f0; } QDoubleSpinBox { padding: 3px 2px; }
+    QLineEdit:focus, QDoubleSpinBox:focus, QComboBox:focus { border-color: #3574f0; }
+    QTreeWidget, QListWidget, QPlainTextEdit, QTableWidget { background: #1e1f22; border: 1px solid #393b40; border-radius: 5px; outline: none; }
+    QTreeWidget::item { padding: 3px 2px; } QTreeWidget::item:hover, QListWidget::item:hover { background: #2f3238; } QTreeWidget::item:selected, QListWidget::item:selected { background: #2e436e; color: white; }
+    QListWidget#groups::item { padding: 6px 8px; border-radius: 4px; }
+    QDockWidget { font-weight: bold; } QDockWidget::title { background: #2b2d31; padding: 7px 10px; }
+    QTabWidget::pane { border: none; } QTabBar::tab { padding: 7px 16px; color: #a0a4ac; border-bottom: 2px solid transparent; } QTabBar::tab:selected { color: white; border-bottom-color: #3574f0; }
+    QLabel#title { font-size: 16px; font-weight: bold; padding: 10px 12px 8px 12px; }
+    QLabel#section { background: #35373c; font-weight: bold; padding: 6px 12px; margin-top: 6px; }
+    QLabel#problem { background: #8c2f2a; color: white; padding: 8px 12px; }
+    QStatusBar { background: #2b2d31; color: #a0a4ac; border-top: 1px solid #1e1f22; }
+    QScrollBar:vertical { width: 10px; background: transparent; } QScrollBar::handle:vertical { background: #4e5157; border-radius: 4px; min-height: 28px; margin: 1px; } QScrollBar::add-line, QScrollBar::sub-line { height: 0; width: 0; }
+  )");
+}
 
 std::string save_as_with_question(QWidget* parent, Documents& documents, const std::string& path) {
   QSettings settings;
@@ -116,239 +129,406 @@ std::string save_with_question(QWidget* parent, Documents& documents, const std:
   }
 }
 
-// ---- 물건 창 ----
+// ---- 두 창이 같은 것 ----
 
-ObjectWindow::ObjectWindow(Documents& documents, srf_engine::Node& node, std::string path, QWidget* parent)
-    : QMainWindow(parent), documents_(documents), path_(std::move(path)) {
-  setAttribute(Qt::WA_DeleteOnClose);
-  resize(1180, 760);
-  stage_ = new Stage(documents_, node, Stage::Kind::Object);
-  problem_ = problem_label();
+DocumentWindow::DocumentWindow(Documents& documents, srf_engine::Node& node, Whole whole) : documents_(documents), node_(node), whole_(whole) {
+  menuBar()->setNativeMenuBar(false);  // 어느 컴퓨터에서나 창 위쪽에
+  file_ = menuBar()->addMenu(tr_text("srf-simulator.editor.menu"));
+  edit_ = menuBar()->addMenu(tr_text("srf-simulator.editor.edit"));
+  view_ = menuBar()->addMenu(tr_text("srf-simulator.editor.view"));
+  bar_ = addToolBar(QString());
+  bar_->setMovable(false);
+  bar_->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+  bar_->setIconSize({16, 16});
+  bar_->toggleViewAction()->setVisible(false);
+  setContextMenuPolicy(Qt::NoContextMenu);
+
+  stage_ = new Stage(documents_, node_, whole_ == Whole::World ? Stage::Kind::World : Stage::Kind::Object);
+  problem_ = new QLabel;
+  problem_->setObjectName("problem");
+  problem_->setWordWrap(true);
+  problem_->setTextFormat(Qt::PlainText);
+  problem_->setTextInteractionFlags(Qt::TextSelectableByMouse);
+  problem_->hide();
   auto* middle = new QWidget;
   auto* column = new QVBoxLayout(middle);
   column->setContentsMargins(0, 0, 0, 0), column->setSpacing(0);
   column->addWidget(stage_, 1), column->addWidget(problem_);
   setCentralWidget(middle);
 
-  properties_ = new Properties(documents_, Whole::Object);
+  const auto dock = [this](const QString& name, QWidget* inside, Qt::DockWidgetArea area) {
+    auto* out = new QDockWidget(name);
+    out->setObjectName(name);
+    out->setFeatures(QDockWidget::NoDockWidgetFeatures);
+    out->setWidget(inside);
+    addDockWidget(area, out);
+    return out;
+  };
+  setCorner(Qt::BottomRightCorner, Qt::RightDockWidgetArea);
+  outline_ = new Outline(documents_, whole_);
+  inspector_ = new Inspector(documents_, whole_);
   text_ = new QPlainTextEdit;
   text_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
   text_->setLineWrapMode(QPlainTextEdit::NoWrap);
   auto* tabs = new QTabWidget;
-  tabs->addTab(properties_, tr_text("srf-simulator.editor.fields"));
+  tabs->setDocumentMode(true);
+  tabs->addTab(inspector_, tr_text("srf-simulator.editor.fields"));
   tabs->addTab(text_, "YAML");
-  auto* dock = new QDockWidget(tr_text("srf-simulator.editor.fields"));
-  dock->setFeatures(QDockWidget::DockWidgetMovable);
-  dock->setTitleBarWidget(new QWidget);
-  dock->setWidget(tabs);
-  addDockWidget(Qt::RightDockWidgetArea, dock);
-  resizeDocks({dock}, {430}, Qt::Horizontal);
+  auto* left = dock(tr_text(whole_ == Whole::World ? "srf-simulator.editor.in_the_world" : "srf-simulator.editor.in_the_object"), outline_, Qt::LeftDockWidgetArea);
+  auto* right = dock(tr_text("srf-simulator.editor.fields"), tabs, Qt::RightDockWidgetArea);
+  right->setTitleBarWidget(new QWidget);  // 탭이 이름이다
+  resizeDocks({left, right}, {230, 340}, Qt::Horizontal);
 
-  auto* bar = addToolBar(QString());
-  bar->setMovable(false);
-  bar->addAction(tr_text("srf-simulator.editor.save"), QKeySequence::Save, this, [this] { (void)save_with_question(this, documents_, path_); });
-  bar->addAction(tr_text("srf-simulator.editor.save_as"), QKeySequence::SaveAs, this, [this] { (void)save_as_with_question(this, documents_, path_); });
-  bar->addSeparator();
-  bar->addAction(tr_text("srf-simulator.editor.undo"), QKeySequence::Undo, this, [this] { documents_.undo(path_); });
-  bar->addAction(tr_text("srf-simulator.editor.redo"), QKeySequence::Redo, this, [this] { documents_.redo(path_); });
-  bar->addSeparator();
-  bar->addAction(tr_text("srf-simulator.editor.see_all"), this, [this] { stage_->look_at_all(); });
-  auto* shape_name = new QLabel("  " + tr_text("srf-simulator.editor.shape_seed") + " ");
-  shape_ = new QSpinBox;
-  const auto* shape_label = bar->addWidget(shape_name);
-  const auto* shape_box = bar->addWidget(shape_);
-  connect(shape_, &QSpinBox::valueChanged, this, [this](int seed) { stage_->set_shape(static_cast<std::uint32_t>(seed)); });
-  connect(stage_, &Stage::loaded, this, [this, shape_label, shape_box] {
-    shape_->setMaximum(stage_->shapes() - 1);
-    const_cast<QAction*>(shape_label)->setVisible(stage_->shapes() > 1), const_cast<QAction*>(shape_box)->setVisible(stage_->shapes() > 1);
-  });
+  // 고르기 · 고치기: 메뉴와 단축키는 여기 한 벌
+  const auto act = [this](QMenu* menu, const char* name, const QKeySequence& key, const std::function<void()>& run) {
+    auto* out = menu->addAction(tr_text(name));
+    out->setShortcut(key);
+    connect(out, &QAction::triggered, this, run);
+    return out;
+  };
+  auto* undo = act(edit_, "srf-simulator.editor.undo", QKeySequence::Undo, [this] { documents_.undo(path_); });
+  auto* redo = act(edit_, "srf-simulator.editor.redo", QKeySequence::Redo, [this] { documents_.redo(path_); });
+  edit_->addSeparator();
+  auto* copy = act(edit_, "srf-simulator.editor.duplicate", QKeySequence("Ctrl+D"), [this] { duplicate(chosen_); });
+  act(edit_, "srf-simulator.editor.rename", QKeySequence("F2"), [this] { outline_->rename(chosen_); });
+  auto* drop = act(edit_, "srf-simulator.editor.remove", QKeySequence::Delete, [this] { remove(chosen_); });
+  drop->setShortcuts({QKeySequence(Qt::Key_Delete), QKeySequence(Qt::Key_Backspace)});  // 맥의 지우기 키는 Backspace 다
+  auto* one = act(view_, "srf-simulator.editor.see_chosen", QKeySequence("F"), [this] { stage_->look_at(chosen_); });
+  auto* all = act(view_, "srf-simulator.editor.see_all", QKeySequence("A"), [this] { stage_->look_at({}); });
+  view_->addSeparator();
+  auto* snap = view_->addAction(tr_text("srf-simulator.editor.snap"));
+  snap->setCheckable(true);
+  snap->setToolTip(tr_text("srf-simulator.editor.about_snap"));
+  connect(snap, &QAction::toggled, stage_, &Stage::set_snap);
+  auto* grid = view_->addAction(tr_text("srf-simulator.editor.grid"));
+  grid->setCheckable(true);
+  connect(grid, &QAction::toggled, stage_, &Stage::set_grid);
+  // 이름은 freedesktop 것: 리눅스는 테마, 맥 · 윈도우는 Qt 가 그 컴퓨터의 그림으로 바꾼다. 없으면 글만
+  undo->setIcon(QIcon::fromTheme("edit-undo")), redo->setIcon(QIcon::fromTheme("edit-redo"));
+  copy->setIcon(QIcon::fromTheme("edit-copy")), drop->setIcon(QIcon::fromTheme("edit-delete"));
+  one->setIcon(QIcon::fromTheme("edit-find")), all->setIcon(QIcon::fromTheme("zoom-fit-best"));
+  bar_->addActions({undo, redo});
+  bar_->addSeparator();
+  bar_->addActions({copy, drop});
+  bar_->addSeparator();
+  bar_->addActions({one, all, snap, grid});
+  for (auto* action : {undo, redo, copy, drop, one, all}) action->setToolTip(QString("%1  (%2)").arg(action->text(), action->shortcut().toString(QKeySequence::NativeText)));
 
-  connect(stage_, &Stage::failed, this, [this](const QString& why) { show_problem(problem_, why); });
-  connect(properties_, &Properties::failed, this, [this](const QString& why) { show_problem(problem_, why); });
-  connect(stage_, &Stage::selected, properties_, &Properties::select);
-  connect(properties_, &Properties::selected, this, [this](Keys at) {  // 부품 안의 칸을 고르면 그 부품을
-    while (!at.empty() && (at.size() < 2 || at[at.size() - 2] == "one_of" || !names_things(at[at.size() - 2]))) at.pop_back();
-    stage_->select(at);
-  });
+  connect(outline_, &Outline::selected, this, &DocumentWindow::choose);
+  connect(stage_, &Stage::selected, this, &DocumentWindow::choose);
+  connect(outline_, &Outline::renamed, this, [this](const Keys& at, const QString& name) { rename(at, name.toStdString()); });
+  const auto activated = [this](const Keys& at) {
+    if (Documents::at(documents_.written(path_), at)["extends"].is_string()) edit_source(at);
+    else stage_->look_at(at);
+  };
+  connect(outline_, &Outline::activated, this, activated);
+  connect(stage_, &Stage::activated, this, activated);
+  const auto menu_at = [this](const Keys& at, const QPoint& global) {
+    choose(at);
+    QMenu menu(this);
+    node_menu(menu, at);
+    menu.exec(global);
+  };
+  connect(outline_, &Outline::menu_wanted, this, menu_at);
+  connect(stage_, &Stage::menu_wanted, this, menu_at);
+  connect(inspector_, &Inspector::source_wanted, this, &DocumentWindow::edit_source);
+  const auto problem = [this](const QString& why) {
+    problem_->setText(why);
+    problem_->setVisible(!why.isEmpty());
+  };
+  connect(stage_, &Stage::failed, this, problem);
+  connect(inspector_, &Inspector::failed, this, problem);
 
   // 글 탭: 치는 동안 0.4 초 쉬면 반영한다
   auto* typed = new QTimer(this);
   typed->setSingleShot(true), typed->setInterval(400);
   connect(text_, &QPlainTextEdit::textChanged, typed, qOverload<>(&QTimer::start));
   connect(typed, &QTimer::timeout, this, [this] { documents_.set_text(path_, text_->toPlainText().toStdString(), "typing"); });
-  const auto show_text = [this, typed] {
+  connect(&documents_, &Documents::moved, this, [this](const QString& from, const QString& to) { if (from.toStdString() == path_) path_ = to.toStdString(); });
+  connect(&documents_, &Documents::changed, this, [this, typed] {
+    if (path_.empty()) return;
     show_title();
     if (const QString now = qt(documents_.text(path_)); now != text_->toPlainText()) {
+      const QSignalBlocker quiet(text_);
       text_->setPlainText(now);
       typed->stop();
     }
-  };
-  connect(&documents_, &Documents::moved, this, [this](const QString& from, const QString& to) { if (from.toStdString() == path_) path_ = to.toStdString(); });
-  connect(&documents_, &Documents::changed, this, show_text);
-
+    try {  // 고른 것이 없어졌으면 문서 자신을
+      if (!chosen_.empty() && Documents::at(documents_.effective(path_), chosen_).is_null()) choose({});
+    } catch (const std::exception&) {
+    }
+  });
   statusBar()->showMessage(tr_text("srf-simulator.editor.how_to_edit"));
-  properties_->show_document(path_);
-  stage_->show_document(path_);
-  show_text();
 }
 
-void ObjectWindow::show_title() {
-  setWindowTitle(QString("%1%2").arg(stem(path_), documents_.modified(path_) ? "  ● " + tr_text("srf-simulator.editor.modified") : QString()));
+void DocumentWindow::show_document(const std::string& path) {
+  path_ = path;
+  chosen_.clear();
+  outline_->show_document(path);
+  stage_->show_document(path);
+  inspector_->show_node(path, {});
+  {
+    const QSignalBlocker quiet(text_);
+    text_->setPlainText(qt(documents_.text(path)));
+  }
+  show_title();
+}
+
+void DocumentWindow::show_title() {
+  setWindowTitle(QString("%1%2 — %3").arg(documents_.modified(path_) ? "● " : "", stem(path_), qApp->applicationDisplayName()));
+}
+
+void DocumentWindow::choose(const Keys& at) {
+  chosen_ = at;
+  outline_->select(at);
+  stage_->select(at);
+  inspector_->show_node(path_, at);
+}
+
+void DocumentWindow::guarded(const std::function<void()>& what) {
+  try {
+    what();
+  } catch (const std::exception& error) {
+    problem_->setText(qt(i18n::local_message(error)));
+    problem_->show();
+  }
+}
+
+void DocumentWindow::node_menu(QMenu& menu, const Keys& at) {
+  if (at.empty()) {
+    menu.addAction(tr_text("srf-simulator.editor.see_all"), this, [this] { stage_->look_at({}); });
+    return;
+  }
+  if (Documents::at(documents_.written(path_), at)["extends"].is_string()) {
+    menu.addAction(tr_text("srf-simulator.editor.edit_file"), this, [this, at] { edit_source(at); });
+    menu.addSeparator();
+  }
+  menu.addAction(tr_text("srf-simulator.editor.see_chosen"), this, [this, at] { stage_->look_at(at); });
+  menu.addAction(tr_text("srf-simulator.editor.duplicate"), this, [this, at] { duplicate(at); });
+  menu.addAction(tr_text("srf-simulator.editor.rename"), this, [this, at] { outline_->rename(at); });
+  menu.addSeparator();
+  menu.addAction(tr_text("srf-simulator.editor.remove"), this, [this, at] { remove(at); });
+}
+
+void DocumentWindow::edit_source(const Keys& at) {
+  guarded([&] {
+    const Json extends = Documents::at(documents_.written(path_), at)["extends"];
+    if (!extends.is_string()) throw i18n::Error("srf-simulator.editor.no_file_of_its_own", at.empty() ? "" : at.back().c_str());
+    emit open_wanted(qt(srf_engine::yaml::resolve_path(extends.as_string(), path_, documents_.packages())));
+  });
+}
+
+std::vector<std::string> DocumentWindow::robots_of(const std::string& object) const {
+  std::vector<std::string> out;
+  const Json robots = documents_.effective(path_)["robots"];
+  for (const auto& [name, robot] : robots.as_object()) if (robot["object"].as_string() == object) out.push_back(name);
+  return out;
+}
+
+std::string DocumentWindow::free_name(const Keys& in, const std::string& base) const {
+  const Json now = Documents::at(documents_.effective(path_), in);
+  int n = 1;
+  while (now.contains(base + "_" + std::to_string(n))) ++n;
+  return base + "_" + std::to_string(n);
+}
+
+void DocumentWindow::duplicate(const Keys& at) {
+  if (at.empty()) return;
+  guarded([&] {
+    const Keys in(at.begin(), at.end() - 1);
+    Json copy = Documents::at(documents_.written(path_), at);
+    if (!copy.is_object()) copy = Documents::at(documents_.effective(path_), at);  // 물려받은 것
+    const Json place = Documents::at(documents_.effective(path_), at)["pose"];
+    if (in.back() == "objects" || in.back() == "parts") {
+      const bool world = whole_ == Whole::World;
+      copy["pose"]["x"] = place["x"].as_double() + (world ? 0.3 : 0.05);  // 겹치지 않게 조금 옆에
+    }
+    const std::string name = free_name(in, base_of(at.back())), tag = "duplicate " + name;
+    Keys to = in;
+    to.push_back(name);
+    if (whole_ == Whole::World) {
+      for (const auto& robot : robots_of(at.back())) {
+        Json moves = Documents::at(documents_.written(path_), {"robots", robot});
+        if (!moves.is_object()) moves = Documents::at(documents_.effective(path_), {"robots", robot});
+        moves["object"] = Json(name);
+        documents_.set(path_, {"robots", free_name({"robots"}, base_of(robot))}, moves, tag);
+      }
+    }
+    documents_.set(path_, to, copy, tag);
+    choose(to);
+  });
+}
+
+void DocumentWindow::remove(const Keys& at) {
+  if (at.empty()) return;
+  guarded([&] {
+    const std::string tag = "remove " + at.back();  // 되돌리기는 한 번에
+    if (whole_ == Whole::World) for (const auto& robot : robots_of(at.back())) documents_.remove(path_, {"robots", robot}, tag);
+    documents_.remove(path_, at, tag);
+  });
+}
+
+void DocumentWindow::rename(const Keys& at, const std::string& name) {
+  guarded([&] {
+    Keys to = at;
+    to.back() = name;
+    if (name.find('/') != std::string::npos || !Documents::at(documents_.effective(path_), to).is_null()) throw i18n::Error("srf-simulator.editor.name_is_taken", name.c_str());
+    const std::string tag = "rename " + at.back() + " " + name;
+    if (whole_ == Whole::World) for (const auto& robot : robots_of(at.back())) documents_.set(path_, {"robots", robot, "object"}, Json(name), tag);
+    documents_.rename(path_, at, name, tag);
+    choose(to);
+  });
+  outline_->select(chosen_);
+}
+
+// ---- 물건 창 ----
+
+ObjectWindow::ObjectWindow(Documents& documents, srf_engine::Node& node, const std::string& path) : DocumentWindow(documents, node, Whole::Object) {
+  setAttribute(Qt::WA_DeleteOnClose);
+  resize(1240, 780);
+  auto* save = new QAction(tr_text("srf-simulator.editor.save"), this);
+  save->setShortcut(QKeySequence::Save);
+  save->setIcon(QIcon::fromTheme("document-save"));
+  connect(save, &QAction::triggered, this, [this] { (void)save_with_question(this, documents_, path_); });
+  file_->addAction(save);
+  file_->addAction(tr_text("srf-simulator.editor.save_as"), QKeySequence::SaveAs, this, [this] { (void)save_as_with_question(this, documents_, path_); });
+  file_->addSeparator();
+  file_->addAction(tr_text("srf-simulator.editor.close"), QKeySequence::Close, this, [this] { close(); });
+  bar_->insertAction(bar_->actions().front(), save);
+  bar_->insertSeparator(bar_->actions().at(1));
+
+  // 부품 더하기: 고른 것이 든 물건에
+  bar_->addSeparator();
+  auto* add = new QToolButton;
+  add->setText("+ " + tr_text("srf-simulator.editor.a_part") + "  ▾");
+  add->setPopupMode(QToolButton::InstantPopup);
+  auto* parts = new QMenu(add);
+  add->setMenu(parts);
+  bar_->addWidget(add);
+  struct Part {
+    const char *kind, *label, *yaml;
+  };
+  using i18n::tr_later;
+  for (const Part& part : {Part{"box", tr_later("srf-simulator.editor.part_box"), "{shape: box, size: [0.1, 0.1, 0.1]}"},
+                           Part{"cylinder", tr_later("srf-simulator.editor.part_cylinder"), "{shape: cylinder, radius: 0.05, height: 0.1}"},
+                           Part{"sphere", tr_later("srf-simulator.editor.part_sphere"), "{shape: sphere, radius: 0.05}"},
+                           Part{"capsule", tr_later("srf-simulator.editor.part_capsule"), "{shape: capsule, radius: 0.03, height: 0.15}"},
+                           Part{"mesh", tr_later("srf-simulator.editor.part_mesh"), "{shape: mesh}"}}) {
+    parts->addAction(tr_text(part.label), this, [this, part] {
+      guarded([&] {
+        Json value = srf_engine::yaml::parse(std::string("v: ") + part.yaml)["v"];
+        if (std::string(part.kind) == "mesh") {
+          const QString file = QFileDialog::getOpenFileName(this, tr_text(part.label), qt((fs::path(documents_.packages().at("srf_simulator")) / "objects" / "meshes").string()), "*.obj *.stl");
+          if (file.isEmpty()) return;
+          value["mesh"] = Json(srf_engine::portable_path(file.toStdString(), path_, documents_.packages()));
+        }
+        Keys in = chosen_;
+        while (!in.empty() && in[in.size() - 2] != "objects") in.resize(in.size() - 2);
+        in.push_back("parts");
+        in.push_back(free_name(in, part.kind));
+        documents_.set(path_, in, value);
+        choose(in);
+      });
+    });
+  }
+  // 모양이 여럿인 물건: 어느 모양을 볼까
+  auto* shapes = new QToolButton;
+  shapes->setPopupMode(QToolButton::InstantPopup);
+  auto* menu = new QMenu(shapes);
+  shapes->setMenu(menu);
+  auto* spread = new QWidget;
+  spread->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+  bar_->addWidget(spread);
+  auto* shown = bar_->addWidget(shapes);
+  connect(stage_, &Stage::loaded, this, [this, shown, shapes, menu] {
+    shown->setVisible(stage_->shapes() > 1);
+    if (menu->actions().size() == stage_->shapes()) return;
+    menu->clear();
+    auto* group = new QActionGroup(menu);
+    shapes->setText(qt(i18n::text("srf-simulator.editor.shape_of", 1, stage_->shapes())) + "  ▾");
+    for (int i = 0; i < stage_->shapes(); ++i) {
+      auto* action = menu->addAction(qt(i18n::text("srf-simulator.editor.shape_of", i + 1, stage_->shapes())), stage_, [this, shapes, i] {
+        shapes->setText(qt(i18n::text("srf-simulator.editor.shape_of", i + 1, stage_->shapes())) + "  ▾");
+        stage_->set_shape(static_cast<std::uint32_t>(i));
+      });
+      action->setCheckable(true), action->setChecked(i == 0);
+      group->addAction(action);
+    }
+  });
+  show_document(path);
 }
 
 // ---- 시작 창 ----
 
-MainWindow::MainWindow(Documents& documents, srf_engine::Node& node) : documents_(documents), node_(node) {
-  resize(1440, 900);
-  menuBar()->setNativeMenuBar(false);  // 어느 컴퓨터에서나 창 위쪽에
-  auto* menu = menuBar()->addMenu(tr_text("srf-simulator.editor.menu"));
-  const auto open_file = [this](const char* title, const char* folder) {
-    const QString file = QFileDialog::getOpenFileName(this, tr_text(title), qt((fs::path(documents_.packages().at("srf_simulator")) / folder).string()), "YAML (*.yaml *.yml)");
-    if (!file.isEmpty()) load(file.toStdString());
-  };
-  menu->addAction(tr_text("srf-simulator.editor.open_world"), QKeySequence::Open, this, [open_file] { open_file("srf-simulator.editor.open_world", "worlds"); });
-  menu->addAction(tr_text("srf-simulator.editor.open_object"), QKeySequence("Ctrl+Shift+O"), this, [open_file] { open_file("srf-simulator.editor.open_object", "objects"); });
-  menu->addSeparator();
-  menu->addAction(tr_text("srf-simulator.editor.new_world"), QKeySequence::New, this, &MainWindow::new_world);
-  menu->addAction(tr_text("srf-simulator.editor.new_object"), QKeySequence("Ctrl+Shift+N"), this, [this] {
-    static int count = 0;
-    const std::string path = (fs::temp_directory_path() / "srf_simulator_editor" / ("my_object" + (count++ == 0 ? std::string() : "_" + std::to_string(count)) + ".yaml")).string();
-    (void)open_object(documents_.create(path, "body_type: dynamic\nmass: 1.0\nparts:\n  box_1: {shape: box, size: [0.2, 0.2, 0.2], color: [0.75, 0.5, 0.3]}\n"));
-  });
-  menu->addSeparator();
-  menu->addAction(tr_text("srf-simulator.editor.save"), QKeySequence::Save, this, [this] { (void)save_with_question(this, documents_, world_); });
-  menu->addAction(tr_text("srf-simulator.editor.save_as"), QKeySequence::SaveAs, this, [this] { (void)save_as_with_question(this, documents_, world_); });
-  menu->addSeparator();
-  menu->addAction(tr_text("srf-simulator.editor.packages"), this, &MainWindow::packages);
-  menu->addSeparator();
-  menu->addAction(tr_text("srf-simulator.editor.quit"), QKeySequence::Quit, this, [this] { close(); });
-  auto* edit = menuBar()->addMenu(tr_text("srf-simulator.editor.edit"));
-  edit->addAction(tr_text("srf-simulator.editor.undo"), QKeySequence::Undo, this, [this] { documents_.undo(world_); });
-  edit->addAction(tr_text("srf-simulator.editor.redo"), QKeySequence::Redo, this, [this] { documents_.redo(world_); });
-  edit->addAction(tr_text("srf-simulator.editor.see_all"), this, [this] { stage_->look_at_all(); });
-
-  stage_ = new Stage(documents_, node_, Stage::Kind::World);
-  problem_ = problem_label();
-  auto* middle = new QWidget;
-  auto* column = new QVBoxLayout(middle);
-  column->setContentsMargins(0, 0, 0, 0), column->setSpacing(0);
-  column->addWidget(stage_, 1), column->addWidget(problem_);
-  setCentralWidget(middle);
-
-  // 왼쪽: 열 수 있는 파일
-  files_ = new QTreeWidget;
-  files_->setHeaderHidden(true);
-  find_ = new QLineEdit;
-  find_->setPlaceholderText(tr_text("srf-simulator.editor.find"));
-  find_->setClearButtonEnabled(true);
-  auto* open = new QPushButton(tr_text("srf-simulator.editor.open"));
-  auto* put = new QPushButton(tr_text("srf-simulator.editor.place"));
-  auto* left = new QWidget;
-  auto* rows = new QVBoxLayout(left);
-  auto* buttons = new QHBoxLayout;
-  buttons->addWidget(open), buttons->addWidget(put);
-  rows->addWidget(find_), rows->addWidget(files_), rows->addLayout(buttons);
+MainWindow::MainWindow(Documents& documents, srf_engine::Node& node) : DocumentWindow(documents, node, Whole::World) {
+  resize(1480, 940);
+  library_ = new Library(documents_);
   auto* files = new QDockWidget(tr_text("srf-simulator.editor.files"));
   files->setFeatures(QDockWidget::NoDockWidgetFeatures);
-  files->setWidget(left);
-  addDockWidget(Qt::LeftDockWidgetArea, files);
-  const auto enable = [this, open, put] {
-    const auto* item = files_->currentItem();
-    const int kind = item != nullptr ? item->data(0, kKind).toInt() : kGroup;
-    open->setEnabled(kind != kGroup), put->setEnabled(kind == kObjectFile);
-    open->setText(tr_text(kind == kObjectFile ? "srf-simulator.editor.open_edit" : "srf-simulator.editor.open"));
+  files->setWidget(library_);
+  addDockWidget(Qt::BottomDockWidgetArea, files);
+  resizeDocks({files}, {270}, Qt::Vertical);
+
+  const auto open_file = [this](const char* title, const char* folder) {
+    QSettings settings;
+    const QString last = settings.value("open_folder", qt((fs::path(documents_.packages().at("srf_simulator")) / folder).string())).toString();
+    const QString file = QFileDialog::getOpenFileName(this, tr_text(title), last, "YAML (*.yaml *.yml)");
+    if (file.isEmpty()) return;
+    settings.setValue("open_folder", QFileInfo(file).absolutePath());
+    load(file.toStdString());
   };
-  enable();
-  connect(files_, &QTreeWidget::currentItemChanged, this, enable);
-  connect(files_, &QTreeWidget::itemActivated, this, [this](QTreeWidgetItem* item) { open_item(item); });
-  connect(open, &QPushButton::clicked, this, [this] { open_item(files_->currentItem()); });
-  connect(put, &QPushButton::clicked, this, [this] { place(picked()); });
-  connect(find_, &QLineEdit::textChanged, this, [this](const QString& words) {
-    for (QTreeWidgetItemIterator it(files_, QTreeWidgetItemIterator::NoChildren); *it != nullptr; ++it) (*it)->setHidden(!(*it)->data(0, kName).toString().contains(words, Qt::CaseInsensitive));
+  auto* open_world_action = file_->addAction(tr_text("srf-simulator.editor.open_world"), QKeySequence::Open, this, [open_file] { open_file("srf-simulator.editor.open_world", "worlds"); });
+  auto* open_object_action = file_->addAction(tr_text("srf-simulator.editor.open_object"), QKeySequence("Ctrl+Shift+O"), this, [open_file] { open_file("srf-simulator.editor.open_object", "objects"); });
+  file_->addSeparator();
+  auto* fresh = file_->addAction(tr_text("srf-simulator.editor.new_world"), QKeySequence::New, this, &MainWindow::new_world);
+  file_->addAction(tr_text("srf-simulator.editor.new_object"), QKeySequence("Ctrl+Shift+N"), this, [this] {
+    static int count = 0;
+    const std::string path = (fs::temp_directory_path() / "srf_simulator_editor" / ("my_object" + (count++ == 0 ? std::string() : "_" + std::to_string(count)) + ".yaml")).string();
+    (void)open_object(documents_.create(path, "body_type: dynamic\nmass: 1.0\nparts:\n  box_1: {shape: box, size: [0.2, 0.2, 0.2], color: [0.75, 0.5, 0.3], pose: {z: 0.1}}\n"));
   });
-  files_->setContextMenuPolicy(Qt::ActionsContextMenu);
-  const auto context = [this](const char* key, std::function<void()> run) {
-    auto* action = new QAction(tr_text(key), files_);
-    connect(action, &QAction::triggered, this, [this, run] { if (!picked().empty()) run(); });
-    files_->addAction(action);
-  };
-  context("srf-simulator.editor.open", [this] { open_item(files_->currentItem()); });
-  context("srf-simulator.editor.save", [this] { if (documents_.modified(picked())) (void)save_with_question(this, documents_, picked()); });
-  context("srf-simulator.editor.revert", [this] { if (documents_.modified(picked()) && documents_.on_disk(picked())) documents_.revert(picked()); });
+  file_->addSeparator();
+  auto* save = file_->addAction(tr_text("srf-simulator.editor.save"), QKeySequence::Save, this, [this] { (void)save_with_question(this, documents_, path_); });
+  file_->addAction(tr_text("srf-simulator.editor.save_as"), QKeySequence::SaveAs, this, [this] { (void)save_as_with_question(this, documents_, path_); });
+  file_->addSeparator();
+  file_->addAction(tr_text("srf-simulator.editor.packages"), this, &MainWindow::packages);
+  file_->addSeparator();
+  file_->addAction(tr_text("srf-simulator.editor.quit"), QKeySequence::Quit, this, [this] { close(); });
+  fresh->setIcon(QIcon::fromTheme("document-new")), save->setIcon(QIcon::fromTheme("document-save"));
+  open_world_action->setIcon(QIcon::fromTheme("document-open")), open_object_action->setIcon(QIcon::fromTheme("document-open"));
+  auto* first = bar_->actions().front();
+  bar_->insertActions(first, {fresh, open_world_action, open_object_action, save});
+  bar_->insertSeparator(first);
 
-  // 오른쪽: 월드에 놓인 것과 고른 것의 칸
-  things_ = new QListWidget;
-  properties_ = new Properties(documents_, Whole::World);
-  auto* drop = new QPushButton(tr_text("srf-simulator.editor.take_away"));
-  auto* name = new QPushButton(tr_text("srf-simulator.editor.rename"));
-  auto* change = new QPushButton(tr_text("srf-simulator.editor.edit_file"));
-  auto* right = new QWidget;
-  auto* cells = new QVBoxLayout(right);
-  auto* tools = new QHBoxLayout;
-  tools->addWidget(change), tools->addWidget(name), tools->addWidget(drop);
-  cells->addWidget(things_, 2), cells->addLayout(tools), cells->addWidget(properties_, 3);
-  auto* things = new QDockWidget(tr_text("srf-simulator.editor.in_the_world"));
-  things->setFeatures(QDockWidget::NoDockWidgetFeatures);
-  things->setWidget(right);
-  addDockWidget(Qt::RightDockWidgetArea, things);
-  resizeDocks({files, things}, {270, 400}, Qt::Horizontal);
-
-  const auto thing = [this] { return things_->currentItem() != nullptr ? things_->currentItem()->data(kPath).toString().toStdString() : std::string(); };
-  const auto guarded = [this](const std::function<void()>& what) {
-    try {
-      what();
-    } catch (const std::exception& error) {
-      show_problem(problem_, qt(i18n::local_message(error)));
+  connect(stage_, &Stage::dropped, this, [this](const QString& path, double x, double y, double z) {
+    guarded([&] {
+      const std::string file = documents_.open(path.toStdString());
+      if (is_world(documents_, file)) return open_world(file);
+      place(file, {x, y, z});
+      stage_->setFocus();
+    });
+  });
+  connect(this, &DocumentWindow::open_wanted, this, [this](const QString& path) { (void)open_object(path.toStdString()); });
+  connect(library_, &Library::activated, this, [this](const QString& path, bool world) {
+    if (world) open_world(path.toStdString());
+    else (void)open_object(path.toStdString());
+  });
+  connect(library_, &Library::menu_wanted, this, [this](const QString& path, bool world, const QPoint& at) {
+    const std::string file = path.toStdString();
+    QMenu menu(this);
+    if (world) {
+      menu.addAction(tr_text("srf-simulator.editor.open"), this, [this, file] { open_world(file); });
+    } else {
+      menu.addAction(tr_text("srf-simulator.editor.place"), this, [this, file] { place(file, stage_->middle()); });
+      menu.addAction(tr_text("srf-simulator.editor.edit_file"), this, [this, file] { (void)open_object(file); });
     }
-  };
-  connect(things_, &QListWidget::currentItemChanged, this, [this, thing, change, name, drop] {
-    const std::string chosen = thing();
-    const Keys at = chosen.empty() ? Keys{} : Keys{"objects", chosen};
-    stage_->select(at);
-    properties_->show_document(world_, at, chosen.empty() ? std::set<std::string>{"objects"} : std::set<std::string>{});
-    for (auto* button : {change, name, drop}) button->setEnabled(!chosen.empty());
+    if (documents_.modified(file)) {
+      menu.addSeparator();
+      menu.addAction(tr_text("srf-simulator.editor.save"), this, [this, file] { (void)save_with_question(this, documents_, file); });
+      menu.addAction(tr_text("srf-simulator.editor.revert"), this, [this, file] { documents_.revert(file); });
+    }
+    menu.exec(at);
   });
-  connect(stage_, &Stage::selected, this, [this](const Keys& at) {
-    const QString wanted = at.size() > 1 ? qt(at[1]) : QString();
-    for (int row = 0; row < things_->count(); ++row) if (things_->item(row)->data(kPath).toString() == wanted) things_->setCurrentRow(row);
-  });
-  connect(drop, &QPushButton::clicked, this, [this, thing, guarded] { if (const auto chosen = thing(); !chosen.empty()) guarded([&] {
-    const std::string tag = "take away " + chosen;  // 되돌리기는 한 번에
-    for (const auto& robot : robots_of(chosen)) documents_.remove(world_, {"robots", robot}, tag);
-    documents_.remove(world_, {"objects", chosen}, tag);
-  }); });
-  connect(name, &QPushButton::clicked, this, [this, thing, guarded] {
-    const auto chosen = thing();
-    const std::string next = QInputDialog::getText(this, tr_text("srf-simulator.editor.rename"), tr_text("srf-simulator.editor.new_name"), QLineEdit::Normal, qt(chosen)).trimmed().toStdString();
-    if (chosen.empty() || next.empty() || next == chosen) return;
-    guarded([&] {
-      const std::string tag = "rename " + chosen + " " + next;
-      for (const auto& robot : robots_of(chosen)) documents_.set(world_, {"robots", robot, "object"}, Json(next), tag);
-      documents_.rename(world_, {"objects", chosen}, next, tag);
-      stage_->select({"objects", next});
-    });
-  });
-  const auto edit_file = [this, thing, guarded] {  // 놓인 물건이 물려받는 파일을 연다
-    guarded([&] {
-      const Json extends = documents_.written(world_)["objects"][thing()]["extends"];
-      if (!extends.is_string()) throw i18n::Error("srf-simulator.editor.no_file_of_its_own", thing().c_str());
-      (void)open_object(srf_engine::yaml::resolve_path(extends.as_string(), world_, documents_.packages()));
-    });
-  };
-  connect(change, &QPushButton::clicked, this, edit_file);
-  connect(things_, &QListWidget::itemActivated, this, edit_file);
-
-  connect(stage_, &Stage::failed, this, [this](const QString& why) { show_problem(problem_, why); });
-  connect(properties_, &Properties::failed, this, [this](const QString& why) { show_problem(problem_, why); });
   connect(&documents_, &Documents::moved, this, [this](const QString& from, const QString& to) { moved(from.toStdString(), to.toStdString()); });
-  connect(&documents_, &Documents::changed, this, [this](const QString& path) {
-    if (path.isEmpty()) list_files();
-    mark_modified();
-    list_things();
-    show_title();
-  });
-  statusBar()->showMessage(tr_text("srf-simulator.editor.how_to_edit"));
-  list_files();
   new_world();
 }
 
@@ -362,47 +542,34 @@ void MainWindow::load(const std::string& file) {
   try {
     const std::string path = documents_.open(file);
     const bool world = is_world(documents_, path);
-    remember(path);
+    library_->show_file(path);
     if (world) return open_world(path);
-    find_->clear();
-    for (QTreeWidgetItemIterator it(files_); *it != nullptr; ++it) {
-      if ((*it)->data(0, kPath).toString().toStdString() != path) continue;
-      files_->setCurrentItem(*it);  // 접힌 묶음도 펴진다
-      files_->scrollToItem(*it);
-    }
-    statusBar()->showMessage(qt(i18n::text("srf-simulator.editor.loaded", stem(path).toStdString())));
+    statusBar()->showMessage(qt(i18n::text("srf-simulator.editor.loaded", stem(path).toStdString())), 8000);
   } catch (const std::exception& error) {
     say_error(this, error);
   }
 }
 
 void MainWindow::open(const std::string& file) {
+  load(file);
   try {
-    const std::string path = documents_.open(file);
-    const bool world = is_world(documents_, path);
-    remember(path);
-    if (world) open_world(path);
-    else (void)open_object(path);
-  } catch (const std::exception& error) {
-    say_error(this, error);
+    if (!is_world(documents_, file)) (void)open_object(file);
+  } catch (const std::exception&) {  // load 가 말했다
   }
 }
 
 void MainWindow::open_world(const std::string& path) {
+  std::string file;
   try {
-    world_ = documents_.open(path);
-    if (documents_.effective(world_).contains("parts")) throw i18n::Error("srf-simulator.editor.not_a_world", world_.c_str());
+    file = documents_.open(path);
+    if (documents_.effective(file).contains("parts")) throw i18n::Error("srf-simulator.editor.not_a_world", file.c_str());
   } catch (const std::exception& error) {
     return say_error(this, error);
   }
   QApplication::setOverrideCursor(Qt::WaitCursor);
-  stage_->show_document(world_);
-  things_->setCurrentItem(nullptr);
-  list_things();
-  properties_->show_document(world_, {}, {"objects"});
+  show_document(file);
+  library_->set_open(file);
   QApplication::restoreOverrideCursor();
-  show_title();
-  mark_modified();
 }
 
 ObjectWindow* MainWindow::open_object(const std::string& path) {
@@ -415,9 +582,9 @@ ObjectWindow* MainWindow::open_object(const std::string& path) {
     }
     auto* window = new ObjectWindow(documents_, node_, file);
     windows_[file] = window;
+    connect(window, &DocumentWindow::open_wanted, this, [this](const QString& other) { (void)open_object(other.toStdString()); });
     connect(window, &QObject::destroyed, this, [this, window] { std::erase_if(windows_, [&](const auto& entry) { return entry.second == window; }); });
     window->show();
-    mark_modified();
     return window;
   } catch (const std::exception& error) {
     say_error(this, error);
@@ -431,172 +598,34 @@ void MainWindow::moved(const std::string& from, const std::string& to) {
     windows_.erase(found);
     windows_[to] = window;
   }
-  remember(to);
-  if (world_ == from) {
-    world_ = to;
-    properties_->show_document(world_, {}, {"objects"});
-    return;
-  }
+  library_->show_file(to);
+  if (path_ == to || path_ == from) return library_->set_open(to);
   // 월드가 앞 파일을 쓰고 있었다: 새 파일로 바꿀까
-  if (const int uses = documents_.uses(world_, from); uses > 0) {
+  if (const int uses = documents_.uses(path_, from); uses > 0) {
     const auto answer = QMessageBox::question(this, qApp->applicationDisplayName(), qt(i18n::text("srf-simulator.editor.use_the_new_file", uses, stem(from).toStdString(), stem(to).toStdString())));
-    if (answer == QMessageBox::Yes) (void)documents_.retarget(world_, from, to);
+    if (answer == QMessageBox::Yes) (void)documents_.retarget(path_, from, to);
   }
 }
 
-void MainWindow::list_files() {
-  const std::string now = picked();
-  files_->clear();
-  const auto group = [](QTreeWidgetItem* parent, const QString& name, bool open) {
-    auto* item = new QTreeWidgetItem(parent, {name});
-    item->setExpanded(open);
-    return item;
-  };
-  const auto add = [&](QTreeWidgetItem* parent, const std::string& path, Kind kind) {
-    auto* item = new QTreeWidgetItem(parent, {stem(path)});
-    item->setData(0, kPath, qt(fs::weakly_canonical(path).string())), item->setData(0, kKind, kind), item->setData(0, kName, stem(path));
-    item->setToolTip(0, qt(path));
-    if (item->data(0, kPath).toString().toStdString() == now) files_->setCurrentItem(item);
-  };
-  // 내가 연 파일 (package 밖): 맨 위에
-  std::vector<std::string> worlds, objects;
-  for (const auto& path : QSettings().value("files").toStringList()) {
-    if (!fs::exists(path.toStdString())) continue;
-    bool world = true;  // 지금은 읽히지 않는 글: 월드로 열어 까닭을 보게 둔다
-    try {
-      world = is_world(documents_, path.toStdString());
-    } catch (const std::exception&) {
+void MainWindow::place(const std::string& object, const render::Vec3& at) {
+  guarded([&] {
+    const std::string kind = fs::path(object).stem().string(), name = free_name({"objects"}, kind), tag = "place " + name;
+    const auto file = [this](const std::string& path) { return Json(srf_engine::portable_path(path, path_, documents_.packages())); };
+    Json entry = Json::object(), pose = Json::object();
+    entry["extends"] = file(object);
+    pose["x"] = at.x, pose["y"] = at.y;
+    if (at.z > 0.0) pose["z"] = at.z;
+    entry["pose"] = pose;
+    // 로봇의 몸이면 움직이는 방식 (<이름>_robot.yaml) 도 같이
+    const std::string moves = (fs::path(object).parent_path() / (kind + "_robot.yaml")).string();
+    if (fs::exists(moves)) {
+      Json robot = Json::object();
+      robot["extends"] = file(moves), robot["object"] = Json(name);
+      documents_.set(path_, {"robots", name}, robot, tag);
     }
-    (world ? worlds : objects).push_back(path.toStdString());
-  }
-  if (!worlds.empty() || !objects.empty()) {
-    auto* own = group(files_->invisibleRootItem(), tr_text("srf-simulator.editor.my_files"), true);
-    for (const auto& [label, paths, kind] : {std::tuple{"srf-simulator.editor.worlds", &worlds, kWorldFile}, std::tuple{"srf-simulator.editor.objects", &objects, kObjectFile}}) {
-      if (paths->empty()) continue;
-      auto* folder_item = group(own, QString("%1 (%2)").arg(tr_text(label)).arg(paths->size()), true);
-      for (const auto& path : *paths) add(folder_item, path, kind);
-      folder_item->setExpanded(true);
-    }
-    own->setExpanded(true);
-  }
-  for (const auto& [name, folder] : documents_.packages()) {
-    auto* package = group(files_->invisibleRootItem(), qt(name), true);
-    package->setToolTip(0, qt(folder));
-    for (const auto& [sub, label, kind] : {std::tuple{"worlds", "srf-simulator.editor.worlds", kWorldFile}, std::tuple{"objects", "srf-simulator.editor.objects", kObjectFile}, std::tuple{"robots", "srf-simulator.editor.robots", kObjectFile}}) {
-      std::set<std::string> found;
-      std::error_code error;
-      for (const auto& entry : fs::directory_iterator(fs::path(folder) / sub, error)) {
-        const std::string file = entry.path().stem().string();
-        if (entry.path().extension() == ".yaml" && !file.ends_with("_robot")) found.insert(entry.path().string());  // *_robot.yaml = 움직이는 방식 (몸이 아니다)
-      }
-      if (found.empty()) continue;
-      auto* folder_item = group(package, QString("%1 (%2)").arg(tr_text(label)).arg(found.size()), kind == kWorldFile);
-      for (const auto& path : found) add(folder_item, path, kind);
-    }
-    package->setExpanded(true);
-    if (package->childCount() > 0) package->child(0)->setExpanded(true);
-  }
-  emit find_->textChanged(find_->text());
-}
-
-void MainWindow::mark_modified() {
-  for (QTreeWidgetItemIterator it(files_, QTreeWidgetItemIterator::NoChildren); *it != nullptr; ++it) {
-    const std::string path = (*it)->data(0, kPath).toString().toStdString();
-    if (path.empty()) continue;
-    const bool changed = documents_.modified(path);
-    QFont font = (*it)->font(0);
-    font.setBold(changed || path == world_);
-    (*it)->setFont(0, font);
-    (*it)->setText(0, (*it)->data(0, kName).toString() + (changed ? "  ● " + tr_text("srf-simulator.editor.modified") : QString()));
-    (*it)->setForeground(0, changed ? QBrush(kChanged) : palette().brush(QPalette::Text));
-  }
-}
-
-void MainWindow::list_things() {
-  if (world_.empty()) return;
-  Json all;
-  try {
-    all = documents_.effective(world_);
-  } catch (const std::exception&) {
-    return;
-  }
-  QStringList names;
-  for (const auto& [name, object] : all["objects"].as_object()) if (!object.is_null()) names << qt(name);
-  QStringList now;
-  for (int row = 1; row < things_->count(); ++row) now << things_->item(row)->data(kPath).toString();
-  if (things_->count() > 0 && names == now) return;
-  const QString chosen = things_->currentItem() != nullptr ? things_->currentItem()->data(kPath).toString() : QString();
-  things_->blockSignals(true);
-  things_->clear();
-  things_->addItem(tr_text("srf-simulator.editor.the_world_itself"));
-  things_->setCurrentRow(0);
-  for (const auto& name : names) {
-    auto* item = new QListWidgetItem(name, things_);
-    item->setData(kPath, name);
-    if (name == chosen) things_->setCurrentItem(item);
-  }
-  things_->blockSignals(false);
-  if (things_->currentRow() == 0 && !chosen.isEmpty()) emit things_->currentItemChanged(things_->currentItem(), nullptr);
-}
-
-std::vector<std::string> MainWindow::robots_of(const std::string& object) const {
-  std::vector<std::string> out;
-  const Json robots = documents_.effective(world_)["robots"];
-  for (const auto& [name, robot] : robots.as_object()) if (robot["object"].as_string() == object) out.push_back(name);
-  return out;
-}
-
-std::string MainWindow::picked() const { return files_->currentItem() != nullptr ? files_->currentItem()->data(0, kPath).toString().toStdString() : std::string(); }
-
-void MainWindow::open_item(QTreeWidgetItem* item) {
-  if (item == nullptr) return;
-  const std::string path = item->data(0, kPath).toString().toStdString();
-  if (item->data(0, kKind).toInt() == kWorldFile) open_world(path);
-  else if (item->data(0, kKind).toInt() == kObjectFile) (void)open_object(path);
-}
-
-void MainWindow::place(const std::string& object) {
-  if (object.empty()) return;
-  statusBar()->showMessage(qt(i18n::text("srf-simulator.editor.click_where", stem(object).toStdString())));
-  stage_->ask_place([this, object](const render::Vec3& at) {
-    statusBar()->showMessage(tr_text("srf-simulator.editor.how_to_edit"));
-    try {
-      const Json now = documents_.effective(world_)["objects"];
-      const std::string kind = fs::path(object).stem().string();
-      int n = 1;
-      while (now.contains(kind + "_" + std::to_string(n))) ++n;
-      Json entry = Json::object(), pose = Json::object();
-      entry["extends"] = Json(srf_engine::portable_path(object, world_, documents_.packages()));
-      pose["x"] = at.x, pose["y"] = at.y;
-      if (at.z > 0.0) pose["z"] = at.z;
-      entry["pose"] = pose;
-      const Keys to{"objects", kind + "_" + std::to_string(n)};
-      // 로봇의 몸이면 움직이는 방식 (<이름>_robot.yaml) 도 같이
-      const std::string moves = (fs::path(object).parent_path() / (kind + "_robot.yaml")).string();
-      if (fs::exists(moves)) {
-        Json robot = Json::object();
-        robot["extends"] = Json(srf_engine::portable_path(moves, world_, documents_.packages())), robot["object"] = Json(to[1]);
-        documents_.set(world_, {"robots", to[1]}, robot, "place " + to[1]);
-      }
-      documents_.set(world_, to, entry, "place " + to[1]);
-      for (int row = 0; row < things_->count(); ++row) if (things_->item(row)->data(kPath).toString() == qt(to[1])) things_->setCurrentRow(row);
-    } catch (const std::exception& error) {
-      show_problem(problem_, qt(i18n::local_message(error)));
-    }
+    documents_.set(path_, {"objects", name}, entry, tag);
+    choose({"objects", name});
   });
-}
-
-void MainWindow::remember(const std::string& path) {
-  for (const auto& [name, folder] : documents_.packages()) {
-    const auto inside = fs::path(path).lexically_relative(fs::weakly_canonical(folder));
-    if (!inside.empty() && *inside.begin() != "..") return list_files();
-  }
-  QSettings settings;
-  QStringList mine = settings.value("files").toStringList();
-  if (!mine.contains(qt(path))) mine << qt(path);
-  settings.setValue("files", mine);
-  list_files();
-  mark_modified();
 }
 
 void MainWindow::packages() {
@@ -651,19 +680,6 @@ void MainWindow::packages() {
     dialog.accept();
   });
   dialog.exec();
-}
-
-void MainWindow::show_title() {
-  setWindowTitle(QString("%1%2 — %3").arg(stem(world_), documents_.modified(world_) ? "  ● " + tr_text("srf-simulator.editor.modified") : QString(), qApp->applicationDisplayName()));
-}
-
-void MainWindow::keyPressEvent(QKeyEvent* event) {
-  if (event->key() == Qt::Key_Escape) {
-    stage_->ask_place({});
-    statusBar()->showMessage(tr_text("srf-simulator.editor.how_to_edit"));
-    return;
-  }
-  QMainWindow::keyPressEvent(event);
 }
 
 void MainWindow::closeEvent(QCloseEvent* event) {

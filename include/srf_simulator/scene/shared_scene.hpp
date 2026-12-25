@@ -24,7 +24,14 @@ struct SceneEdits {
   std::function<bool(int id)> liftable;                           // 들기 · 눕히기가 되는 물체인가 (비면 모두)
   // 편집기: select 를 주면 그냥 누르기로 고르고 (끌면 카메라), 이미 고른 물체는 Ctrl 없이도 끈다. 집는 것은 보이는 면 그대로 (id 를 준 것 모두, 고정 물체도)
   std::function<void(int id, const render::Vec3& at)> select;     // 누른 물체 (0 = 빈 곳) 와 누른 자리 (빈 곳이면 바닥)
-  std::function<bool(int id)> selected;                           // 지금 고른 물체인가
+  std::function<bool(int id)> grabs;                              // 몸을 끌면 움직이는가 (아니면 카메라가 돈다)
+  // 고른 물체의 손잡이: 주면 화살표 셋 (x · y · z) 과 고리 (돌리기) 를 그리고, 끌면 move · lift · rotate 를 부른다
+  struct Handles {
+    int id = 0;
+    render::Vec3 at;
+    double yaw = 0.0;
+  };
+  std::function<std::optional<Handles>()> handles;
   std::function<render::Vec3(int id)> place;                      // 물체의 자리: move · lift 의 값이 여기서 끈 만큼이 된다 (select 를 주면 이것도)
 };
 
@@ -39,6 +46,7 @@ struct SharedScene {
     render::Vec3 at;
     double distance = 2.6;
   };
+  std::function<render::Camera()> camera;  // 화면의 지금 카메라 (화면이 채운다. GUI 스레드): 화소 ↔ 자리 (scene_pick.hpp)
   std::optional<Look> look;    // 화면이 다음에 그릴 때 여기를 본다 (한 번. mutex 로 지킨다)
   double view_distance = 2.6;  // 진실 화면이 처음 로봇을 보는 거리 (m) — 넓은 월드는 멀리서. 창을 만들기 전에 정한다
   // 조종 · 따라가기 대상 (GUI 스레드만 만진다). 여러 로봇이면 창 위쪽 메뉴에서 고른다 (SceneWindow::set_simulation)
