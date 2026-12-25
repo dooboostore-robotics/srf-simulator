@@ -1,16 +1,18 @@
 #pragma once
-// 문서 하나 (월드 또는 물건) 를 보여 주는 3D 화면. 물리는 돌리지 않는다: 파일에 적힌 자리 그대로.
+// 문서 하나 (월드 또는 물건) 를 보여 주는 3D 화면. 파일에 적힌 자리 그대로 보이고, play() 하는 동안만 물리가 돈다 (문서는 그대로다).
 //   누르면 고르고, 고른 것은 손잡이나 몸통을 끌어 옮긴다. 목록에서 파일을 끌어 오면 놓일 자리에 미리 보인다
 #include <QTimer>
 #include <QWidget>
 
 #include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 
 #include "documents.hpp"
 #include "drawing.hpp"
+#include "srf_simulator/runner.hpp"
 #include "srf_simulator/scene/shared_scene.hpp"
 
 namespace srf_engine {
@@ -37,7 +39,16 @@ class Stage : public QWidget {
   void set_grid(bool on);                 // 바닥 눈금 (1 m)
   [[nodiscard]] render::Vec3 middle() const;  // 화면 가운데에 보이는 자리
 
+ 
+  // 월드를 돌려 본다: 떨어지고 부딪히고, 끌면 밀리고, 고른 로봇은 키보드로 몬다. stop() 하면 문서의 모습으로 돌아온다
+  bool play(double speed);
+  void stop();
+  void set_speed(double speed) { if (play_) play_->runner->set_speed(speed); }  // 0 = 잠깐 멈춤
+  [[nodiscard]] bool playing() const { return play_ != nullptr; }
+
  signals:
+  void played(double seconds);  // 도는 동안 화면이 바뀔 때마다. 월드의 시각
+  void stopped();
   void selected(const srf_simulator::editor::Keys& at);   // 화면에서 골랐다. 비었다 = 빈 곳
   void activated(const srf_simulator::editor::Keys& at);  // 두 번 눌렀다
   void menu_wanted(const srf_simulator::editor::Keys& at, const QPoint& global);  // 오른쪽 클릭
@@ -46,7 +57,7 @@ class Stage : public QWidget {
   void loaded();
 
  private:
-  void reload();
+  bool reload();  // false = 읽히지 않는다 (까닭은 failed)
   void draw();
   void show_scene();  // instances_ 를 화면으로 (고른 것은 물들이고, 끄는 것은 옮겨서)
   bool eventFilter(QObject* watched, QEvent* event) override;
@@ -63,9 +74,27 @@ class Stage : public QWidget {
     Keys at;
     ObjectPose pose;                     // 문서에 적힌 (부모 기준) 자리
     srf_engine::msgs::Transform parent;  // 그 부모의 세상 자리
+    double scale = 1.0;                  // 부모들의 scale 을 곱한 것: 화면의 m = 문서의 값 × 이것
   };
-  int target(const Keys& at, const ObjectPose& pose, const srf_engine::msgs::Transform& parent);
+  int target(const Keys& at, const ObjectPose& pose, const srf_engine::msgs::Transform& parent, double scale = 1.0);
   [[nodiscard]] srf_engine::msgs::Transform place_of(int id) const;  // 끄는 중이면 끈 자리
+
+  struct Play {
+    struct Frame {
+      double time = 0.0;
+      std::vector<render::Instance> instances, overhead;
+      std::vector<render::Vec3> places;  // world.objects() 차례
+    };
+    std::unique_ptr<World> world;
+    std::mutex mutex;
+    std::optional<Frame> frame;  // 시뮬레이션 스레드가 놓고 화면 스레드가 가져간다
+    std::vector<render::Vec3> places;
+    double next = 0.0;                         // 다음 그림을 만들 실제 시각: 배속과 무관하게 60 Hz 까지
+    std::unique_ptr<SimulationRunner> runner;  // 맨 뒤: 먼저 없어져야 (멈춰야) 한다
+  };
+  void show_play();
+  [[nodiscard]] WorldObject* played_object(int id, std::size_t* index = nullptr) const;  // 그 조각의 맨 위 물건
+  void drive(const srf_engine::msgs::Twist& twist);  // 고른 로봇 (없으면 첫 로봇) 을 몬다
 
   Documents& documents_;
   Kind kind_;
@@ -75,6 +104,7 @@ class Stage : public QWidget {
   WorldConfig config_;
   RobotMeshes robots_;
   std::vector<Target> targets_;
+  std::vector<int> ids_;  // world_->objects() 차례의 번호 (0 = 그리지 않는다)
   std::vector<render::Instance> instances_, overhead_;
   Keys selected_;
   std::uint32_t shape_ = 0;
@@ -94,6 +124,8 @@ class Stage : public QWidget {
   bool snap_ = false;
   SnapshotStore snapshots_;
   SharedScene scene_;
+  QTimer playing_;
+  std::unique_ptr<Play> play_;
 };
 
 }  // namespace srf_simulator::editor

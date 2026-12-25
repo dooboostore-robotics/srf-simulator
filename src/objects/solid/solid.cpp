@@ -63,7 +63,7 @@ std::array<double, 4> quat_of(const ObjectPose& at) {
 
 bool same_shape(const SolidPart& a, const SolidPart& b) {
   const Surface &s = a.surface, &t = b.surface;
-  const bool mesh = a.mesh_file.empty() && b.mesh_file.empty() ? a.mesh == b.mesh : a.mesh_file == b.mesh_file && a.mesh_scale == b.mesh_scale;
+  const bool mesh = a.mesh_file.empty() && b.mesh_file.empty() ? a.mesh == b.mesh : a.mesh_file == b.mesh_file && a.scale == b.scale;
   return mesh && a.shape == b.shape && a.x == b.x && a.y == b.y && a.a == b.a && a.b == b.b && a.z0 == b.z0 && a.height == b.height && a.yaw == b.yaw && a.pitch == b.pitch &&
          a.color == b.color && a.collides == b.collides && a.overhead == b.overhead && a.emission == b.emission && a.visible == b.visible && a.sensed == b.sensed &&
          a.scan_mesh == b.scan_mesh && s.texture == t.texture && s.size == t.size && s.gloss == t.gloss && s.opacity == t.opacity && s.contrast == t.contrast &&

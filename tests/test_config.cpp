@@ -301,6 +301,89 @@ SRF_TEST(config_tree_places_moves_and_saves) {
   }
 }
 
+SRF_TEST(config_scale_reaches_everything_inside) {
+  const Folder folder;
+  const std::string text = R"(objects:
+  one: {extends: package://srf_simulator/objects/barrel.yaml, scale: 2, pose: {x: 5}}
+  rack:
+    body_type: static
+    scale: 2
+    pose: {x: 1}
+    parts: {post: {shape: box, size: [0.2, 0.2, 1.0], pose: {x: 0.3}}, knob: {shape: sphere, radius: 0.1, scale: 1.5, pose: {z: 1}}}
+    objects:
+      tray:
+        body_type: dynamic
+        mass: 3
+        scale: 0.5
+        pose: {z: 0.4}
+        shape: box
+        size: [0.3, 0.3, 0.1]
+        joint: {type: prismatic, axis: [1, 0, 0], limit: {lower: 0, upper: 0.3}, position: 0.1}
+)";
+  const std::string path = folder.write("w.yaml", text);
+  const WorldConfig config = WorldConfig::load(path, kPackages);
+  const ObjectConfig plain = ObjectConfig::load("package://srf_simulator/objects/barrel.yaml", kPackages);
+  const ObjectConfig &one = config.objects[0], &rack = config.objects[1], &tray = rack.objects[0];
+  CHECK_NEAR(5.0, one.pose.x, 1e-12);  // 제 자리는 그대로
+  for (std::size_t i = 0; i < plain.parts.size(); ++i) {
+    CHECK_NEAR(2.0 * plain.parts[i].second.height, one.parts[i].second.height, 1e-9);
+    CHECK_NEAR(2.0 * plain.parts[i].second.z0, one.parts[i].second.z0, 1e-9);
+    if (plain.parts[i].second.mesh) CHECK_NEAR(2.0 * plain.parts[i].second.mesh->positions[0][2], one.parts[i].second.mesh->positions[0][2], 1e-5);
+  }
+  CHECK_NEAR(plain.physics.mass.value_or(0.0), one.physics.mass.value_or(0.0), 1e-12);  // 무게는 적힌 그대로
+  CHECK_NEAR(0.6, rack.parts[0].second.x, 1e-9);
+  CHECK_NEAR(0.3, rack.parts[1].second.a, 1e-9);     // 0.1 × 1.5 × 2
+  CHECK_NEAR(0.8, tray.pose.z, 1e-9);                // 부모의 배율
+  CHECK_NEAR(0.15, tray.parts[0].second.a, 1e-9);    // 0.15 × 0.5 × 2
+  CHECK_NEAR(0.6, *tray.joint->upper, 1e-9);         // 미는 거리는 자리처럼 부모의 배율
+  CHECK_NEAR(0.2, tray.joint->position, 1e-9);
+
+  // 저장하면 적은 길이 그대로다 (곱한 값이 아니라). 옮기면 부모의 배율로 나눈 자리가 적힌다
+  World world(config);
+  world.config().save(path, kPackages);
+  std::ifstream saved(path);
+  const std::string kept(std::istreambuf_iterator<char>(saved), {});
+  for (const char* line : {"barrel.yaml, scale: 2, pose: {x: 5", "size: [0.2, 0.2, 1.0], pose: {x: 0.3", "radius: 0.1, scale: 1.5, pose: {z: 1", "scale: 0.5\n        pose: {z: 0.4", "size: [0.3, 0.3, 0.1]\n", "limit: {lower: 0, upper: 0.3}, position: 0.1}"})
+    CHECK(kept.find(line) != std::string::npos);
+  World second(WorldConfig::load(path, kPackages));
+  world.step(0.002), second.step(0.002);
+  CHECK(same_model(world, second));
+  WorldConfig next = world.config();
+  next.objects[1].objects[0].pose.z = 1.0;
+  next.save(path, kPackages);
+  const auto again = srf_engine::yaml::load(path, kPackages);
+  CHECK_NEAR(0.5, again["objects"]["rack"]["objects"]["tray"]["pose"]["z"].as_double(), 1e-9);
+  CHECK_NEAR(2.0, again["objects"]["one"]["scale"].as_double(), 1e-12);
+
+  // 도는 중에 바꾸면 모양을 다시 만든다
+  next = world.config();
+  next.objects[0] = [&] { auto file = WorldConfig::load(folder.write("v.yaml", "objects: {one: {extends: package://srf_simulator/objects/barrel.yaml, scale: 3, pose: {x: 5}}}"), kPackages); return file.objects[0]; }();
+  CHECK(world.apply(next));
+
+  // 제공하는 물건 모두: 배율을 걸고 저장하면 scale 말고는 배율 없이 저장한 것과 같다
+  for (const auto& entry : fs::directory_iterator(kPackages.at("srf_simulator") + "/objects")) {
+    if (entry.path().extension() != ".yaml") continue;
+    const auto written = [&](const std::string& scale) {
+      return WorldConfig::load(folder.write("one.yaml", "objects: {a: {extends: package://srf_simulator/objects/" + entry.path().filename().string() + scale + "}}"), kPackages).objects[0].to_json(path, kPackages);
+    };
+    srf_engine::Json expected = srf_engine::Json::object();
+    try {
+      if (!ObjectConfig::load(entry.path().string(), kPackages).urdf.empty()) continue;
+      expected = written("");
+    } catch (const std::runtime_error&) {
+      continue;  // 월드에 혼자 못 서는 것 (서랍)
+    }
+    srf_engine::Json rest = srf_engine::Json::object();
+    const srf_engine::Json got = written(", scale: 0.37");
+    for (const auto& [key, value] : got.as_object()) if (key != "scale") rest[key] = value;
+    CHECK(got.contains("scale"));
+    CHECK_EQ(expected.dump(), rest.dump());
+  }
+
+  CHECK(refuses("objects: {a: {extends: package://srf_simulator/objects/barrel.yaml, scale: 0}}", "scale"));
+  CHECK(refuses("objects: {a: {extends: package://srf_simulator/robots/drone.yaml, scale: 2}}", "urdf"));
+}
+
 SRF_TEST(config_save_writes_a_value_put_back) {  // 밑 파일이 덮은 값을 물건 파일의 값으로 되돌려도 값으로 적힌다 (null 이 아니라)
   const Folder folder;
   const std::string base = folder.write("base.yaml", "objects:\n  a: {extends: package://srf_simulator/objects/coca_cola_can.yaml, mass: 0.02}\n");

@@ -275,7 +275,8 @@ Json write_seed(const Seed& seed) { return seed.number ? Json(static_cast<double
 
 const std::vector<std::string> kPartFields{"shape", "size", "radius", "height", "mesh", "scale", "color", "texture", "texture_size", "gloss", "opacity", "contrast", "roughness", "metallic", "emission", "collides", "visible", "sensed", "scanned", "overhead", "density"};
 
-SolidPart read_part(const ConfigNode& node) {
+// own = 이 칸의 scale 은 부품의 것 (물건에 바로 적은 모양이면 물건의 것: read_object 가 읽는다)
+SolidPart read_part(const ConfigNode& node, bool own) {
   SolidPart part;
   const std::string shape = node.text("shape").value_or("");
   const auto found = std::find_if(kShapes.begin(), kShapes.end(), [&](const auto& entry) { return entry.first == shape; });
@@ -289,8 +290,9 @@ SolidPart read_part(const ConfigNode& node) {
   const auto unused = [&](std::initializer_list<const char*> keys) {
     for (const char* key : keys) if (node.has(key)) node.fail(key, "srf-simulator.config.does_not_use_this_field", shape.c_str());
   };
+  if (own && node.has("scale")) part.scale = need("scale");
   if (part.shape == SolidShape::Box) {
-    unused({"radius", "height", "mesh", "scale"});
+    unused({"radius", "height", "mesh"});
     const auto size = node.numbers("size", 3);
     if (!size || !std::all_of(size->begin(), size->end(), [](double v) { return v > 0.0; })) node.fail("size", "srf-simulator.config.box_needs_x_length_y");
     part.a = (*size)[0] / 2.0, part.b = (*size)[1] / 2.0, part.height = (*size)[2];
@@ -298,19 +300,20 @@ SolidPart read_part(const ConfigNode& node) {
     unused({"size", "radius", "height"});
     const auto mesh = node.text("mesh");
     if (!mesh) node.fail("mesh", "srf-simulator.config.shape_mesh_needs_a_mesh");
-    part.mesh_file = *mesh, part.mesh_scale = node.has("scale") ? need("scale") : 1.0;
+    part.mesh_file = *mesh;
     try {
-      part.mesh = load_mesh(part.mesh_file, part.mesh_scale);
+      part.mesh = load_mesh(part.mesh_file, part.scale);
     } catch (const std::runtime_error& error) {
       node.fail("mesh", error);
     }
     part.a = part.b = part.height = 0.0;
   } else {
-    unused({"size", "mesh", "scale"});
+    unused({"size", "mesh"});
     part.a = need("radius"), part.b = 0.0;
     if (part.shape == SolidShape::Sphere) unused({"height"}), part.height = 2.0 * part.a;
     else part.height = need("height");
   }
+  if (part.shape != SolidShape::Mesh) part.a *= part.scale, part.b *= part.scale, part.height *= part.scale;
   if (const auto color = node.numbers("color", 3)) {
     if (std::any_of(color->begin(), color->end(), [](double v) { return v < 0.0 || v > 2.0; })) node.fail("color", "srf-simulator.config.takes_red_green_blue_from");
     part.color = three(*color);
@@ -339,21 +342,28 @@ SolidPart read_part(const ConfigNode& node) {
   return part;
 }
 
+double tidy(double value) {  // 곱했다 나눈 값의 끝자리: 유효 숫자 열둘까지
+  if (value == 0.0) return 0.0;
+  const double unit = std::pow(10.0, 11.0 - std::floor(std::log10(std::abs(value))));
+  return std::round(value * unit) / unit;
+}
+
 void write_part(Json& out, const SolidPart& part, const std::string& mesh_name, const std::string& file, const Packages& packages) {
   out["shape"] = Json(std::find_if(kShapes.begin(), kShapes.end(), [&](const auto& entry) { return entry.second == part.shape; })->first);
+  const auto written = [&](double length) { return part.scale == 1.0 ? length : tidy(length / part.scale); };
   switch (part.shape) {
-    case SolidShape::Box: out["size"] = list({2.0 * part.a, 2.0 * part.b, part.height}); break;
+    case SolidShape::Box: out["size"] = list({written(2.0 * part.a), written(2.0 * part.b), written(part.height)}); break;
     case SolidShape::Cylinder:
-    case SolidShape::Capsule: out["radius"] = part.a, out["height"] = part.height; break;
-    case SolidShape::Sphere: out["radius"] = part.a; break;
+    case SolidShape::Capsule: out["radius"] = written(part.a), out["height"] = written(part.height); break;
+    case SolidShape::Sphere: out["radius"] = written(part.a); break;
     case SolidShape::Mesh: {
       std::string mesh = part.mesh_file;
       if (mesh.empty()) save_obj(*part.mesh, mesh = (fs::path(file).parent_path() / "meshes" / (mesh_name + ".obj")).string());
       out["mesh"] = Json(srf_engine::portable_path(mesh, file, packages));
-      put(out, "scale", part.mesh_scale, 1.0);
       break;
     }
   }
+  put(out, "scale", part.scale, 1.0);
   const SolidPart usual;
   if (part.color != usual.color) out["color"] = list(part.color);
   if (!part.surface.texture.empty()) out["texture"] = Json(srf_engine::portable_path(texture_path(part.surface.texture), file, packages));
@@ -523,9 +533,61 @@ void check_joint(const ConfigNode& node, const ObjectConfig& child, const Object
 }
 
 ObjectConfig read_object(const ConfigNode& node, const std::string& name, const ObjectConfig* parent);
+
+// 이 물건 기준의 길이를 모두 k 배: 부품, 빛, 안의 물건 (자리까지)
+void stretch(ObjectConfig& object, double k) {
+  const auto by = [k](double& length) { length = tidy(length * k); };
+  for (auto& [name, part] : object.parts) {
+    by(part.x), by(part.y), by(part.z0);
+    if (part.shape != SolidShape::Mesh) {
+      by(part.a), by(part.b), by(part.height), by(part.surface.size);
+      continue;
+    }
+    by(part.scale);  // 메시의 그림은 메시에 붙어 같이 늘어난다
+    if (!part.mesh_file.empty()) {
+      part.mesh = load_mesh(part.mesh_file, part.scale);
+      continue;
+    }
+    Mesh mesh = *part.mesh;  // 코드가 만든 것
+    for (auto& at : mesh.positions) for (auto& value : at) value = static_cast<float>(value * k);
+    part.mesh = std::make_shared<const Mesh>(std::move(mesh)), part.scale = 1.0;
+  }
+  for (auto& light : object.lights) by(light.position.x), by(light.position.y), by(light.position.z), by(light.range);
+  for (auto& shape : object.one_of) stretch(shape, k);
+  for (auto& child : object.objects) {
+    by(child.pose.x), by(child.pose.y), by(child.pose.z);
+    if (child.joint && child.joint->type == JointType::Prismatic) {
+      if (child.joint->lower) by(*child.joint->lower), by(*child.joint->upper);
+      by(child.joint->position);
+      for (auto* cycle : {&child.joint->walk, &child.joint->idle}) if (*cycle) for (auto& at : (*cycle)->positions) by(at);
+    }
+    if (child.joint && child.joint->walk) by(child.joint->walk->length);  // 걸음 폭
+    stretch(child, k);
+  }
+}
+void apply_scale(ObjectConfig& object) {  // 읽은 뒤 한 번: 안쪽부터
+  for (auto& child : object.objects) apply_scale(child);
+  if (object.scale != 1.0) stretch(object, object.scale);
+}
+void take_scale(ObjectConfig& object) {  // 적기 전: 파일의 길이로
+  if (object.scale != 1.0) stretch(object, 1.0 / object.scale);
+  for (auto& child : object.objects) take_scale(child);
+}
+ObjectConfig as_written(ObjectConfig object) {
+  take_scale(object);
+  return object;
+}
+std::vector<ObjectConfig> as_written(std::vector<ObjectConfig> objects) {
+  for (auto& object : objects) take_scale(object);
+  return objects;
+}
 }  // namespace
 
-ObjectConfig ObjectConfig::from(const ConfigNode& node, const std::string& name) { return read_object(node, name, nullptr); }
+ObjectConfig ObjectConfig::from(const ConfigNode& node, const std::string& name) {
+  ObjectConfig out = read_object(node, name, nullptr);
+  apply_scale(out);
+  return out;
+}
 
 namespace {
 const std::vector<std::string> kShapeFields = [] {
@@ -536,13 +598,13 @@ const std::vector<std::string> kShapeFields = [] {
 
 // 모양의 칸만 (kShapeFields)
 void read_shape(const ConfigNode& node, ObjectConfig& out) {
-  if (node.has("shape")) out.parts.emplace_back("", read_part(node));
-  else for (const auto& field : kPartFields) if (node.has(field)) node.fail(field, "srf-simulator.config.needs_a_shape_next_to");
+  if (node.has("shape")) out.parts.emplace_back("", read_part(node, false));
+  else for (const auto& field : kPartFields) if (field != "scale" && node.has(field)) node.fail(field, "srf-simulator.config.needs_a_shape_next_to");
   for (const auto& [part_name, part_node] : node.map("parts").maps()) {
     std::vector<std::string> fields = kPartFields;
     fields.push_back("pose");
     part_node.only(fields);
-    SolidPart part = read_part(part_node);
+    SolidPart part = read_part(part_node, true);
     const ObjectPose at = read_pose(part_node.map("pose"), {"x", "y", "z", "pitch", "yaw"});
     part.x = at.x, part.y = at.y, part.z0 = at.z, part.pitch = at.pitch, part.yaw = at.yaw;
     out.parts.emplace_back(part_name, part);
@@ -600,6 +662,8 @@ ObjectConfig read_object(const ConfigNode& node, const std::string& name, const 
     if (node.has(field)) out.from_file[field] = file_name(node.file(field));
   out.pose = read_pose(node.map("pose"));
   if (out.body_type == BodyType::Static && (out.pose.roll != 0.0 || out.pose.pitch != 0.0)) node.fail("pose", "srf-simulator.config.static_turns_only_by_yaw");
+  out.scale = node.number("scale").value_or(1.0);
+  if (!(out.scale > 0.0)) node.fail("scale", "srf-simulator.config.must_be_above_0");
   out.seed = read_seed(node);
   if (out.seed && !node.has("one_of")) {
     node.fail("seed", "srf-simulator.config.works_only_on_an_object");
@@ -608,8 +672,9 @@ ObjectConfig read_object(const ConfigNode& node, const std::string& name, const 
   if (out.parts.empty() && !group) node.fail("", "srf-simulator.config.no_shape_inherit_an_object");
   if (node.has("one_of")) {
     Json base = Json::object();
-    for (const auto& field : kShapeFields) if (node.has(field)) base[field] = node.value()[field];
+    for (const auto& field : kShapeFields) if (field != "scale" && node.has(field)) base[field] = node.value()[field];
     for (const auto& [choice_name, choice] : node.map("one_of").maps()) {
+      if (choice.has("scale")) choice.fail("scale", "srf-simulator.config.scale_belongs_to_the_object");
       choice.only(kShapeFields);
       ObjectConfig shape;
       shape.name = choice_name;
@@ -694,6 +759,7 @@ Json object_values(const ObjectConfig& object, const std::string& file, const Pa
   Json base = Json::object();
   write_shape(base, object, object.name, file, packages);
   for (const auto& [key, value] : base.as_object()) out[key] = value;
+  if (object.scale != 1.0) out["scale"] = object.scale;
   for (const auto& shape : object.one_of) {
     Json one = Json::object();
     write_shape(one, shape, object.name + "_" + shape.name, file, packages);
@@ -712,7 +778,9 @@ const ObjectConfig* named(const std::vector<ObjectConfig>& objects, const std::s
   return found == objects.end() ? nullptr : &*found;
 }
 
+// 여기부터 Json ObjectConfig::to_json 까지는 as_written 을 거친 것만 받는다
 Json object_changes(const ObjectConfig& base, const ObjectConfig& now, const std::string& file, const Packages& packages);
+Json whole(const ObjectConfig& object, const std::string& file, const Packages& packages);
 
 // one_of 한 칸에서 빠진 값은 "one_of 밖의 모양과 같다" 는 뜻이다: 물려받은 one_of 가 그 칸을 덮고 있으면 같은 값이라도 적는다
 Json over_inherited(const Json& inherited, Json one, const Json& shape) {
@@ -733,7 +801,7 @@ Json list_changes(const std::vector<ObjectConfig>& base, const std::vector<Objec
   Json out = Json::object();
   for (const auto& object : now) {
     const ObjectConfig* before = named(base, object.name);
-    if (before == nullptr) out[object.name] = object.to_json(file, packages);
+    if (before == nullptr) out[object.name] = whole(object, file, packages);
     else if (const Json changes = object_changes(*before, object, file, packages); !changes.as_object().empty()) out[object.name] = changes;
   }
   for (const auto& object : base) if (named(now, object.name) == nullptr) out[object.name] = Json();
@@ -745,7 +813,7 @@ Json object_changes(const ObjectConfig& base, const ObjectConfig& now, const std
   Json out = Json::object(), under = object_values(base, file, packages);
   std::vector<ObjectConfig> inside = base.objects;
   if (!now.source.empty() && now.source != base.source) {  // 다른 물건 파일로 바꿨다: 그 파일이 base 위에 덮인다
-    const ObjectConfig file_object = ObjectConfig::load(now.source, packages);
+    const ObjectConfig file_object = as_written(ObjectConfig::load(now.source, packages));
     out["extends"] = Json(srf_engine::portable_path(now.source, file, packages));
     under = srf_engine::yaml::merge(under, object_values(file_object, file, packages));
     for (const auto& object : file_object.objects) {
@@ -765,24 +833,27 @@ Json object_changes(const ObjectConfig& base, const ObjectConfig& now, const std
   if (const Json children = list_changes(inside, now.objects, file, packages); !children.as_object().empty()) out["objects"] = children;
   return out;
 }
-}  // namespace
 
-Json ObjectConfig::to_json(const std::string& file, const Packages& packages) const {
+Json whole(const ObjectConfig& object, const std::string& file, const Packages& packages) {
   Json out = Json::object();
-  if (source.empty()) {
-    out = object_values(*this, file, packages);
-    if (!objects.empty()) out["objects"] = list_changes({}, objects, file, packages);
+  if (object.source.empty()) {
+    out = object_values(object, file, packages);
+    if (!object.objects.empty()) out["objects"] = list_changes({}, object.objects, file, packages);
     return out;
   }
-  out["extends"] = Json(srf_engine::portable_path(source, file, packages));
-  const Json changes = object_changes(load(source, packages), *this, file, packages);
+  out["extends"] = Json(srf_engine::portable_path(object.source, file, packages));
+  const Json changes = object_changes(as_written(ObjectConfig::load(object.source, packages)), object, file, packages);
   for (const auto& [key, value] : changes.as_object()) out[key] = value;
   return out;
 }
+}  // namespace
+
+Json ObjectConfig::to_json(const std::string& file, const Packages& packages) const { return whole(as_written(*this), file, packages); }
 
 void ObjectConfig::save(const std::string& path, const Packages& packages) const {
-  Json out = object_values(*this, path, packages);
-  if (!objects.empty()) out["objects"] = list_changes({}, objects, path, packages);
+  const ObjectConfig object = as_written(*this);
+  Json out = object_values(object, path, packages);
+  if (!objects.empty()) out["objects"] = list_changes({}, object.objects, path, packages);
   srf_engine::yaml::save_update(out, path, "");
 }
 
@@ -1220,7 +1291,7 @@ Json WorldConfig::to_json(const std::string& file, const Packages& packages) con
     one["extends"] = Json(srf_engine::portable_path(robot.source, file, packages));
     out["robots"][robot.name] = srf_engine::yaml::merge(one, srf_engine::config_changes(robot_values(base), robot_values(robot)));
   }
-  if (!objects.empty()) out["objects"] = list_changes({}, objects, file, packages);
+  if (!objects.empty()) out["objects"] = list_changes({}, as_written(objects), file, packages);
   return out;
 }
 
@@ -1230,7 +1301,7 @@ void WorldConfig::save_changes(const std::string& file, const Packages& packages
   refuse_overwrite(file, path);
   const WorldConfig base = load(path, packages);
   Json out = inherit(world_values(*this), path, world_values(base), file, packages);
-  if (const Json changes = list_changes(base.objects, objects, file, packages); !changes.as_object().empty()) out["objects"] = changes;
+  if (const Json changes = list_changes(as_written(base.objects), as_written(objects), file, packages); !changes.as_object().empty()) out["objects"] = changes;
   srf_engine::yaml::save_update(out, file, opened_changes(file, path, packages));
 }
 

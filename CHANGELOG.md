@@ -53,6 +53,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `scale` for an object in a world, an object inside an object and a part of any shape (it was only for a mesh). It reaches everything inside; the mass stays as written. Objects with a `urdf` (robots) do not take it.
+- The editor plays the world: ▶ runs the physics, keys drive the chosen robot, things can be pushed with the mouse, stop puts everything back.
 - `srf_simulator_editor`: a window that makes and changes worlds and objects, starting from an empty space: drag files from the list into the 3D view, move and turn things with arrows and a ring. Files of the library are saved under another name only.
 - `SceneEdits::select`, `grabs`, `place`: a truth view where a click chooses an object and dragging it needs no Ctrl. `SceneEdits::handles`: arrows and a ring on the chosen object. `SharedScene::camera`: the camera the view draws with. `SharedScene::look` points the view at a place. `pick_surface` finds the visible surface under a pixel.
 - `one_of` in object files: an object can vary without C++; `seed` picks the shape. Curved shapes are OBJ meshes in `data/objects/meshes`.

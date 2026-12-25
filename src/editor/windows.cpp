@@ -4,6 +4,7 @@
 #include <QActionGroup>
 #include <QApplication>
 #include <QCloseEvent>
+#include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDir>
@@ -22,6 +23,7 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QStatusBar>
+#include <QStyle>
 #include <QStyleFactory>
 #include <QTabWidget>
 #include <QTableWidget>
@@ -76,6 +78,8 @@ void dress(QApplication& application) {
     QMenu::item:disabled { color: #80848c; } QMenu::separator { height: 1px; background: #45484f; margin: 4px 8px; }
     QToolBar { background: #2b2d31; border: none; border-bottom: 1px solid #1e1f22; padding: 4px 6px; spacing: 3px; } QToolBar::separator { background: #45484f; width: 1px; margin: 5px 6px; }
     QToolButton { font-size: 13px; padding: 5px 9px; border: 1px solid transparent; border-radius: 5px; } QToolButton:hover { background: #3d4047; } QToolButton:checked { background: #2e436e; border-color: #3574f0; } QToolButton:disabled { color: #6a6e76; }
+    QToolButton#play { background: #2b7a4b; color: white; font-weight: bold; padding: 5px 14px; } QToolButton#play:hover { background: #33915a; } QToolButton#play[on="true"] { background: #a63a34; } QToolButton#play[on="true"]:hover { background: #bf443d; }
+    QLabel#clock { color: #a0a4ac; padding-left: 8px; }
     QToolButton::menu-indicator { image: none; }
     QPushButton { background: #3d4047; border: 1px solid #4e5157; border-radius: 5px; padding: 4px 12px; } QPushButton:hover { background: #484c54; } QPushButton:default { background: #3574f0; border-color: #3574f0; }
     QLineEdit, QDoubleSpinBox, QComboBox { background: #1e1f22; border: 1px solid #45484f; border-radius: 4px; padding: 3px 6px; selection-background-color: #3574f0; } QDoubleSpinBox { padding: 3px 2px; }
@@ -194,7 +198,7 @@ DocumentWindow::DocumentWindow(Documents& documents, srf_engine::Node& node, Who
   auto* drop = act(edit_, "srf-simulator.editor.remove", QKeySequence::Delete, [this] { remove(chosen_); });
   drop->setShortcuts({QKeySequence(Qt::Key_Delete), QKeySequence(Qt::Key_Backspace)});  // 맥의 지우기 키는 Backspace 다
   auto* one = act(view_, "srf-simulator.editor.see_chosen", QKeySequence("F"), [this] { stage_->look_at(chosen_); });
-  auto* all = act(view_, "srf-simulator.editor.see_all", QKeySequence("A"), [this] { stage_->look_at({}); });
+  auto* all = act(view_, "srf-simulator.editor.see_all", QKeySequence("Shift+F"), [this] { stage_->look_at({}); });
   view_->addSeparator();
   auto* snap = view_->addAction(tr_text("srf-simulator.editor.snap"));
   snap->setCheckable(true);
@@ -212,6 +216,9 @@ DocumentWindow::DocumentWindow(Documents& documents, srf_engine::Node& node, Who
   bar_->addActions({copy, drop});
   bar_->addSeparator();
   bar_->addActions({one, all, snap, grid});
+  for (auto* action : {undo, redo, copy, drop, one, all}) {  // 흔한 그림은 그림만 (이름은 가리키면). 그림이 없는 컴퓨터에서는 글이 남는다
+    if (auto* button = qobject_cast<QToolButton*>(bar_->widgetForAction(action)); button != nullptr && !action->icon().isNull()) button->setToolButtonStyle(Qt::ToolButtonIconOnly);
+  }
   for (auto* action : {undo, redo, copy, drop, one, all}) action->setToolTip(QString("%1  (%2)").arg(action->text(), action->shortcut().toString(QKeySequence::NativeText)));
 
   connect(outline_, &Outline::selected, this, &DocumentWindow::choose);
@@ -224,6 +231,7 @@ DocumentWindow::DocumentWindow(Documents& documents, srf_engine::Node& node, Who
   connect(outline_, &Outline::activated, this, activated);
   connect(stage_, &Stage::activated, this, activated);
   const auto menu_at = [this](const Keys& at, const QPoint& global) {
+    if (stage_->playing()) return;
     choose(at);
     QMenu menu(this);
     node_menu(menu, at);
@@ -529,7 +537,62 @@ MainWindow::MainWindow(Documents& documents, srf_engine::Node& node) : DocumentW
     menu.exec(at);
   });
   connect(&documents_, &Documents::moved, this, [this](const QString& from, const QString& to) { moved(from.toStdString(), to.toStdString()); });
+  add_play();
   new_world();
+}
+
+void MainWindow::add_play() {
+  const auto spread = [this] {
+    auto* out = new QWidget;
+    out->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    bar_->addWidget(out);
+  };
+  spread();
+  auto* menu = menuBar()->addMenu(tr_text("srf-simulator.editor.run"));
+  auto* play = menu->addAction("▶  " + tr_text("srf-simulator.editor.play"));
+  play->setShortcut(QKeySequence("Ctrl+P"));
+  play->setToolTip(QString("%1  (%2)").arg(tr_text("srf-simulator.editor.about_play"), play->shortcut().toString(QKeySequence::NativeText)));
+  auto* pause = menu->addAction("❚❚  " + tr_text("srf-simulator.editor.pause"));
+  pause->setShortcut(QKeySequence(Qt::Key_Space));
+  pause->setCheckable(true), pause->setEnabled(false);
+  bar_->addActions({play, pause});
+  bar_->widgetForAction(play)->setObjectName("play");
+  auto* speed = new QComboBox;
+  speed->setToolTip(tr_text("srf-simulator.editor.speed"));
+  for (const double one : {0.25, 0.5, 1.0, 2.0, 5.0, 10.0}) speed->addItem(QString::number(one) + "×", one);
+  speed->setCurrentIndex(2);
+  bar_->addWidget(speed);
+  auto* clock = new QLabel;
+  clock->setObjectName("clock");
+  clock->setFixedWidth(70);
+  bar_->addWidget(clock);
+  spread();
+
+  const auto pace = [speed, pause] { return pause->isChecked() ? 0.0 : speed->currentData().toDouble(); };
+  connect(speed, &QComboBox::activated, stage_, [this, pace] { stage_->set_speed(pace()); });
+  connect(pause, &QAction::toggled, stage_, [this, pace] { stage_->set_speed(pace()); });
+  connect(stage_, &Stage::played, clock, [clock](double seconds) { clock->setText(QString::number(seconds, 'f', 1) + " s"); });
+  const auto show = [this, play, pause, clock](bool on) {  // 도는 동안에는 고치지 않는다: 고르고, 둘러보고, 밀어 본다
+    play->setText(on ? "■  " + tr_text("srf-simulator.editor.stop") : "▶  " + tr_text("srf-simulator.editor.play"));
+    auto* button = bar_->widgetForAction(play);
+    button->setProperty("on", on);
+    button->style()->unpolish(button), button->style()->polish(button);
+    pause->setChecked(false), pause->setEnabled(on);
+    if (!on) clock->clear();
+    for (auto* action : edit_->actions()) action->setEnabled(!on);
+    for (QWidget* widget : {static_cast<QWidget*>(inspector_), static_cast<QWidget*>(text_), static_cast<QWidget*>(library_)}) widget->setEnabled(!on);
+    statusBar()->showMessage(tr_text(on ? "srf-simulator.editor.how_to_play" : "srf-simulator.editor.how_to_edit"));
+  };
+  connect(play, &QAction::triggered, this, [this, show, pace] {
+    if (stage_->playing()) return stage_->stop();
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    const bool on = stage_->play(pace());
+    QApplication::restoreOverrideCursor();
+    if (!on) return;
+    show(true);
+    if (auto* view = stage_->findChild<QWidget*>()) view->setFocus();  // 조종 키가 바로 듣게
+  });
+  connect(stage_, &Stage::stopped, this, [show] { show(false); });
 }
 
 void MainWindow::new_world() {

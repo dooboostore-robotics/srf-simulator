@@ -28,8 +28,9 @@ objects:
 |---|---|
 | `body_type` | `static` or `dynamic` (can be pushed and picked up; needs `mass`) |
 | `pose` | `x`, `y`, `z`, `roll`, `pitch`, `yaw` of the middle of the underside, relative to the parent. `static` turns by `yaw` only |
-| `shape` … | one shape: `box` (`size`), `cylinder` · `capsule` (`radius`, `height`), `sphere` (`radius`), `mesh` (`mesh`, `scale`; drawn only) |
-| `parts` | several shapes by name, each with its own `pose` |
+| `shape` … | one shape: `box` (`size`), `cylinder` · `capsule` (`radius`, `height`), `sphere` (`radius`), `mesh` (`mesh`; drawn only) |
+| `scale` | how many times as large (1). It reaches everything inside: parts, lights, the `objects` in it with their places, and how far their `prismatic` joints go; a `scale` inside is multiplied by it. `mass` (kg), speeds, `soft` and `path` stay as written. Not for an object with a `urdf` |
+| `parts` | several shapes by name, each with its own `pose` and `scale` |
 | `one_of` | other shapes; `seed` picks one, see below |
 | `seed` | which shape: 0 = the object as written, 1, 2, … = the entries of `one_of`. Only with `one_of` |
 | `soft` | the object gives way when a robot presses it, see below. Only on `dynamic` without `joint`; without it the object is hard |

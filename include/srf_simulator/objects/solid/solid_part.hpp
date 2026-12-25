@@ -45,7 +45,7 @@ struct SolidPart {
   bool sensed = true;           // false = 화면에만 (물리 몸 · 라이다 · 깊이 광선 모두 없음 — 사용감 얼룩 · 긁힘처럼 얇은 겉모양)
   bool scan_mesh = false;       // shape == Mesh: 광선 (라이다) 도 이 메시에 맞는다 (부딪히지는 않는다). 이런 부품이 있는 물건의 보이지 않는 충돌 모양은 광선에서 빠진다
   std::string mesh_file = {};    // mesh 를 읽은 파일 (비면 코드가 만든 메시: 저장할 때 OBJ 로 쓴다)
-  double mesh_scale = 1.0;       // 그 파일의 길이 단위 → m
+  double scale = 1.0;            // 크기 배율 (파일의 scale). a · b · height · mesh 는 이미 곱한 값이다. Mesh 면 그 파일의 길이 단위 → m
   double density = 1.0;          // 물건의 무게를 부품에 나눌 때 부피에 곱한다 (쇠 받침은 속 빈 갓보다 무겁다)
 
   // 표면을 입힌 사본: box(...).with({"parquet", 1.2})

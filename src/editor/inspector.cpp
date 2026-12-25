@@ -200,9 +200,9 @@ void Inspector::build(const Json& node) {
   }
 
   const auto& fields = fields_of(at_, whole_);
-  if (std::any_of(fields.begin(), fields.end(), [](const Field& field) { return std::string(field.name) == "pose"; }) && !at_.empty()) add_pose();
-
   std::set<std::string> done{"pose", "extends"};
+  if (std::any_of(fields.begin(), fields.end(), [](const Field& field) { return std::string(field.name) == "pose"; }) && !at_.empty()) add_pose(), done.insert("scale");  // 자리 묶음에 있다
+
   const auto usable = [&](const std::string& key) { return done.count(key) == 0 && !node[key].is_null() && !node[key].is_object() && !names_things(key); };
   const auto each = [&](const std::set<std::string>* wanted, const QString& name) {
     QFormLayout* form = nullptr;
@@ -279,6 +279,10 @@ void Inspector::add_pose() {
   };
   triple(i18n::tr("srf-simulator.editor.place_m"), {"x", "y", "z"}, 1.0);
   triple(i18n::tr("srf-simulator.editor.turn_degrees"), {"roll", "pitch", "yaw"}, M_PI / 180.0);
+  if (floor) return;  // 로봇은 제 크기 그대로
+  Keys at = at_;
+  at.push_back("scale");
+  add_row(form, at, Json(1.0));
 }
 
 void Inspector::add_row(QFormLayout* form, const Keys& at, const Json& value) {
@@ -339,7 +343,7 @@ void Inspector::add_row(QFormLayout* form, const Keys& at, const Json& value) {
     std::vector<Number*> boxes;
     for (std::size_t i = 0; i < count; ++i) {
       auto* number = new Number([this, at, i, count](double now) {
-        if (count == 1 && Documents::at(documents_.effective(path_), at).is_number()) return set(at, Json(now));
+        if (!Documents::at(documents_.effective(path_), at).is_array()) return set(at, Json(now));  // 안 적은 scale 도
         Json list = Json::array();
         const auto& old = Documents::at(documents_.effective(path_), at).as_array();
         for (std::size_t k = 0; k < old.size(); ++k) list.push(k == i ? Json(now) : old[k]);
@@ -349,7 +353,12 @@ void Inspector::add_row(QFormLayout* form, const Keys& at, const Json& value) {
       line->addWidget(number, 1);
       boxes.push_back(number);
     }
+    if (name == "scale") {
+      const QSignalBlocker quiet(boxes[0]);  // 0 이던 칸이 0.001 이 되는 것은 사람이 고친 것이 아니다
+      boxes[0]->setMinimum(0.001);
+    }
     row.show = [boxes](const Json& now) {
+      if (now.is_null()) return boxes[0]->show_value(1.0);  // 안 적은 scale
       for (std::size_t i = 0; i < boxes.size(); ++i) boxes[i]->show_value(now.is_number() ? now.as_double() : i < now.as_array().size() ? now.as_array()[i].as_double() : 0.0);
     };
   } else if (takes_file(name)) {
@@ -455,6 +464,7 @@ void Inspector::fill_add_menu() {
     const Json now = Documents::at(documents_.effective(path_), at);
     for (const Field& field : fields_of(at, whole_)) {
       if ((now.contains(field.name) && !now[field.name].is_null()) || names_things(field.name) || std::string(field.name) == "pose") continue;
+      if (std::string(field.name) == "scale" && !at_.empty()) continue;  // 늘 보이는 칸
       to->addAction(i18n::tr(field.label), this, [this, at, field] {
         Keys here = at;
         here.push_back(field.name);

@@ -7,6 +7,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 
 #include "fields.hpp"
@@ -14,7 +15,9 @@
 #include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/objects/solid/solid.hpp"
 #include "srf_simulator/render/scene_source.hpp"
+#include "srf_simulator/mounts/drive_mount.hpp"
 #include "srf_simulator/robots/arm_robot.hpp"
+#include "srf_simulator/robots/flying_robot.hpp"
 #include "srf_simulator/scene/gpu_scene_view.hpp"
 #include "srf_simulator/scene/scene_pick.hpp"
 
@@ -66,7 +69,9 @@ Stage::Stage(Documents& documents, srf_engine::Node& node, Kind kind, QWidget* p
 
   reload_.setSingleShot(true);
   reload_.setInterval(15);
-  connect(&reload_, &QTimer::timeout, this, &Stage::reload);
+  connect(&reload_, &QTimer::timeout, this, [this] { if (!play_) (void)reload(); });  // 도는 동안 바뀐 것은 멈출 때 읽는다
+  playing_.setInterval(16);
+  connect(&playing_, &QTimer::timeout, this, &Stage::show_play);
   connect(&documents_, &Documents::changed, this, [this] { if (!path_.empty() && !reload_.isActive()) reload_.start(); });
   connect(&documents_, &Documents::moved, this, [this](const QString& from, const QString& to) { if (from.toStdString() == path_) path_ = to.toStdString(); });
 
@@ -76,18 +81,24 @@ Stage::Stage(Documents& documents, srf_engine::Node& node, Kind kind, QWidget* p
   };
   scene_.edits.grabs = [this](int id) {  // 고른 것과, 월드의 움직이는 물건 · 로봇. 벽 · 바닥은 먼저 골라야 끌린다 (둘러보다가 옮기지 않게)
     if (id < 1) return false;
+    if (play_) return !played_object(id)->is_static;
     const Keys& at = targets_[static_cast<std::size_t>(id - 1)].at;
     if (at == selected_) return true;
     const Json object = kind_ == Kind::World ? Documents::at(documents_.effective(path_), at) : Json();
     return object["body_type"].as_string() == "dynamic" || stands_on_floor(object);
   };
-  scene_.edits.liftable = [this](int id) { return id > 0 && !stands_on_floor(Documents::at(documents_.effective(path_), targets_[static_cast<std::size_t>(id - 1)].at)); };
+  scene_.edits.liftable = [this](int id) { return !play_ && id > 0 && !stands_on_floor(Documents::at(documents_.effective(path_), targets_[static_cast<std::size_t>(id - 1)].at)); };
   scene_.edits.place = [this](int id) {
+    if (play_) {
+      std::size_t index = 0;
+      (void)played_object(id, &index);
+      return index < play_->places.size() ? play_->places[index] : render::Vec3{};
+    }
     const auto at = place_of(id).translation;
     return render::Vec3{at.x, at.y, at.z};
   };
   scene_.edits.handles = [this]() -> std::optional<SceneEdits::Handles> {
-    if (selected_.empty() || coming_at_) return std::nullopt;
+    if (selected_.empty() || coming_at_ || play_) return std::nullopt;
     for (std::size_t i = 0; i < targets_.size(); ++i) {
       if (targets_[i].at != selected_) continue;
       const auto at = place_of(static_cast<int>(i) + 1);
@@ -95,17 +106,22 @@ Stage::Stage(Documents& documents, srf_engine::Node& node, Kind kind, QWidget* p
     }
     return std::nullopt;
   };
-  scene_.edits.move = [this](int id, double x, double y) { drag(id, x, y, {}, {}); };
+  scene_.edits.move = [this](int id, double x, double y) {
+    if (!play_) return drag(id, x, y, {}, {});
+    play_->runner->post([object = played_object(id), x, y](World&) { object->move_to({x, y, object->pose.theta}, object->z); });
+  };
+  scene_.teleop = [this](const srf_engine::msgs::Twist& twist) { drive(twist); };
   scene_.edits.lift = [this](int id, double z, bool hold) { if (hold) drag(id, {}, {}, z, {}); };
-  scene_.edits.rotate = [this](int id, double yaw) { drag(id, {}, {}, {}, yaw); };
+  scene_.edits.rotate = [this](int id, double yaw) { if (!play_) drag(id, {}, {}, {}, yaw); };
 }
 
 void Stage::show_document(const std::string& path) {
+  stop();
   path_ = path;
   selected_.clear();
   world_.reset();
   look_ = true;
-  reload();
+  (void)reload();
 }
 
 void Stage::select(const Keys& at) {
@@ -116,7 +132,7 @@ void Stage::select(const Keys& at) {
 
 void Stage::set_shape(std::uint32_t seed) {
   shape_ = seed;
-  reload();
+  (void)reload();
 }
 
 void Stage::set_grid(bool on) {
@@ -133,8 +149,8 @@ void Stage::set_grid(bool on) {
   show_scene();
 }
 
-int Stage::target(const Keys& at, const ObjectPose& pose, const srf_engine::msgs::Transform& parent) {
-  targets_.push_back({at, pose, parent});
+int Stage::target(const Keys& at, const ObjectPose& pose, const srf_engine::msgs::Transform& parent, double scale) {
+  targets_.push_back({at, pose, parent, scale});
   return static_cast<int>(targets_.size());
 }
 
@@ -181,8 +197,9 @@ void Stage::drag(int id, std::optional<double> x, std::optional<double> y, std::
   goal.rotation = {0, 0, 0, 1};
   const auto local = compose(inverse(target.parent), goal).translation;
   auto& [_, pose, written] = *dragged_;
-  if (x || y) written["x"] = pose.x = rounded(local.x), written["y"] = pose.y = rounded(local.y);
-  if (z) written["z"] = pose.z = rounded(local.z);
+  const auto put = [&](const char* key, double& place, double value) { written[key] = rounded(value / target.scale), place = value; };
+  if (x || y) put("x", pose.x, local.x), put("y", pose.y, local.y);
+  if (z) put("z", pose.z, local.z);
   if (yaw) written["yaw"] = pose.yaw = rounded(std::remainder(*yaw - srf_engine::math::yaw_of(target.parent.rotation), 2.0 * M_PI));
   show_scene();
 }
@@ -224,6 +241,10 @@ bool Stage::preview(const QString& path) {
 }
 
 bool Stage::eventFilter(QObject*, QEvent* event) {
+  if (play_ && (event->type() == QEvent::DragEnter || event->type() == QEvent::DragMove || event->type() == QEvent::Drop)) {
+    event->ignore();  // 도는 동안에는 놓지 않는다
+    return true;
+  }
   switch (event->type()) {
     case QEvent::MouseButtonPress:
       pressed_ = static_cast<QMouseEvent*>(event)->position();
@@ -231,7 +252,7 @@ bool Stage::eventFilter(QObject*, QEvent* event) {
     case QEvent::MouseButtonRelease: {
       finish_drag();
       const auto* mouse = static_cast<QMouseEvent*>(event);
-      if (mouse->button() == Qt::RightButton && (mouse->position() - pressed_).manhattanLength() < 5.0) {
+      if (!play_ && mouse->button() == Qt::RightButton && (mouse->position() - pressed_).manhattanLength() < 5.0) {
         select(under(mouse->position()).first);
         emit selected(selected_);
         QMetaObject::invokeMethod(this, [this, at = mouse->globalPosition().toPoint()] { emit menu_wanted(selected_, at); }, Qt::QueuedConnection);
@@ -279,7 +300,7 @@ bool Stage::eventFilter(QObject*, QEvent* event) {
   }
 }
 
-void Stage::reload() {
+bool Stage::reload() {
   try {
     WorldConfig next;
     if (kind_ == Kind::World) {
@@ -297,22 +318,25 @@ void Stage::reload() {
     dragged_.reset();
     show_scene();
     emit failed(QString::fromStdString(srf_engine::i18n::local_message(error)));
-    return;
+    return false;
   }
   draw();
   emit failed({});
   emit loaded();
+  return true;
 }
 
 void Stage::draw() {
   if (!world_) return;
   dragged_.reset();
   targets_.clear();
+  ids_.clear();
   instances_.clear();
   overhead_.clear();
   std::vector<RobotVisual> visuals;
   const std::size_t inner = kind_ == Kind::Object ? 1 : 0;  // 물건 문서: 이름의 첫 조각 "object" 는 문서 자신이다
   for (const auto& object : world_->objects()) {
+    ids_.push_back(0);
     Keys names;
     for (std::size_t from = 0; from <= object->name.size();) {
       const auto slash = std::min(object->name.find('/', from), object->name.size());
@@ -326,13 +350,16 @@ void Stage::draw() {
     if (inner == 0) at = {"objects", names[0]};
     ObjectPose placed = config->pose;
     if (kind_ == Kind::World || !config->urdf.empty()) {  // 월드에서는 놓은 물건 통째로
-      draw_object(*object, *config, kind_ == Kind::World ? target(at, placed, transform_of({})) : -1, robots_, instances_, overhead_);
+      ids_.back() = kind_ == Kind::World ? target(at, placed, transform_of({})) : -1;
+      draw_object(*object, *config, ids_.back(), robots_, instances_, overhead_);
       continue;
     }
     visuals.clear();
     object->visuals(visuals);
     const ObjectConfig* chosen = config;
+    double scale = 1.0;
     for (std::size_t i = inner; i < names.size() && chosen != nullptr; ++i) {
+      scale *= chosen->scale;
       at.insert(at.end(), {"objects", names[i]});
       chosen = child_of(chosen->objects, names[i]);
     }
@@ -344,7 +371,7 @@ void Stage::draw() {
                                      : srf_engine::msgs::Quaternion{object->orientation[1], object->orientation[2], object->orientation[3], object->orientation[0]};
     // 안의 물건이 놓이는 기준 (부모): 거꾸로 셈한다
     const auto parent = compose(own, inverse(compose(transform_of(chosen->pose), chosen->joint ? motion(*chosen->joint) : transform_of({}))));
-    const int whole = chosen != config ? target(at, chosen->pose, parent) : -1;
+    const int whole = chosen != config ? target(at, chosen->pose, parent, scale) : -1;
     const ObjectConfig& shape = chosen->shape(solid->seed);
     if (&shape != chosen) at.insert(at.end(), {"one_of", shape.name});
     // 조각 = (접촉 그림자) + 보이는 부품들 차례로 + (벨트 이음매)
@@ -355,7 +382,7 @@ void Stage::draw() {
       if (!part.visible || next >= visuals.size()) continue;
       Keys part_at = at;
       if (!name.empty()) part_at.insert(part_at.end(), {"parts", name});
-      const int id = name.empty() ? whole : target(part_at, {part.x, part.y, part.z0, 0.0, part.pitch, part.yaw}, own);  // 모양을 바로 적은 안의 물건은 통째로
+      const int id = name.empty() ? whole : target(part_at, {part.x, part.y, part.z0, 0.0, part.pitch, part.yaw}, own, scale * chosen->scale);  // 모양을 바로 적은 안의 물건은 통째로
       render::add_visual_instances({visuals[next]}, id, instances_, nullptr);
       ++next;
     }
@@ -369,6 +396,85 @@ void Stage::draw() {
     look(box);
   }
   show_scene();
+}
+
+bool Stage::play(double speed) {
+  stop();
+  if (kind_ != Kind::World || !reload()) return false;
+  auto next = std::make_unique<Play>();
+  try {
+    next->world = std::make_unique<World>(config_, robots::make_robot);
+    next->runner = std::make_unique<SimulationRunner>(*next->world, 100.0);
+    next->runner->add_listener([this, play = next.get()](World& world) {
+      const double now = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+      if (now < play->next) return;
+      play->next = now + 1.0 / 60.0;
+      Play::Frame frame;
+      frame.time = world.time();
+      const auto& objects = world.objects();
+      for (std::size_t i = 0; i < objects.size(); ++i) {
+        frame.places.push_back({objects[i]->pose.x, objects[i]->pose.y, objects[i]->z});
+        if (i < ids_.size() && ids_[i] != 0) draw_object(*objects[i], *config_of(config_, *objects[i]), ids_[i], robots_, frame.instances, frame.overhead);
+      }
+      std::lock_guard<std::mutex> lock(play->mutex);
+      play->frame = std::move(frame);
+    });
+    next->runner->step_once();  // 물리 모델은 첫 걸음에 만들어진다: 못 만들면 여기서 안다
+  } catch (const std::exception& error) {
+    emit failed(QString::fromStdString(srf_engine::i18n::local_message(error)));
+    return false;
+  }
+  play_ = std::move(next);
+  play_->runner->set_speed(speed);
+  play_->runner->start();
+  playing_.start();
+  show_play();
+  return true;
+}
+
+void Stage::stop() {
+  if (!play_) return;
+  playing_.stop();
+  play_.reset();
+  (void)reload();
+  emit stopped();
+}
+
+void Stage::show_play() {
+  std::optional<Play::Frame> frame;
+  {
+    std::lock_guard<std::mutex> lock(play_->mutex);
+    frame.swap(play_->frame);
+  }
+  if (!frame) return;
+  instances_ = std::move(frame->instances), overhead_ = std::move(frame->overhead), play_->places = std::move(frame->places);
+  show_scene();
+  emit played(frame->time);
+}
+
+WorldObject* Stage::played_object(int id, std::size_t* index) const {
+  const Keys& at = targets_[static_cast<std::size_t>(id - 1)].at;
+  for (std::size_t i = 0; i < ids_.size(); ++i) {  // 안의 것 (서랍) 을 잡아도 통째로: 맨 위 물건이 먼저 온다
+    if (ids_[i] < 1 || targets_[static_cast<std::size_t>(ids_[i] - 1)].at != at) continue;
+    if (index != nullptr) *index = i;
+    return play_->world->objects()[i].get();
+  }
+  return nullptr;
+}
+
+void Stage::drive(const srf_engine::msgs::Twist& twist) {
+  if (!play_) return;
+  WorldObject* robot = nullptr;
+  for (std::size_t i = 0; i < ids_.size(); ++i) {
+    auto* object = play_->world->objects()[i].get();
+    if (dynamic_cast<mounts::DriveMount*>(object) == nullptr && dynamic_cast<robots::FlyingRobot*>(object) == nullptr) continue;
+    if (robot == nullptr || (ids_[i] > 0 && targets_[static_cast<std::size_t>(ids_[i] - 1)].at == selected_)) robot = object;
+  }
+  scene_.holonomic = dynamic_cast<robots::FlyingRobot*>(robot) != nullptr;  // U/O · I/K 키도 듣는다
+  play_->runner->post([robot, twist](World&) {
+    if (auto* wheels = dynamic_cast<mounts::DriveMount*>(robot)) wheels->set_command(twist);
+    else if (auto* wings = dynamic_cast<robots::FlyingRobot*>(robot)) wings->set_command(twist);
+  });
 }
 
 void Stage::look(const Box& box) {

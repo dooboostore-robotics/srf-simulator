@@ -497,10 +497,11 @@ A `seed` in the world changes what the objects look like, not where they stand o
 
 - **Menu**: open a world, open an object, new world, new object, save, save as, package folders, quit.
 - **Files** (below): the objects, robots and worlds of every package, with pictures. Drag one into the view to place it: on the floor or on top of what is under the cursor. A robot gets its `robots` entry too and always stands on the floor. Double-click an object to change it in a window of its own, a world to open it here. A file opened from the menu is kept under *My objects* or *My worlds*. An orange ● marks changes that are not saved; the open world shows them already.
-- **3D view**: click to choose, then drag the arrows (move along x, y, z) or the ring (turn). Things that can move and robots can also be dragged by their body at once; walls and floors only after a click, so that looking around does not move them. Drag empty space to look around, right drag to shift, wheel to zoom, right click for a menu. *Snap* moves in steps of 5 cm and 15°. No physics runs: things stay where the file puts them.
+- **3D view**: click to choose, then drag the arrows (move along x, y, z) or the ring (turn). Things that can move and robots can also be dragged by their body at once; walls and floors only after a click, so that looking around does not move them. Drag empty space to look around, right drag to shift, wheel to zoom, right click for a menu. *Snap* moves in steps of 5 cm and 15°.
 - **Tree** (left): everything in the world or object. Double-click opens the file an object comes from.
 - **Properties** (right): a bright name is written in this file, a dim one comes from `extends`; ↺ goes back to the inherited value. Drag the letter or arrow before a number to change it. The YAML text is in the second tab. A wrong value is explained in red and the last good picture stays.
-- **Keys**: Ctrl+Z / Ctrl+Shift+Z undo and redo, Ctrl+D duplicate, Delete remove, F2 rename, F see the chosen one, A see all (Cmd on a Mac).
+- **Play** (▶, Ctrl+P) runs the physics of the world. W A S D drive the chosen robot (the first one if none is chosen); drag a movable thing to push it. Space pauses, the speed goes from 0.25 to 10 times. Stop puts everything back where the file says: nothing of the run is saved.
+- **Keys**: Ctrl+Z / Ctrl+Shift+Z undo and redo, Ctrl+D duplicate, Delete remove, F2 rename, F see the chosen one, Shift+F see all (Cmd on a Mac).
 - **Saving**: overwrite or save under another name. Files that come with the library are saved under another name only.
 
 ### Building a robot

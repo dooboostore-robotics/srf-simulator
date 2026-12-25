@@ -95,6 +95,7 @@ class MainWindow : public DocumentWindow {
 
   Library* library_;
   std::map<std::string, ObjectWindow*> windows_;
+  void add_play();  // 위쪽 가운데: 플레이 · 잠깐 멈춤 · 배속 · 시각
 };
 
 }  // namespace srf_simulator::editor

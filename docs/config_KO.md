@@ -28,8 +28,9 @@ objects:
 |---|---|
 | `body_type` | `static` (고정) 이나 `dynamic` (밀리고 집힌다. `mass` 가 있어야 한다) |
 | `pose` | 밑면 가운데의 `x`, `y`, `z`, `roll`, `pitch`, `yaw`. 부모 기준. `static` 은 `yaw` 로만 돌린다 |
-| `shape` … | 모양 하나: `box` (`size`), `cylinder` · `capsule` (`radius`, `height`), `sphere` (`radius`), `mesh` (`mesh`, `scale`; 그리기만) |
-| `parts` | 이름을 붙인 여러 모양, 저마다 `pose` |
+| `shape` … | 모양 하나: `box` (`size`), `cylinder` · `capsule` (`radius`, `height`), `sphere` (`radius`), `mesh` (`mesh`; 그리기만) |
+| `scale` | 크기 배율 (보통 1). 안의 모든 것에 미친다: 부품, 조명, 안의 물건 (`objects`) 과 그 자리, `prismatic` 관절이 가는 거리. 안에 또 적은 `scale` 은 곱해진다. `mass` (kg) · 빠르기 · `soft` · `path` 는 적힌 그대로다. `urdf` 물건에는 못 적는다 |
+| `parts` | 이름을 붙인 여러 모양, 저마다 `pose` 와 `scale` |
 | `one_of` | 다른 모양들. `seed` 가 하나를 고른다 (아래) |
 | `seed` | 어느 모양인가: 0 = 적힌 그대로, 1, 2, … = `one_of` 의 차례. `one_of` 가 있을 때만 |
 | `soft` | 로봇이 누르면 눌린다 (아래). `joint` 없는 `dynamic` 에만. 안 적으면 단단하다 |

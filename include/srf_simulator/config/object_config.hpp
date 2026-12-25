@@ -108,6 +108,7 @@ struct ObjectConfig {
   BodyType body_type = BodyType::Static;
   ObjectPhysics physics;           // mass 도 여기. Dynamic 이면 mass 가 있어야 한다
   ObjectPose pose;
+  double scale = 1.0;              // 크기 배율: 모양 · 빛 · 안의 물건 (자리 · 크기 · 미는 관절의 거리) 까지. 읽을 때 이미 곱했다 — 여기 있는 길이는 모두 실제 m 이고, 저장할 때 나눠서 적는다. 무게는 그대로
   std::vector<std::pair<std::string, SolidPart>> parts;  // 이름 "" = 물건 칸에 바로 적은 모양 하나 (shape: box …)
   std::vector<ObjectConfig> one_of;          // 다른 모양들 (저마다 name · parts · lights · contact_shadow 만). 파일에는 위의 모양에서 다른 칸만 적고, 여기에는 합친 것이 있다
   std::optional<Seed> seed;                  // 모양을 고르는 수. 없음 = 월드의 seed 와 이름에서, 월드에도 없으면 0 (위의 모양 그대로)
