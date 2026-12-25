@@ -55,6 +55,7 @@ class Stage : public QWidget {
   void look(const Box& box);
   bool preview(const QString& path);  // 끌어 오는 파일의 모습을 읽는다
   [[nodiscard]] std::pair<Keys, render::Vec3> under(const QPointF& at) const;  // 커서 밑의 것과 그 자리 (빈 곳이면 바닥)
+  [[nodiscard]] render::Vec3 landing(const QPointF& at) const;  // 끌어온 것이 놓일 자리: 바닥이나 눕은 면 위
   [[nodiscard]] bool inside(int id, const Keys& at) const;                     // 그것이거나 그 안의 것
 
   // 화면의 조각 하나하나가 문서의 어디인가. id = 번호 + 1

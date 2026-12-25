@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "fields.hpp"
 #include "srf_engine/math.hpp"
 #include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/objects/solid/solid.hpp"
@@ -30,7 +31,7 @@ render::Instance piece(std::shared_ptr<const render::Mesh> mesh, const render::P
   return out;
 }
 
-double rounded(double value) { return std::round(value * 1e4) / 1e4; }  // 0.1 mm
+double rounded(double value) { return std::round(value * 1e4) / 1e4 + 0.0; }  // + 0.0: -0 을 0 으로  // 0.1 mm
 
 const ObjectConfig* child_of(const std::vector<ObjectConfig>& objects, const std::string& name) {
   const auto found = std::find_if(objects.begin(), objects.end(), [&](const auto& object) { return object.name == name; });
@@ -78,8 +79,9 @@ Stage::Stage(Documents& documents, srf_engine::Node& node, Kind kind, QWidget* p
     const Keys& at = targets_[static_cast<std::size_t>(id - 1)].at;
     if (at == selected_) return true;
     const Json object = kind_ == Kind::World ? Documents::at(documents_.effective(path_), at) : Json();
-    return object["body_type"].as_string() == "dynamic" || object.contains("urdf");
+    return object["body_type"].as_string() == "dynamic" || stands_on_floor(object);
   };
+  scene_.edits.liftable = [this](int id) { return id > 0 && !stands_on_floor(Documents::at(documents_.effective(path_), targets_[static_cast<std::size_t>(id - 1)].at)); };
   scene_.edits.place = [this](int id) {
     const auto at = place_of(id).translation;
     return render::Vec3{at.x, at.y, at.z};
@@ -122,7 +124,7 @@ void Stage::set_grid(bool on) {
   render::Material line;
   line.color = {0.42F, 0.44F, 0.47F}, line.emissive = 1.0F;
   if (on) {
-    const auto along = render::make_box(40.0, 0.006, 0.001), across = render::make_box(0.006, 40.0, 0.001);
+    const auto along = render::make_box(40.0, 0.018, 0.001), across = render::make_box(0.018, 40.0, 0.001);
     for (int i = -20; i <= 20; ++i) {
       grid_.push_back(piece(along, render::Pose::translation(0, i, 0), line));
       grid_.push_back(piece(across, render::Pose::translation(i, 0, 0), line));
@@ -154,7 +156,14 @@ std::pair<Keys, render::Vec3> Stage::under(const QPointF& at) const {
   return {{}, ground ? render::Vec3{ground->first, ground->second, 0.0} : render::Vec3{}};
 }
 
-render::Vec3 Stage::middle() const { return under({width() / 2.0, height() / 2.0}).second; }
+render::Vec3 Stage::landing(const QPointF& at) const {
+  render::Vec3 here = under(at).second;
+  const render::Vec3 near = under(at + QPointF(0, 4)).second;  // 조금 아래 화소와 높이가 다르면 눕지 않은 면 (벽 옆면): 그 밑 바닥에
+  if (std::fabs(here.z - near.z) > 0.3 * std::hypot(here.x - near.x, here.y - near.y)) here.z = 0.0;
+  return here;
+}
+
+render::Vec3 Stage::middle() const { return landing({width() / 2.0, height() / 2.0}); }
 
 void Stage::drag(int id, std::optional<double> x, std::optional<double> y, std::optional<double> z, std::optional<double> yaw) {
   const Target& target = targets_[static_cast<std::size_t>(id - 1)];
@@ -245,7 +254,7 @@ bool Stage::eventFilter(QObject*, QEvent* event) {
     }
     case QEvent::DragMove: {
       auto* drag = static_cast<QDragMoveEvent*>(event);
-      coming_at_ = under(drag->position()).second;
+      coming_at_ = landing(drag->position());
       show_scene();
       drag->setDropAction(Qt::CopyAction);
       drag->accept();
@@ -257,7 +266,7 @@ bool Stage::eventFilter(QObject*, QEvent* event) {
       return true;
     case QEvent::Drop: {
       auto* drop = static_cast<QDropEvent*>(event);
-      const render::Vec3 at = under(drop->position()).second;
+      const render::Vec3 at = landing(drop->position());
       coming_at_.reset();
       show_scene();
       drop->setDropAction(Qt::CopyAction);

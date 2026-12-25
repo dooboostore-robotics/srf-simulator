@@ -136,6 +136,8 @@ std::vector<std::string> choices_of(const std::string& name, const Keys& at) {
   return {};
 }
 
+bool stands_on_floor(const srf_engine::Json& object) { return object.contains("urdf") && !object["urdf"].is_null(); }
+
 const char* choice_label(const std::string& choice) {
   if (choice == "static") return tr_later("srf-simulator.choice.static");
   if (choice == "dynamic") return tr_later("srf-simulator.choice.dynamic");

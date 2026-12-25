@@ -39,7 +39,7 @@ class SceneEditor {
     if (!(left || right) || (!ctrl && !(left && edits.select))) return false;
     const QPointF at = event->position();
     if (left && !ctrl && edits.handles) {
-      if (const auto handles = edits.handles(); handles && (handle_ = handle_at(camera, *handles, at)) != Handle::None) {
+      if (const auto handles = edits.handles(); handles && (handle_ = handle_at(camera, edits, *handles, at)) != Handle::None) {
         hit_ = {handles->id, handles->at.x, handles->at.y, handles->at.z};
         start_yaw_ = handles->yaw;
         start_ = along_handle(camera, at).value_or(0.0);
@@ -109,7 +109,7 @@ class SceneEditor {
     }
     if (edits.handles && event->buttons() == Qt::NoButton) {  // 가리킨 손잡이를 밝힌다
       const auto handles = edits.handles();
-      hover_ = handles ? handle_at(camera, *handles, at) : Handle::None;
+      hover_ = handles ? handle_at(camera, edits, *handles, at) : Handle::None;
     }
     if (!dragging_) return false;
     switch (mode_) {
@@ -182,7 +182,7 @@ class SceneEditor {
     draw(Handle::Yaw, QColor(250, 250, 250), false);
     draw(Handle::X, QColor(236, 72, 72), true);
     draw(Handle::Y, QColor(70, 190, 90), true);
-    draw(Handle::Z, QColor(72, 130, 255), true);
+    if (lifts(scene.edits, *handles)) draw(Handle::Z, QColor(72, 130, 255), true);
   }
 
  private:
@@ -205,10 +205,13 @@ class SceneEditor {
     return out;
   }
 
-  static Handle handle_at(const render::Camera& camera, const SceneEdits::Handles& handles, const QPointF& at) {
+  static bool lifts(const SceneEdits& edits, const SceneEdits::Handles& handles) { return !edits.liftable || edits.liftable(handles.id); }
+
+  static Handle handle_at(const render::Camera& camera, const SceneEdits& edits, const SceneEdits::Handles& handles, const QPointF& at) {
     Handle best = Handle::None;
     double nearest = 9.0;  // 화소
     for (const Handle which : {Handle::Z, Handle::X, Handle::Y, Handle::Yaw}) {
+      if (which == Handle::Z && !lifts(edits, handles)) continue;
       const auto line = handle_line(camera, handles, which);
       for (std::size_t i = 1; i < line.size(); ++i) {
         const QPointF a = line[i - 1], ab = line[i] - a, ap = at - a;

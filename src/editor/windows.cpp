@@ -614,8 +614,9 @@ void MainWindow::place(const std::string& object, const render::Vec3& at) {
     Json entry = Json::object(), pose = Json::object();
     entry["extends"] = file(object);
     pose["x"] = at.x, pose["y"] = at.y;
-    if (at.z > 0.0) pose["z"] = at.z;
+    if (at.z > 0.0 && !stands_on_floor(documents_.effective(documents_.open(object)))) pose["z"] = at.z;
     entry["pose"] = pose;
+    if (!documents_.effective(documents_.open(object))["joint"].is_null()) entry["joint"] = Json();  // 서랍처럼 다른 물건에 붙이는 것: 붙임을 풀고 따로 놓는다
     // 로봇의 몸이면 움직이는 방식 (<이름>_robot.yaml) 도 같이
     const std::string moves = (fs::path(object).parent_path() / (kind + "_robot.yaml")).string();
     if (fs::exists(moves)) {
@@ -624,6 +625,12 @@ void MainWindow::place(const std::string& object, const render::Vec3& at) {
       documents_.set(path_, {"robots", name}, robot, tag);
     }
     documents_.set(path_, {"objects", name}, entry, tag);
+    try {  // 이것 때문에 (또는 전부터) 월드가 읽히지 않으면 놓지 않고 까닭을 말한다: 목록에만 있고 안 보이면 까닭을 모른다
+      (void)WorldConfig::load(path_, documents_.packages(), documents_.texts());
+    } catch (const std::exception& error) {
+      documents_.undo(path_);
+      return say_error(this, error);
+    }
     choose({"objects", name});
   });
 }

@@ -45,6 +45,7 @@ class Number : public QDoubleSpinBox {
     setKeyboardTracking(false);
     setFocusPolicy(Qt::StrongFocus);
     setMinimumWidth(40);
+    setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);  // 줄 너비를 나눠 갖는다
     connect(this, &QDoubleSpinBox::valueChanged, this, [done = std::move(done)](double value) { done(value); });
   }
   void show_value(double value) {
@@ -256,11 +257,13 @@ void Inspector::add_pose() {
   Keys pose = at_;
   pose.push_back("pose");
   const bool part = at_.size() > 1 && at_[at_.size() - 2] == "parts";  // 부품에는 roll 이 없다
+  const bool floor = stands_on_floor(Documents::at(documents_.effective(path_), at_));
   const auto triple = [&](const char* label, const std::array<const char*, 3>& names, double unit) {
     auto* line = new QHBoxLayout;
     line->setSpacing(2);
     for (std::size_t i = 0; i < 3; ++i) {
-      if (part && std::string(names[i]) == "roll") continue;
+      const std::string name = names[i];
+      if ((part && name == "roll") || (floor && (name == "z" || name == "roll" || name == "pitch"))) continue;
       Keys at = pose;
       at.push_back(names[i]);
       auto* number = new Number([this, at, unit](double value) { set(at, Json(std::round(value * unit * 1e6) / 1e6)); });
@@ -351,6 +354,7 @@ void Inspector::add_row(QFormLayout* form, const Keys& at, const Json& value) {
     };
   } else if (takes_file(name)) {
     auto* button = new QPushButton;
+    button->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);  // 긴 파일 이름이 창을 밀지 않게
     connect(button, &QPushButton::clicked, this, [this, at, name] {
       if (const std::string file = pick_file(name, Documents::at(documents_.effective(path_), at).as_string()); !file.empty()) set(at, Json(file));
     });
