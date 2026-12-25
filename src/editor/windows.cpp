@@ -204,7 +204,7 @@ MainWindow::MainWindow(Documents& documents, srf_engine::Node& node) : documents
   auto* menu = menuBar()->addMenu(tr_text("srf-simulator.editor.menu"));
   const auto open_file = [this](const char* title, const char* folder) {
     const QString file = QFileDialog::getOpenFileName(this, tr_text(title), qt((fs::path(documents_.packages().at("srf_simulator")) / folder).string()), "YAML (*.yaml *.yml)");
-    if (!file.isEmpty()) this->open(file.toStdString());
+    if (!file.isEmpty()) load(file.toStdString());
   };
   menu->addAction(tr_text("srf-simulator.editor.open_world"), QKeySequence::Open, this, [open_file] { open_file("srf-simulator.editor.open_world", "worlds"); });
   menu->addAction(tr_text("srf-simulator.editor.open_object"), QKeySequence("Ctrl+Shift+O"), this, [open_file] { open_file("srf-simulator.editor.open_object", "objects"); });
@@ -358,6 +358,24 @@ void MainWindow::new_world() {
   open_world(documents_.create(path, "objects: {}\n"));
 }
 
+void MainWindow::load(const std::string& file) {
+  try {
+    const std::string path = documents_.open(file);
+    const bool world = is_world(documents_, path);
+    remember(path);
+    if (world) return open_world(path);
+    find_->clear();
+    for (QTreeWidgetItemIterator it(files_); *it != nullptr; ++it) {
+      if ((*it)->data(0, kPath).toString().toStdString() != path) continue;
+      files_->setCurrentItem(*it);  // 접힌 묶음도 펴진다
+      files_->scrollToItem(*it);
+    }
+    statusBar()->showMessage(qt(i18n::text("srf-simulator.editor.loaded", stem(path).toStdString())));
+  } catch (const std::exception& error) {
+    say_error(this, error);
+  }
+}
+
 void MainWindow::open(const std::string& file) {
   try {
     const std::string path = documents_.open(file);
@@ -440,6 +458,27 @@ void MainWindow::list_files() {
     item->setToolTip(0, qt(path));
     if (item->data(0, kPath).toString().toStdString() == now) files_->setCurrentItem(item);
   };
+  // 내가 연 파일 (package 밖): 맨 위에
+  std::vector<std::string> worlds, objects;
+  for (const auto& path : QSettings().value("files").toStringList()) {
+    if (!fs::exists(path.toStdString())) continue;
+    bool world = true;  // 지금은 읽히지 않는 글: 월드로 열어 까닭을 보게 둔다
+    try {
+      world = is_world(documents_, path.toStdString());
+    } catch (const std::exception&) {
+    }
+    (world ? worlds : objects).push_back(path.toStdString());
+  }
+  if (!worlds.empty() || !objects.empty()) {
+    auto* own = group(files_->invisibleRootItem(), tr_text("srf-simulator.editor.my_files"), true);
+    for (const auto& [label, paths, kind] : {std::tuple{"srf-simulator.editor.worlds", &worlds, kWorldFile}, std::tuple{"srf-simulator.editor.objects", &objects, kObjectFile}}) {
+      if (paths->empty()) continue;
+      auto* folder_item = group(own, QString("%1 (%2)").arg(tr_text(label)).arg(paths->size()), true);
+      for (const auto& path : *paths) add(folder_item, path, kind);
+      folder_item->setExpanded(true);
+    }
+    own->setExpanded(true);
+  }
   for (const auto& [name, folder] : documents_.packages()) {
     auto* package = group(files_->invisibleRootItem(), qt(name), true);
     package->setToolTip(0, qt(folder));
@@ -457,18 +496,6 @@ void MainWindow::list_files() {
     package->setExpanded(true);
     if (package->childCount() > 0) package->child(0)->setExpanded(true);
   }
-  const QStringList mine = QSettings().value("files").toStringList();
-  QTreeWidgetItem* own = nullptr;
-  for (const auto& path : mine) {
-    if (!fs::exists(path.toStdString())) continue;
-    if (own == nullptr) own = group(files_->invisibleRootItem(), tr_text("srf-simulator.editor.my_files"), true);
-    try {
-      add(own, path.toStdString(), is_world(documents_, path.toStdString()) ? kWorldFile : kObjectFile);
-    } catch (const std::exception&) {  // 지금은 읽히지 않는다: 월드로 열어 까닭을 보게 둔다
-      add(own, path.toStdString(), kWorldFile);
-    }
-  }
-  if (own != nullptr) own->setExpanded(true);
   emit find_->textChanged(find_->text());
 }
 

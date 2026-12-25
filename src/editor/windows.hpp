@@ -54,6 +54,7 @@ class MainWindow : public QMainWindow {
  public:
   MainWindow(Documents& documents, srf_engine::Node& node);
   void open(const std::string& path);  // 월드면 이 창에, 물건이면 새 창에
+  void load(const std::string& path);  // 월드면 이 창에, 물건이면 목록에 (고른 채로)
   void open_world(const std::string& path);
   ObjectWindow* open_object(const std::string& path);
   void new_world();

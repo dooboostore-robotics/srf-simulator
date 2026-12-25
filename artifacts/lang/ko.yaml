@@ -109,6 +109,7 @@ translation:
   "srf-simulator.editor.in_the_world": "월드에 놓인 것"
   "srf-simulator.editor.is_built_in": "프로그램에 들어 있는 파일이라 덮어쓸 수 없다: %s"
   "srf-simulator.editor.items": "%d개"
+  "srf-simulator.editor.loaded": "%s 를 목록에 불러왔습니다. \"월드에 놓기\" 로 놓거나, 두 번 눌러 편집하세요."
   "srf-simulator.editor.menu": "메뉴"
   "srf-simulator.editor.modified": "수정됨"
   "srf-simulator.editor.my_files": "내 파일"

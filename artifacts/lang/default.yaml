@@ -109,6 +109,7 @@ translation:
   "srf-simulator.editor.in_the_world": "In the world"
   "srf-simulator.editor.is_built_in": "comes with the program and cannot be overwritten: %s"
   "srf-simulator.editor.items": "%d inside"
+  "srf-simulator.editor.loaded": "%s is in the list. Put it in the world, or double-click it to edit."
   "srf-simulator.editor.menu": "Menu"
   "srf-simulator.editor.modified": "modified"
   "srf-simulator.editor.my_files": "My files"

@@ -496,7 +496,7 @@ A `seed` in the world changes what the objects look like, not where they stand o
 ![The editor: files on the left, the world in the middle, the objects of the world and the fields of the chosen one on the right](docs/images/editor.png)
 
 - **Menu**: open a world, open an object, new world, new object, save, save as, package folders, quit.
-- **Left**: the worlds, objects and robots of every package. Double-click a world to open it here, an object to change it in a window of its own. *Put in the world* and a click place an object; a robot gets its `robots` entry too. A file with changes that are not saved says *modified*, and the open world shows them already.
+- **Left**: the worlds, objects and robots of every package. An object opened from the menu is added to this list under *My files*. Double-click a world to open it here, an object to change it in a window of its own. *Put in the world* and a click place an object; a robot gets its `robots` entry too. A file with changes that are not saved says *modified*, and the open world shows them already.
 - **3D view**: click to choose. Drag what is chosen to move it, with Shift up and down, with Alt to turn it. No physics runs: things stay where the file puts them.
 - **Fields**: bold is written in this file, grey comes from `extends`. *+ Add* offers the fields (and in an object window the parts) that fit. The object window also has the YAML text. A wrong value is explained in red and the last good picture stays.
 - **Saving**: overwrite or save under another name. Files that come with the library are saved under another name only.
