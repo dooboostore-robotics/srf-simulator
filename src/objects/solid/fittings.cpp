@@ -1,6 +1,7 @@
 #include "srf_simulator/objects/solid/fittings.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <utility>
 
@@ -130,6 +131,49 @@ std::shared_ptr<const Mesh> pad(double hx, double hy, double hz, double round, d
   });
   smooth_normals(out, 1.3);
   return std::make_shared<const Mesh>(std::move(out));
+}
+
+void board(std::vector<SolidPart>& out, const SolidPart& box, double round) {
+  SolidPart seen = mesh_part(rounded_box(box.a, box.b, box.height / 2.0, std::min({round, 0.9 * box.a, 0.9 * box.b, 0.45 * box.height}), 2), box.x, box.y, box.z0 + box.height / 2.0, box.color, box.yaw).with(box.surface);
+  seen.pitch = box.pitch;
+  out.push_back(seen);
+  out.push_back(hidden(box));
+}
+
+std::shared_ptr<const Mesh> leaf(double length, double width, double droop, int segments) {
+  constexpr std::array<double, 5> kWide{0.12, 0.8, 1.0, 0.65, 0.0};
+  const auto stride = static_cast<std::size_t>(4 / std::clamp(segments, 1, 4));
+  Mesh out;
+  for (const double face : {1.0, -1.0}) {
+    const auto first = static_cast<std::uint32_t>(out.positions.size());
+    for (std::size_t i = 0; i < kWide.size(); i += stride) {
+      const double t = static_cast<double>(i) / 4.0, x = length * t, z = length * 0.25 * t * (1.0 - t) - droop * t * t, half = 0.5 * width * kWide[i];
+      for (const double side : {-1.0, 0.0, 1.0}) {
+        out.positions.push_back({static_cast<float>(x), static_cast<float>(side * half), static_cast<float>(z + (side == 0.0 ? 0.0 : 0.35 * half))});
+        out.normals.push_back({0.0F, static_cast<float>(-0.33 * side * face), static_cast<float>(face)});
+        out.uvs.push_back({static_cast<float>(x), static_cast<float>(side * half)});
+      }
+    }
+    for (std::uint32_t i = 0; i < 4 / stride; ++i)
+      for (std::uint32_t k = 0; k < 2; ++k) {
+        const std::uint32_t a = first + 3 * i + k, b = a + 3, c = b + 1, d = a + 1;
+        if (face > 0.0) out.indices.insert(out.indices.end(), {a, b, c, a, c, d});
+        else out.indices.insert(out.indices.end(), {a, c, b, a, d, c});
+      }
+  }
+  return std::make_shared<const Mesh>(std::move(out));
+}
+
+std::shared_ptr<const Mesh> bush(unsigned seed, double radius, int count, double length, double width) {
+  Variation v(seed);
+  Pile out;
+  out.add(lumpy_sphere(0.66 * radius, 0.35, seed, 6));
+  for (int i = 0; i < count; ++i) {
+    const double z = 1.0 - 2.0 * (i + 0.5) / count, turn = 2.399963 * i + v.uniform(-0.3, 0.3), flat = std::sqrt(1.0 - z * z), root = radius * v.uniform(0.5, 0.95);
+    const double lift = std::clamp(0.8 * std::asin(z) + v.uniform(-0.1, 0.5), -1.2, 1.45), k = v.uniform(0.75, 1.2);
+    out.add(leaf(k * length, k * width, 0.3 * length, 2), root * flat * std::cos(turn), root * flat * std::sin(turn), root * z, turn + v.uniform(-0.5, 0.5), -lift, v.uniform(-0.4, 0.4));
+  }
+  return out.part({}).mesh;
 }
 
 }  // namespace srf_simulator::fittings

@@ -359,7 +359,7 @@ SRF_TEST(metal_matches_between_cpu_and_gpu_and_changes_only_the_colour) {
 
 // 제공하는 물체 가운데 맨 금속 면이 있는 것 — 나머지는 어느 seed 에서도 금속이 없다 (칠한 쇠 · 녹 · 인쇄한 캔은 비금속)
 SRF_TEST(only_bare_metal_objects_are_metallic) {
-  const std::set<std::string> expected{"desk", "table", "office_chair", "cabinet", "pedestal", "laptop", "monitor", "barrel", "stool", "litter", "floor_outlet", "door", "window_wall", "glass_partition", "white_column", "partition", "gabion", "ceiling_light", "sprinkler", "exit_sign", "water_tank", "striped_pillar", "coca_cola_can", "coca_cola_can_crushed", "maze_pillar_connector", "maze_pillar_profile", "forklift", "conveyor", "sign", "workbench", "fire_extinguisher"};
+  const std::set<std::string> expected{"desk", "table", "office_chair", "cabinet", "pedestal", "laptop", "monitor", "barrel", "stool", "litter", "floor_outlet", "door", "window_wall", "glass_partition", "white_column", "partition", "gabion", "ceiling_light", "sprinkler", "exit_sign", "water_tank", "striped_pillar", "coca_cola_can", "coca_cola_can_crushed", "maze_pillar_connector", "maze_pillar_profile", "forklift", "conveyor", "sign", "workbench", "fire_extinguisher", "bench", "chair", "desk_lamp", "crate"};
   std::vector<gallery::Entry> entries;
   gallery::add_furniture(entries), gallery::add_devices(entries), gallery::add_building(entries), gallery::add_town(entries), gallery::add_items(entries);
   for (const auto& entry : entries) {

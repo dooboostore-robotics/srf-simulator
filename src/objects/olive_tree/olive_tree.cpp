@@ -1,6 +1,7 @@
 #include "srf_simulator/objects/olive_tree/olive_tree.hpp"
 
 #include "srf_simulator/objects/solid/pot_plant.hpp"
+#include <algorithm>
 #include "srf_simulator/objects/solid/wear.hpp"
 
 #include <cmath>
@@ -29,7 +30,12 @@ std::vector<SolidPart> OliveTree::make_parts(unsigned seed) {
     const double lx = twin ? lean * 0.6 + (t == 0 ? -0.08 : 0.08) : lean * 1.2;
     const auto path = srf_simulator::bezier({ox, 0, soil}, {ox + 0.05, 0, soil + 0.5 * tall}, {lx, 0.05, top - 0.4 * tall}, {lx * 1.1, 0.0, top}, 20);
     for (const std::size_t k : {0U, 10U}) parts.push_back(hidden_rod(path[k], path[k + 10], twin ? 0.035 : 0.045, bark));  // 줄기 (충돌). 가지 · 잎은 부딪히지 않는다
-    parts.push_back(mesh_part(srf_simulator::sweep(path, srf_simulator::circle_section(twin ? 0.035 : 0.045, 12), {1, 0, 0}),
+    parts.push_back(mesh_part(warped(*srf_simulator::sweep(path, srf_simulator::circle_section(twin ? 0.035 : 0.045, 12), {1, 0, 0}), [&](Vec3f p) {  // 밑동이 굵고 위로 가늘다, 껍질이 울퉁불퉁
+                                const double at = std::clamp((p[2] - soil) / (top - soil), 0.0, 1.0);
+                                const Vec3f& axis = path[static_cast<std::size_t>(std::lround(at * static_cast<double>(path.size() - 1)))];
+                                const double k = 1.3 - 0.75 * at + 0.45 * std::exp(-14.0 * at) + 0.09 * std::sin(41.0 * p[2] + 3.0 * std::atan2(p[1] - axis[1], p[0] - axis[0]));
+                                return Vec3f{axis[0] + (p[0] - axis[0]) * k, axis[1] + (p[1] - axis[1]) * k, p[2]};
+                              }),
                               0, 0, 0, bark)
                         .with({"wood", 0.3, 0.1}));
   }
@@ -38,10 +44,10 @@ std::vector<SolidPart> OliveTree::make_parts(unsigned seed) {
   for (int i = 0, n = 5 + v.pick(4); i < n; ++i) {
     const double a = v.uniform(0.0, 2.0 * kPi), r = v.uniform(0.15, 0.45) * (wide ? 1.2 : 0.8), z = v.uniform(1.25, 2.1) * tall, size = v.uniform(0.2, 0.32);
     const double cx = lean + r * std::cos(a) * 0.7, cy = r * std::sin(a) * 0.7, cz = soil + z * (wide ? 0.9 : 1.05);
-    parts.push_back(mesh_part(srf_simulator::sweep({{lean * 1.1, 0, top - 0.1 * tall}, {cx, cy, cz - size * 0.5}}, srf_simulator::circle_section(0.015, 8), {1, 0, 0}),
+    parts.push_back(mesh_part(srf_simulator::sweep({{lean * 1.1, 0, top - 0.1 * tall}, {0.4 * lean * 1.1 + 0.6 * cx, 0.6 * cy, 0.5 * (top - 0.1 * tall) + 0.5 * (cz - size * 0.5) - 0.03}, {cx, cy, cz - size * 0.5}}, srf_simulator::circle_section(0.012, 7), {1, 0, 0}),
                               0, 0, 0, bark)
                         .with({"wood", 0.3, 0.1}));
-    parts.push_back(mesh_part(srf_simulator::lumpy_sphere(size, 0.35, seed * 19U + static_cast<unsigned>(i), 9), cx, cy, cz, v.shade(leaf, 0.1), a)
+    parts.push_back(mesh_part(fittings::bush(seed * 19U + static_cast<unsigned>(i), size, 62, 0.13, 0.03), cx, cy, cz, v.shade(leaf, 0.1), a)
                         .with({"leaves", 0.35, 0.05}));
   }
   return parts;

@@ -34,4 +34,11 @@ void scuffs(std::vector<SolidPart>& out, Variation& v, int count, double x0, dou
 // 모서리가 둥근 판을 촘촘히 나눈 것 (반폭, 가운데가 원점): map 으로 휜다 (방석 · 등받이). cell = 칸 크기
 std::shared_ptr<const Mesh> pad(double hx, double hy, double hz, double round, double cell, const std::function<Vec3f(Vec3f)>& map = {});
 
+// 모서리를 둥글린 판: 보이는 것은 메시, 부딪히는 것 · 광선에 맞는 것은 준 상자 그대로
+void board(std::vector<SolidPart>& out, const SolidPart& box, double round = 0.003);
+// 잎 하나: 원점에서 +x 로 뻗고 끝이 droop (m) 만큼 처진다. 가운데가 접히고 양면이다
+std::shared_ptr<const Mesh> leaf(double length, double width, double droop, int segments = 4);
+// 잎 뭉치: 반지름 radius 의 공 겉에서 바깥으로 난 잎 count 장 + 속의 어두운 덩어리. 가운데가 원점, seed 로 다르다
+std::shared_ptr<const Mesh> bush(unsigned seed, double radius, int count, double length, double width);
+
 }  // namespace srf_simulator::fittings

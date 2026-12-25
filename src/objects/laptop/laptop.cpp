@@ -5,6 +5,7 @@
 #include <array>
 #include <cmath>
 
+#include "srf_simulator/objects/solid/fittings.hpp"
 #include "srf_simulator/objects/solid/variation.hpp"
 #include "srf_simulator/mesh/mesh.hpp"
 
@@ -60,6 +61,9 @@ std::vector<SolidPart> Laptop::make_parts(double desk_height, unsigned seed) {
   SolidPart lid_body = hidden(box(lid_at[0], lid_at[1], 0.004, half_w, lid_z - 0.11, 0.22, body, true, yaw));  // 덮개 (충돌)
   lid_body.pitch = -lid;
   parts.push_back(lid_body);
+  using namespace fittings;
+  Pile black, rubber, hinge;
+  const auto put = [&](Pile& pile, const std::shared_ptr<const Mesh>& mesh, double lx, double ly, double z, double more = 0.0) { const auto q = at(lx, ly); pile.add(mesh, q[0], q[1], z, yaw + more); };
   // 자판: 위를 보는 그림 판 (그림 위쪽 = 경첩 쪽). 자판 색이 seed 마다 (검정 · 흰 · 은색 키)
   const auto keys_at = at(-0.035 * k, 0.0);
   SolidPart keyboard = mesh_part(image_quad(0.28 * k, 0.14 * k), keys_at[0], keys_at[1], base_top + 0.0008, v.shade({0.9, 0.9, 0.92}, 0.12), yaw).with({"keyboard.png", 1.0, 0.3});
@@ -73,6 +77,23 @@ std::vector<SolidPart> Laptop::make_parts(double desk_height, unsigned seed) {
   }
   // 몸체: 두께 2·thick · 폭 · 깊이 (k 로 함께) — 덮개 (폭) · 경첩 (뒤 가장자리) 과 같은 치수
   parts.insert(parts.begin(), mesh_part(srf_simulator::rounded_box(half_d, half_w, thick, 0.006, 3), 0, 0, desk_height + thick, body, yaw).with(shell));
+  hinge.add(tube({{0.0, -half_w * 0.72, 0.0}, {0.0, half_w * 0.72, 0.0}}, 0.0045, 12), at(hinge_x + 0.001, 0.0)[0], at(hinge_x + 0.001, 0.0)[1], base_top + 0.001, yaw);  // 경첩
+  parts.push_back(hinge.part(body, shell));
+  for (const double sx : {-1.0, 1.0}) for (const double sy : {-1.0, 1.0}) put(rubber, lathe({{0.0, 0.0}, {0.007, 0.0}, {0.006, 0.0016}, {0.0, 0.0016}}, 12), sx * (half_d - 0.02), sy * (half_w - 0.025), desk_height - 0.0002);
+  parts.push_back(rubber.part({0.07, 0.07, 0.07}, {"rubber", 0.1, 0.1}));
+  for (const double side : {-1.0, 1.0}) {  // 옆의 꽂는 자리 · 자판 옆의 스피커 구멍
+    for (int i = 0; i < 2; ++i) put(black, rounded_box(0.0045, 0.0006, 0.0014, 0.0005, 1), -half_d + 0.022 + 0.015 * i, side * (half_w + 0.0001), desk_height + thick);
+    for (int i = 0; i < 12; ++i) put(black, rounded_box(0.0018, 0.0009, 0.0003, 0.0002, 1), (-0.085 + 0.009 * i) * k, side * (half_w - 0.011), base_top + 0.0002);
+  }
+  put(black, lathe({{0.0011, 0.0}, {0.0, 0.0003}}, 8), half_d - 0.004, half_w - 0.03, base_top);
+  parts.push_back(black.part({0.05, 0.05, 0.06}).rough(0.6));
+  {  // 화면 위의 카메라
+    const double up = 0.11 - 0.5 * bezel, p = -lid;
+    const auto eye = at(hinge_x - lift * std::sin(lid) + 0.0046 * std::cos(p) + up * std::sin(p), 0.0);
+    SolidPart camera = mesh_part(rounded_box(0.0004, 0.0016, 0.0016, 0.0003, 2), eye[0], eye[1], lid_z - 0.0046 * std::sin(p) + up * std::cos(p), {0.02, 0.02, 0.03}, yaw);
+    camera.pitch = p;
+    parts.push_back(camera.rough(0.1));
+  }
   // 옆면 통풍구 (몇 줄 · 없는 것도 있다)
   for (int i = 0, n = v.pick(4); i < n; ++i) {
     const double vx = (-0.07 + 0.018 * i) * k;

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "srf_simulator/mesh/mesh.hpp"
+#include "srf_simulator/objects/solid/fittings.hpp"
 #include "srf_simulator/objects/solid/solid.hpp"
 #include "srf_simulator/objects/solid/variation.hpp"
 
@@ -32,7 +33,10 @@ inline std::vector<SolidPart> make_pot(Variation& v, double r, double h, double&
     parts.push_back(mesh_part(srf_simulator::rounded_box(half, half, h / 2.0, 0.02, 2), 0, 0, h / 2.0, color).with(surface));
     parts.push_back(hidden(box(0, 0, half, half, 0.0, h, color)));
     soil_z = h;
-    parts.push_back(cyl(0, 0, half * 0.9, h - 0.002, 0.004, {0.22, 0.15, 0.1}, false).rough(roughness::kSoil));  // 흙
+    fittings::Pile lip;  // 윗 테두리
+    for (const double side : {-1.0, 1.0}) lip.add(rounded_box(half + 0.004, 0.012, 0.014, 0.004, 1), 0, side * (half - 0.008), h - 0.004).add(rounded_box(0.012, half + 0.004, 0.014, 0.004, 1), side * (half - 0.008), 0, h - 0.004);
+    parts.push_back(lip.part(color, surface));
+    parts.push_back(box(0, 0, half - 0.012, half - 0.012, h - 0.002, 0.004, {0.3, 0.21, 0.15}, false).with({"soil", 0.25, 0.0}));  // 흙
     return parts;
   }
   // 둥근 화분: 옆 모양 (바닥 · 윗 반지름, 높이) 을 돌려 만든다. 그릇은 낮고 넓다
@@ -44,14 +48,21 @@ inline std::vector<SolidPart> make_pot(Variation& v, double r, double h, double&
     height = 0.6 * h;
   }
   soil_z = height * 0.92;
-  parts.push_back(mesh_part(srf_simulator::lathe({{0.0, 0.0}, {bottom, 0.0}, {top, height}, {top * 0.93, height}, {top * 0.93, soil_z}, {0.0, soil_z}}), 0, 0, 0, color)
+  parts.push_back(mesh_part(srf_simulator::lathe({{0.0, 0.0}, {0.9 * bottom, 0.0}, {0.92 * bottom, 0.02 * height}, {bottom, 0.035 * height}, {bottom + 0.8 * (top - bottom), 0.8 * height}, {top - 0.012, height - 0.03}, {top, height - 0.024}, {top, height - 0.006}, {top - 0.006, height}, {top * 0.93, height - 0.003}, {top * 0.92, soil_z}, {0.0, soil_z}}, 36), 0, 0, 0, color)
                       .with(surface));
   parts.push_back(hidden(cyl(0, 0, top, 0.0, height, color)));
-  parts.push_back(cyl(0, 0, top * 0.93, soil_z - 0.002, 0.004, {0.22, 0.15, 0.1}, false).rough(roughness::kSoil));  // 흙
+  parts.push_back(cyl(0, 0, top * 0.92, soil_z - 0.002, 0.004, {0.3, 0.21, 0.15}, false).with({"soil", 0.25, 0.0}));  // 흙
   if (shape == 0) {  // 항아리: 입구 쪽 얇은 테두리 띠 (이음매)
     parts.push_back(cyl(0, 0, top * 1.02, height * 0.8, 0.02, color, false).with(surface));
   }
   return parts;
+}
+
+// 다육 한 송이: 두꺼운 잎이 나선으로 겹친다 (키 · 반지름 s)
+inline std::shared_ptr<const Mesh> rosette(double s) {
+  fittings::Pile out;
+  for (int k = 0; k < 16; ++k) out.add(fittings::leaf(s * (1.25 - 0.045 * k), s * 0.6, -0.25 * s, 2), 0, 0, -0.6 * s + 0.055 * s * k, 2.399963 * k, -(0.25 + 0.07 * k));
+  return out.part({}).mesh;
 }
 
 // 식물 한 그루: 흙 윗면 (z = soil_z) 가운데에 자란다. size = 키 · 폭 배율 (m, 1 = 기본 크기), r = 화분 반지름 (잎이 퍼지는 폭을 잡는다).
@@ -65,8 +76,10 @@ inline std::vector<SolidPart> make_foliage(Variation& v, unsigned seed, double s
   if (kind == 0) {  // 덩어리
     for (int i = 0, n = 3 + v.pick(4); i < n; ++i) {
       const double a = v.uniform(0.0, 2.0 * kPi), d = v.uniform(0.0, r * 1.1), s = v.uniform(0.14, 0.24) * size;
-      parts.push_back(mesh_part(srf_simulator::lumpy_sphere(s, 0.3, seed * 13U + static_cast<unsigned>(i), 10), d * std::cos(a), d * std::sin(a),
-                                soil_z + s * 0.8 + v.uniform(0.0, 0.35) * size, v.shade(green, 0.1), a)
+      const Color tone = v.shade(green, 0.1);
+      const double z = soil_z + s * 0.8 + v.uniform(0.0, 0.35) * size;
+      parts.push_back(mesh_part(fittings::tube(srf_simulator::bezier({0.0, 0.0, soil_z}, {0.0, 0.0, 0.5 * (soil_z + z)}, {0.6 * d * std::cos(a), 0.6 * d * std::sin(a), 0.4 * soil_z + 0.6 * z}, {d * std::cos(a), d * std::sin(a), z}, 8), 0.007 * std::max(0.6, size), 6), 0, 0, 0, {0.45, 0.36, 0.22}).with({"wood", 0.3, 0.1}));  // 가지
+      parts.push_back(mesh_part(fittings::bush(seed * 13U + static_cast<unsigned>(i), s, 46, 0.55 * s, 0.24 * s), d * std::cos(a), d * std::sin(a), z, tone, a)
                           .with({"leaves", 0.3, 0.05}));
     }
   } else if (kind == 1) {  // 줄기: 흙에서 여러 갈래로 뻗고 끝마다 잎 뭉치
@@ -78,21 +91,21 @@ inline std::vector<SolidPart> make_foliage(Variation& v, unsigned seed, double s
       parts.push_back(mesh_part(srf_simulator::sweep(path, srf_simulator::circle_section(0.006 * std::max(0.6, size), 6), {0, 0, 1}), 0, 0, 0, {0.45, 0.36, 0.22})
                           .with({"wood", 0.3, 0.1}));
       for (const std::size_t k : {0U, 6U}) parts.push_back(hidden_rod(path[k], path[k + 6], 0.006 * std::max(0.6, size), {0.45, 0.36, 0.22}));  // 줄기 (충돌). 잎은 부딪히지 않는다
-      parts.push_back(mesh_part(srf_simulator::lumpy_sphere(v.uniform(0.09, 0.14) * size, 0.3, seed * 23U + static_cast<unsigned>(i), 8), tx, ty,
+      parts.push_back(mesh_part(fittings::bush(seed * 23U + static_cast<unsigned>(i), v.uniform(0.09, 0.14) * size, 34, 0.1 * size, 0.045 * size), tx, ty,
                                 soil_z + height + 0.04 * size, v.shade(leaf, 0.1), a)
                           .with({"leaves", 0.3, 0.05}));
     }
   } else if (kind == 2) {  // 다육: 작은 알맹이가 땅을 덮는다
     for (int i = 0, n = 10 + v.pick(9); i < n; ++i) {
       const double a = v.uniform(0.0, 2.0 * kPi), d = v.uniform(0.0, r * 1.05), s = v.uniform(0.03, 0.05) * std::max(0.8, size);
-      parts.push_back(mesh_part(srf_simulator::lumpy_sphere(s, 0.15, seed * 29U + static_cast<unsigned>(i), 6), d * std::cos(a), d * std::sin(a), soil_z + s * 0.7,
+      parts.push_back(mesh_part(rosette(s), d * std::cos(a), d * std::sin(a), soil_z + s * 0.7,
                                 v.shade({0.55, 0.7, 0.5}, 0.1), a)
                           .with({"leaves", 0.25, 0.1}));
     }
   } else {  // 넓은 덤불: 낮고 넓게 퍼진 잎 (세로로 눌린 뭉치)
     for (int i = 0, n = 5 + v.pick(4); i < n; ++i) {
       const double a = v.uniform(0.0, 2.0 * kPi), d = v.uniform(0.2, 0.9) * r, s = v.uniform(0.12, 0.18) * size;
-      parts.push_back(mesh_part(srf_simulator::lumpy_sphere(s, 0.3, seed * 31U + static_cast<unsigned>(i), 8), d * std::cos(a), d * std::sin(a), soil_z + s * 0.6,
+      parts.push_back(mesh_part(fittings::bush(seed * 31U + static_cast<unsigned>(i), s, 42, 0.75 * s, 0.2 * s), d * std::cos(a), d * std::sin(a), soil_z + s * 0.6,
                                 v.shade(green, 0.1), a)
                           .with({"leaves", 0.3, 0.05}));
     }

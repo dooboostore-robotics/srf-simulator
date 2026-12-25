@@ -5,6 +5,7 @@
 
 #include <cmath>
 
+#include "srf_simulator/objects/solid/fittings.hpp"
 #include "srf_simulator/objects/solid/variation.hpp"
 #include "srf_simulator/mesh/mesh.hpp"
 #include <algorithm>
@@ -45,7 +46,7 @@ std::vector<SolidPart> ArcDesk::make_parts(double radius, double from_deg, doubl
                                    .with({v.material("plastic", {1, 4}), 0.6, 0.45})};
   if (tray) {
     const double mid = 0.5 * (a0 + a1);
-    parts.push_back(box(radius * std::cos(mid), radius * std::sin(mid), 0.25, 0.05, kHeight - kTop - 0.07, 0.05, frame, false, mid + 1.5707963267948966).with({"plastic_1", 0.3, 0.5}));
+    parts.push_back(mesh_part(srf_simulator::sweep(srf_simulator::arc({0, 0, kHeight - kTop - 0.065}, radius, mid - 0.3 / radius, mid + 0.3 / radius, 12), {{-0.05, -0.02}, {0.05, -0.02}, {0.05, 0.03}, {0.046, 0.03}, {0.046, -0.016}, {-0.046, -0.016}, {-0.046, 0.03}, {-0.05, 0.03}}, {0, 0, 1}), 0, 0, 0, frame).with({"plastic_1", 0.3, 0.5}));  // 호를 따라 굽은 홈통
   }
   // 충돌: 상판을 짧은 상자 조각들로 (보이지 않게)
   const int segments = std::max(2, static_cast<int>((to_deg - from_deg) / 8.0));
@@ -65,6 +66,28 @@ std::vector<SolidPart> ArcDesk::make_parts(double radius, double from_deg, doubl
   if (legs_style == 3) {  // 막은 판: 호의 양 끝과 가운데에서 반지름 방향으로 선 얇은 판 (보이기도 · 부딪히기도 한다)
     for (const double t : legs) parts.push_back(box(radius * std::cos(t), radius * std::sin(t), depth / 2.0 - 0.02, 0.012, 0.0, kHeight - kTop, frame, true, t).with({"chipboard", 0.6, 0.1}));
   }
+  fittings::Pile grommets, irons, soles;
+  for (std::size_t i = 0; i + 1 < legs.size(); ++i) {  // 전선 구멍: 다리 사이마다 하나, 상판 뒤쪽 (바깥)
+    const double t = 0.5 * (legs[i] + legs[i + 1]), at = radius + depth / 2.0 - 0.09;
+    grommets.add(srf_simulator::lathe({{0.032, 0.0}, {0.032, 0.002}, {0.027, 0.003}, {0.024, 0.0012}, {0.0, 0.0012}}, 22), at * std::cos(t), at * std::sin(t), kHeight);
+  }
+  for (const double t : legs) {
+    const double c = std::cos(t), s = std::sin(t);
+    const auto at = [&](double r, double z) { return Vec3f{r * c, r * s, z}; };
+    if (legs_style < 2) {  // 상판 밑 받침쇠 · 아래 가로대
+      irons.add(fittings::bar(at(radius - depth / 2.0 + 0.14, kHeight - kTop - 0.006), at(radius + depth / 2.0 - 0.14, kHeight - kTop - 0.006), 0.025, 0.006));
+      const double low = depth / 2.0 - (legs_style == 1 ? 0.2 : 0.08);
+      irons.add(fittings::bar(at(radius - low, 0.16), at(radius + low, 0.16), 0.01, 0.014));
+    }
+    if (legs_style == 2) continue;
+    for (const double side : {-1.0, 1.0}) {
+      const double r = radius + side * (depth / 2.0 - (legs_style == 1 ? 0.2 : 0.05));
+      soles.add(srf_simulator::lathe({{0.02, 0.0}, {0.02, 0.007}, {0.012, 0.016}, {0.0, 0.016}}, 14), r * c, r * s, 0.0);
+    }
+  }
+  parts.push_back(grommets.part({0.15, 0.15, 0.16}, {"plastic_4", 0.2, 0.3}));
+  if (legs_style < 2) parts.push_back(irons.part(frame, {"plastic_1", 0.3, 0.5}));
+  if (legs_style != 2) parts.push_back(soles.part({0.1, 0.1, 0.1}, {"rubber", 0.1, 0.1}));
   for (const double t : legs) {
     if (legs_style >= 2) break;
     const double c = std::cos(t), s = std::sin(t);
