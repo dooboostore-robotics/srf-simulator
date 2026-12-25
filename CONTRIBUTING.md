@@ -27,12 +27,16 @@ git clone https://github.com/dooboostore-robotics/srf-simulator.git
 cd srf-simulator
 ```
 
+It also needs [srf-localization](https://github.com/dooboostore-robotics/srf-localization) (`../srf-localization`,
+`-DSRF_LOCALIZATION_DIR=`), which brings [srf-tf](https://github.com/dooboostore-robotics/srf-tf). What is not next to this
+checkout is fetched from GitHub on the first configure.
+
 The demo app (`srf_simulator`) also needs [srf-viz](https://github.com/dooboostore-robotics/srf-viz) next to this
 checkout (`../srf-viz`, override with `-DSRF_VIZ_DIR=`) and Qt 6.
 
 ## Building and running the tests
 
-Requirements: CMake ≥ 3.25, a C++20 compiler (GCC 12+ / Clang 15+), Ninja (optional), zlib and zstd (for srf-engine), git (MuJoCo 3.3 is downloaded and built with FetchContent if it is not installed). Qt 6.4+ Widgets for the tests (they need the renderer), the simulator window and the demo app (all skipped when Qt is not found).
+Requirements: CMake ≥ 3.25, a C++20 compiler (GCC 12+ / Clang 15+), Ninja (optional), zlib and zstd (for srf-engine), libjpeg (for srf-localization), git (MuJoCo 3.3 is downloaded and built with FetchContent if it is not installed). Qt 6.4+ Widgets for the tests (they need the renderer), the simulator window and the demo app (all skipped when Qt is not found).
 
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
@@ -63,7 +67,7 @@ registered with CTest, so `ctest --test-dir build` runs them all.
 - Keep pull requests small and focused: one change per PR. Open an issue first for larger changes, so the design
   can be agreed before the code is written.
 - Add or update tests for every logic change, and make sure the build and all tests pass locally.
-- Update the documentation ([`README.md`](README.md)) and [`CHANGELOG.md`](CHANGELOG.md) (under `[Unreleased]`) in the
+- Update the documentation ([`README.md`](README.md), its Korean twin [`README_KO.md`](README_KO.md), [`docs/`](docs/)) and [`CHANGELOG.md`](CHANGELOG.md) (under `[Unreleased]`) in the
   same PR when behavior, options or public API change.
 - Write commit subjects in the imperative mood, about 72 characters at most. A `type(scope):` prefix such as
   `feat(net):` or `fix(tf):` is common in this project's history.
@@ -80,7 +84,8 @@ Please do **not** report security vulnerabilities in public issues — see [SECU
 
 ## Documentation
 
-[`README.md`](README.md) — simulation loop, worlds, robots and the demo app.
+[`README.md`](README.md) ([Korean](README_KO.md)) — simulation loop, worlds, robots and the demo app.
+[`docs/architecture.md`](docs/architecture.md) — parts, threads and one step of the simulation.
 
 ## License
 

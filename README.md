@@ -2,35 +2,103 @@ English · [한국어](README_KO.md)
 
 # srf-simulator
 
-> **In one line**: a lightweight 2.5D simulator that runs the **same robot stack** as the real robot, no hardware needed. The core steps a caller-built `World` and robot at a fixed rate and produces only **immutable snapshots** for the display to read. Topic wiring (`cmd_vel`, `scan` …) is attached by the app as "hardware stubs".
+**Test the robot before you build the robot.** A light simulator that runs the same program as the real machine. [See it on the site](https://dooboostore-robotics.github.io/simulator).
+
+![TurtleBot3 robots with arms drive between the desks of an office while the camera rises](docs/images/front/hero.gif)
+
+*An office world with robots driving preset speeds. Simulation.*
+
+| Rooms ready to use | Robots ready to use | The same program |
+|---|---|---|
+| <img src="docs/images/front/room.jpg" width="250" alt="A brick room with two robots"> | <img src="docs/images/front/arms.jpg" width="250" alt="A robot with three arms"> | <img src="docs/images/front/camera.jpg" width="250" alt="Color and depth image of the simulated camera"> |
+| Offices, a classroom, a town, a maze. A seed changes the details of the offices and the classroom, so each test can run in a slightly different room. | TurtleBot3 with or without its arm, UR arms, a drone, or your own from a URDF or a few lines of C++. Physics by MuJoCo. | Simulated lidar, IMU, cameras and wheels take the place of the drivers. Your navigation and mapping code does not change. |
+
+## Try it: a robot in an office
+
+Put a TurtleBot3 in a furnished office, drive it for two seconds and read its lidar. It prints one line for each turn of the lidar; the noise differs in every run:
+
+```text
+0.1 s: x = 26.01 m, 2.99 m free ahead
+0.2 s: x = 26.03 m, 2.96 m free ahead
+0.3 s: x = 26.05 m, 2.97 m free ahead
+```
+
+```cpp
+#include <cstdio>
+#include "srf_simulator/robots/robotis/turtlebot3_waffle_pi/turtlebot3_waffle_pi.hpp"
+#include "srf_simulator/worlds/office_world.hpp"
+
+using srf_simulator::robots::robotis::TurtleBot3WafflePi;
+
+int main() {
+  srf_simulator::worlds::OfficeWorld office;  // 30 x 18 m, desks, chairs, doors, physics
+  auto body = std::make_unique<TurtleBot3WafflePi>(/*noisy*/ true);
+  auto& robot = *body;
+  office.add(std::move(body), srf_engine::msgs::Pose2D{26.0, 8.0, 0.0});
+  robot.set_scan_callback([&](const srf_engine::msgs::LaserScan& scan) {
+    std::printf("%.1f s: x = %.2f m, %.2f m free ahead\n",
+                office.time(), robot.pose.x, scan.ranges[0]);
+  });
+
+  srf_engine::msgs::Twist forward;
+  forward.linear.x = 0.2;  // m/s
+  robot.set_command(forward);
+  for (int i = 0; i < 200; ++i) office.step(0.01);  // 2 s
+}
+```
+
+No window and no graphics card needed. MuJoCo also prints a few harmless name warnings. Build it with the `CMakeLists.txt` of [Use it in your project](#7-use-it-in-your-project), linking `srf_simulator::robots` as well. To see something move right away, run the [demo](#6-try-it).
+
+## What is inside
+
+> **In one line**: a lightweight simulator (2.5D, or 3D physics with MuJoCo when you turn it on) that runs the **same robot stack** as the real robot, no hardware needed. The core steps a caller-built `World` and robot at a fixed rate and produces only **immutable snapshots** for the display to read. Topic wiring (`cmd_vel`, `scan` …) is attached by the app as "hardware stubs".
 
 ![Simulator truth view — maze world, TurtleBot3, pucks, noise-free lidar (red dots)](docs/images/simulator-truth-view.png)
 
-*Truth view of the `srf_simulator` demo. The top-left HUD shows simulation time, true pose, command and wheel angles. Red dots are the noise-free lidar.*
+*Truth view of the `srf_simulator` demo. The top-left HUD shows simulation time, true pose, command and wheel angles. Red dots are the noise-free lidar. This simple view draws the robot as a block.*
 
-![recycling-ws simulator built on srf-simulator: arena, recycling bins, a can and a bottle, the TurtleBot3 with its arm, the simulated RealSense color/depth images and arm sliders](docs/images/recycling-ws-simulator.jpg)
+![recycling-ws world built on srf-simulator: a carpeted arena with low walls, three open bins with markers, and the TurtleBot3 with its arm](docs/images/front/arena.jpg)
 
-*A project world built on the same core: [recycling-ws](https://github.com/dooboostore-robotics/srf-examples/tree/main/recycling-ws) adds an arena, bins and objects to pick, the arm and a simulated RealSense, and runs its full robot stack (nav, MoveIt-style planning, detector) against it — `./run-simulator-vizweb.sh`.*
+*A project world built on the same core: [recycling-ws](https://github.com/dooboostore-robotics/srf-examples/tree/main/examples/recycling-ws) adds an arena, bins and objects to pick, the arm and a simulated RealSense, and runs its full robot stack (nav, MoveIt-style planning, detector) against it — `./run-simulator-vizweb.sh`.*
+
+![multi-control-ws simulator built on srf-simulator: a brick room with a wooden and a checkered floor, two TurtleBot3 robots (one with an arm), and the simulated RealSense color and depth images on the right](docs/images/room-two-robots.jpg)
+
+*Several robots in one room, each with its own app: [multi-control-ws](https://github.com/dooboostore-robotics/srf-examples/tree/main/examples/multi-control-ws) — `./run-simulator.sh --world room --robots 'robot1:turtlebot-manipulator,robot2:turtlebot@1.5;0;3.14'`.*
+
+## Flow
+
+```mermaid
+flowchart LR
+  run["SimulationRunner<br/>100 steps / s"] --> world["World<br/>robot · objects"]
+  world -->|true state| snap["Snapshot"]
+  snap --> view["truth view"]
+  world -->|sensor values| stub["hardware stub<br/>or plugin"]
+  stub -->|"scan · imu"| stack["robot stack<br/>same nodes as<br/>the real robot"]
+  stack -->|cmd_vel| stub
+  stub -->|command| world
+```
+
+Parts, threads and one step from start to end: [architecture](docs/architecture.md). How close the simulated sensors are to their formulas: [Measured](#measured).
 
 ## Getting started
 
-Copy the blocks in order. Each one was run as written on macOS and on clean Ubuntu 24.04 and 26.04 machines.
+Copy the blocks in order. They were run on macOS and on clean Ubuntu 24.04 and 26.04 machines on 2026-12-15; libjpeg was added to step 1 later.
 
 ### 1. Prerequisites
 
-CMake 3.25 or newer, a C++20 compiler, git, zlib and zstd (for srf-engine). Qt 6.4 or newer for the truth view and the demo — without Qt only the simulator library builds: no tests, nothing to look at. MuJoCo is downloaded and built for you.
+CMake 3.25 or newer, a C++20 compiler, git, zlib, zstd and libsodium (for srf-engine), libjpeg (for srf-localization). Qt 6.4 or newer for the truth view and the demo — without Qt only the simulator library builds: no tests, nothing to look at. MuJoCo is downloaded and built for you.
 
 **macOS** — the Xcode Command Line Tools (compiler, git, zlib) and [Homebrew](https://brew.sh):
 
 ```bash
 xcode-select --install
-brew install cmake zstd qt
+brew install cmake zstd libsodium jpeg-turbo qt
 ```
 
 **Ubuntu 24.04 / 26.04**:
 
 ```bash
-sudo apt update && sudo apt install -y build-essential cmake git zlib1g-dev libzstd-dev qt6-base-dev
+sudo apt update && sudo apt install -y build-essential cmake git zlib1g-dev libzstd-dev libsodium-dev libjpeg-dev qt6-base-dev
 ```
 
 Tested with Apple Clang 21 (Xcode 27) + CMake 3.28 on macOS, GCC 13 + CMake 3.28 (Ubuntu 24.04) and GCC 15 + CMake 4.2 (Ubuntu 26.04); Qt 6.9 (Homebrew), 6.4 (Ubuntu 24.04) and 6.10 (Ubuntu 26.04).
@@ -47,7 +115,7 @@ git clone https://github.com/dooboostore-robotics/srf-simulator.git && cd srf-si
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 ```
 
-The first configure downloads what is not next to this repo: [srf-engine](https://github.com/dooboostore-robotics/srf-engine) (`../srf-engine`, `-DSRF_ENGINE_DIR=`, else GitHub at `-DSRF_ENGINE_GIT_TAG=main`), [srf-viz](https://github.com/dooboostore-robotics/srf-viz) for the demo's viewer window (`../srf-viz`, `-DSRF_VIZ_DIR=`, else GitHub at `-DSRF_VIZ_GIT_TAG=main`; only with Qt), [srf-localization](https://github.com/dooboostore-robotics/srf-localization) for the demo's odometry and EKF and for the tests (`../srf-localization`, else GitHub at `main`), and [MuJoCo](https://github.com/google-deepmind/mujoco) 3.3.0 unless an installed MuJoCo 3.3+ is found — so it needs network access and takes a minute. `-DSRF_SIMULATOR_BUILD_DEMO=OFF` skips the demo. The truth view draws on the GPU (Qt RHI) when Qt 6.7+ with ShaderTools is found; `-DSRF_SIMULATOR_GPU=OFF` leaves that path out (at run time `SRF_SIM_RENDER=cpu` forces the CPU renderer). For faster builds add `-G Ninja` (`brew install ninja` / `sudo apt install ninja-build`).
+The first configure downloads what is not next to this repo: [srf-engine](https://github.com/dooboostore-robotics/srf-engine) (`../srf-engine`, `-DSRF_ENGINE_DIR=`, else GitHub at `-DSRF_ENGINE_GIT_TAG=main`), [srf-viz](https://github.com/dooboostore-robotics/srf-viz) for the demo's viewer window (`../srf-viz`, `-DSRF_VIZ_DIR=`, else GitHub at `-DSRF_VIZ_GIT_TAG=main`; only with Qt), [srf-localization](https://github.com/dooboostore-robotics/srf-localization) for the demo's odometry and EKF and for the tests (`../srf-localization`, `-DSRF_LOCALIZATION_DIR=`, else GitHub at `main`; always configured, and it brings [srf-tf](https://github.com/dooboostore-robotics/srf-tf) the same way), and [MuJoCo](https://github.com/google-deepmind/mujoco) 3.3.0 unless an installed MuJoCo 3.3+ is found — so it needs network access and takes a minute. `-DSRF_SIMULATOR_BUILD_DEMO=OFF` skips the demo. The truth view draws on the GPU (Qt RHI) when Qt 6.7+ with ShaderTools is found; `-DSRF_SIMULATOR_GPU=OFF` leaves that path out (at run time `SRF_SIM_RENDER=cpu` forces the CPU renderer). For faster builds add `-G Ninja` (`brew install ninja` / `sudo apt install ninja-build`).
 
 ### 4. Build
 
@@ -83,7 +151,7 @@ It runs the same simulation for 5 s with the same log lines (plus Qt notices suc
 
 ### 7. Use it in your project
 
-With CMake's FetchContent (srf-engine comes along unless your project already has `srf_engine::srf_engine`):
+With CMake's FetchContent (srf-engine and srf-localization come along unless your project already has `srf_engine::srf_engine` and `srf_localization::srf_localization`):
 
 ```cmake
 cmake_minimum_required(VERSION 3.25)
@@ -127,8 +195,8 @@ view; objects with mass 0 (`is_static`: walls, floor, ceiling) cannot. Parts wit
 #include "srf_simulator/objects/office_chair/office_chair.hpp"
 
 world.enable_physics();  // objects are MuJoCo bodies
-world.add(std::make_unique<srf_simulator::Desk>(1.6, 0.8, std::array<double, 3>{0.95, 0.95, 0.94}, /*seed*/ 7), {2.0, 1.0, 0.0});
-world.add(std::make_unique<srf_simulator::OfficeChair>(0.45, /*seed*/ 8), {2.0, 0.3, 1.57});
+world.add(std::make_unique<srf_simulator::Desk>(1.6, 0.8, std::array<double, 3>{0.95, 0.95, 0.94}, /*seed*/ 7), srf_engine::msgs::Pose2D{2.0, 1.0, 0.0});
+world.add(std::make_unique<srf_simulator::OfficeChair>(0.45, /*seed*/ 8), srf_engine::msgs::Pose2D{2.0, 0.3, 1.57});
 ```
 
 **Recycling items and maze parts** (same library, measured from the real objects and textured with our own photos):
@@ -171,6 +239,7 @@ creases, cartons and boxes fold along straight crease lines (`mesh::creased`). S
 ### 8. Troubleshooting
 
 - **No `build/srf_simulator`** — Qt was not found (`srf/simulator: Qt6를 찾지 못해 SimulatorWindow/앱은 건너뛴다` in the configure output). Install Qt and configure again; with a CMake that is not from Homebrew add `-DCMAKE_PREFIX_PATH="$(brew --prefix qt)"`.
+- **`Could NOT find JPEG`** — install `libjpeg-dev` (Ubuntu) or `jpeg-turbo` (Homebrew); if CMake still misses the Homebrew one, add `-DCMAKE_PREFIX_PATH="$(brew --prefix jpeg-turbo)"`.
 - **`qt.qpa.xcb: could not connect to display`** — there is no display; use `QT_QPA_PLATFORM=offscreen` as above, or run it on a desktop session.
 - **Configure fails in MuJoCo's dependencies with `Compatibility with CMake < 3.5 has been removed`** — only with CMake 4 and an old cache; this repo sets `CMAKE_POLICY_VERSION_MINIMUM=3.5` for MuJoCo itself, so delete `build/` and configure again.
 - **The first configure is slow or fails while cloning** — srf-engine, srf-viz and MuJoCo with its dependencies come from GitHub. Check the network/proxy, or put srf-engine and srf-viz checkouts next to this repo.
@@ -184,22 +253,22 @@ creases, cartons and boxes fold along straight crease lines (`mesh::creased`). S
 - To toggle sensor noise (encoder slip, IMU bias, lidar dropout) and see how well an algorithm holds up (`--no-noise`)
 - To compare the truth (simulator) and what the robot believes (EKF, map) **side by side**
 
-If you need physics-engine accuracy (joint dynamics, friction cones, 3D collision), use a tool like Gazebo or Isaac. This simulator stops at **circle/box collisions on a floor plane + ray casting**.
+A world has one of two levels of physics. By default it stops at **circle/box collisions on a floor plane + ray casting**. After `World::enable_physics()` it runs MuJoCo: 3D bodies, contacts, friction, joints and motors. If you need more than that, use a tool like Gazebo or Isaac.
 
 ## Diagram — simulation loop and engine topics
 
 ```mermaid
-flowchart LR
-  subgraph SIM["Simulation thread (SimulationRunner, default 100 Hz)"]
+flowchart TB
+  subgraph SIM["Simulation thread (100 Hz)"]
     direction TB
-    POST["Tasks queued with post()<br/>(e.g. moving a puck from the UI)"] --> STEP["World::step(dt)<br/>① tick() each object<br/>② object-object collisions<br/>③ push out of walls"]
-    STEP --> LIS["listener<br/>· SimulatedTimeSource.set(world.time)<br/>· SnapshotRecorder.record()"]
+    POST["tasks queued<br/>with post()<br/>(e.g. move<br/>a puck)"] --> STEP["World::step(dt)<br/>① tick()<br/>② collisions<br/>③ push out<br/>of walls"]
+    STEP --> LIS["listeners<br/>set the clock<br/>record a snapshot"]
   end
   subgraph ROBOT["TurtleBot3WafflePi (SimulatorRobot)"]
-    TICK["tick(): integrate differential drive<br/>sample lidar 10 Hz · IMU 100 Hz<br/>(+ noise)"]
+    TICK["tick()<br/>diff drive<br/>lidar 10 Hz<br/>IMU 100 Hz<br/>(+ noise)"]
   end
   STEP -.-> TICK
-  LIS --> STORE[("SnapshotStore<br/>shared_ptr&lt;const Snapshot&gt;")]
+  LIS --> STORE[("SnapshotStore<br/>immutable")]
   STORE --> VIEW["Qt truth view<br/>SimulatorWindow (16 ms)"]
 
   subgraph APP["Demo app glue (examples/demo)"]
@@ -207,13 +276,13 @@ flowchart LR
     MP["MapPublisher node"]
   end
   TICK -- "scan / imu callbacks" --> BR
-  BR -- "scan, imu, joint_states(50 Hz)" --> ENG(("SRF engine<br/>topics"))
+  BR -- "scan · imu<br/>joint_states" --> ENG(("SRF engine<br/>topics"))
   ENG -- "cmd_vel" --> BR
   BR -- "set_command()" --> TICK
-  MP -- "map (latched), tf_static map→odom,<br/>slam_status" --> ENG
+  MP -- "map · tf_static<br/>slam_status" --> ENG
   VIEW -- "W/A/S/D → cmd_vel" --> ENG
-  ENG --> NODES["Robot stack (same nodes as the real robot)<br/>DiffDriveOdometry → odom<br/>Ekf → odometry/filtered, tf<br/>RobotStatePublisher → tf_static, robot_description"]
-  ENG --> VIZ["Viewers (Qt / Web / TUI)"]
+  ENG --> NODES["robot stack<br/>same nodes as<br/>the real robot:<br/>odometry<br/>EKF<br/>robot_state_<br/>publisher"]
+  ENG --> VIZ["viewers<br/>Qt · web · TUI"]
 ```
 
 The key point is that **the two worlds are separate**.
@@ -238,10 +307,6 @@ Build it as in [Getting started](#getting-started) (needs Qt6; srf-engine and sr
 
 Inside an srf workspace, srf's own build picks this repo up automatically when it sits next to srf (`../srf-simulator`, override with `-DSRF_SIMULATOR_DIR=`); the binary is then `build/simulator/srf_simulator`.
 
-![The same demo: truth view (left) and Qt viewer (right) — the viewer draws only from topics the robot published (map, scan, TF, URDF)](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/images/vnc.png?raw=true)
-
-*The Qt viewer at the same moment. Unlike the truth view, it draws only what the robot published on topics (map, noisy scan, EKF pose, URDF).*
-
 | Option | Default | Meaning |
 |---|---|---|
 | `--server PORT` | off | Listen on `0.0.0.0:PORT` via PeerNetwork. The [web viewer](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/web.md), [srf command](https://github.com/dooboostore-robotics/srf/blob/main/docs/srf-cli.md) and [TUI](https://github.com/dooboostore-robotics/srf-viz/blob/main/docs/tui.md) connect here |
@@ -255,11 +320,11 @@ Inside an srf workspace, srf's own build picks this repo up automatically when i
 | `--headless` | — | Exit after 4 s if `--duration` is not given (see "Caveats" below) |
 | `-h`, `--help` | | Usage |
 
-In screenshot mode or with `--duration`, the robot starts circling at `v=0.16, w=0.28` right away (that is how the images above were taken).
+In screenshot mode or with `--duration`, the robot starts circling at `v=0.16, w=0.28` right away (that is how the truth view at the top was taken).
 
 ```bash
 # How to retake the images in this document
-./build/simulator/srf_simulator --duration 8 --screenshot viz.png --screenshot-sim truth.png
+./build/srf_simulator --duration 8 --screenshot viz.png --screenshot-sim truth.png
 ```
 
 ### Truth view controls
@@ -274,8 +339,8 @@ In screenshot mode or with `--duration`, the robot starts circling at `v=0.16, w
 | `C` or `R` | Reset camera |
 | Left drag / wheel | Orbit / zoom |
 | Right or middle drag | Pan (relative to the view direction) |
-| `Alt`+drag | Move an object (`Alt+Shift` for height) |
-| `Alt`+wheel | Rotate the object under the cursor (15° per step) |
+| `Alt`+drag | Move an object (`Alt+Shift` for height). Only in an app that sets `SimulatorView::set_move_object_handler`; the demo does not |
+| `Alt`+wheel | Rotate the object under the cursor (15° per step), same condition |
 | `Esc` | Close window |
 
 ### Topics published by the demo
@@ -299,9 +364,11 @@ Time comes from `SimulatedTimeSource`. The world time becomes the engine clock a
 
 | Sensor | Implementation | Noise (`noisy=true`) |
 |---|---|---|
-| Lidar (LDS-01) | `World::ray_distances()` — ray casts against wall boxes + cylinder objects that span the sensor height. 360 beams, 10 Hz, 0.12–3.5 m, mount x=-0.064 m · height 0.132 m (`TurtleBot3Manipulation`: x=-0.024 m, 0.122 m, to make room for the arm) | range σ 0.01 m, 1% dropout |
+| Lidar (LDS-01) | `World::ray_distances()` — ray casts against wall boxes + cylinder objects that span the sensor height; with `enable_physics()` against the real 3D shapes. 360 beams, 10 Hz, 0.12–3.5 m, mount x=-0.064 m · height 0.132 m (`TurtleBot3Manipulation`: x=-0.024 m, 0.122 m, to make room for the arm) | range σ 0.01 m, 1% dropout |
 | IMU (MPU-9250) | Body angular velocity and acceleration, 100 Hz | gyro σ 0.01 + bias 0.005 + bias random walk, accel σ 0.05 + bias 0.02 |
-| Wheel encoders | Wheel angle (4096-tick quantization) → `joint_states` | left/right slip σ 0.05, scale -1% / +1.5% |
+| Wheel encoders | Wheel angle → `joint_states` | 4096-tick quantization, left/right slip σ 0.05, scale -1% / +1.5% (none of these with `enable_physics()`: there the angle is exact and the wheels slip by contact) |
+| 3D lidar | `sensors/lidar_3d.hpp` (`SimulatedLidar3d`), an extra plugin for a physics world: `PointCloud2`, defaults from the Livox Mid-360 data sheet (20 000 rays, 10 Hz, 0.1–40 m) | range σ 0.02 m |
+| Phone IMU | `sensors/phone_imu.hpp` (`PhoneImu`): the IMU of a phone fixed to a robot with a `CameraMount`, with its own clock and delay | MEMS noise and bias |
 | Camera | **none** of its own. `mounts::CameraMount` gives a camera simulator the robot's camera pose (see [Ready-made robots](#ready-made-robots)) | — |
 
 The lidar respects object height: pucks lower than the sensor are invisible to it, as are held objects (`held`) and objects carried on the robot (`on_robot`).
@@ -312,7 +379,7 @@ The lidar respects object height: pucks lower than the sensor are invisible to i
 classDiagram
   class World {
     +add_wall(Wall)
-    +add(unique_ptr~WorldObject~, pose?) WorldObject*
+    +add(unique_ptr~WorldObject~, pose?) WorldObject
     +step(dt)
     +ray_distance(x, y, angle, height)
     +ray_distances(x, y, angles, height, out)
@@ -328,8 +395,7 @@ classDiagram
     +kind() string
   }
   class SimulatorRobot {
-    <<abstract>>
-    +state() RobotState
+    +state()* RobotState
   }
   class Simulator {
     +Simulator(Context&, World&, SimulatorRobot&, SimulatorOptions)
@@ -362,7 +428,7 @@ classDiagram
   Simulator --> SnapshotStore
 ```
 
-- **`World`** — axis-aligned wall boxes (`Wall`) and objects. `step(dt)` runs ① `tick()` on every object ② circle-circle collisions (moving objects push each other) ③ push out of walls, in that order. Independent of srf topics. With `enable_physics()` the order is `tick()` (motor commands) → MuJoCo step → `sync()` of each object, and the 2D circle collisions are not used.
+- **`World`** — wall boxes (`Wall`, turned by `yaw`) and objects. `step(dt)` runs ① `tick()` on every object ② circle-circle collisions (moving objects push each other) ③ push out of walls, in that order. Independent of srf topics. With `enable_physics()` the order is `tick()` (motor commands) → MuJoCo step → `sync()` of each object, and the 2D circle collisions are not used.
 - **`WorldObject`** — one cylinder/prism on the floor. `sides` of 3, 4, 6 or 32 draws a triangle, square, hexagon or circle; 0 leaves it out of the snapshot.
 - **`SimulatorRobot`** — `WorldObject` + `state()` (command, joints, true lidar, 3D pieces for display `RobotVisual`). The robot moves itself, so `movable=false`.
 - **`SimulationRunner`** — a thread that steps the world at a fixed interval, paced to real time. **Only this thread touches the world.** Other threads (UI etc.) queue work with `post(task)`, which runs before the next step.
@@ -376,7 +442,7 @@ classDiagram
 | CMake target | Contents | Depends on |
 |---|---|---|
 | `srf_simulator::srf_simulator` | World / Runner / Snapshot / Simulator, MuJoCo physics | `srf_engine::srf_engine` (no Qt) |
-| `srf_simulator::assets` | `worlds::` MazeWorld, RoomWorld, OfficeWorld, CoworkingWorld, ClassroomWorld, office and recycling objects, Puck, Box/CylinderObstacle, TurtleBot3WafflePi, UR arm builder, Drone, RobotBuilder, URDF export | `srf_simulator::srf_simulator` |
+| `srf_simulator::assets` | `worlds::` (see [Building a world](#building-a-world)), office and recycling objects, Puck, Box/CylinderObstacle, TurtleBot3WafflePi, UR arm builder, Drone, RobotBuilder, URDF export | `srf_simulator::srf_simulator` |
 | `srf_simulator::render` | 3D scene renderer (truth view and robot cameras) | `srf_simulator::srf_simulator`, Qt6 Gui |
 | `srf_simulator::robots` | OpenManipulatorX, TurtleBot3Manipulation, ArmCollision | `srf_simulator::assets` + `srf_simulator::render` (Qt6) |
 | `srf_simulator::qt` | SimulatorWindow (truth view) | Qt6 Widgets |
@@ -402,7 +468,7 @@ class MyWorld final : public srf_simulator::World {
 };
 ```
 
-Ready-made worlds (`srf_simulator::worlds::`): `MazeWorld(puck_count, seed, wall_waviness)` (4.48 × 6.37 m maze + pucks), `RoomWorld(width, height, wall_height, wall_thickness)` (empty rectangular room), `OfficeWorld(seed, wall_waviness)` (30 × 18 m office: corridor, open desk area, two meeting rooms, four rooms to the north; the seed changes the finish and waviness of every wall, sets each wall line a few mm out of square and decides which doorways get a hinged door and how far it stands open), `CoworkingWorld(seed, wall_waviness)` (22 × 14 m coworking office, 2.9 m ceiling; the seed changes the shape, colour and props of every object), `ClassroomWorld(seed, wall_waviness)` (11 × 17 m cluttered classroom, 2.9 m ceiling, size and walking path taken from real hand-held camera recordings, with one long bare wall; the seed moves the furniture, picks the door's place and opening and the number of lockers). OfficeWorld, CoworkingWorld and ClassroomWorld are built only from `objects/` and turn physics on.
+Ready-made worlds (`srf_simulator::worlds::`): `MazeWorld(puck_count, seed, wall_waviness)` (4.48 × 6.37 m maze + pucks), `RoomWorld(width, height, wall_height, wall_thickness)` (empty rectangular room), `OfficeWorld(seed, wall_waviness)` (30 × 18 m office: corridor, open desk area, two meeting rooms, four rooms to the north; the seed changes the finish and waviness of every wall, sets each wall line a few mm out of square and decides which doorways get a hinged door and how far it stands open), `CoworkingWorld(seed, wall_waviness)` (22 × 14 m coworking office, 2.9 m ceiling; the seed changes the shape, colour and props of every object), `ClassroomWorld(seed, wall_waviness)` (11 × 17 m cluttered classroom, 2.9 m ceiling, size and walking path taken from real hand-held camera recordings, with one long bare wall; the seed moves the furniture, picks the door's place and opening and the number of lockers). OfficeWorld, CoworkingWorld and ClassroomWorld are built only from `objects/` and turn physics on. Fixed ones, with physics too: `ArenaWorld()` (4.8 × 4.4 m acrylic maze on carpet), `BrickRoomWorld()` (5 × 4 m brick room), `TownWorld()` (12 × 12 m crossroads with houses and a hot-air balloon), `RecyclingFacilityWorld(layout)` (2.4 × 2.0 m acrylic maze with three bins).
 
 `wall_waviness` (m, default 0 = flat) bends the wall faces like real plaster: bows 1–4 m long plus small bumps, never more than that far from the ideal plane and zero at the wall ends so joints stay closed (`objects/wall_segment/wall_waviness.hpp`). `WallWaviness::kFinishedWall` (5 mm) is the DIN 18202 table 3 limit for finished walls. Cameras and 3D lidar rays see the bent face; collisions keep the straight box. The 2D rays of a world without physics (`MazeWorld`) still hit the straight box.
 
@@ -428,6 +494,8 @@ class MyRobot final : public srf_simulator::SimulatorRobot {
 ### Attaching to the engine
 
 ```cpp
+#include "srf_simulator/simulator.hpp"
+
 MyWorld world;
 auto* robot = static_cast<MyRobot*>(world.add(std::make_unique<MyRobot>()));   // add to the world first
 
@@ -441,6 +509,8 @@ The app wires up topics. To use the same robot stack as the real robot, write si
 To attach a panel to the truth view:
 
 ```cpp
+#include "srf_simulator/simulator_window.hpp"
+
 auto* arm_panel = new ArmPanel(robot);  // a QWidget built by the app
 srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node, "cmd_vel", {arm_panel});
 ```
@@ -464,9 +534,21 @@ Shared helpers in `srf_simulator::robots`: `RobotBuilder` (builds a robot body i
 `data/robots/<maker>/<ROS package>/` holds the descriptions of the robots srf-simulator provides: `robotis/turtlebot3_description` (Waffle Pi, meshes), `robotis/open_manipulator_x_description` (arm, meshes), `robotis/turtlebot3_manipulation_description` (the combination of the two, plus an SRDF), `universal_robots/ur_description` (UR5e, UR3e; generated from the code body by `tools/generate_robot_urdfs.cpp`, CMake target `srf_simulator_generate_robot_urdfs`), `drone_description`.
 They are a service, a starting point: the simulator does not claim they match any real robot. An app copies the one it starts from into its own folder and changes it for its robot (sensors, brackets, limits). `package://` meshes of stock parts are still found here (`resolve_package_path`). `robot_description(relative)` and `robots_directory()` give the files.
 
+## Measured
+
+2026-12-23, on a laptop (GPU: RTX 5060 Laptop), simulated, one run of `srf_simulator_tests` (58 tests passed, 77 s). Not measured yet: how much faster than real time a world can run and its CPU load, on a laptop or on a robot's computer, and a simulated sensor against the same real one.
+
+| What | Measured |
+|---|---|
+| camera image, GPU against CPU renderer | mean difference 0.001 of 255 levels; at most 0.002 % of the pixels differ by more than 3 |
+| wall with `wall_waviness` 5 mm | bends at most 4.9 mm; gap under a 0.1 / 1 / 4 m straightedge 0.3 / 4.5 / 8.2 mm |
+| the same wall seen by a depth camera, plane fit | 0.90 mm RMS off the plane (formula 0.86 mm); with 10 mm waviness 1.71 mm (formula 1.71 mm) |
+| 3D lidar rays on the bent wall | at most 0.49 mm from the formula |
+
 ## Caveats and limits
 
-- **2.5D**: collisions only between circles (objects) and axis-aligned boxes (walls) on the floor plane. No rotated walls, slopes or joint dynamics.
+- **2.5D by default**: collisions only between circles (objects) and boxes (walls) on the floor plane, no slopes or joint dynamics. `World::enable_physics()` turns on MuJoCo (3D contacts, friction, joints, motors).
+- The demo's map ignores `Wall::yaw`: a turned wall would be drawn unturned on `map` (its maze has none).
 - **No camera of its own**: the built-in sensors are lidar, IMU and wheel encoders. A robot's camera comes from a camera simulator that attaches through `CameraMount`.
 - The demo's `--headless` does not hide windows (Qt windows still open; it only sets the exit time to 4 s). On a machine without a display, use `QT_QPA_PLATFORM=offscreen` or build your own app that links only the core.
 - Instead of SLAM, the demo assumes the map is known and publishes `map → odom` as a static TF.
@@ -482,11 +564,12 @@ They are a service, a starting point: the simulator does not claim they match an
 
 ## Source locations
 
-- `include/srf_simulator/` — `world.hpp`, `robot.hpp`, `runner.hpp`, `snapshot.hpp`, `simulator.hpp`, `simulator_window.hpp`
-- `src/` — implementation, mirroring `include/srf_simulator/` (`simulator_window.cpp` is the Qt truth view)
+- `include/srf_simulator/` — `world.hpp`, `physics.hpp`, `robot.hpp`, `runner.hpp`, `snapshot.hpp`, `simulator.hpp`, `sim_plugin.hpp`, `simulator_window.hpp`, `sensors/`, `mounts/`
+- `src/` — implementation, mirroring `include/srf_simulator/` (`window/simulator_window.cpp` is the Qt truth view)
 - `src/worlds/`, `src/objects/`, `src/robots/` (`robotis/`, `universal_robots/`, `drone/`) — ready-made assets · `data/robots/` — robot descriptions (URDF, SRDF, meshes)
 - `examples/demo/` — `srf_simulator` demo (`main.cpp`, `robot_bridge_node.*`, `map_publisher_node.*`)
-- `tests/test_sim.cpp`
+- `tests/test_sim.cpp` (core, robots), `test_lidar_3d.cpp`, `test_phone_imu.cpp`, `test_surface_maps.cpp`, `test_wall_waviness.cpp`, `test_variation_*.cpp` (objects)
+- `tools/` — `generate_robot_urdfs.cpp` (target `srf_simulator_generate_robot_urdfs`), `object_gallery.cpp` (target `srf_simulator_object_gallery`: pictures of the provided objects)
 
 ## Layout
 
@@ -495,18 +578,12 @@ include/srf_simulator/   public headers (namespace srf_simulator)
 src/                     implementation, same tree as include/
 examples/demo/           srf_simulator demo app
 tests/                   unit tests
+tools/                   URDF generator, object gallery
 data/                    non-code assets (robot descriptions, textures)
-docs/images/             README images
+docs/                    architecture, images
 ```
 
-| CMake target | Contents | Needs |
-|---|---|---|
-| `srf_simulator::srf_simulator` | world, physics (MuJoCo), runner, snapshots | srf_engine::srf_engine |
-| `srf_simulator::assets` | maze / room worlds, objects, TurtleBot3WafflePi, UR arm builder, drone | `srf_simulator::srf_simulator` |
-| `srf_simulator::robots` | OpenManipulatorX, TurtleBot3Manipulation, ArmCollision | `srf_simulator::assets`, `srf_simulator::render` (Qt6 Gui) |
-| `srf_simulator::render` | 3D scene renderer | Qt6 Gui |
-| `srf_simulator::qt` | Qt truth view (`SimulatorWindow`) | Qt6 Widgets |
-| `srf_simulator::scene` | SceneWindow (3D truth window), if Qt6 OpenGLWidgets is found | Qt6 Widgets, OpenGL |
+CMake targets: the table in [Architecture and how it works](#architecture-and-how-it-works).
 
 ## License
 

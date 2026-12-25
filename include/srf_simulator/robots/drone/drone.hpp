@@ -34,7 +34,7 @@ class Drone : public SimulatorRobot, public mounts::CameraMount {
   // odom 좌표 (출발 자리가 원점) 의 자세 · 몸 좌표 속도, kOdomPeriod 마다. frame_id "odom", child_frame_id "base_link"
   void set_odom_callback(std::function<void(const srf_engine::msgs::Odometry&)> callback);
   // CameraMount
-  void set_camera_callback(std::function<void(double)> callback) override { camera_clock_.set(std::move(callback)); }  // 30 Hz
+  void set_camera_callback(const void* camera, std::function<void(double)> callback) override { camera_clock_.set(camera, std::move(callback)); }  // 30 Hz
   [[nodiscard]] srf_engine::msgs::Pose2D base_pose() const override { return pose; }
   [[nodiscard]] std::map<std::string, double> joint_positions() const override { return {}; }  // 움직이는 관절이 없다
   [[nodiscard]] double base_height() const override { return z; }

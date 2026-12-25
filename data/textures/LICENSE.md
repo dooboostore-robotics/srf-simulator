@@ -3,7 +3,7 @@
 Unless listed below as generated or as our own photos, the images in this folder are material maps from [ambientCG](https://ambientcg.com),
 released under **CC0 1.0 Universal** (public domain): https://docs.ambientcg.com/license/
 
-Each material has three maps, all downscaled to 512 px (JPEG):
+Each material has three maps, all downscaled to 512 px on the longer side (JPEG):
 
 - `<name>.jpg`: colour (albedo)
 - `<name>_normal.jpg`: normal map, OpenGL convention (ambientCG `NormalGL`), for fine surface relief
@@ -50,23 +50,27 @@ desktop content), `exit_sign.png` (running-man pictogram), `keyboard.png` (lapto
 `brick.png` (running-bond brick), `brick_english.png` (English-bond brick), `brick_flemish.png` (Flemish-style brick: stretcher + two headers per course), `roof_tile.png` (clay roof tile), `poster.png` (room poster), `tile_floor.png` (floor tile),
 `grass.png`, `rug.png`, `stripes_red.png` (striped pillar), `hazard.png` (ramp), `balloon_1.png` … `balloon_3.png` (balloon gores),
 `town_ground.png` (grass, sidewalk, roads and crossings of the town), `window_facade.png` (building window tile).
+`contact_shadow.png` and `contact_edge.png` (soft shadows where an object meets the floor or a wall) are drawn by `fetch_textures.sh` with ffmpeg.
 
 `make_generated.py --maps` also draws the `_normal` and `_rough` maps of `brick*`, `roof_tile`, `tile_floor`, `grass`, `rug`, `town_ground`,
 `window_facade` and `keyboard` (relief from the same shapes as the colour), of `cardboard_*` (drawn flutes and fibre, nothing from the
 photo) and of `carpet_floor` (loop relief from our own photo). The other images have none: print, screens, signs and
 smooth paint are flat and get one roughness value in the code (`include/srf_simulator/roughness.hpp`).
 
-Our own photos (not CC0), cropped and downscaled by `examples/recycling-ws/simulator/assets/make_textures.py`
-from the source photos in that folder:
+Our own photos (not CC0), cropped and downscaled by `examples/recycling-ws/simulator/assets/make_textures.py` of
+[srf-examples](https://github.com/dooboostore-robotics/srf-examples) from the source photos in that folder:
 
 | File | Used by | Photo |
 |------|---------|-------|
 | `carpet_floor.jpg` | floors (recycling maze, multi-control arena) | carpet floor of the test room |
 | `acrylic_wall.jpg` | `AcrylicWall` | acrylic maze wall panel |
 | `coca_cola_250ml_wrap.jpg` | `CocaColaCan` | Coca-Cola 250 ml can, front and back joined into one wrap |
+| `coca_cola_250ml_lid.jpg`, `coca_cola_250ml_bottom.jpg` | `CocaColaCan` | lid and bottom of the same can |
 | `pokemon_soda_220ml_wrap.png`, `pokemon_soda_220ml_bare_wrap.png` | `PokemonSodaBottle` | Pokémon Monster Ball soda 220 ml PET, labeled and bare (alpha = see-through plastic) |
 | `choco_emong_190ml_front.jpg`, `choco_emong_190ml_side.jpg` | `EmongCarton` | Namyang Choco Emong 190 ml carton |
 | `matcha_emong_190ml_front.jpg`, `matcha_emong_190ml_side.jpg` | `EmongCarton` | Namyang Matcha Emong 190 ml carton |
+| `choco_emong_190ml_top.jpg`, `matcha_emong_190ml_top.jpg` | `EmongCarton` | top of the choco carton; the matcha one is the same photo with its hue changed |
+| `emong_190ml_bottom.jpg` | `EmongCarton` | bottom of a milk carton |
 | `cardboard_big.jpg`, `cardboard_side.jpg`, `cardboard_plain.jpg` | `CardboardBox` | corrugated box used as an obstacle |
 
 `apriltag_36h11_30.png` … `_32.png` (`AprilTag`, `RecyclingBin`) are tag36h11 markers from the AprilTag family (BSD-licensed images, used as-is).

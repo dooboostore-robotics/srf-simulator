@@ -85,6 +85,7 @@ int main(int argc, char** argv) {
   options.time_source = time_source;
   options.name = "srf_simulator";
   if (peer_port > 0) {
+    options.network.security = false;  // 시뮬레이터 구경용: 누구나 붙는다
     options.network.name = "srf_simulator";
     options.network.host = "0.0.0.0";
     options.network.port = static_cast<std::uint16_t>(peer_port);

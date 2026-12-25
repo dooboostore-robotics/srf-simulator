@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Two cameras on one robot: the second took the first one's callback and the first stayed dark. `CameraMount::set_camera_callback(camera, callback)` and `CameraClock::set(camera, callback)` now take the camera that asks, each has its own callback, and an empty one detaches only that camera. Robots with their own mount pass the new argument on.
 - Desks with a built-in drawer unit tipped by 4 cm: the unit floated 8 cm above the floor; it now stands on a plinth. `ArcDesk` closed by end panels fell forward; it has a middle panel too.
 - `CoworkingWorld`: loose pedestals were placed inside a desk's drawer unit or a curved desk's leg and shot out by up to 1 m; they are now placed clear of both (`Desk::drawer_side`, `ArcDesk::leg_angles`).
 - `Cabinet`: drawer handles floated in front of the drawer and knobs stuck out past the width given. `OfficeChair`: the most reclined backs reached past the footprint.

@@ -70,7 +70,7 @@ class TurtleBot3WafflePi : public SimulatorRobot, public mounts::DriveMount, pub
   [[nodiscard]] double left_velocity() const override;
   [[nodiscard]] double right_velocity() const override;
   [[nodiscard]] srf_engine::msgs::Pose2D base_pose() const override { return pose; }
-  void set_camera_callback(std::function<void(double)> callback) override { camera_clock_.set(std::move(callback)); }  // 30 Hz
+  void set_camera_callback(const void* camera, std::function<void(double)> callback) override { camera_clock_.set(camera, std::move(callback)); }  // 30 Hz
   [[nodiscard]] srf_engine::msgs::Pose2D scan_pose() const;
 
   void set_scan_callback(std::function<void(const srf_engine::msgs::LaserScan&)> callback) override;
