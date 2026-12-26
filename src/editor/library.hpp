@@ -52,7 +52,4 @@ class Library : public QWidget {
   QThreadPool pool_;
 };
 
-// 월드 파일인가 물건 파일인가: 폴더가 아니라 글을 본다
-bool is_world(Documents& documents, const std::string& path);
-
 }  // namespace srf_simulator::editor

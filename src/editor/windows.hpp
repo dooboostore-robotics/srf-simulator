@@ -45,6 +45,7 @@ class DocumentWindow : public QMainWindow {
   void show_document(const std::string& path);
   void show_title();
   void node_menu(QMenu& menu, const Keys& at);
+  void add_export();  // File 메뉴의 "USD 내보내기"
   void guarded(const std::function<void()>& what);
   void edit_source(const Keys& at);  // 물려받는 파일을 연다
   void duplicate(const Keys& at);
@@ -80,6 +81,7 @@ class MainWindow : public DocumentWindow {
  public:
   MainWindow(Documents& documents, srf_engine::Node& node);
   void open(const std::string& path);  // 월드면 이 창에, 물건이면 편집 창에
+  std::string import_file(const std::string& path);  // USD 면 내 물건으로 바꾸어 목록에 넣고 그 파일을, 아니면 그대로. "" = 못 했다 (까닭은 말했다)
   void load(const std::string& path);  // 월드면 이 창에, 물건이면 목록에 (고른 채로)
   void open_world(const std::string& path);
   ObjectWindow* open_object(const std::string& path);

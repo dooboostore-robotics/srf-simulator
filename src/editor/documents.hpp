@@ -3,7 +3,9 @@
 //   저장 전의 글은 texts() 로 설정 읽기에 넘긴다 — 물건을 고치면 그것을 물려받는 월드에 바로 보인다
 #include <QObject>
 
+#include <filesystem>
 #include <map>
+#include <set>
 #include <optional>
 #include <string>
 #include <vector>
@@ -50,7 +52,8 @@ class Documents : public QObject {
   [[nodiscard]] static const srf_engine::Json& at(const srf_engine::Json& root, const Keys& keys);  // 없으면 null
 
   void save(const std::string& path);
-  // 새 자리에 쓴다: 상대 경로 (그림 · 메시 · extends) 는 새 자리에 맞게 고쳐 적는다. 앞 문서는 고치기 전으로 돌아간다 (새 문서면 없어진다)
+  // 새 자리에 쓴다. 쓰는 것을 모두 (물려받는 물건 · 메시 · 그림 · 로봇의 urdf — 프로그램에 든 것도) 그 폴더에 복사해, 폴더째 옮기거나 남에게 줘도 열린다.
+  //   쓰는 파일이 있으면 <이름>/<이름>.yaml 로 쓴다 (고른 폴더의 이름이 이미 그것이면 그대로). 돌려주는 것이 쓴 자리다. 앞 문서는 고치기 전으로 돌아간다 (새 문서면 없어진다)
   std::string save_as(const std::string& path, const std::string& target);
   // 문서 안의 extends 가운데 from 을 물려받는 것을 to 로. 바뀐 개수
   int retarget(const std::string& path, const std::string& from, const std::string& to);
@@ -71,11 +74,24 @@ class Documents : public QObject {
   [[nodiscard]] Document& find(const std::string& path);
   [[nodiscard]] const Document& find(const std::string& path) const;
 
+  struct Dump {
+    std::filesystem::path folder;
+    bool world = false;
+    std::map<std::string, std::string> made;  // 물려받는 파일 → 새 자리
+    std::set<std::string> written;
+  };
+  [[nodiscard]] std::string gather(const std::string& from, const std::string& to, Dump& dump) const;
+  [[nodiscard]] std::string text_at(const std::string& path) const;  // 연 문서면 그 글, 아니면 디스크
+  [[nodiscard]] srf_engine::Json written_at(const std::string& path) const;
+
   Packages packages_;
   void touched(const QString& path);
 
   mutable std::map<std::string, srf_engine::Json> effective_;  // 물려받은 것까지 읽은 것. 무엇이든 바뀌면 비운다
   std::map<std::string, Document> documents_;
 };
+
+// 월드 파일인가 물건 파일인가: 폴더가 아니라 글을 본다
+bool is_world(Documents& documents, const std::string& path);
 
 }  // namespace srf_simulator::editor

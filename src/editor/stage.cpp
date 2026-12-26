@@ -20,6 +20,9 @@
 #include "srf_simulator/robots/flying_robot.hpp"
 #include "srf_simulator/scene/gpu_scene_view.hpp"
 #include "srf_simulator/scene/scene_pick.hpp"
+#ifdef SRF_SIMULATOR_USD
+#include "srf_simulator/usd/usd_import.hpp"
+#endif
 
 namespace srf_simulator::editor {
 
@@ -261,7 +264,11 @@ namespace {
 QString file_of(const QMimeData* mime) {
   if (mime->hasFormat(kFileMime)) return QString::fromUtf8(mime->data(kFileMime));
   const auto urls = mime->urls();  // Finder · 탐색기에서
-  return !urls.isEmpty() && urls.front().toLocalFile().endsWith(".yaml") ? urls.front().toLocalFile() : QString();
+  const QString file = urls.isEmpty() ? QString() : urls.front().toLocalFile();
+#ifdef SRF_SIMULATOR_USD
+  if (is_usd(file.toStdString())) return file;  // 놓을 때 가져온다
+#endif
+  return file.endsWith(".yaml") ? file : QString();
 }
 }  // namespace
 
@@ -307,7 +314,7 @@ bool Stage::eventFilter(QObject*, QEvent* event) {
       auto* drag = static_cast<QDragEnterEvent*>(event);
       const QString path = file_of(drag->mimeData());
       if (path.isEmpty()) return true;
-      (void)preview(path);
+      if (path.endsWith(".yaml")) (void)preview(path);
       drag->setDropAction(Qt::CopyAction);
       drag->accept();
       return true;

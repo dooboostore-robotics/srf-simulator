@@ -163,6 +163,28 @@ if(Qt6_FOUND)
   target_include_directories(srf_simulator_render PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
   target_link_libraries(srf_simulator_render PUBLIC srf_simulator_core Qt6::Gui)  # 코어: World · 물체 화면 조각 (scene_source)
   target_compile_features(srf_simulator_render PUBLIC cxx_std_20)
+  # USD 파일 가져오기 · 내보내기 (편집기의 File 메뉴): 읽는 이는 LightUSD (tinyusdz, Apache-2.0). 읽는 데 드는 부분 (src/next) 만 빌드하고 다른 라이브러리는 필요 없다
+  option(SRF_SIMULATOR_USD "Import and export USD files (.usd .usda .usdc .usdz) in the editor" ON)
+  if(SRF_SIMULATOR_USD)
+    include(FetchContent)
+    FetchContent_Declare(lightusd
+      URL https://github.com/lighttransport/tinyusdz/archive/a596dad9366a079892de8b003a7793188b34551a.tar.gz  # v1.0.0
+      SOURCE_SUBDIR src/next
+      EXCLUDE_FROM_ALL)
+    set(LIGHTUSD_NEXT_BUILD_TOOLS OFF CACHE INTERNAL "")
+    set(LIGHTUSD_NEXT_WITH_ALLOCATOR OFF CACHE INTERNAL "")
+    set(CMAKE_AUTOMOC OFF)
+    FetchContent_MakeAvailable(lightusd)
+    set(CMAKE_AUTOMOC ON)
+    add_library(srf_simulator_usd STATIC src/usd/usd_import.cpp src/usd/usd_export.cpp src/usd/collision_fit.cpp src/usd/collision_fit.hpp
+      include/srf_simulator/usd/usd_import.hpp include/srf_simulator/usd/usd_export.hpp)
+    add_library(srf_simulator::usd ALIAS srf_simulator_usd)
+    target_link_libraries(srf_simulator_usd PUBLIC srf_simulator_core PRIVATE srf_simulator_robots srf_simulator_render Qt6::Gui lightusd_next)
+    target_compile_features(srf_simulator_usd PUBLIC cxx_std_20)
+    target_compile_definitions(srf_simulator_usd PUBLIC SRF_SIMULATOR_USD=1)
+    target_compile_definitions(srf_simulator_usd PRIVATE QT_NO_KEYWORDS)  # LightUSD 의 이름 slots 와 겹친다
+    target_compile_options(srf_simulator_usd PRIVATE -Wall -Wextra -Wpedantic)
+  endif()
   # 팔 달린 로봇 (srf-simulator 가 주는 로봇 중 자기 충돌 검사가 STL 메시를 읽는 것 — render 의 메시 읽기를 쓴다):
   #   robotis/open_manipulator_x · robotis/turtlebot3_manipulation
   add_library(srf_simulator_robots STATIC
@@ -222,7 +244,7 @@ if(Qt6_FOUND)
       src/editor/outline.cpp src/editor/outline.hpp
       src/editor/stage.cpp src/editor/stage.hpp
       src/editor/windows.cpp src/editor/windows.hpp)
-    target_link_libraries(srf_simulator_editor PRIVATE srf_simulator_scene srf_simulator_robots)
+    target_link_libraries(srf_simulator_editor PRIVATE srf_simulator_scene srf_simulator_robots $<TARGET_NAME_IF_EXISTS:srf_simulator_usd>)
     target_compile_options(srf_simulator_editor PRIVATE -Wall -Wextra -Wpedantic)
   else()
     message(STATUS "srf/simulator: Qt6 OpenGLWidgets 가 없어 진실 화면 (srf_simulator::scene) 은 건너뛴다")
@@ -306,7 +328,7 @@ if((SRF_SIMULATOR_BUILD_TESTS OR SRF_BUILD_TESTS) AND TARGET srf_simulator::rend
     src/editor/documents.cpp src/editor/documents.hpp  # 편집기의 문서 (창 없이)
   )
   target_include_directories(srf_simulator_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests)
-  target_link_libraries(srf_simulator_tests PRIVATE srf_simulator::assets srf_simulator::render srf_simulator::robots srf_localization::srf_localization)
+  target_link_libraries(srf_simulator_tests PRIVATE srf_simulator::assets srf_simulator::render srf_simulator::robots srf_localization::srf_localization $<TARGET_NAME_IF_EXISTS:srf_simulator_usd>)
   target_compile_definitions(srf_simulator_tests PRIVATE
     SRF_SIMULATOR_URDF="${CMAKE_CURRENT_SOURCE_DIR}/data/robots/robotis/turtlebot3_description/urdf/turtlebot3_waffle_pi.urdf"
   )

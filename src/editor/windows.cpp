@@ -41,6 +41,10 @@
 #include "outline.hpp"
 #include "srf_engine/util/i18n.hpp"
 #include "srf_engine/util/yaml.hpp"
+#ifdef SRF_SIMULATOR_USD
+#include "srf_simulator/usd/usd_export.hpp"
+#include "srf_simulator/usd/usd_import.hpp"
+#endif
 
 namespace srf_simulator::editor {
 
@@ -106,7 +110,9 @@ std::string save_as_with_question(QWidget* parent, Documents& documents, const s
   if (file.isEmpty()) return {};
   settings.setValue("save_folder", QFileInfo(file).absolutePath());
   try {
-    return documents.save_as(path, file.toStdString());
+    const std::string saved = documents.save_as(path, file.toStdString());
+    if (auto* window = qobject_cast<QMainWindow*>(parent)) window->statusBar()->showMessage(qt(i18n::text("srf-simulator.editor.saved_in", saved)), 15000);
+    return saved;
   } catch (const std::exception& error) {
     say_error(parent, error);
     return {};
@@ -293,6 +299,33 @@ void DocumentWindow::choose(const Keys& at) {
   inspector_->show_node(path_, at);
 }
 
+void DocumentWindow::add_export() {
+#ifdef SRF_SIMULATOR_USD
+  file_->addAction(QIcon::fromTheme("document-export"), tr_text("srf-simulator.editor.export_usd"), QKeySequence("Ctrl+E"), this, [this] {
+    QSettings settings;
+    const QString folder = settings.value("save_folder", QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).toString();
+    QString kind;
+    QString file = QFileDialog::getSaveFileName(this, tr_text("srf-simulator.editor.export_usd"), QDir(folder).filePath(stem(path_) + ".usdz"), "USDZ (*.usdz);;USDA (*.usda);;USD (*.usd);;USDC (*.usdc)", &kind);
+    if (file.isEmpty()) return;
+    settings.setValue("save_folder", QFileInfo(file).absolutePath());
+    if (!is_usd(file.toStdString())) file += kind.mid(kind.indexOf("(*") + 2).chopped(1);
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    try {
+      const WorldConfig config = whole_ == Whole::World ? WorldConfig::load(path_, documents_.packages(), documents_.texts()) : alone(path_, documents_.packages(), documents_.texts());
+      const UsdExport done = export_usd(config, file.toStdString());
+      QApplication::restoreOverrideCursor();
+      statusBar()->showMessage(qt(i18n::text("srf-simulator.editor.exported", done.file)), 15000);
+      QStringList lines;
+      for (const auto& note : done.notes) lines << "• " + qt(note);
+      if (!lines.isEmpty()) QMessageBox::information(this, stem(done.file), lines.join("\n"));
+    } catch (const std::exception& error) {
+      QApplication::restoreOverrideCursor();
+      say_error(this, error);
+    }
+  });
+#endif
+}
+
 void DocumentWindow::guarded(const std::function<void()>& what) {
   try {
     what();
@@ -400,6 +433,7 @@ ObjectWindow::ObjectWindow(Documents& documents, srf_engine::Node& node, const s
   connect(save, &QAction::triggered, this, [this] { (void)save_with_question(this, documents_, path_); });
   file_->addAction(save);
   file_->addAction(tr_text("srf-simulator.editor.save_as"), QKeySequence::SaveAs, this, [this] { (void)save_as_with_question(this, documents_, path_); });
+  add_export();
   file_->addSeparator();
   file_->addAction(tr_text("srf-simulator.editor.close"), QKeySequence::Close, this, [this] { close(); });
   bar_->insertAction(bar_->actions().front(), save);
@@ -487,6 +521,15 @@ MainWindow::MainWindow(Documents& documents, srf_engine::Node& node) : DocumentW
   };
   auto* open_world_action = file_->addAction(tr_text("srf-simulator.editor.open_world"), QKeySequence::Open, this, [open_file] { open_file("srf-simulator.editor.open_world", "worlds"); });
   auto* open_object_action = file_->addAction(tr_text("srf-simulator.editor.open_object"), QKeySequence("Ctrl+Shift+O"), this, [open_file] { open_file("srf-simulator.editor.open_object", "objects"); });
+#ifdef SRF_SIMULATOR_USD
+  auto* import_action = file_->addAction(tr_text("srf-simulator.editor.import_usd"), QKeySequence("Ctrl+I"), this, [this] {
+    QSettings settings;
+    const QStringList files = QFileDialog::getOpenFileNames(this, tr_text("srf-simulator.editor.import_usd"), settings.value("import_folder").toString(), "USD (*.usd *.usda *.usdc *.usdz)");
+    if (!files.isEmpty()) settings.setValue("import_folder", QFileInfo(files.front()).absolutePath());
+    for (const auto& file : files) (void)import_file(file.toStdString());
+  });
+  import_action->setIcon(QIcon::fromTheme("document-import"));
+#endif
   file_->addSeparator();
   auto* fresh = file_->addAction(tr_text("srf-simulator.editor.new_world"), QKeySequence::New, this, &MainWindow::new_world);
   file_->addAction(tr_text("srf-simulator.editor.new_object"), QKeySequence("Ctrl+Shift+N"), this, [this] {
@@ -497,6 +540,7 @@ MainWindow::MainWindow(Documents& documents, srf_engine::Node& node) : DocumentW
   file_->addSeparator();
   auto* save = file_->addAction(tr_text("srf-simulator.editor.save"), QKeySequence::Save, this, [this] { (void)save_with_question(this, documents_, path_); });
   file_->addAction(tr_text("srf-simulator.editor.save_as"), QKeySequence::SaveAs, this, [this] { (void)save_as_with_question(this, documents_, path_); });
+  add_export();
   file_->addSeparator();
   file_->addAction(tr_text("srf-simulator.editor.packages"), this, &MainWindow::packages);
   file_->addSeparator();
@@ -505,11 +549,16 @@ MainWindow::MainWindow(Documents& documents, srf_engine::Node& node) : DocumentW
   open_world_action->setIcon(QIcon::fromTheme("document-open")), open_object_action->setIcon(QIcon::fromTheme("document-open"));
   auto* first = bar_->actions().front();
   bar_->insertActions(first, {fresh, open_world_action, open_object_action, save});
+#ifdef SRF_SIMULATOR_USD
+  bar_->insertAction(save, import_action);
+#endif
   bar_->insertSeparator(first);
 
   connect(stage_, &Stage::dropped, this, [this](const QString& path, double x, double y, double z) {
     guarded([&] {
-      const std::string file = documents_.open(path.toStdString());
+      const std::string from = import_file(path.toStdString());
+      if (from.empty()) return;
+      const std::string file = documents_.open(from);
       if (is_world(documents_, file)) return open_world(file);
       place(file, {x, y, z});
       stage_->setFocus();
@@ -601,6 +650,33 @@ void MainWindow::new_world() {
   open_world(documents_.create(path, "objects: {}\n"));
 }
 
+std::string MainWindow::import_file(const std::string& file) {
+#ifdef SRF_SIMULATOR_USD
+  if (!is_usd(file)) return file;
+  const std::string folder = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath("srf-simulator/objects").toStdString();
+  UsdImport done;
+  QApplication::setOverrideCursor(Qt::WaitCursor);
+  try {
+    done = import_usd(file, folder);
+  } catch (const std::exception& error) {
+    QApplication::restoreOverrideCursor();
+    say_error(this, error);
+    return {};
+  }
+  QApplication::restoreOverrideCursor();
+  library_->show_file(documents_.open(done.file));
+  statusBar()->showMessage(qt(i18n::text("srf-simulator.editor.imported", stem(done.file).toStdString(), folder)), 15000);
+  if (!done.notes.empty()) {
+    QStringList lines;
+    for (const auto& note : done.notes) lines << "• " + qt(note);
+    QMessageBox::information(this, stem(done.file), lines.join("\n"));
+  }
+  return done.file;
+#else
+  return file;
+#endif
+}
+
 void MainWindow::load(const std::string& file) {
   try {
     const std::string path = documents_.open(file);
@@ -613,7 +689,10 @@ void MainWindow::load(const std::string& file) {
   }
 }
 
-void MainWindow::open(const std::string& file) {
+void MainWindow::open(const std::string& given) {
+  const std::string file = import_file(given);
+  if (file.empty()) return;
+  if (file != given) return (void)open_object(file);
   load(file);
   try {
     if (!is_world(documents_, file)) (void)open_object(file);

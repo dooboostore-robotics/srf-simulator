@@ -89,6 +89,7 @@ class Solid : public srf_simulator::WorldObject {
   [[nodiscard]] Solid* parent() const { return parent_; }
   [[nodiscard]] const std::vector<Solid*>& children() const { return children_; }
   void leave_parent();
+  [[nodiscard]] srf_engine::msgs::Transform frame() const;  // 지금의 월드 자리
   // 부품 하나짜리: Box: a = 반폭 x, b = 반폭 y. Cylinder: a = 반지름 (b 는 안 쓴다). height = 바닥에서 윗면까지
   Solid(SolidShape shape, double a, double b, double solid_height, double solid_mass, std::array<double, 3> solid_color);
 
@@ -119,7 +120,6 @@ class Solid : public srf_simulator::WorldObject {
   void place(const ObjectPose& at);
   void set_shape(const ObjectConfig& config);
   [[nodiscard]] bool jointed() const { return config_ && config_->joint && !is_static; }  // 부모 몸 아래의 몸이다 (고정 부모에 붙인 것은 그냥 고정)
-  [[nodiscard]] srf_engine::msgs::Transform frame() const;   // 지금의 월드 자리
   [[nodiscard]] srf_engine::msgs::Transform target() const;  // 설정대로면 있을 월드 자리
   void follow(const srf_engine::msgs::Transform& before);    // 부모가 before 에서 지금 자리로 옮겨졌다
   void set_joint(const JointConfig& joint);                  // 감쇠 · 마찰 · 위치를 도는 모델에

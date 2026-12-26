@@ -60,12 +60,6 @@ class Items : public QListWidget {
 };
 }  // namespace
 
-bool is_world(Documents& documents, const std::string& path) {
-  const Json& all = documents.effective(documents.open(path));
-  const bool object = all.contains("parts") || all.contains("shape") || all.contains("body_type") || all.contains("urdf") || all.contains("one_of");
-  return !object && (all.contains("objects") || all.contains("robots") || all.contains("lighting") || all.contains("gravity") || all.contains("ground"));
-}
-
 Library::Library(Documents& documents, QWidget* parent) : QWidget(parent), documents_(documents) {
   pool_.setMaxThreadCount(3);  // 3D 화면이 쓸 몫을 남긴다
   find_ = new QLineEdit;

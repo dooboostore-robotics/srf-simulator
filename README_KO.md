@@ -117,7 +117,7 @@ git clone https://github.com/dooboostore-robotics/srf-simulator.git && cd srf-si
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 ```
 
-처음 configure 할 때 이 repo 옆에 없는 것들을 내려받는다: [srf-engine](https://github.com/dooboostore-robotics/srf-engine)(`../srf-engine`, `-DSRF_ENGINE_DIR=`, 없으면 GitHub의 `-DSRF_ENGINE_GIT_TAG=main`), 데모 뷰어 창에 쓰는 [srf-viz](https://github.com/dooboostore-robotics/srf-viz)(`../srf-viz`, `-DSRF_VIZ_DIR=`, 없으면 GitHub의 `-DSRF_VIZ_GIT_TAG=main`; Qt가 있을 때만), 데모의 odometry·EKF와 시험에 쓰는 [srf-localization](https://github.com/dooboostore-robotics/srf-localization)(`../srf-localization`, `-DSRF_LOCALIZATION_DIR=`, 없으면 GitHub의 `main`; 늘 configure 하고, 같은 방식으로 [srf-tf](https://github.com/dooboostore-robotics/srf-tf)를 데려온다), 그리고 설치된 MuJoCo 3.3+를 찾지 못하면 [MuJoCo](https://github.com/google-deepmind/mujoco) 3.3.0 — 그래서 네트워크가 필요하고 1분쯤 걸린다. `-DSRF_SIMULATOR_BUILD_DEMO=OFF`를 주면 데모를 건너뛴다. 진실 화면은 Qt 6.7 이상과 ShaderTools가 있으면 GPU(Qt RHI)로 그린다. `-DSRF_SIMULATOR_GPU=OFF`를 주면 GPU 경로를 빼고 만든다(실행할 때 `SRF_SIM_RENDER=cpu`로 CPU 렌더러를 고를 수도 있다). 빌드를 빠르게 하려면 `-G Ninja`를 붙인다(`brew install ninja` / `sudo apt install ninja-build`).
+처음 configure 할 때 이 repo 옆에 없는 것들을 내려받는다: [srf-engine](https://github.com/dooboostore-robotics/srf-engine)(`../srf-engine`, `-DSRF_ENGINE_DIR=`, 없으면 GitHub의 `-DSRF_ENGINE_GIT_TAG=main`), 데모 뷰어 창에 쓰는 [srf-viz](https://github.com/dooboostore-robotics/srf-viz)(`../srf-viz`, `-DSRF_VIZ_DIR=`, 없으면 GitHub의 `-DSRF_VIZ_GIT_TAG=main`; Qt가 있을 때만), 데모의 odometry·EKF와 시험에 쓰는 [srf-localization](https://github.com/dooboostore-robotics/srf-localization)(`../srf-localization`, `-DSRF_LOCALIZATION_DIR=`, 없으면 GitHub의 `main`; 늘 configure 하고, 같은 방식으로 [srf-tf](https://github.com/dooboostore-robotics/srf-tf)를 데려온다), 그리고 설치된 MuJoCo 3.3+를 찾지 못하면 [MuJoCo](https://github.com/google-deepmind/mujoco) 3.3.0 — 그래서 네트워크가 필요하고 1분쯤 걸린다. `-DSRF_SIMULATOR_BUILD_DEMO=OFF`를 주면 데모를 건너뛴다. 진실 화면은 Qt 6.7 이상과 ShaderTools가 있으면 GPU(Qt RHI)로 그린다. `-DSRF_SIMULATOR_GPU=OFF`를 주면 GPU 경로를 빼고 만든다(실행할 때 `SRF_SIM_RENDER=cpu`로 CPU 렌더러를 고를 수도 있다). Qt 가 있으면 편집기가 USD 를 읽고 쓰는 데 쓰는 [LightUSD](https://github.com/lighttransport/tinyusdz) 1.0.0 도 내려받는다. `-DSRF_SIMULATOR_USD=OFF` 면 뺀다. 빌드를 빠르게 하려면 `-G Ninja`를 붙인다(`brew install ninja` / `sudo apt install ninja-build`).
 
 ### 4. 빌드
 
@@ -488,14 +488,17 @@ World world(WorldConfig::load("corridor.yaml", with_simulator_package({})));   /
 
 ![편집기: 왼쪽은 월드에 놓인 것, 가운데는 3D 화면, 오른쪽은 고른 것의 속성, 아래는 그림이 있는 파일 목록](docs/images/editor.png)
 
-- **메뉴**: 월드 열기, 오브젝트 열기, 새 월드, 새 오브젝트, 저장, 다른 이름으로 저장, package 경로 설정, 종료.
+- **메뉴**: 월드 열기, 오브젝트 열기, 새 월드, 새 오브젝트, 저장, 다른 이름으로 저장, USD 내보내기, package 경로 설정, 종료.
 - **파일** (아래): package 마다의 오브젝트 · 로봇 · 월드가 그림으로 보인다. 화면으로 끌어다 놓으면 바닥에, 또는 커서 밑에 있는 것 위에 놓인다. 로봇은 `robots` 항목도 같이 적히고, 늘 바닥에 선다. 오브젝트를 두 번 누르면 따로 뜨는 창에서 고치고, 월드는 이 창에 열린다. 메뉴로 연 파일은 *내 오브젝트* · *내 월드* 에 남는다. 주황 ● 는 저장하지 않은 파일이고, 열린 월드에는 고친 모습이 바로 나온다.
+- **USD 가져오기** (Ctrl+I. 화면에 끌어다 놓거나 명령줄에 적어도 된다): `.usd` · `.usda` · `.usdc` · `.usdz` 를 고른다. 엔비디아의 [SimReady 모델](https://huggingface.co/datasets/nvidia/simready-assets) 이면 그 물건의 폴더를 통째로 받아 `simready_usd/` 안의 파일을 고른다. `문서/srf-simulator/objects/<이름>/` 에 우리 물건 (`.yaml` 과 메시 · 그림) 이 되고, 그 뒤로 원본은 필요 없다. 모양 · 재질 · 무게 · 마찰 · 반발을 가져온다. 부딪히는 모양은 알아서 만든다: 상자 · 원기둥 · 공 하나로 맞으면 그것으로, 아니면 상자 여럿으로. 통의 속은 비어 있다. 못 가져온 것은 창으로 알려 준다. 물건 하나는 몸 하나라 관절은 굳는다. 움직임 (애니메이션) 과 UsdPreviewSurface 가 아닌 재질은 안 가져온다. 모델의 라이선스를 지킨다: 옆에 있는 `LICENSE.txt` 는 같이 옮기고, SimReady 는 출처를 밝혀야 한다 (CC BY 4.0).
+- **USD 내보내기** (Ctrl+E. 큰 창과 오브젝트 창 모두): 열린 월드나 오브젝트를 `.usdz` (그림까지 파일 하나) 나 `.usda` · `.usd` · `.usdc` (`textures/` 와 함께 폴더로) 로 쓴다. 모양 · 재질 · 부딪히는 모양 · 무게 · 마찰 · 반발 · 관절이 들어간다 (m, z 가 위). 색은 그림에 입혀 어느 프로그램에서나 보인다. URDF 로봇은 관절 없이 모양만 들어간다. 정해진 움직임 · 눌림 · 조명의 빛 · `one_of` 의 다른 모양은 못 담고, 무엇이 빠졌는지 창으로 알려 준다.
 - **3D 화면**: 눌러서 고르고, 화살표 (x · y · z 로 옮기기)  · 고리 (x · y · z 로 돌리기) · 흰 네모 (크기) 를 끈다. 움직이는 물건과 로봇은 몸통을 바로 끌어도 옮겨진다. 벽 · 바닥은 한 번 누른 뒤에만 끌린다 (둘러보다가 옮기지 않게). 빈 곳 끌기 = 둘러보기, 오른쪽 끌기 = 화면 옮기기, 휠 = 확대, 오른쪽 클릭 = 메뉴. *맞춰 옮기기* 는 5 cm · 15° · 크기 0.1 씩 바뀐다.
 - **나무** (왼쪽): 월드나 오브젝트에 든 모든 것. 두 번 누르면 그 물건의 원본 파일이 열린다.
 - **속성** (오른쪽): 밝은 이름은 이 파일에 적힌 것, 흐린 이름은 `extends` 로 물려받은 것. ↺ 는 물려받은 값으로 되돌린다. 숫자 앞의 글자나 화살표를 좌우로 끌면 값이 바뀐다. 둘째 탭은 YAML 글이다. 틀린 값은 빨간 줄이 까닭을 말하고 마지막으로 맞던 모습이 남는다.
 - **플레이** (▶, Ctrl+P): 월드를 물리로 돌린다. W A S D 로 고른 로봇 (안 골랐으면 첫 로봇) 을 몰고, 움직이는 물건은 끌어서 밀어 본다. Space = 잠깐 멈춤, 0.25 – 10 배속. 멈추면 파일에 적힌 자리로 돌아간다: 돌린 결과는 저장되지 않는다.
 - **단축키**: Ctrl+Z / Ctrl+Shift+Z 되돌리기 · 다시 하기, Ctrl+D 복제, Delete 지우기, F2 이름 바꾸기, F 고른 것 보기, Shift+F 전체 보기 (맥은 Cmd).
 - **저장**: 덮어쓰기 또는 다른 이름으로 저장. 라이브러리가 주는 파일은 다른 이름으로만 저장된다.
+- **다른 이름으로 저장하면 그것만의 폴더가 된다**: `my_room.yaml` 은 `my_room/my_room.yaml` 이 되고, 쓰는 것이 모두 (시뮬레이터에 든 것도) 그 옆에 들어간다: `objects/` · `meshes/` · `textures/` · `robots/` (URDF 와 메시) · 라이선스 글. 밖을 가리키는 것이 없어 폴더째 옮기거나 압축해 남에게 줄 수 있다. 그냥 *저장* 은 연 파일만 쓴다: 그 뒤에 목록에서 새로 놓은 물건은 다시 *다른 이름으로 저장* 할 때까지 원래 자리를 가리킨다.
 
 ### 로봇 만들기
 
@@ -600,6 +603,7 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 - `tests/test_sim.cpp`(코어, 로봇), `test_lidar_3d.cpp`, `test_phone_imu.cpp`, `test_surface_maps.cpp`, `test_config.cpp`, `test_library.cpp`(`data/` 의 모든 파일), `test_seed.cpp`
 - `tools/` — `object_gallery.cpp`(타깃 `srf_simulator_object_gallery`: 제공하는 물건의 그림), `world.cpp`(타깃 `srf_simulator_world`: 월드 파일을 창 없이 돌린다)
 - `src/main.cpp`, `src/editor/` — 편집기 (타깃 `srf_simulator_editor`): `documents` (연 파일 · 되돌리기 · 저장), `stage` + `drawing` (3D 화면 · 그림), `library` (파일 목록), `outline` (나무), `inspector` + `fields` (속성), `windows`
+- `src/usd/` — USD 가져오기 · 내보내기 (타깃 `srf_simulator::usd`): `usd_import` (`import_usd(파일, 폴더)`: 읽어서 물건으로 쓴다), `collision_fit` (부딪히는 모양), `usd_export` (`export_usd(월드, 파일)`)
 
 ## 디렉터리 구성
 
