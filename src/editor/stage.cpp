@@ -102,7 +102,21 @@ Stage::Stage(Documents& documents, srf_engine::Node& node, Kind kind, QWidget* p
     for (std::size_t i = 0; i < targets_.size(); ++i) {
       if (targets_[i].at != selected_) continue;
       const auto at = place_of(static_cast<int>(i) + 1);
-      return SceneEdits::Handles{static_cast<int>(i) + 1, {at.translation.x, at.translation.y, at.translation.z}, srf_engine::math::yaw_of(at.rotation)};
+      SceneEdits::Handles out{static_cast<int>(i) + 1, {at.translation.x, at.translation.y, at.translation.z}, {}, {}};
+      const Json written = Documents::at(documents_.effective(path_), selected_);
+      const Target& target = targets_[i];
+      const ObjectPose now = dragged_ && dragged_->id == out.id ? dragged_->pose : target.pose;
+      const auto axis = [&](double pitch, double yaw, const srf_engine::msgs::Vector3& own) {  // 고리 하나 = 파일의 숫자 하나 (yaw, 그다음 pitch, 그다음 roll 로 돈다)
+        const auto turned = srf_engine::math::rotate(target.parent.rotation, srf_engine::math::rotate(srf_engine::math::from_rpy(0.0, pitch, yaw), own));
+        return render::Vec3{turned.x, turned.y, turned.z};
+      };
+      out.axes[2] = axis(0.0, 0.0, {0, 0, 1});
+      const bool part = selected_.size() > 1 && selected_[selected_.size() - 2] == "parts";  // 부품에는 roll 이 없다
+      const bool tilts = part || (written["body_type"].as_string() == "dynamic" && !stands_on_floor(written));  // 고정 물건은 yaw 로만 돈다 (ObjectConfig)
+      if (tilts) out.axes[1] = axis(0.0, now.yaw, {0, 1, 0});
+      if (tilts && !part) out.axes[0] = axis(now.pitch, now.yaw, {1, 0, 0});
+      if (!stands_on_floor(written)) out.scale = dragged_ && dragged_->scale ? *dragged_->scale : written["scale"].is_number() ? written["scale"].as_double() : 1.0;  // 로봇은 제 크기 그대로
+      return out;
     }
     return std::nullopt;
   };
@@ -113,6 +127,8 @@ Stage::Stage(Documents& documents, srf_engine::Node& node, Kind kind, QWidget* p
   scene_.teleop = [this](const srf_engine::msgs::Twist& twist) { drive(twist); };
   scene_.edits.lift = [this](int id, double z, bool hold) { if (hold) drag(id, {}, {}, z, {}); };
   scene_.edits.rotate = [this](int id, double yaw) { if (!play_) drag(id, {}, {}, {}, yaw); };
+  scene_.edits.turn = [this](int id, int axis, double by) { turn(id, axis, by); };
+  scene_.edits.resize = [this](int id, double by) { resize(id, by); };
 }
 
 void Stage::show_document(const std::string& path) {
@@ -196,7 +212,8 @@ void Stage::drag(int id, std::optional<double> x, std::optional<double> y, std::
   goal.translation = {x.value_or(now.x), y.value_or(now.y), z.value_or(now.z)};
   goal.rotation = {0, 0, 0, 1};
   const auto local = compose(inverse(target.parent), goal).translation;
-  auto& [_, pose, written] = *dragged_;
+  auto& pose = dragged_->pose;
+  auto& written = dragged_->written;
   const auto put = [&](const char* key, double& place, double value) { written[key] = rounded(value / target.scale), place = value; };
   if (x || y) put("x", pose.x, local.x), put("y", pose.y, local.y);
   if (z) put("z", pose.z, local.z);
@@ -204,13 +221,35 @@ void Stage::drag(int id, std::optional<double> x, std::optional<double> y, std::
   show_scene();
 }
 
+void Stage::turn(int id, int axis, double by) {
+  const Target& target = targets_[static_cast<std::size_t>(id - 1)];
+  const Json pose = Documents::at(documents_.written(path_), target.at)["pose"];
+  dragged_ = Dragged{id, target.pose, pose.is_object() ? pose : Json::object()};
+  double& angle = axis == 0 ? dragged_->pose.roll : axis == 1 ? dragged_->pose.pitch : dragged_->pose.yaw;
+  angle = std::remainder(angle + by, 2.0 * M_PI);
+  const double step = (snap_ ? 15.0 : 0.1) * M_PI / 180.0;
+  angle = std::round(std::round(angle / step) * step * 1e6) / 1e6 + 0.0;
+  dragged_->written[axis == 0 ? "roll" : axis == 1 ? "pitch" : "yaw"] = angle;
+  show_scene();
+}
+
+void Stage::resize(int id, double by) {
+  const Target& target = targets_[static_cast<std::size_t>(id - 1)];
+  const Json now = Documents::at(documents_.effective(path_), target.at)["scale"];
+  const double old = now.is_number() ? now.as_double() : 1.0;
+  double scale = old * std::max(0.05, by);  // 가운데까지 끌어도 안 보이게 작아지지는 않는다
+  scale = std::max(0.001, snap_ ? std::max(0.1, std::round(scale * 10.0) / 10.0) : std::round(scale * 1e3) / 1e3);
+  dragged_ = Dragged{id, target.pose, {}, scale / old, scale};
+  show_scene();
+}
+
 void Stage::finish_drag() {
   if (!dragged_) return;
   const Dragged done = *dragged_;
   Keys at = targets_[static_cast<std::size_t>(done.id - 1)].at;
-  at.push_back("pose");
+  at.push_back(done.scale ? "scale" : "pose");
   try {
-    documents_.set(path_, at, done.written);  // 다시 읽을 때 (draw) 끈 것이 풀린다
+    documents_.set(path_, at, done.scale ? Json(*done.scale) : done.written);  // 다시 읽을 때 (draw) 끈 것이 풀린다
   } catch (const std::exception& error) {
     dragged_.reset();
     show_scene();
@@ -500,6 +539,12 @@ void Stage::show_scene() {
     const double sine = std::sqrt(q.x * q.x + q.y * q.y + q.z * q.z);
     moved = render::Pose::translation(change.translation.x, change.translation.y, change.translation.z);
     if (sine > 1e-9) moved = moved * render::Pose::axis_angle({q.x / sine, q.y / sine, q.z / sine}, 2.0 * std::atan2(sine, q.w));
+    if (dragged_->scale) {  // 제 자리를 가운데로 키운다
+      const auto at = place_of(dragged_->id).translation;
+      moved = {};
+      for (int i = 0; i < 3; ++i) moved.r[i][i] = dragged_->by;
+      moved.t = {at.x * (1.0 - dragged_->by), at.y * (1.0 - dragged_->by), at.z * (1.0 - dragged_->by)};
+    }
   }
   for (auto* list : {&shown, &overhead}) {
     for (auto& instance : *list) {

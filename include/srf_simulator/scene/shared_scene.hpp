@@ -1,6 +1,7 @@
 #pragma once
 // 진실 화면 (GPU · CPU) 과 카메라가 같이 그리는 장면: 시뮬레이션 스레드가 렌더 인스턴스를 채우고 (보통 60 Hz), 화면 스레드가 복사해 그린다.
 //   메시는 불변이라 복사가 싸다. 사람이 화면에서 장면을 고치면 edits 의 콜백을 부른다 (앱이 시뮬레이션 스레드로 보내 처리한다).
+#include <array>
 #include <functional>
 #include <mutex>
 #include <optional>
@@ -25,13 +26,16 @@ struct SceneEdits {
   // 편집기: select 를 주면 그냥 누르기로 고르고 (끌면 카메라), 이미 고른 물체는 Ctrl 없이도 끈다. 집는 것은 보이는 면 그대로 (id 를 준 것 모두, 고정 물체도)
   std::function<void(int id, const render::Vec3& at)> select;     // 누른 물체 (0 = 빈 곳) 와 누른 자리 (빈 곳이면 바닥)
   std::function<bool(int id)> grabs;                              // 몸을 끌면 움직이는가 (아니면 카메라가 돈다)
-  // 고른 물체의 손잡이: 주면 화살표 셋 (x · y · z) 과 고리 (돌리기) 를 그리고, 끌면 move · lift · rotate 를 부른다
+  // 고른 물체의 손잡이: 주면 화살표 셋 (x · y · z) · 고리 셋까지 (돌리기) · 네모 (크기) 를 그리고, 끌면 move · lift · turn · resize 를 부른다
   struct Handles {
     int id = 0;
     render::Vec3 at;
-    double yaw = 0.0;
+    std::array<std::optional<render::Vec3>, 3> axes;  // 고리의 축 (roll · pitch · yaw 차례, 길이 1). 없는 고리는 안 그린다
+    std::optional<double> scale;  // 지금 크기 (배). 없으면 크기 손잡이도 없다
   };
   std::function<std::optional<Handles>()> handles;
+  std::function<void(int id, int axis, double by)> turn;          // 고리: axes 의 순번과 잡은 때부터 돌린 각 (rad)
+  std::function<void(int id, double by)> resize;                  // 크기 손잡이: 잡은 때의 몇 배
   std::function<render::Vec3(int id)> place;                      // 물체의 자리: move · lift 의 값이 여기서 끈 만큼이 된다 (select 를 주면 이것도)
 };
 

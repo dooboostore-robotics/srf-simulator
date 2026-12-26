@@ -133,7 +133,7 @@ translation:
   "srf-simulator.editor.group_rest": "그 밖"
   "srf-simulator.editor.group_sensors": "센서"
   "srf-simulator.editor.group_shape": "모양"
-  "srf-simulator.editor.how_to_edit": "목록에서 끌어다 놓기: 놓기 · 누르기: 고르기 · 몸통이나 화살표 끌기: 옮기기, 고리: 돌리기 · 오른쪽 클릭: 메뉴 · 빈 곳 끌기: 둘러보기 · 오른쪽 끌기: 화면 옮기기 · 휠: 확대"
+  "srf-simulator.editor.how_to_edit": "목록에서 끌어다 놓기: 놓기 · 누르기: 고르기 · 몸통이나 화살표 끌기: 옮기기, 고리: 돌리기, 흰 네모: 크기 · 오른쪽 클릭: 메뉴 · 빈 곳 끌기: 둘러보기 · 오른쪽 끌기: 화면 옮기기 · 휠: 확대"
   "srf-simulator.editor.how_to_play": "플레이 중 · W A S D 나 화살표 키: 로봇 몰기 (고른 로봇) · Q/Z: 더 빠르게, 느리게 · 물건 끌기: 밀어 보기 · 멈추면 원래 자리로 돌아갑니다"
   "srf-simulator.editor.how_to_save": "이 파일에 덮어쓸까요, 다른 이름으로 저장할까요?"
   "srf-simulator.editor.in_the_object": "이 오브젝트에 든 것"

@@ -133,7 +133,7 @@ translation:
   "srf-simulator.editor.group_rest": "Other"
   "srf-simulator.editor.group_sensors": "Sensors"
   "srf-simulator.editor.group_shape": "Shape"
-  "srf-simulator.editor.how_to_edit": "Drag a file from the list into the view to place it · click: choose · drag it or its arrows: move, the ring: turn · right click: menu · drag empty space: look around · right drag: shift · wheel: zoom"
+  "srf-simulator.editor.how_to_edit": "Drag a file from the list into the view to place it · click: choose · drag it or its arrows: move, the rings: turn, the white square: size · right click: menu · drag empty space: look around · right drag: shift · wheel: zoom"
   "srf-simulator.editor.how_to_play": "Running · W A S D or arrows: drive the robot (the chosen one) · Q/Z: faster, slower · drag things: push them · stop: everything goes back to where the file puts it"
   "srf-simulator.editor.how_to_save": "Overwrite the file, or save it under another name?"
   "srf-simulator.editor.in_the_object": "In this object"

@@ -601,6 +601,7 @@ void GpuSceneView::paintGL() {
     }
   }
   glDisable(GL_DEPTH_TEST);  // 아래 QPainter 2D 덧그림은 깊이와 상관없이
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 4);  // 텍스처를 올리며 1 로 바꿨다: QPainter 가 새 글자를 올릴 때 비스듬히 깨진다
   painter.endNativePainting();
 
   // 라이다 (진실, 잡음 없음)

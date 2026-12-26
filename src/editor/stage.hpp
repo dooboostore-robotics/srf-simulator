@@ -62,6 +62,8 @@ class Stage : public QWidget {
   void show_scene();  // instances_ 를 화면으로 (고른 것은 물들이고, 끄는 것은 옮겨서)
   bool eventFilter(QObject* watched, QEvent* event) override;
   void drag(int id, std::optional<double> x, std::optional<double> y, std::optional<double> z, std::optional<double> yaw);
+  void turn(int id, int axis, double by);
+  void resize(int id, double by);
   void finish_drag();  // 끈 만큼을 문서에 적는다
   void look(const Box& box);
   bool preview(const QString& path);  // 끌어 오는 파일의 모습을 읽는다
@@ -113,6 +115,8 @@ class Stage : public QWidget {
     int id;
     ObjectPose pose;           // 부모 기준
     srf_engine::Json written;  // 문서에 적을 pose
+    double by = 1.0;           // 크기 손잡이: 문서의 몇 배로 보이는가
+    std::optional<double> scale = std::nullopt;  // 문서에 적을 scale. 있으면 pose 대신 이것을 적는다
   };
   std::optional<Dragged> dragged_;  // 끄는 동안은 그림만 옮긴다 (큰 월드를 다시 읽으면 0.2 초)
   std::vector<render::Instance> coming_;  // 끌어 오는 파일의 모습 (원점에)
