@@ -53,6 +53,29 @@ Point carry(const Matrix& m, const Point& p) {
   return out;
 }
 Point cross(const Point& a, const Point& b) { return {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]}; }
+double dot(const Point& a, const Point& b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+double length(const Point& a) { return std::hypot(a[0], a[1], a[2]); }
+Point row(const Matrix& m, std::size_t i) { return {m[i * 4], m[i * 4 + 1], m[i * 4 + 2]}; }
+constexpr Matrix kStill{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+Matrix rigid(const Matrix& m, const Point& at) {  // 크기 · 뒤집힘을 뺀 방향, 원점은 at
+  const Point x = row(m, 0), y = row(m, 1);
+  Matrix out = kStill;
+  Point z = cross(x, y);
+  const Point side = cross(z, x);
+  for (std::size_t k = 0; k < 3; ++k) out[k] = x[k] / std::max(1e-18, length(x)), out[4 + k] = side[k] / std::max(1e-18, length(side)), out[8 + k] = z[k] / std::max(1e-18, length(z)), out[12 + k] = at[k];
+  return out;
+}
+Matrix undo(const Matrix& m) {  // rigid 한 것만
+  Matrix out = kStill;
+  for (std::size_t i = 0; i < 3; ++i) for (std::size_t j = 0; j < 3; ++j) out[i * 4 + j] = m[j * 4 + i];
+  for (std::size_t j = 0; j < 3; ++j) out[12 + j] = -(m[12] * m[j * 4] + m[13] * m[j * 4 + 1] + m[14] * m[j * 4 + 2]);
+  return out;
+}
+Matrix turned(const Point& axis, double angle) {
+  const double c = std::cos(angle), s = std::sin(angle), k = 1 - c;
+  const auto& [x, y, z] = axis;
+  return {c + x * x * k, y * x * k + z * s, z * x * k - y * s, 0, x * y * k - z * s, c + y * y * k, z * y * k + x * s, 0, x * z * k + y * s, y * z * k - x * s, c + z * z * k, 0, 0, 0, 0, 1};
+}
 Point minus(const Point& a, const Point& b) { return {a[0] - b[0], a[1] - b[1], a[2] - b[2]}; }
 
 // 이름은 파일에서 온다: 폴더 · 파일 · YAML 의 이름으로 쓸 수 있는 글자만
@@ -65,7 +88,7 @@ double srgb(double linear) {  // USD 의 색은 빛의 세기, 우리 색은 화
   linear = std::clamp(linear, 0.0, 1.0);
   return linear <= 0.0031308 ? 12.92 * linear : 1.055 * std::pow(linear, 1 / 2.4) - 0.055;
 }
-double rounded(double value) { return std::round(value * 1e6) / 1e6; }
+double rounded(double value) { return std::round(value * 1e6) / 1e6 + 0.0; }  // + 0 = "-0" 을 적지 않는다
 Json numbers(const Point& values) {
   Json out = Json::array();
   for (const double one : values) out.push(rounded(one));
@@ -102,11 +125,33 @@ struct Look {  // 재질 하나
 struct Friction {
   double friction = 0.0, restitution = 0.0, density = 0.0;
 };
+// 파일에 적힌 단순한 충돌 모양. at = 크기까지 든 자리 (상자는 한 변 1)
+struct Collider {
+  std::string shape;
+  Matrix at;
+  double radius = 0.0, height = 0.0;
+  std::size_t axis = 2;
+};
+struct Body {  // 움직이는 몸 하나 ("" = 안 움직이는 것 모두)
+  Matrix at = kStill;
+  std::map<std::string, Mesh> meshes;  // 재질마다 하나
+  std::vector<Point> corners;          // 모든 삼각형 (m, z 위)
+  std::vector<Collider> colliders;
+  bool mesh_collider = false;
+  double mass = 0.0, density = 0.0, friction = 0.0, restitution = 0.0, touching = 0.0;
+};
+struct Joint {
+  std::string from, to;  // 몸
+  bool slides = false;
+  Matrix a = kStill, b = kStill;  // 두 몸에서 본 관절의 틀 (지금의 월드 자리, 축 = x 줄)
+  double lower = 0.0, upper = 0.0, damping = 0.0, stiffness = 0.0;
+};
 struct Around {  // 위에서 물려받는 것
   Matrix at;
   std::string material, physics;  // 재질의 경로
   bool material_wins = false;     // strongerThanDescendants
-  bool weighed = false, body = false;
+  std::string body;               // 가장 가까운 움직이는 몸의 경로
+  bool weighed = false, hidden = false;
 };
 
 class Reader {
@@ -134,70 +179,41 @@ class Reader {
     if (stage_.GetUpAxis() == "Y") top.at = {unit, 0, 0, 0, 0, 0, unit, 0, 0, -unit, 0, 0, 0, 0, 0, 1};  // y 위 → z 위
     if (const auto main = stage_.GetDefaultPrim(); main.IsValid()) walk(main, top);
     else for (const auto& prim : stage_.GetRootPrims()) walk(prim, top);
-    if (corners_.empty()) throw i18n::Error("srf-simulator.usd.nothing_to_draw");
-    if (bodies_ > 1 || joints_ > 0) note("srf-simulator.usd.one_body", bodies_, joints_);
+    if (std::all_of(bodies_.begin(), bodies_.end(), [](const auto& one) { return one.second.corners.empty(); })) throw i18n::Error("srf-simulator.usd.nothing_to_draw");
+    connect();
+    if (frozen_ > 0) note("srf-simulator.usd.frozen_joints", frozen_);
     if (scattered_ > 0) note("srf-simulator.usd.scattered", scattered_);
     if (unknown_looks_ > 0) note("srf-simulator.usd.unknown_material", unknown_looks_);
   }
 
-  // 밑면 가운데를 원점으로 옮겨 적는다
+  // 뿌리는 밑면 가운데가 원점, 안의 물건은 관절이 원점이다
   Json write(const std::string& name) {
-    Point low = corners_.front(), high = low;
-    for (const auto& p : corners_) for (std::size_t k = 0; k < 3; ++k) low[k] = std::min(low[k], p[k]), high[k] = std::max(high[k], p[k]);
-    const Point origin{(low[0] + high[0]) / 2, (low[1] + high[1]) / 2, low[2]};
-    for (auto& p : corners_) p = minus(p, origin);
-    const usd_import::Solid solid = usd_import::fit_collision(corners_);
-
-    Json out = Json::object(), parts = Json::object();
-    const bool moves = bodies_ > 0;
-    out["body_type"] = moves ? "dynamic" : "static";
-    if (moves) {
-      const double density = density_ > 0.0 ? density_ : 1000.0;  // USD 의 규칙: 안 적은 것은 물
-      out["mass"] = rounded(std::max(1e-6, mass_ > 0.0 ? mass_ : density * solid.volume));
-      if (mass_ <= 0.0) note("srf-simulator.usd.guessed_mass", out["mass"].as_double());
-    } else {
-      note("srf-simulator.usd.no_body");
-    }
-    if (touching_ > 0.0) out["friction"] = rounded(friction_ / touching_), out["restitution"] = rounded(std::clamp(restitution_ / touching_, 0.0, 1.0));
-    std::set<std::string> used;
-    const auto free = [&used](const std::string& wanted) {
-      std::string one = wanted;
-      for (int i = 2; !used.insert(one).second; ++i) one = wanted + "_" + std::to_string(i);
-      return one;
+    Point low{1e18, 1e18, 1e18}, high{-1e18, -1e18, -1e18};
+    for (const auto& [path, body] : bodies_) for (const auto& p : body.corners) for (std::size_t k = 0; k < 3; ++k) low[k] = std::min(low[k], p[k]), high[k] = std::max(high[k], p[k]);
+    std::set<std::string> left;
+    for (const auto& [path, body] : bodies_) if (!path.empty() || !body.corners.empty()) left.insert(path);
+    const auto moved = [&](const std::string& path) { return std::any_of(joints_.begin(), joints_.end(), [&](const Joint& one) { return one.to == path; }); };
+    const auto next = [&] {  // 고정된 것 먼저, 다음은 아무 관절도 움직이지 않는 몸
+      const auto top = std::find_if(left.begin(), left.end(), [&](const std::string& path) { return path.empty() || !moved(path); });
+      return top == left.end() ? *left.begin() : *top;
     };
-    for (auto& [path, mesh] : meshes_) {
-      const Look& look = looks_.at(path);
-      for (auto& p : mesh.positions) for (std::size_t k = 0; k < 3; ++k) p[k] = static_cast<float>(p[k] - origin[k]);
-      const std::string part = free(plain(path.substr(path.find_last_of('/') + 1), "body"));
-      save_obj(mesh, (folder_ / (part + ".obj")).string());
-      Json one = Json::object();
-      one["shape"] = "mesh", one["mesh"] = part + ".obj", one["color"] = numbers(look.color);
-      if (!look.texture.empty()) one["texture"] = look.texture;
-      if (!look.rough_map) one["roughness"] = rounded(look.roughness);
-      if (const double metallic = look.metal ? metallic_of(mesh, *look.metal) : look.metallic; metallic > 0.01) one["metallic"] = std::round(metallic * 100) / 100;
-      if (look.opacity < 1.0) one["opacity"] = rounded(look.opacity);
-      if (look.emission > 0.0) one["emission"] = rounded(look.emission);
-      parts[part] = one;
+    for (const auto& one : joints_) if (one.from.empty() || one.to.empty()) left.insert(std::string());
+    const std::string root = next();
+    Matrix frame = kStill;
+    frame[12] = (low[0] + high[0]) / 2, frame[13] = (low[1] + high[1]) / 2, frame[14] = low[2];
+    Json out = tree(root, frame, left);
+    while (!left.empty()) {  // 이어지지 않은 몸들: 자리만 뿌리 기준
+      const std::string path = next();
+      const Body& body = bodies_.at(path);
+      const Matrix own = rigid(body.at, {body.at[12], body.at[13], body.at[14]});
+      const std::string child = free(plain(path.substr(path.find_last_of('/') + 1), "body"), names_of_bodies_);
+      Json inside = tree(path, own, left);
+      inside["pose"] = pose_of(own * undo(frame));
+      out["objects"][child] = inside;
     }
-    for (const auto& fit : solid.shapes) {
-      Json one = Json::object(), pose = Json::object();
-      const auto axis = static_cast<std::size_t>(fit.axis);
-      double tall = fit.size[2];
-      if (fit.kind == usd_import::Fit::Kind::Box) {
-        one["shape"] = "box", one["size"] = numbers(fit.size);
-      } else if (fit.kind == usd_import::Fit::Kind::Sphere) {
-        one["shape"] = "sphere", one["radius"] = rounded(tall / 2);
-      } else {
-        tall = fit.size[axis];
-        one["shape"] = "cylinder", one["radius"] = rounded(fit.size[(axis + 1) % 3] / 2), one["height"] = rounded(tall);
-        if (axis != 2) pose["pitch"] = rounded(std::acos(0.0));
-        if (axis == 1) pose["yaw"] = rounded(std::acos(0.0));
-      }
-      pose["x"] = rounded(fit.center[0]), pose["y"] = rounded(fit.center[1]), pose["z"] = rounded(fit.center[2] - tall / 2);
-      one["visible"] = false, one["pose"] = pose;
-      parts[free("solid")] = one;
-    }
-    out["parts"] = parts;
+    if (loops_ > 0) note("srf-simulator.usd.joint_loops", loops_);
+    if (guessed_ > 0.0) note("srf-simulator.usd.guessed_mass", rounded(guessed_));
+    if (bodies_.size() == 1 && bodies_.contains("")) note("srf-simulator.usd.no_body");
     Json about = Json::object();
     about["source"] = name;
     if (!stage_.GetMeta().copyright.empty()) about["license"] = stage_.GetMeta().copyright.substr(0, 400);
@@ -208,6 +224,242 @@ class Reader {
   std::vector<std::string> notes;
 
  private:
+  static std::string free(const std::string& wanted, std::set<std::string>& used) {
+    std::string one = wanted;
+    for (int i = 2; !used.insert(one).second; ++i) one = wanted + "_" + std::to_string(i);
+    return one;
+  }
+  static Json pose_of(const Matrix& m) {
+    Json out = Json::object();
+    for (const auto& [key, i] : {std::pair{"x", 12}, std::pair{"y", 13}, std::pair{"z", 14}}) if (const double value = rounded(m[static_cast<std::size_t>(i)]); value != 0.0) out[key] = value;
+    const double pitch = std::asin(std::clamp(-m[2], -1.0, 1.0));
+    const bool up = std::abs(m[2]) > 1.0 - 1e-12;
+    for (const auto& [key, value] : {std::pair{"roll", up ? std::atan2(-m[9], m[5]) : std::atan2(m[6], m[10])}, std::pair{"pitch", pitch}, std::pair{"yaw", up ? 0.0 : std::atan2(m[1], m[0])}}) if (rounded(value) != 0.0) out[key] = rounded(value);
+    return out;
+  }
+
+  // 몸 하나와, 관절로 이어진 몸들을 그 안의 물건으로
+  Json tree(const std::string& path, const Matrix& frame, std::set<std::string>& left) {
+    left.erase(path);
+    Json out = shape_of(path, frame), objects = Json::object();
+    std::vector<const Joint*> own_joints;  // 바로 이어진 것을 모두 먼저 갖는다 (고리에서 손자가 채 가지 않게)
+    for (const auto& joint : joints_) {
+      const bool back = joint.to == path;
+      const std::string other = back ? joint.from : joint.to;
+      if ((!back && joint.from != path) || used_.contains(&joint)) continue;
+      used_.insert(&joint);
+      if (left.erase(other) > 0) own_joints.push_back(&joint);
+      else ++loops_;
+    }
+    for (const Joint* one_joint : own_joints) {
+      const Joint& joint = *one_joint;
+      const bool back = joint.to == path;
+      const std::string& other = back ? joint.from : joint.to;
+      const Matrix &here = back ? joint.b : joint.a, &there = back ? joint.a : joint.b;
+      Point axis = row(joint.a, 0), at{here[12], here[13], here[14]}, end{there[12], there[13], there[14]};
+      if (back) for (auto& one : axis) one = -one;
+      // 지금 얼마나 움직여 있나
+      const Point was = row(here, 1), now = row(there, 1);
+      const double gone = joint.slides ? dot(minus(end, at), axis) : std::atan2(dot(cross(was, now), axis), dot(was, now));
+      const double position = joint.lower < joint.upper ? std::clamp(gone, joint.lower, joint.upper) : gone;
+      Matrix own = rigid(bodies_.at(other).at, end), rest = own;  // rest = 관절 0 일 때의 자리
+      Json one = Json::object();
+      if (joint.slides) {
+        for (std::size_t k = 0; k < 3; ++k) rest[12 + k] -= gone * axis[k];
+      } else {
+        rest[12] = rest[13] = rest[14] = 0.0, rest = rest * turned(axis, -gone);
+        for (std::size_t k = 0; k < 3; ++k) rest[12 + k] = at[k];
+      }
+      Json inside = tree(other, own, left);
+      inside["pose"] = pose_of(rest * undo(frame));
+      Point local{};
+      for (std::size_t k = 0; k < 3; ++k) local[k] = dot(axis, row(own, k));
+      one["type"] = joint.slides ? "prismatic" : joint.lower < joint.upper ? "revolute" : "continuous", one["axis"] = numbers(local);
+      if (joint.lower < joint.upper) one["limit"]["lower"] = rounded(joint.lower), one["limit"]["upper"] = rounded(joint.upper);
+      // ponytail: 로봇 팔의 모터처럼 아주 뻣뻣한 용수철은 걸음 (2 ms) 이 버티는 데까지만. 더 뻣뻣해야 하면 모터로 옮긴다
+      const Body& body = bodies_.at(other);
+      double reach = 0.05;
+      for (const auto& p : body.corners) reach = std::max(reach, length(minus(p, end)));
+      const double most = 3e4 * inside["mass"].as_double() * (joint.slides ? 1.0 : reach * reach);
+      if (joint.damping > 0.0) one["damping"] = rounded(joint.damping);
+      if (joint.stiffness > 0.0) one["stiffness"] = rounded(std::min(joint.stiffness, most));
+      if (rounded(position) != 0.0) one["position"] = joint.lower < joint.upper ? std::clamp(rounded(position), rounded(joint.lower), rounded(joint.upper)) : rounded(position);
+      inside["joint"] = one;
+      objects[free(plain(other.empty() ? "base" : other.substr(other.find_last_of('/') + 1), "body"), names_of_bodies_)] = inside;
+    }
+    if (!objects.as_object().empty()) out["objects"] = objects;
+    return out;
+  }
+
+  Json shape_of(const std::string& path, const Matrix& frame) {
+    Body& body = bodies_[path];
+    const Matrix back = undo(frame);
+    Json out = Json::object(), parts = Json::object();
+    std::set<std::string> used;
+    for (auto& p : body.corners) p = carry(back, p);
+    std::vector<Json> solids;
+    for (const auto& one : body.colliders) if (Json made; !body.mesh_collider && simple(one, back, made)) solids.push_back(made);
+    const bool moves = !path.empty(), weighed = body.mass > 0.0;
+    const bool exact = !body.mesh_collider && solids.size() == body.colliders.size() && (!solids.empty() || (!moves && colliders_));  // 파일이 적은 그대로
+    usd_import::Solid fit;
+    if ((!exact || (moves && !weighed)) && !body.corners.empty()) fit = usd_import::fit_collision(body.corners);
+    out["body_type"] = moves ? "dynamic" : "static";
+    if (moves) {
+      out["mass"] = rounded(std::max(1e-4, weighed ? body.mass : (body.density > 0.0 ? body.density : 1000.0) * fit.volume));  // USD 의 규칙: 안 적은 것은 물
+      if (!weighed) guessed_ += out["mass"].as_double();
+    }
+    if (body.touching > 0.0) out["friction"] = rounded(body.friction / body.touching), out["restitution"] = rounded(std::clamp(body.restitution / body.touching, 0.0, 1.0));
+    for (auto& [look_path, mesh] : body.meshes) {
+      const Look& look = looks_.at(look_path);
+      for (auto& p : mesh.positions) {
+        const Point q = carry(back, {p[0], p[1], p[2]});
+        p = {static_cast<float>(q[0]), static_cast<float>(q[1]), static_cast<float>(q[2])};
+      }
+      for (auto& n : mesh.normals) {
+        const Point q = minus(carry(back, {n[0], n[1], n[2]}), {back[12], back[13], back[14]});
+        n = {static_cast<float>(q[0]), static_cast<float>(q[1]), static_cast<float>(q[2])};
+      }
+      const std::string file = free(plain(look_path.substr(look_path.find_last_of('/') + 1), "body"), files_), part = free(file, used);
+      save_obj(mesh, (folder_ / (file + ".obj")).string());
+      Json one = Json::object();
+      one["shape"] = "mesh", one["mesh"] = file + ".obj", one["color"] = numbers(look.color);
+      if (!look.texture.empty()) one["texture"] = look.texture;
+      if (!look.rough_map) one["roughness"] = rounded(look.roughness);
+      if (const double metallic = look.metal ? metallic_of(mesh, *look.metal) : look.metallic; metallic > 0.01) one["metallic"] = std::round(metallic * 100) / 100;
+      if (look.opacity < 1.0) one["opacity"] = rounded(look.opacity);
+      if (look.emission > 0.0) one["emission"] = rounded(look.emission);
+      parts[part] = one;
+    }
+    if (!exact) solids.clear();
+    if (!exact) for (const auto& one : fit.shapes) {
+      Matrix at = kStill;
+      for (std::size_t k = 0; k < 3; ++k) at[12 + k] = one.center[k];
+      const auto axis = static_cast<std::size_t>(one.axis);
+      Collider as{"Sphere", at, one.size[2] / 2, 0.0, axis};
+      if (one.kind == usd_import::Fit::Kind::Box) for (std::size_t k = 0; k < 3; ++k) as.shape = "Cube", as.at[k * 5] = one.size[k];
+      if (one.kind == usd_import::Fit::Kind::Cylinder) as.shape = "Cylinder", as.radius = one.size[(axis + 1) % 3] / 2, as.height = one.size[axis];
+      if (Json made; simple(as, kStill, made)) solids.push_back(made);
+    }
+    if (moves && solids.empty()) {  // 그릴 것도 부딪힐 것도 없는 몸: 무게만 있다
+      Json dot = Json::object();
+      dot["shape"] = "sphere", dot["radius"] = 0.001, dot["visible"] = false;
+      solids.push_back(dot);
+    }
+    for (const auto& one : solids) parts[free("solid", used)] = one;
+    if (!parts.as_object().empty()) out["parts"] = parts;
+    return out;
+  }
+
+  // 상자 · 원기둥 · 캡슐 · 공 → 우리 부품 (yaw 다음 pitch 로만 돈다). 못 적는 자세면 false
+  static bool simple(const Collider& one, const Matrix& back, Json& out) {
+    const Matrix at = one.at * back;
+    std::array<Point, 3> way{row(at, 0), row(at, 1), row(at, 2)};
+    std::array<double, 3> size{length(way[0]), length(way[1]), length(way[2])};
+    for (std::size_t k = 0; k < 3; ++k) {
+      if (size[k] < 1e-9) return false;
+      for (auto& value : way[k]) value /= size[k];
+    }
+    if (std::abs(dot(way[0], way[1])) + std::abs(dot(way[1], way[2])) + std::abs(dot(way[2], way[0])) > 1e-3) return false;
+    double yaw = 0.0, pitch = 0.0, tall = 0.0;
+    out = Json::object();
+    if (one.shape == "Cube") {
+      std::size_t y = 1;
+      for (const std::size_t k : {std::size_t{1}, std::size_t{0}, std::size_t{2}, std::size_t{3}}) {
+        if (k == 3) return false;
+        if (y = k; std::abs(way[k][2]) < 1e-3) break;
+      }
+      std::size_t z = (y + 1) % 3, x = (y + 2) % 3;
+      if (std::abs(way[x][2]) > std::abs(way[z][2])) std::swap(x, z);
+      if (way[y][1] < 0.0 || (way[y][1] == 0.0 && way[y][0] > 0.0)) for (auto& value : way[y]) value = -value;
+      if (way[z][2] < 0.0) for (auto& value : way[z]) value = -value;
+      yaw = std::atan2(-way[y][0], way[y][1]), pitch = std::atan2(way[z][0] * std::cos(yaw) + way[z][1] * std::sin(yaw), way[z][2]), tall = size[z];
+      out["shape"] = "box", out["size"] = numbers({size[x], size[y], size[z]});
+    } else {
+      const std::size_t a = one.axis, b = (a + 1) % 3, c = (a + 2) % 3;
+      if (std::abs(size[b] - size[c]) > 0.02 * size[b]) return false;
+      if (one.shape == "Sphere") {
+        if (std::abs(size[a] - size[b]) > 0.02 * size[b]) return false;
+        tall = 2 * one.radius * size[a];
+        out["shape"] = "sphere", out["radius"] = rounded(tall / 2);
+      } else {
+        Point way_up = way[a];
+        if (way_up[2] < 0.0) for (auto& value : way_up) value = -value;
+        const double flat = std::hypot(way_up[0], way_up[1]), radius = one.radius * size[b];
+        pitch = std::atan2(flat, way_up[2]), yaw = flat > 1e-6 ? std::atan2(way_up[1], way_up[0]) : 0.0;
+        tall = one.height * size[a] + (one.shape == "Capsule" ? 2 * radius : 0.0);
+        out["shape"] = one.shape == "Capsule" ? "capsule" : "cylinder", out["radius"] = rounded(radius), out["height"] = rounded(tall);
+      }
+    }
+    Json pose = Json::object();
+    for (const auto& [key, value] : {std::pair{"x", at[12]}, std::pair{"y", at[13]}, std::pair{"z", at[14] - tall / 2}, std::pair{"pitch", pitch}, std::pair{"yaw", yaw}}) if (rounded(value) != 0.0) pose[key] = rounded(value);
+    out["visible"] = false;
+    if (!pose.as_object().empty()) out["pose"] = pose;
+    return true;
+  }
+
+  // 관절마다 두 몸과 틀을 찾고, 굳은 것 (고정 · 우리에게 없는 종류) 은 한 몸으로 합친다
+  void connect() {
+    std::map<std::string, std::string> same;
+    const auto whole = [&](std::string path) {
+      for (auto found = same.find(path); found != same.end(); found = same.find(path)) path = found->second;
+      return path;
+    };
+    const usd::AttributeEval eval(&stage_);
+    std::vector<std::pair<Joint, bool>> found;
+    for (const auto& prim : joint_prims_) {
+      if (!eval.EvalBool(prim, "physics:jointEnabled").value_or(true)) continue;
+      const std::string& type = prim.GetTypeName();
+      Joint one;
+      const auto side = [&](const std::string& number, std::string& body, Matrix& frame) {
+        const auto* to = prim.GetRelationship("physics:body" + number);
+        const auto place = to == nullptr || to->empty() ? places_.end() : places_.find(to->front().str());
+        const Matrix at = place == places_.end() ? up() : place->second.at;
+        body = place == places_.end() ? std::string() : place->second.body;
+        float t[3] = {0, 0, 0}, q[4] = {1, 0, 0, 0};
+        (void)eval.EvalFloat3(prim, "physics:localPos" + number, t);
+        if (const auto turn = eval.Eval(prim, "physics:localRot" + number); turn.success) (void)turn.value.to_float4(q);  // w x y z
+        const double w = q[0], n = std::max(1e-9, length({q[1], q[2], q[3]}));
+        const Matrix turn = turned({q[1] / n, q[2] / n, q[3] / n}, 2 * std::atan2(n, w));
+        const Matrix local = turn * rigid(at, carry(at, {t[0], t[1], t[2]}));
+        const std::string axis = word(prim, "physics:axis");
+        const std::size_t k = axis == "Y" ? 1 : axis == "Z" ? 2 : 0;
+        for (std::size_t i = 0; i < 4; ++i) for (std::size_t j = 0; j < 4; ++j) frame[i * 4 + j] = local[(i == 3 ? 3 : (i + k) % 3) * 4 + j];
+      };
+      side("0", one.from, one.a), side("1", one.to, one.b);
+      one.slides = type == "PhysicsPrismaticJoint";
+      const bool turns = type == "PhysicsRevoluteJoint";
+      const double unit = one.slides ? unit_ : std::acos(0.0) / 90;
+      one.lower = value(prim, "physics:lowerLimit", -INFINITY) * unit, one.upper = value(prim, "physics:upperLimit", INFINITY) * unit;
+      if (one.slides && !(std::isfinite(one.lower) && std::isfinite(one.upper))) one.lower = std::max(one.lower, -100.0), one.upper = std::min(one.upper, 100.0);
+      if (turns && !(std::isfinite(one.lower) && std::isfinite(one.upper))) one.lower = one.upper = 0.0;
+      const bool stiff = !(turns || one.slides) || (std::isfinite(value(prim, "physics:lowerLimit", -INFINITY)) && one.lower >= one.upper);
+      const std::string drive = std::string("drive:") + (one.slides ? "linear" : "angular") + ":physics:";
+      const double force = stage_.GetMeta().kilogramsPerUnit * (one.slides ? 1.0 : unit_ * unit_ / unit);
+      one.damping = std::max(0.0, value(prim, drive + "damping", 0.0) * force), one.stiffness = std::max(0.0, value(prim, drive + "stiffness", 0.0) * force);
+      if (stiff && type != "PhysicsFixedJoint") ++frozen_;
+      found.emplace_back(one, stiff);
+    }
+    for (const auto& [one, stiff] : found) {
+      if (!stiff) continue;
+      std::string a = whole(one.from), b = whole(one.to);
+      if (a == b) continue;
+      if (b.empty()) std::swap(a, b);
+      Body &into = bodies_[a], &from = bodies_.at(b);
+      for (auto& [path, mesh] : from.meshes) into.meshes[path].append(mesh);
+      into.corners.insert(into.corners.end(), from.corners.begin(), from.corners.end());
+      into.colliders.insert(into.colliders.end(), from.colliders.begin(), from.colliders.end());
+      into.mesh_collider = into.mesh_collider || from.mesh_collider;
+      into.mass += from.mass, into.density = std::max(into.density, from.density);
+      into.friction += from.friction, into.restitution += from.restitution, into.touching += from.touching;
+      bodies_.erase(b), same[b] = a;
+    }
+    for (auto& [one, stiff] : found) {
+      one.from = whole(one.from), one.to = whole(one.to);
+      if (!stiff && one.from != one.to) joints_.push_back(one);
+    }
+    if (std::any_of(joints_.begin(), joints_.end(), [](const Joint& one) { return one.from.empty() || one.to.empty(); })) (void)bodies_[""];
+  }
+
   template <class... Values>
   void note(const char* key, const Values&... values) {
     if (std::string text = i18n::text(key, values...); std::find(notes.begin(), notes.end(), text) == notes.end()) notes.push_back(std::move(text));
@@ -234,23 +486,42 @@ class Reader {
 
   void walk(const usd::UsdPrim& prim, Around in) {
     if (!prim.IsActive() || prim.IsAbstract() || !prim.IsDefined()) return;
-    if (const auto purpose = word(prim, "purpose"); purpose == "guide" || purpose == "proxy") return;  // 그리는 이를 위한 표시 · 대역
-    if (word(prim, "visibility") == "invisible") return;
+    if (const auto purpose = word(prim, "purpose"); purpose == "guide" || purpose == "proxy") in.hidden = true;  // 안 그린다: 부딪히는 모양만 본다
+    if (word(prim, "visibility") == "invisible") in.hidden = true;
     Matrix local;
     if (usd::ComputeLocalTransform(prim, local.data())) in.at = usd::HasResetXformStack(prim) ? local * up() : local * in.at;
     if (const std::string bound = usd::GetBoundMaterialPath(prim); !bound.empty() && !in.material_wins) in.material = bound, in.material_wins = usd::BindingIsStrongerThanDescendants(prim);
     if (const auto* bound = prim.GetRelationship("material:binding:physics"); bound != nullptr && !bound->empty()) in.physics = bound->front().str();
-    if (usd::PhysicsRigidBodyData body; usd::GetPhysicsRigidBodyData(stage_, prim, &body) && body.rigidBodyEnabled && !body.kinematicEnabled) ++bodies_;
+    if (usd::PhysicsRigidBodyData body; usd::GetPhysicsRigidBodyData(stage_, prim, &body) && body.rigidBodyEnabled && !body.kinematicEnabled) in.body = prim.GetPath().str(), in.weighed = false, bodies_[in.body].at = in.at;
+    places_[prim.GetPath().str()] = {in.at, in.body};
     if (usd::PhysicsMassData mass; !in.weighed && usd::GetPhysicsMassData(stage_, prim, &mass)) {
-      if (mass.mass > 0.0F) mass_ += mass.mass * stage_.GetMeta().kilogramsPerUnit, in.weighed = true;  // 아래에 적힌 무게는 여기 든 것이다
-      else if (mass.density > 0.0F) density_ = density_of(mass.density);
+      if (mass.mass > 0.0F) bodies_[in.body].mass += mass.mass * stage_.GetMeta().kilogramsPerUnit, in.weighed = true;  // 아래에 적힌 무게는 여기 든 것이다
+      else if (mass.density > 0.0F) bodies_[in.body].density = density_of(mass.density);
     }
     const std::string& type = prim.GetTypeName();
-    if (type.starts_with("Physics") && type.ends_with("Joint")) ++joints_;
+    if (type.starts_with("Physics") && type.ends_with("Joint")) joint_prims_.push_back(prim);
     if (type == "PointInstancer") return void(++scattered_);
-    if (type == "Mesh") read_mesh(prim, in);
+    if (usd::PhysicsCollisionData touch; usd::HasPhysicsCollisionAPI(prim) && usd::GetPhysicsCollisionData(stage_, prim, &touch) && touch.collisionEnabled) collide(prim, type, in);
+    if (type == "Mesh" && !in.hidden) read_mesh(prim, in);
+    else if (in.hidden) {}
     else if (type == "Cube" || type == "Sphere" || type == "Cylinder" || type == "Capsule" || type == "Cone") read_simple(prim, type, in);
     for (const auto& child : prim.GetChildren()) walk(child, in);
+  }
+  double value(const usd::UsdPrim& prim, const std::string& name, double otherwise) {  // float 이든 double 이든
+    const usd::AttributeEval eval(&stage_);
+    if (const auto exact = eval.EvalDouble(prim, name)) return *exact;
+    if (const auto brief = eval.EvalFloat(prim, name)) return static_cast<double>(*brief);
+    return otherwise;
+  }
+  void collide(const usd::UsdPrim& prim, const std::string& type, const Around& in) {
+    Body& body = bodies_[in.body];
+    if (type == "Mesh" || type == "Cone") return void(body.mesh_collider = colliders_ = true);
+    if (type != "Cube" && type != "Sphere" && type != "Cylinder" && type != "Capsule") return;
+    colliders_ = true;
+    const std::string axis = word(prim, "axis");
+    Collider one{type, in.at, value(prim, "radius", type == "Capsule" ? 0.5 : 1.0), value(prim, "height", type == "Capsule" ? 1.0 : 2.0), axis == "X" ? 0U : axis == "Y" ? 1U : 2U};
+    if (type == "Cube") for (std::size_t i = 0; i < 12; ++i) one.at[i] *= value(prim, "size", 2.0);
+    body.colliders.push_back(one);
   }
   std::string word(const usd::UsdPrim& prim, const std::string& name) const {
     const auto found = usd::AttributeEval(&stage_).Eval(prim, name);
@@ -338,16 +609,16 @@ class Reader {
           if (const double* one = normals ? normals->at(face, corner, v) : nullptr) triangle[k].normal = Point{one[0], one[1], one[2]};
           if (const double* one = uv->second ? uv->second->at(face, corner, v) : nullptr) triangle[k].uv = {one[0], one[1]};
         }
-        add(pieces[key_of(material[face], prim)], triangle, look, in.at, left, physics[face]);
+        add(pieces[key_of(material[face], prim)], triangle, look, in.at, left, physics[face], bodies_[in.body]);
       }
       start += n;
     }
-    keep(pieces, !normals);
+    keep(pieces, !normals, bodies_[in.body]);
   }
 
   void read_simple(const usd::UsdPrim& prim, const std::string& type, const Around& in) {
     usd::AttributeEval eval(&stage_);
-    const double radius = eval.EvalDouble(prim, "radius").value_or(type == "Capsule" ? 0.5 : 1.0), height = eval.EvalDouble(prim, "height").value_or(type == "Capsule" ? 1.0 : 2.0), size = eval.EvalDouble(prim, "size").value_or(2.0);
+    const double radius = value(prim, "radius", type == "Capsule" ? 0.5 : 1.0), height = value(prim, "height", type == "Capsule" ? 1.0 : 2.0), size = value(prim, "size", 2.0);
     std::shared_ptr<const Mesh> shape;
     if (type == "Cube") {
       shape = grid_box(size / 2, size / 2, size / 2, size);
@@ -372,9 +643,9 @@ class Reader {
     for (std::size_t i = 0; i + 2 < shape->indices.size(); i += 3) {
       std::array<Corner, 3> triangle;
       for (std::size_t k = 0; k < 3; ++k) for (std::size_t j = 0; j < 3; ++j) triangle[k].at[j] = shape->positions[shape->indices[i + k]][j];
-      add(pieces[key_of(in.material, prim)], triangle, look, turn * in.at, false, in.physics);
+      add(pieces[key_of(in.material, prim)], triangle, look, turn * in.at, false, in.physics, bodies_[in.body]);
     }
-    keep(pieces, true);
+    keep(pieces, true, bodies_[in.body]);
   }
 
   struct Corner {
@@ -386,7 +657,7 @@ class Reader {
     Mesh mesh;
     std::map<std::array<float, 8>, std::uint32_t> known;  // 같은 꼭짓점은 한 번만
   };
-  void add(Piece& piece, std::array<Corner, 3> triangle, const Look& look, const Matrix& at, bool left, const std::string& physics) {
+  void add(Piece& piece, std::array<Corner, 3> triangle, const Look& look, const Matrix& at, bool left, const std::string& physics, Body& body) {
     Mesh& mesh = piece.mesh;
     const Point x{at[0], at[1], at[2]}, y{at[4], at[5], at[6]}, z{at[8], at[9], at[10]};
     const std::array<Point, 3> turn{cross(y, z), cross(z, x), cross(x, y)};  // 법선은 여인수로 옮긴다: 축마다 다른 크기에도 곧다
@@ -398,7 +669,8 @@ class Reader {
     if (!std::isfinite(twice)) throw i18n::Error("srf-simulator.usd.broken_mesh", "nan");
     if (twice < 1e-18) return;
     for (auto& one : flat) one /= twice;
-    if (const Friction touch = friction_of(physics); touch.friction > 0.0) friction_ += touch.friction * twice, restitution_ += touch.restitution * twice, touching_ += twice;
+    if (const double heavy = friction_of(physics).density; heavy > 0.0 && body.density <= 0.0) body.density = density_of(heavy);
+    if (const Friction touch = friction_of(physics); touch.friction > 0.0) body.friction += touch.friction * twice, body.restitution += touch.restitution * twice, body.touching += twice;
     const double c = std::cos(look.turn), s = std::sin(look.turn);
     for (const auto& corner : triangle) {
       Point normal = flat;
@@ -413,14 +685,14 @@ class Reader {
       const auto [found, fresh] = piece.known.try_emplace(one, static_cast<std::uint32_t>(mesh.positions.size()));
       if (fresh) mesh.positions.push_back({one[0], one[1], one[2]}), mesh.normals.push_back({one[3], one[4], one[5]}), mesh.uvs.push_back({one[6], one[7]});
       mesh.indices.push_back(found->second);
-      corners_.push_back(corner.at);
+      body.corners.push_back(corner.at);
     }
   }
-  void keep(std::map<std::string, Piece>& pieces, bool flat) {
+  void keep(std::map<std::string, Piece>& pieces, bool flat, Body& body) {
     for (auto& [path, piece] : pieces) {
       if (piece.mesh.indices.empty()) continue;
       if (flat) smooth_normals(piece.mesh);
-      meshes_[path].append(piece.mesh);
+      body.meshes[path].append(piece.mesh);
     }
   }
 
@@ -544,7 +816,6 @@ class Reader {
     Friction& out = frictions_[path];
     if (usd::PhysicsMaterialData data; !path.empty() && usd::GetPhysicsMaterialData(stage_, stage_.GetPrimAtPath(path), &data)) {
       out = {data.dynamicFriction > 0.0F ? data.dynamicFriction : data.staticFriction, data.restitution, data.density};
-      if (data.density > 0.0F && density_ <= 0.0) density_ = density_of(data.density);
     }
     return out;
   }
@@ -554,14 +825,23 @@ class Reader {
   usd::AssetResolver resolver_;
   std::uint32_t base_ = 0;
   double unit_ = 1.0;
-  std::map<std::string, Mesh> meshes_;  // 재질마다 하나
+  struct Place {
+    Matrix at;
+    std::string body;
+  };
+  std::map<std::string, Body> bodies_;
+  std::map<std::string, Place> places_;
+  std::vector<usd::UsdPrim> joint_prims_;
+  std::vector<Joint> joints_;
+  std::set<const Joint*> used_;
   std::map<std::string, Look> looks_;
   std::map<std::string, Friction> frictions_;
   std::map<std::string, std::string> pictures_;  // 어디서 온 그림인가 → 만든 파일
   std::set<std::string> names_;
-  std::vector<Point> corners_;  // 모든 삼각형 (m, z 위)
-  double mass_ = 0.0, density_ = 0.0, friction_ = 0.0, restitution_ = 0.0, touching_ = 0.0;
-  int bodies_ = 0, joints_ = 0, scattered_ = 0, unknown_looks_ = 0;
+  std::set<std::string> files_, names_of_bodies_;
+  bool colliders_ = false;  // 파일이 부딪히는 모양을 적었다
+  double guessed_ = 0.0;
+  int frozen_ = 0, loops_ = 0, scattered_ = 0, unknown_looks_ = 0;
 };
 }  // namespace
 

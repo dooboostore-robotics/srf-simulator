@@ -14,6 +14,7 @@ struct RobotPhysics {
 // 모터: 위치 모터 = gain · (목표 − q) − speed_gain · q̇, 바퀴 (속도 모터) = gain · (목표 속도 − q̇). 힘은 max_force (N·m · N) 까지
 struct MotorConfig {
   double gain = 0.0, speed_gain = 0.0, max_force = 0.0;
+  double max_speed = 0.0;          // rad/s: 바퀴 모터가 낼 수 있는 가장 빠른 속도 (0 = 한계 없음)
   std::optional<double> armature;  // kg·m²: 감속기를 거친 회전자 관성 (비우면 body.joint_armature)
   bool operator==(const MotorConfig&) const = default;
 };

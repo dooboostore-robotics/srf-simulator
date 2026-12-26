@@ -283,7 +283,8 @@ void WheeledRobot::tick(double time, double dt) {
     command = command_;
   }
   const auto [left_wanted, right_wanted] = robot_.drive ? wheel_speeds(command, robot_.drive->wheel_radius, robot_.drive->wheel_separation) : std::pair{0.0, 0.0};  // 제어기가 믿는 크기로 푼다
-  const double left_target = left_wanted * left_ratio_, right_target = right_wanted * right_ratio_;
+  const double most = robot_.drive && robot_.drive->motor.max_speed > 0.0 ? robot_.drive->motor.max_speed : INFINITY;
+  const double left_target = std::clamp(left_wanted * left_ratio_, -most, most), right_target = std::clamp(right_wanted * right_ratio_, -most, most);
 
   Physics* physics = world != nullptr ? world->physics() : nullptr;
   if (physics != nullptr) {
@@ -385,7 +386,8 @@ void WheeledRobot::place_held(Physics& physics) {
     const mjtNum *up = d->geom_xmat + 9 * g + 6, *size = m->geom_size + 3 * g, *box = m->geom_aabb + 6 * g;  // up = 형상 좌표로 본 위쪽
     double low = d->geom_xpos[3 * g + 2];
     if (m->geom_type[g] == mjGEOM_SPHERE) low -= size[0];
-    else if (m->geom_type[g] == mjGEOM_CYLINDER) low -= std::abs(up[2]) * size[1] + std::sqrt(std::max(0.0, 1.0 - up[2] * up[2])) * size[0];
+    else if (m->geom_type[g] == mjGEOM_CYLINDER || m->geom_type[g] == mjGEOM_ELLIPSOID)  // 둥글린 바퀴 (shape: ellipsoid) 도 기울이면 타이어의 모서리로 딛는다
+      low -= std::abs(up[2]) * size[m->geom_type[g] == mjGEOM_CYLINDER ? 1 : 2] + std::sqrt(std::max(0.0, 1.0 - up[2] * up[2])) * size[0];
     else for (int k = 0; k < 3; ++k) low += up[k] * box[k] - std::abs(up[k]) * box[3 + k];  // 상자는 꼭 맞고, 메시는 그 상자로
     lowest = std::min(lowest, low);
   }

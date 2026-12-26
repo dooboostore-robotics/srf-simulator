@@ -1,7 +1,9 @@
 // USD 가져오기: 나뉜 파일 · 단위 · 위쪽 축 · 재질 · 무게 · 부딪히는 모양
 #ifdef SRF_SIMULATOR_USD
 #include <QImage>
+#include <unistd.h>
 
+#include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -18,7 +20,7 @@ namespace fs = std::filesystem;
 
 namespace {
 struct Folder {
-  fs::path path = fs::weakly_canonical(fs::temp_directory_path()) / "srf_usd_test";
+  fs::path path = fs::weakly_canonical(fs::temp_directory_path()) / ("srf_usd_test_" + std::to_string(::getpid()));
   Folder() { fs::remove_all(path), fs::create_directories(path / "parts" / "pictures"); }
   ~Folder() { fs::remove_all(path); }
   std::string write(const std::string& name, const std::string& text) const {
@@ -147,9 +149,12 @@ objects:
     CHECK(fs::path(out.file) == folder.path / kind / (one ? "" : "chest") / ("chest." + std::string(kind)));
     CHECK(fs::exists(fs::path(out.file).parent_path() / "textures") != one);
     const auto back = import_usd(out.file, (folder.path / "back" / kind).string());
-    CHECK(back.notes.size() == 1);  // 두 몸 · 관절 하나를 한 몸으로
+    CHECK(back.notes.empty());
     const auto object = ObjectConfig::load(back.file, packages);
-    CHECK(object.physics.mass && near(*object.physics.mass, 2.5) && near(object.physics.friction.value_or(0), 0.4) && near(object.physics.restitution.value_or(0), 0.1));
+    CHECK(object.physics.mass && near(*object.physics.mass, 2.0) && near(object.physics.friction.value_or(0), 0.4) && near(object.physics.restitution.value_or(0), 0.1));
+    CHECK(object.objects.size() == 1);
+    const ObjectConfig& lid = object.objects.front();
+    CHECK(near(*lid.physics.mass, 0.5) && near(lid.pose.z, 0.2) && lid.joint && lid.joint->type == JointType::Revolute && near(lid.joint->axis[1], 1.0) && near(*lid.joint->lower, 0.0) && near(*lid.joint->upper, 1.5));
     double wide = 0.0, top = 0.0;
     bool wood = false, metal = false;
     for (const auto& [name, part] : object.parts) {
@@ -159,10 +164,74 @@ objects:
       const QColor middle = QImage(QString::fromStdString(part.surface.texture)).scaled(1, 1, Qt::IgnoreAspectRatio, Qt::SmoothTransformation).pixelColor(0, 0);
       wood = wood || middle.red() > middle.blue() * 3;  // 나무에 입힌 주황
     }
-    CHECK(near(wide, 0.2) && near(top, 0.22) && wood && metal);
+    CHECK(near(wide, 0.2) && near(top, 0.2) && wood && metal);
   }
   std::stringstream text;
   text << std::ifstream(folder.path / "usda/chest/chest.usda").rdbuf();
   for (const char* line : {"PhysicsRevoluteJoint", "float physics:upperLimit = 85.94367", "def Cube \"solid_1\"", "def Cylinder \"solid_2\""}) CHECK(text.str().find(line) != std::string::npos);
+}
+
+SRF_TEST(joints_of_a_usd_stay_joints) {
+  Folder folder;
+  const auto cube = [](const std::string& name, const std::string& at, const std::string& size, const std::string& more = "", const std::string& mass = "1") {
+    return "def Xform \"" + name + "\" (prepend apiSchemas = [\"PhysicsRigidBodyAPI\", \"PhysicsMassAPI\"]) {\nfloat physics:mass = " + mass + "\ndouble3 xformOp:translate = " + at + "\n" + more + "uniform token[] xformOpOrder = [\"xformOp:translate\"" +
+           (more.empty() ? "" : ", \"xformOp:rotateY\"") + "]\ndef Cube \"c\" (prepend apiSchemas = [\"PhysicsCollisionAPI\"]) {\ndouble size = 1\nfloat3 xformOp:scale = " + size + "\nuniform token[] xformOpOrder = [\"xformOp:scale\"]\n}\n}\n";
+  };
+  const auto joint = [](const std::string& type, const std::string& name, const std::string& a, const std::string& b, const std::string& more) {
+    return "def Physics" + type + "Joint \"" + name + "\" (prepend apiSchemas = [\"PhysicsDriveAPI:angular\"]) {\n" + (a.empty() ? "" : "rel physics:body0 = </w/" + a + ">\n") + "rel physics:body1 = </w/" + b + ">\n" + more + "\n}\n";
+  };
+  // cm, y 가 위: 바닥에 굳은 기둥 — 문 (y 축으로 30° 열려 있다, 한계 0 ~ 90°) — 문에 굳게 붙은 손잡이. 서랍은 5 cm 나와 있다. 공은 공 관절 (우리에게 없다). 상자는 따로 논다
+  const std::string file = folder.write("cell.usda", "#usda 1.0\n(defaultPrim = \"w\"\nmetersPerUnit = 0.01\nupAxis = \"Y\")\ndef Xform \"w\" {\n" + cube("post", "(0, 50, 0)", "(10, 100, 10)") + cube("door", "(0, 50, 0)", "(4, 60, 20)", "float xformOp:rotateY = 30\n", "7") +
+      cube("handle", "(0, 50, 5)", "(2, 2, 2)", "", "0.5") + cube("drawer", "(5, 80, 0)", "(20, 10, 20)", "", "2") + cube("ball", "(0, 105, 0)", "(10, 10, 10)", "", "3") + cube("loose", "(100, 5, 0)", "(10, 10, 10)", "", "4") +
+      joint("Fixed", "j0", "", "post", "point3f physics:localPos0 = (0, 50, 0)") +
+      joint("Revolute", "j1", "post", "door", "uniform token physics:axis = \"Y\"\nfloat physics:lowerLimit = 0\nfloat physics:upperLimit = 90\npoint3f physics:localPos0 = (0, -10, 0)\npoint3f physics:localPos1 = (0, -10, 0)\nfloat drive:angular:physics:damping = 100") +
+      joint("Fixed", "j2", "door", "handle", "") + joint("Prismatic", "j3", "post", "drawer", "uniform token physics:axis = \"X\"\nfloat physics:lowerLimit = 0\nfloat physics:upperLimit = 30\npoint3f physics:localPos0 = (0, 30, 0)") +
+      joint("Spherical", "j4", "post", "ball", "") + joint("Revolute", "j5", "drawer", "door", "uniform token physics:axis = \"Y\"") + "}\n");
+  const auto done = import_usd(file, (folder.path / "mine").string());
+  CHECK(done.notes.size() == 2);  // 굳힌 공 관절 하나, 뺀 고리 하나
+  WorldConfig config;
+  config.objects.push_back(ObjectConfig::load(done.file, with_simulator_package({})));
+  const ObjectConfig& cell = config.objects.front();
+  CHECK(cell.body_type == BodyType::Static && cell.objects.size() == 3);
+  const auto of = [&](const std::string& name) -> const ObjectConfig& { return *std::find_if(cell.objects.begin(), cell.objects.end(), [&](const auto& one) { return one.name.ends_with(name); }); };
+  const ObjectConfig &door = of("door"), &drawer = of("drawer"), &loose = of("loose");
+  constexpr double kDegree = 0.017453292;
+  CHECK(near(*door.physics.mass, 7.5) && door.joint->type == JointType::Revolute && near(door.joint->position, 30 * kDegree) && near(*door.joint->upper, 90 * kDegree) && near(door.pose.z, 0.4) && near(door.joint->axis[1], 1.0));
+  CHECK(near(door.joint->damping, 100 * 1e-4 / kDegree, 1e-3));
+  CHECK(near(*drawer.physics.mass, 2.0) && drawer.joint->type == JointType::Prismatic && near(drawer.joint->position, 0.05) && near(*drawer.joint->upper, 0.3) && near(drawer.pose.z, 0.8));
+  CHECK(!loose.joint && near(*loose.physics.mass, 4.0));
+  World world(config);  // 손잡이까지 제자리에 놓인다: 다시 내보내 읽어도 같다
+  world.step(0.002);
+  const auto again = ObjectConfig::load(import_usd(export_usd(config, (folder.path / "again.usdz").string()).file, (folder.path / "mine").string()).file, with_simulator_package({}));
+  const auto& twice = *std::find_if(again.objects.begin(), again.objects.end(), [](const auto& one) { return one.name.ends_with("door"); });
+  CHECK(near(twice.joint->position, 30 * kDegree, 1e-3) && near(twice.pose.x - again.objects.front().pose.x, door.pose.x - cell.objects.front().pose.x, 1e-3) && near(twice.pose.z, 0.4, 1e-3));
+}
+
+SRF_TEST(a_urdf_goes_out_with_its_joints_and_comes_back) {
+  Folder folder;
+  const Packages packages = with_simulator_package({});
+  // 고정된 받침 — 팔 (무거운 끝) — 미끄러지는 손. 손끝 link 는 굳게 붙어 있다
+  folder.write("arm.urdf", R"(<robot name="arm">
+<link name="base"><visual><geometry><box size="0.2 0.2 0.1"/></geometry></visual><collision><geometry><box size="0.2 0.2 0.1"/></geometry></collision><inertial><mass value="5"/><inertia ixx="0.02" iyy="0.02" izz="0.03" ixy="0" ixz="0" iyz="0"/></inertial></link>
+<link name="upper"><visual><origin xyz="0.2 0 0" rpy="0 1.5707963 0"/><geometry><cylinder radius="0.02" length="0.4"/></geometry></visual><collision><origin xyz="0.2 0 0" rpy="0 1.5707963 0"/><geometry><cylinder radius="0.02" length="0.4"/></geometry></collision><inertial><origin xyz="0.2 0 0"/><mass value="1"/><inertia ixx="0.0002" iyy="0.0134" izz="0.0134" ixy="0" ixz="0" iyz="0"/></inertial></link>
+<link name="hand"><visual><geometry><box size="0.05 0.05 0.05"/></geometry></visual><inertial><mass value="0.3"/><inertia ixx="0.0002" iyy="0.0002" izz="0.0002" ixy="0" ixz="0" iyz="0"/></inertial></link>
+<link name="tip"><inertial><mass value="0.1"/><inertia ixx="0.0001" iyy="0.0001" izz="0.0001" ixy="0" ixz="0" iyz="0"/></inertial></link>
+<joint name="shoulder" type="revolute"><parent link="base"/><child link="upper"/><origin xyz="0 0 0.2"/><axis xyz="0 1 0"/><limit lower="-1" upper="1.2" effort="10" velocity="1"/><dynamics damping="0.3"/></joint>
+<joint name="slide" type="prismatic"><parent link="upper"/><child link="hand"/><origin xyz="0.4 0 0"/><axis xyz="1 0 0"/><limit lower="0" upper="0.1" effort="10" velocity="1"/></joint>
+<joint name="end" type="fixed"><parent link="hand"/><child link="tip"/><origin xyz="0.05 0 0"/></joint>
+</robot>)");
+  WorldConfig config;
+  config.objects.push_back(ObjectConfig::load(folder.write("arm.yaml", "body_type: static\nurdf: arm.urdf\n"), packages));
+  const auto out = export_usd(config, (folder.path / "arm.usdz").string());
+  CHECK(out.notes.empty());
+  const auto back = import_usd(out.file, (folder.path / "mine").string());
+  CHECK(back.notes.empty());
+  const auto arm = ObjectConfig::load(back.file, packages);
+  CHECK(arm.body_type == BodyType::Static && arm.objects.size() == 1);
+  const ObjectConfig& upper = arm.objects.front();
+  CHECK(upper.name == "upper" && near(*upper.physics.mass, 1.0) && near(*upper.joint->lower, -1.0) && near(*upper.joint->upper, 1.2) && near(upper.joint->damping, 0.3) && near(upper.joint->axis[1], 1.0) && near(upper.pose.z, 0.25));
+  CHECK(upper.objects.size() == 1);
+  const ObjectConfig& hand = upper.objects.front();
+  CHECK(near(*hand.physics.mass, 0.4) && hand.joint->type == JointType::Prismatic && near(*hand.joint->upper, 0.1) && near(hand.pose.x, 0.4));
 }
 #endif

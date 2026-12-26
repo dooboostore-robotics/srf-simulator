@@ -945,7 +945,7 @@ const Entries<BodyConfig> kBody{{"radius", &BodyConfig::radius}, {"height", &Bod
                                 {"joint_damping", &BodyConfig::joint_damping, Entry<BodyConfig>::Optional}, {"joint_armature", &BodyConfig::joint_armature, Entry<BodyConfig>::Optional}};
 const Entries<DriveConfig> kDrive{{"wheel_radius", &DriveConfig::wheel_radius}, {"wheel_separation", &DriveConfig::wheel_separation}, {"tire_friction", &DriveConfig::tire_friction, Entry<DriveConfig>::Optional}};
 const Entries<DriveConfig::Caster> kCaster{{"radius", &DriveConfig::Caster::radius}, {"friction", &DriveConfig::Caster::friction, Entry<DriveConfig::Caster>::Zero}};
-const Entries<MotorConfig> kWheelMotor{{"gain", &MotorConfig::gain}, {"max_force", &MotorConfig::max_force}};
+const Entries<MotorConfig> kWheelMotor{{"gain", &MotorConfig::gain}, {"max_force", &MotorConfig::max_force}, {"max_speed", &MotorConfig::max_speed, Entry<MotorConfig>::Optional}};
 const Entries<MotorConfig> kMotor{{"gain", &MotorConfig::gain}, {"speed_gain", &MotorConfig::speed_gain, Entry<MotorConfig>::Zero}, {"max_force", &MotorConfig::max_force}};
 const Entries<LidarConfig> kLidar{{"beams", &LidarConfig::beams}, {"period", &LidarConfig::period}, {"min_range", &LidarConfig::min_range, Entry<LidarConfig>::Zero}, {"max_range", &LidarConfig::max_range}};
 const Entries<ImuConfig> kImu{{"period", &ImuConfig::period}};

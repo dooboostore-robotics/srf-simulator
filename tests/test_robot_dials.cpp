@@ -207,6 +207,31 @@ SRF_TEST(robot_drive_turns_the_wheels_it_names) {
   CHECK_NEAR(-usual, swapped, 1e-3);
 }
 
+// 진짜처럼 구른다: 돌 때 바퀴가 헛돌지 않고, 모터의 가장 빠른 속도를 넘지 않고, 손으로 기울이면 바퀴가 돌아간 각과 상관없이 타이어의 모서리로 딛는다
+SRF_TEST(a_provided_robot_turns_without_slip_and_stands_on_its_tire) {
+  const auto config = [](double most) {
+    auto out = WorldConfig::load(write("roll.yaml", "objects:\n  car: {extends: package://srf_simulator/robots/turtlebot3_waffle_pi.yaml}\nrobots:\n  car: {extends: package://srf_simulator/robots/turtlebot3_waffle_pi_robot.yaml, object: car, drive: {motor: {max_speed: " +
+                                                       std::to_string(most) + "}}}\n"), kPackages);
+    return out;
+  };
+  const auto wheeled = [](const ObjectConfig& body, const RobotConfig& robot) { return std::make_unique<robots::WheeledRobot>(body, robot); };
+  World world(config(0.0), wheeled), slow(config(5.0), wheeled);
+  auto& car = dynamic_cast<robots::WheeledRobot&>(*world.find("car"));
+  world.step(0.5), car.set_command({{0.0, 0.0, 0.0}, {0.0, 0.0, 0.3}}), world.step(1.0);
+  const double left = car.left_position(), right = car.right_position(), before = car.pose.theta;
+  world.step(4.0);
+  CHECK(std::abs(0.033 * (car.right_position() - right - car.left_position() + left) / (car.pose.theta - before) - 0.288) < 0.003);
+  auto& tired = dynamic_cast<robots::WheeledRobot&>(*slow.find("car"));
+  slow.step(0.5), tired.set_command({{0.5, 0.0, 0.0}, {}}), slow.step(2.0);
+  CHECK(tired.right_velocity() > 4.5 && tired.right_velocity() < 5.05);
+  for (int i = 0; i < 4; ++i) {
+    car.hold(std::nullopt), car.set_command({{0.1, 0.0, 0.0}, {}}), world.step(0.13), car.set_command({});
+    car.hold(ObjectPose{0.0, 0.0, 0.0, 0.6, 0.0, 0.0}), world.step(0.01);
+    // 바퀴 가운데 (y 0.144, 높이 0.033) 에서 모서리까지: 옆으로 0.009, 아래로 0.033
+    CHECK(std::abs(car.z - (0.153 * std::sin(0.6))) < 0.001);
+  }
+}
+
 // 31 값을 모두 준 로봇이 physical-ai-ws 의 VariedTurtleBot (옛 길, 2026-12-25 에 잰 값) 과 같은 곳에 간다: 트윈이 맞춰 둔 값이 그대로 쓰인다
 SRF_TEST(robot_cells_move_like_the_twin_they_came_from) {
   WorldConfig config = with("");

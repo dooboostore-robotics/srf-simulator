@@ -9,14 +9,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- The editor imports USD files (`.usd`, `.usda`, `.usdc`, `.usdz`): from the menu, by dropping them into the view or from the command line. The importer (`srf_simulator::usd`, `import_usd`) writes an object with its meshes, pictures, mass, friction and collision shapes. `-DSRF_SIMULATOR_USD=OFF` leaves it and its reader LightUSD out.
-- The editor exports the open world or object to USD (`.usdz`, `.usda`, `.usd`, `.usdc`) with materials, collision shapes, mass, friction and joints (`export_usd`).
+- The editor imports USD files (`.usd`, `.usda`, `.usdc`, `.usdz`): from the menu, by dropping them into the view or from the command line. The importer (`srf_simulator::usd`, `import_usd`) writes an object with its meshes, pictures, mass, friction and collision shapes. Bodies joined by hinges and sliders become objects inside the object with their `joint`. `-DSRF_SIMULATOR_USD=OFF` leaves it and its reader LightUSD out.
+- The editor exports the open world or object to USD (`.usdz`, `.usda`, `.usd`, `.usdc`) with materials, collision shapes, mass, friction and joints (`export_usd`). A URDF robot goes out with its links, inertia, joints, limits and motors.
+- `drive.motor.max_speed` of a wheeled robot: the fastest its wheel motors turn (rad/s). Left out: no limit.
 - *Save as* in the editor makes a folder that stands alone: every object, mesh, picture and URDF in use is copied next to the file, also those of the simulator, and nothing points outside.
 - `WheeledRobot::move_to` puts the robot somewhere else, `hold` keeps it lifted or tilted by hand until released. Its lidar, camera and IMU follow the tilt of the body.
 - Objects `a4`, `a4_cross` and `a4_box`: a sheet of A4 and a box with one on its front, a target of known size.
 
 ### Fixed
 
+- The provided TurtleBots slipped 3 – 8 % when they turned, as if their wheels stood 290 – 300 mm apart instead of 288: the flat cylinders of the URDF rub over their width. They roll on the middle of the tire now (`shape: ellipsoid` for the wheel links).
+- `WheeledRobot::hold` held a robot with such wheels up to 14 mm above the ground, depending on how far the wheels had turned.
 - Flying robots went through every wall and building of a world file; only walls added in code stopped them.
 - The truth view cut off everything more than 40 m from the eye: seen from far, the back of `office` was missing.
 - The drawn ground ended 20 m from the origin: in the east 9 m of `office` cameras and depth sensors saw no floor. It reaches 50 m now.
