@@ -465,3 +465,37 @@ SRF_TEST(turtlebot3_manipulation_torque_off_and_on) {
   run(1.0);
   CHECK(robot->left_position() - wheel > 1.0);
 }
+
+SRF_TEST(a_robot_can_be_moved_and_tilted_by_hand) {
+  srf_simulator::World world;
+  world.enable_physics();
+  auto* robot = static_cast<srf_simulator::robots::WheeledRobot*>(world.add(std::make_unique<srf_simulator::robots::WheeledRobot>(library_robot("turtlebot3_waffle_pi"), kWafflePi)));
+  srf_engine::msgs::LaserScan scan;
+  srf_engine::msgs::Imu imu;
+  robot->set_scan_callback([&](const auto& m) { scan = m; });
+  robot->set_imu_callback([&](const auto& m) { imu = m; });
+  const auto run = [&](double seconds) { for (int i = 0; i < static_cast<int>(seconds * 100.0); ++i) world.step(0.01); };
+  run(0.5);
+  robot->move_to({1.0, -2.0, 0.5}, 0.0);
+  run(0.5);
+  CHECK_NEAR(1.0, robot->pose.x, 0.01);
+  CHECK_NEAR(-2.0, robot->pose.y, 0.01);
+  CHECK_NEAR(0.5, robot->pose.theta, 0.02);
+  CHECK(!std::isfinite(scan.ranges[0]) || scan.ranges[0] > 3.0F);  // 빈 바닥 위에 바로 서 있다
+  CHECK_NEAR(9.81, imu.linear_acceleration.z, 0.05);
+
+  constexpr double kLean = 0.35;  // rad, 앞으로 숙인다
+  robot->hold(srf_simulator::ObjectPose{1.0, -2.0, 0.0, 0.0, kLean, 0.5});
+  run(0.5);
+  CHECK_NEAR(kLean, robot->base_tilt()[1], 0.02);
+  CHECK_NEAR(-9.81 * std::sin(kLean), imu.linear_acceleration.x, 0.2);
+  CHECK_NEAR(0.0, imu.linear_acceleration.y, 0.1);
+  const double height = scan.ranges[0] * std::sin(kLean);  // 앞 광선이 바닥에 닿았다
+  CHECK(height > 0.08 && height < 0.2);
+  CHECK(!std::isfinite(scan.ranges[180]));  // 뒤는 하늘
+  CHECK_NEAR(1.0, robot->pose.x, 0.01);
+
+  robot->hold(std::nullopt);
+  run(1.5);
+  CHECK_NEAR(0.0, robot->base_tilt()[1], 0.03);  // 놓으면 바퀴로 내려선다
+}

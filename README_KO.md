@@ -212,7 +212,7 @@ world.add(std::make_unique<Solid>(desk), srf_engine::msgs::Pose2D{2.0, 1.0, 0.0}
 
 **분리수거 물품 · 미로 부품** (같은 라이브러리, 실물을 재고 직접 찍은 사진을 입혔다): `coca_cola_can.yaml` · `coca_cola_can_crushed.yaml` (250 ml),
 `pokemon_soda_bottle.yaml` · `_bare` · `_crushed` (220 ml 5각 PET, 뒤가 비치는 플라스틱), `emong_carton_choco.yaml` · `emong_carton_matcha.yaml` 과 `_crushed` (190 ml 우유팩),
-`acrylic_wall.yaml` (광택 있는 아크릴 미로 판), `cardboard_box.yaml` · `_crushed` (골판지 장애물 상자), `recycling_bin.yaml` (흰 수거함, 앞이 열림, 안쪽에 AprilTag),
+`acrylic_wall.yaml` (광택 있는 아크릴 미로 판), `cardboard_box.yaml` · `_crushed` (골판지 장애물 상자), `a4.yaml` (흰 A4 용지 한 장) · `a4_cross.yaml` (반 접은 자리를 검게 그은 것: 이어 깔면 십자 사이가 A4 한 장이다) · `a4_box.yaml` (그것을 앞면에 붙인 상자), `recycling_bin.yaml` (흰 수거함, 앞이 열림, 안쪽에 AprilTag),
 `maze_pillar.yaml` (판이 만나는 곳의 파란 연결 기둥 · 자유 끝의 알루미늄 프로파일). 면이 모두 닫혀 있다 (캔 바닥 돔 · 뚜껑, 병 발 · 뚜껑, 우유팩 밑면 · 윗면) —
 `builtin_objects_are_closed_top_and_bottom` 시험이 확인한다. 카펫 바닥 그림은 `carpet_floor`.
 투명한 면은 `Surface::opacity` / `RobotVisual::opacity` 또는 알파가 있는 그림으로.

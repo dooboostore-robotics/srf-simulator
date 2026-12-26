@@ -214,7 +214,7 @@ world.add(std::make_unique<Solid>(desk), srf_engine::msgs::Pose2D{2.0, 1.0, 0.0}
 **Recycling items and maze parts** (same library, measured from the real objects and textured with our own photos):
 `coca_cola_can.yaml` and `coca_cola_can_crushed.yaml` (250 ml), `pokemon_soda_bottle.yaml`, `_bare`, `_crushed` (220 ml pentagonal PET, see-through
 plastic), `emong_carton_choco.yaml` and `emong_carton_matcha.yaml`, each with `_crushed` (190 ml milk carton), `acrylic_wall.yaml`
-(glossy acrylic maze panel), `cardboard_box.yaml` and `_crushed` (corrugated obstacle box), `recycling_bin.yaml` (white bin, open front, AprilTag inside),
+(glossy acrylic maze panel), `cardboard_box.yaml` and `_crushed` (corrugated obstacle box), `a4.yaml` (a sheet of A4) and `a4_cross.yaml` (the same with its two folds drawn in black: laid side by side, the crosses are one A4 apart), `a4_box.yaml` (a box with that sheet on its front), `recycling_bin.yaml` (white bin, open front, AprilTag inside),
 `maze_pillar.yaml` (blue connector where panels meet, aluminum profile at a free end). Every surface is closed (can dome and lid, bottle foot and cap, carton bottom and top),
 checked by the `builtin_objects_are_closed_top_and_bottom` test. The carpet floor texture is `carpet_floor`.
 Transparent surfaces use `Surface::opacity` / `RobotVisual::opacity` or a texture with alpha.

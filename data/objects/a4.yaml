@@ -1,0 +1,5 @@
+# 흰 A4 용지 한 장 (297 × 210 mm, x 로 긴 쪽, 가운데가 원점). 바닥에 눕는 종이라 부딪히지 않는다
+body_type: static
+contact_shadow: none
+parts:
+  paper: {shape: box, size: [0.297, 0.210, 0.0002], color: [0.94, 0.94, 0.93], roughness: 0.9, collides: false, sensed: false}

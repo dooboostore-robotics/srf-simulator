@@ -74,6 +74,12 @@ class WheeledRobot : public SimulatorRobot, public mounts::DriveMount, public mo
   [[nodiscard]] double left_velocity() const override;
   [[nodiscard]] double right_velocity() const override;
   [[nodiscard]] srf_engine::msgs::Pose2D base_pose() const override { return pose; }
+  [[nodiscard]] double base_height() const override { return z; }
+  [[nodiscard]] std::array<double, 2> base_tilt() const override;
+  void move_to(const srf_engine::msgs::Pose2D& pose, double z) override;  // 바로 세워 그 자리에 놓는다
+  // 사람이 손에 들고 있다 (3D 물리 월드, 시뮬레이션 스레드에서 부른다): 놓을 때까지 (nullopt) 이 자세로 붙잡는다. z = 몸의 가장 낮은 곳이 바닥에서 떨어진 높이 (0 = 한쪽을 딛고 기운다)
+  void hold(const std::optional<ObjectPose>& at) { held_at_ = at; }
+  [[nodiscard]] const std::optional<ObjectPose>& held_at() const { return held_at_; }
   void set_camera_callback(const void* camera, std::function<void(double)> callback) override { camera_clock_.set(camera, std::move(callback)); }  // 30 Hz
   [[nodiscard]] srf_engine::msgs::Pose2D scan_pose() const;
 
@@ -103,6 +109,7 @@ class WheeledRobot : public SimulatorRobot, public mounts::DriveMount, public mo
 
  private:
   void attach_physics(Physics& physics);  // URDF → MuJoCo 몸 + 바퀴 모터
+  void place_held(Physics& physics);
   void sample_scan(double time);
   void sample_imu(double time, double imu_dt);
   void move_kinematic(double dt, double left_target, double right_target);
@@ -124,6 +131,7 @@ class WheeledRobot : public SimulatorRobot, public mounts::DriveMount, public mo
   std::string urdf_path_;
   Packages packages_;
   bool attached_ = false;
+  std::optional<ObjectPose> held_at_;
   std::string name_prefix_;  // 물리 이름 앞머리 — 물리 몸을 붙일 때 정한다 (Physics::claim_robot_prefix)
   mjSpec* robot_spec_ = nullptr;  // URDF 에서 읽은 spec (월드 spec 에 붙인 원본)
 
@@ -152,6 +160,7 @@ class WheeledRobot : public SimulatorRobot, public mounts::DriveMount, public mo
   double last_linear_velocity_ = 0.0;
   double last_angular_velocity_ = 0.0;
   double last_imu_linear_velocity_ = 0.0;
+  srf_engine::msgs::Quaternion last_imu_orientation_{0.0, 0.0, 0.0, 1.0};
 
   std::function<void(const srf_engine::msgs::LaserScan&)> scan_callback_;
   std::function<void(const srf_engine::msgs::Imu&)> imu_callback_;

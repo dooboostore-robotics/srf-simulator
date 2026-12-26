@@ -290,6 +290,7 @@ void WheeledRobot::tick(double time, double dt) {
     // 물리 월드: 바퀴 속도 모터에 목표를 준다 (실제로 얼마나 굴렀나 · 미끄러졌나는 물리가 정한다 — 엔코더 · 속도는 sync)
     if (!attached_) attach_physics(*physics);
     if (physics->model() != nullptr) {
+      if (held_at_) place_held(*physics);
       for (const auto& [motor, target] : {std::pair{"wheel_left", left_target}, std::pair{"wheel_right", right_target}}) {
         physics->enable_actuator(name_prefix_ + motor, wheel_torque_.load());
         if (const int id = physics->actuator(name_prefix_ + motor); id >= 0) physics->data()->ctrl[id] = target;
@@ -359,6 +360,38 @@ void WheeledRobot::apply_motion(double dt, double linear, double angular) {
   last_angular_velocity_ = angular;
 }
 
+std::array<double, 2> WheeledRobot::base_tilt() const {
+  const auto rpy = srf_engine::math::to_rpy({orientation[1], orientation[2], orientation[3], orientation[0]});
+  return {rpy.roll, rpy.pitch};
+}
+
+void WheeledRobot::move_to(const srf_engine::msgs::Pose2D& new_pose, double new_z) {
+  SimulatorRobot::move_to(new_pose, new_z);
+  if (held_at_) held_at_->x = new_pose.x, held_at_->y = new_pose.y, held_at_->yaw = new_pose.theta;
+  orientation = {std::cos(new_pose.theta / 2.0), 0.0, 0.0, std::sin(new_pose.theta / 2.0)};
+  if (Physics* physics = world != nullptr ? world->physics() : nullptr; physics != nullptr && attached_) physics->place(body, {new_pose.x, new_pose.y, new_z, orientation});
+}
+
+void WheeledRobot::place_held(Physics& physics) {
+  const auto q = srf_engine::math::from_rpy(held_at_->roll, held_at_->pitch, held_at_->yaw);
+  Pose3D at{held_at_->x, held_at_->y, 0.0, {q.w, q.x, q.y, q.z}};
+  physics.place(body, at);
+  const mjModel* m = physics.model();
+  const mjData* d = physics.data();
+  const int root = physics.body(body);
+  double lowest = std::numeric_limits<double>::infinity();  // 부딪히는 형상의 가장 낮은 곳
+  for (int g = 0; g < m->ngeom; ++g) {
+    if (m->body_rootid[m->geom_bodyid[g]] != root || m->geom_contype[g] == 0) continue;
+    const mjtNum *up = d->geom_xmat + 9 * g + 6, *size = m->geom_size + 3 * g, *box = m->geom_aabb + 6 * g;  // up = 형상 좌표로 본 위쪽
+    double low = d->geom_xpos[3 * g + 2];
+    if (m->geom_type[g] == mjGEOM_SPHERE) low -= size[0];
+    else if (m->geom_type[g] == mjGEOM_CYLINDER) low -= std::abs(up[2]) * size[1] + std::sqrt(std::max(0.0, 1.0 - up[2] * up[2])) * size[0];
+    else for (int k = 0; k < 3; ++k) low += up[k] * box[k] - std::abs(up[k]) * box[3 + k];  // 상자는 꼭 맞고, 메시는 그 상자로
+    lowest = std::min(lowest, low);
+  }
+  if (std::isfinite(lowest)) at.z = held_at_->z - lowest, physics.place(body, at);
+}
+
 srf_engine::msgs::Pose2D WheeledRobot::scan_pose() const {
   const double c = std::cos(pose.theta), s = std::sin(pose.theta);
   return {pose.x + c * lidar_mount_[0] - s * lidar_mount_[1], pose.y + s * lidar_mount_[0] + c * lidar_mount_[1], pose.theta};
@@ -398,22 +431,23 @@ void WheeledRobot::sample_scan(double time) {
   const double inc = kTwoPi / beams;
   double sensor_x = scan_pose().x, sensor_y = scan_pose().y;
   double sensor_z = lidar_mount_[2];
+  std::vector<float> hits;
   if (const auto* physics = world != nullptr ? world->physics() : nullptr; physics != nullptr && physics->model() != nullptr && attached_) {
     const auto p = physics->body_pose(physics->body(name_prefix_ + lidar.link));  // 실제 라이다 자리 (몸이 기울면 같이)
     sensor_x = p.x;
     sensor_y = p.y;
     sensor_z = p.z;
+    for (int i = 0; i < beams; ++i) {  // 광선도 라이다의 면 위에 있다: 기울면 바닥이 보인다
+      const auto dir = srf_engine::math::rotate({p.q[1], p.q[2], p.q[3], p.q[0]}, {std::cos(i * inc), std::sin(i * inc), 0.0});
+      hits.push_back(static_cast<float>(physics->ray({p.x, p.y, p.z}, {dir.x, dir.y, dir.z}, {1, 0, 0, 0, 0, 0})));
+    }
   }
-  std::vector<double> angles(static_cast<std::size_t>(beams));
-  for (int i = 0; i < beams; ++i) {
-    angles[static_cast<std::size_t>(i)] = pose.theta + static_cast<double>(i) * inc;
-  }
-  std::vector<float> hits;
-  if (world != nullptr) {
+  if (hits.empty() && world != nullptr) {
+    std::vector<double> angles(static_cast<std::size_t>(beams));
+    for (int i = 0; i < beams; ++i) angles[static_cast<std::size_t>(i)] = pose.theta + static_cast<double>(i) * inc;
     world->ray_distances(sensor_x, sensor_y, angles, sensor_z, hits);
-  } else {
-    hits.assign(static_cast<std::size_t>(beams), std::numeric_limits<float>::infinity());
   }
+  hits.resize(static_cast<std::size_t>(beams), std::numeric_limits<float>::infinity());
   std::vector<float> truth = hits;
   for (auto& range : truth) {
     if (!(static_cast<double>(range) >= lidar.min_range && static_cast<double>(range) <= lidar.max_range)) {
@@ -462,24 +496,27 @@ void WheeledRobot::sample_imu(double time, double imu_dt) {
     bias_walk_ += walk(rng_) * robot_.noise.gyro_walk * std::sqrt(imu_dt);
     measured_angular = gyro_.apply(true_angular, rng_) + bias_walk_;
   }
-  yaw_error_ += (measured_angular - true_angular) * imu_dt;
+  const auto body_now = attached_ ? srf_engine::msgs::Quaternion{orientation[1], orientation[2], orientation[3], orientation[0]} : srf_engine::math::from_yaw(pose.theta);
+  const auto turned = srf_engine::math::multiply(srf_engine::math::conjugate(last_imu_orientation_), body_now);  // 앞에 잰 때부터 (몸 기준)
+  last_imu_orientation_ = body_now;
+  const double rate = imu_dt > 0.0 ? std::copysign(2.0, turned.w) / imu_dt : 0.0;
+  if (held_at_) measured_angular += turned.z * rate - true_angular;  // 손이 돌린다
+  yaw_error_ += (measured_angular - (held_at_ ? turned.z * rate : true_angular)) * imu_dt;
   integrated_time_ += imu_dt;
 
-  const double yaw = pose.theta + yaw_error_;
   const double forward_accel = imu_dt > 0.0 ? (true_linear - last_imu_linear_velocity_) / imu_dt : 0.0;
   const double lateral_accel = true_linear * true_angular;
   last_imu_linear_velocity_ = true_linear;
   const double measured_forward_accel = noisy_ ? accel_.apply(forward_accel, rng_) : forward_accel;
   const double measured_lateral_accel = noisy_ ? accel_.apply(lateral_accel, rng_) : lateral_accel;
-  const double gravity = world != nullptr ? world->gravity() : 9.81;
+  const auto up = srf_engine::math::rotate(srf_engine::math::conjugate(body_now), {0.0, 0.0, world != nullptr ? world->gravity() : 9.81});  // 가만히 있는 가속도계가 재는 위쪽
 
   srf_engine::msgs::Imu imu;
   imu.header.stamp = time;
   imu.header.frame_id = robot_.imu->link;
-  imu.orientation = srf_engine::math::from_yaw(yaw);
-  imu.angular_velocity = {0.0, 0.0, measured_angular};
-  imu.linear_acceleration = {measured_forward_accel, measured_lateral_accel,
-                             noisy_ ? accel_.apply(gravity, rng_) : gravity};
+  imu.orientation = srf_engine::math::multiply(srf_engine::math::from_yaw(yaw_error_), body_now);
+  imu.angular_velocity = {turned.x * rate, turned.y * rate, measured_angular};
+  imu.linear_acceleration = {up.x + measured_forward_accel, up.y + measured_lateral_accel, noisy_ ? accel_.apply(up.z, rng_) : up.z};
   if (noisy_) {
     const double yaw_sigma = std::abs(gyro_.bias) * integrated_time_ + gyro_.sigma * std::sqrt(integrated_time_);
     imu.orientation_covariance[8] = yaw_sigma * yaw_sigma;

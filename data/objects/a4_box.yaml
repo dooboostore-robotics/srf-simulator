@@ -1,0 +1,8 @@
+# 앞면 (-x) 에 a4_cross 를 세로로 붙인 상자: 세워 놓은 A4 용지 상자만 하다. 크기를 아니 카메라로 거리와 방향을 재는 표적이 된다 (srf-twin). 원점은 앞면 아래 변의 가운데
+body_type: dynamic
+mass: 2.0
+parts:
+  box: {shape: box, size: [0.25, 0.22, 0.32], color: [1, 1, 1], texture: ../textures/cardboard_plain.jpg, texture_size: 0.12, gloss: 0.05, pose: {x: 0.125}}
+  paper: {shape: box, size: [0.0002, 0.210, 0.297], color: [0.94, 0.94, 0.93], roughness: 0.9, collides: false, sensed: false, pose: {x: -0.0002}}
+  long_line: {shape: box, size: [0.0002, 0.01, 0.297], color: [0.04, 0.04, 0.04], roughness: 0.9, collides: false, sensed: false, pose: {x: -0.0005}}
+  short_line: {shape: box, size: [0.0002, 0.210, 0.01], color: [0.04, 0.04, 0.04], roughness: 0.9, collides: false, sensed: false, pose: {x: -0.0005, z: 0.1435}}

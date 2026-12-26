@@ -1,0 +1,5 @@
+# 가로 · 세로로 반 접은 자리를 검은 매직 (1 cm) 으로 그은 A4. 이어 깔면 십자 사이가 A4 한 장 (297 · 210 mm) 이다
+extends: a4.yaml
+parts:
+  long_line: {shape: box, size: [0.297, 0.01, 0.0002], color: [0.04, 0.04, 0.04], roughness: 0.9, collides: false, sensed: false, pose: {z: 0.0003}}
+  short_line: {shape: box, size: [0.01, 0.210, 0.0002], color: [0.04, 0.04, 0.04], roughness: 0.9, collides: false, sensed: false, pose: {z: 0.0003}}

@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `WheeledRobot::move_to` puts the robot somewhere else, `hold` keeps it lifted or tilted by hand until released. Its lidar, camera and IMU follow the tilt of the body.
+- Objects `a4`, `a4_cross` and `a4_box`: a sheet of A4 and a box with one on its front, a target of known size.
+
 ### Fixed
 
 - Flying robots went through every wall and building of a world file; only walls added in code stopped them.
