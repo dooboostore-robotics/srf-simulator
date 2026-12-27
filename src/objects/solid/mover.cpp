@@ -53,6 +53,13 @@ double CycleConfig::at(double turns) const {
   return b + 0.5 * t * (c - a + t * (2.0 * a - 5.0 * b + 4.0 * c - d + t * (3.0 * (b - c) + d - a)));
 }
 
+namespace {
+// 몇 바퀴째의 어느 키 다음인가: 이것이 바뀐 걸음의 자리 차이는 빠르기가 아닐 수 있다 (처음으로 돌아감, step-end 의 건너뜀)
+double stretch_of(const AnimationConfig& animation, const AnimationConfig::Moment& now) {
+  return now.round * 1e4 + static_cast<double>(std::count_if(animation.keyframes.begin(), animation.keyframes.end(), [&](const auto& key) { return key.at <= now.progress; }));
+}
+}  // namespace
+
 void Solid::swing(const JointConfig& joint, double time, double dt) {
   Physics* physics = world != nullptr ? world->physics() : nullptr;
   const int id = physics != nullptr && physics->model() != nullptr ? physics->joint(name + "/joint") : -1;
@@ -63,18 +70,20 @@ void Solid::swing(const JointConfig& joint, double time, double dt) {
   const double walk = joint.walk ? joint.walk->at(walked_ / joint.walk->length) : joint.position;
   const auto now = moment(time);
   if (!now && !joint.walk) return swing_.reset();  // 물리에 맡긴다
-  const double rest = now ? config_->animation->value("", joint.position, now->progress) : joint.position;
+  const double rest = now ? config_->shape(seed).animation->value("", joint.position, now->progress) : joint.position;
+  if (!swing_) rate_ = {};
   const double angle = stride_ * walk + (1.0 - stride_) * rest, before = std::exchange(swing_, angle).value_or(angle);
-  const bool jumped = now && std::exchange(round_, now->round) != now->round;  // 새 바퀴의 처음으로 건너뛴 것은 빠르기가 아니다
+  const double part = now ? stretch_of(*config_->shape(seed).animation, *now) : round_;
+  const bool jumped = std::exchange(round_, part) != part;
   if (!jumped) rate_[0] = (angle - before) / dt;
   physics->data()->qpos[physics->model()->jnt_qposadr[id]] = angle;
   physics->data()->qvel[physics->model()->jnt_dofadr[id]] = rate_[0];
 }
 
 std::optional<AnimationConfig::Moment> Solid::moment(double time) {
-  if (!config_->animation) return std::nullopt;
+  if (!config_->shape(seed).animation) return std::nullopt;
   if (!animated_since_) animated_since_ = time;
-  return config_->animation->moment(time - *animated_since_);
+  return config_->shape(seed).animation->moment(time - *animated_since_);
 }
 
 // 놓인 자리에서 keyframes 만큼 옮긴 곳 (관절이 없는 물건)
@@ -85,9 +94,10 @@ void Solid::animate(double time, double dt) {
   const auto now = moment(time);
   if (!now) return animated_.reset();  // 물리에 맡긴다
   const mjModel& m = *physics->model();
-  const auto at = srf_engine::math::compose(transform_of(config_->pose), offset_of(*config_->animation, now->progress));
+  const auto at = srf_engine::math::compose(transform_of(config_->pose), offset_of(*config_->shape(seed).animation, now->progress));
+  if (!animated_) rate_ = {};
   const auto before = std::exchange(animated_, at).value_or(at);
-  if (std::exchange(round_, now->round) == now->round) {
+  if (const double part = stretch_of(*config_->shape(seed).animation, *now); std::exchange(round_, part) == part) {
     const auto turn = srf_engine::math::compose(srf_engine::math::inverse(before), at).rotation;  // 몸 기준
     const double k = (turn.w < 0.0 ? -2.0 : 2.0) / dt;
     rate_ = {(at.translation.x - before.translation.x) / dt, (at.translation.y - before.translation.y) / dt, (at.translation.z - before.translation.z) / dt, k * turn.x, k * turn.y, k * turn.z};

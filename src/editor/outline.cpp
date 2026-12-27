@@ -36,21 +36,34 @@ Keys keys_of(const QTreeWidgetItem* item) {
   return out;
 }
 
-// 이름을 붙인 것들을 차례로 (월드에서는 놓인 물건까지만)
-void walk(const Json& node, const Keys& at, bool deep, const std::function<void(const Keys&, const Json&)>& each) {
-  for (const char* kind : {"objects", "parts", "lights", "one_of"}) {
-    if (!deep && std::string(kind) != "objects") continue;
-    for (const auto& [name, one] : node[kind].as_object()) {
-      if (one.is_null()) continue;
-      Keys here = at;
+// 이름을 붙인 것들을 차례로 (월드에서는 놓인 물건까지만). 부품 · 등은 shape 의 모양의 것이고, 그 모양이 뺀 것은 null 로 준다
+void walk(const Json& node, const Keys& at, bool deep, std::uint32_t shape, const std::function<void(const Keys&, const Json&)>& each) {
+  const auto list = [&](const Json& in, const Keys& where, const char* kind, bool lost) {
+    for (const auto& [name, one] : in[kind].as_object()) {
+      if (one.is_null() && !lost) continue;
+      Keys here = where;
       here.insert(here.end(), {kind, name});
       each(here, one);
-      if (deep) walk(one, here, deep, each);
+      if (deep && !one.is_null()) walk(one, here, deep, shape, each);
     }
+  };
+  Keys where = at;
+  Json own = node;
+  if (const std::string name = Documents::shape_of(node, shape); !name.empty()) {
+    where.insert(where.end(), {"one_of", name});
+    own = Documents::seen(node, {"one_of", name});
   }
+  if (!deep) return list(own, where, "objects", where != at);  // 월드의 배치는 물건을 바꾼다
+  for (const char* kind : {"objects", "parts", "lights"}) list(own, where, kind, where != at);
 }
+// 나무에서의 자리: 모양은 줄이 따로 없다 (탭이다)
+Keys row_of(Keys at) {
+  if (at.size() > 1 && at[at.size() - 2] == "one_of") at.resize(at.size() - 2);
+  return at;
+}
+bool in_shape(const Keys& at) { return std::find(at.begin(), at.end(), "one_of") != at.end(); }
 
-// 무엇인가를 한눈에: 물건 · 도형 · 충돌만 하는 도형 (초록 테두리) · 등 · 다른 모양
+// 무엇인가를 한눈에: 물건 · 도형 · 충돌만 하는 도형 (초록 테두리) · 등
 struct Look {
   std::string kind, shape, joint;  // joint: "" = 안 붙은 안의 물건, "-" = 관절을 적을 수 없는 것
   bool collides = false, visible = true;
@@ -85,13 +98,12 @@ QIcon icon_of(const Look& look) {
     else painter.drawPolygon(QPolygonF{{3, 13}, {4, 8}, {13.5, 2.5}, {8, 12}}), painter.drawEllipse(QPointF(3.4, 12.6), 1.6, 1.6);
   } else {
     const bool only = look.collides && !look.visible;
-    const QColor color = look.kind == "one_of" ? QColor(150, 170, 200) : only ? QColor(70, 220, 120) : QColor(170, 185, 205);
+    const QColor color = only ? QColor(70, 220, 120) : QColor(170, 185, 205);
     painter.setPen(QPen(color, 1.4, only ? Qt::DashLine : Qt::SolidLine)), painter.setBrush(only ? QColor(70, 220, 120, 50) : QColor(170, 185, 205, look.visible ? 70 : 0));
     if (look.shape == "sphere") painter.drawEllipse(QRectF(2.5, 2.5, 11, 11));
     else if (look.shape == "capsule") painter.drawRoundedRect(QRectF(4.5, 2, 7, 12), 3.5, 3.5);
     else if (look.shape == "cylinder") painter.drawRoundedRect(QRectF(3.5, 2.5, 9, 11), 4.5, 2);
     else if (look.shape == "mesh") painter.drawPolygon(QPolygonF{{8, 2}, {14, 13}, {2, 13}}), painter.drawLine(QPointF(8, 2), QPointF(8, 13));
-    else if (look.kind == "one_of") painter.drawRect(QRectF(2.5, 4.5, 8, 8)), painter.drawRect(QRectF(5.5, 2.5, 8, 8));
     else painter.drawRect(QRectF(3, 3, 10, 10));
   }
   return QIcon(picture);
@@ -183,8 +195,18 @@ void Outline::refresh() {
     return;  // 읽히지 않는 글: 화면이 까닭을 말한다. 마지막 모습을 둔다
   }
   const QString name = QFileInfo(QString::fromStdString(path_)).completeBaseName();
+  Json written;
+  try {
+    written = documents_.written(path_);
+  } catch (const std::exception&) {
+    return;
+  }
+  const auto own = [&](const Keys& at) {  // 이 모양이 따로 적은 것인가
+    const Json one = in_shape(at) ? Documents::at(written, at) : Json();
+    return one.is_object() && !one.as_object().empty();
+  };
   std::vector<std::pair<Keys, std::string>> rows;
-  walk(all, {}, whole_ == Whole::Object, [&](const Keys& at, const Json& one) { rows.emplace_back(at, look_of(at, one, whole_ == Whole::Object).key()); });
+  walk(all, {}, whole_ == Whole::Object, shape_, [&](const Keys& at, const Json& one) { rows.emplace_back(at, look_of(at, one, whole_ == Whole::Object).key() + (one.is_null() ? "-" : own(at) ? "o" : "")); });
   filling_ = true;
   if (rows != shown_) {
     std::set<Keys> closed;
@@ -195,12 +217,12 @@ void Outline::refresh() {
     std::map<Keys, QTreeWidgetItem*> items;
     auto* top = items[{}] = new QTreeWidgetItem(tree_, {name});
     top->setData(0, kAt, QStringList());
-    walk(all, {}, whole_ == Whole::Object, [&](const Keys& at, const Json& one) {
-      auto* item = items[at] = new QTreeWidgetItem(items.at(Keys(at.begin(), at.end() - 2)), {QString::fromStdString(at.back())});
+    walk(all, {}, whole_ == Whole::Object, shape_, [&](const Keys& at, const Json& one) {
+      auto* item = items[at] = new QTreeWidgetItem(items.at(row_of(Keys(at.begin(), at.end() - 2))), {QString::fromStdString(at.back())});
       item->setData(0, kAt, pack(at));
       item->setFlags(item->flags() | Qt::ItemIsEditable);
       const std::string& kind = at[at.size() - 2];
-      const char* what = kind == "parts" ? i18n::tr("srf-simulator.editor.a_part") : kind == "one_of" ? i18n::tr("srf-simulator.editor.a_shape") : kind == "lights" ? i18n::tr("srf-simulator.editor.a_light") : i18n::tr("srf-simulator.editor.an_object");
+      const char* what = kind == "parts" ? i18n::tr("srf-simulator.editor.a_part") : kind == "lights" ? i18n::tr("srf-simulator.editor.a_light") : i18n::tr("srf-simulator.editor.an_object");
       item->setToolTip(0, one["shape"].is_string() ? QString("%1 (%2)").arg(what, QString::fromStdString(one["shape"].as_string())) : QString(what));
       const Look look = look_of(at, one, whole_ == Whole::Object);
       item->setIcon(0, icon_of(look));
@@ -211,10 +233,18 @@ void Outline::refresh() {
         item->setText(1, i18n::tr("srf-simulator.editor.collision"));
         item->setForeground(1, QColor(70, 220, 120));
       }
-      if (kind != "parts" && kind != "objects") item->setFlags(item->flags() & ~Qt::ItemIsDragEnabled);
-      if (kind == "one_of") item->setForeground(0, QColor(150, 170, 200));
+      if (one.is_null()) {  // 이 모양에서 뺐다
+        QFont font = item->font(0);
+        font.setStrikeOut(true);
+        item->setFont(0, font), item->setForeground(0, QColor(110, 114, 122));
+        item->setText(1, i18n::tr("srf-simulator.editor.taken_away"));
+        item->setFlags(item->flags() & ~Qt::ItemIsEditable);
+      } else if (in_shape(at) && !own(at)) {
+        item->setForeground(0, QColor(130, 134, 142));  // 기본 모양에서 물려받았다
+      }
+      if ((kind != "parts" && kind != "objects") || in_shape(at)) item->setFlags(item->flags() & ~Qt::ItemIsDragEnabled);
     });
-    for (auto& [at, item] : items) item->setExpanded(first ? at.empty() || at[at.size() - 2] != "one_of" : closed.count(at) == 0);
+    for (auto& [at, item] : items) item->setExpanded(first || closed.count(at) == 0);
     emit find_->textChanged(find_->text());
   }
   tree_->topLevelItem(0)->setText(0, name);
@@ -227,9 +257,14 @@ QTreeWidgetItem* Outline::item_at(const Keys& at) const {
   return nullptr;
 }
 
+void Outline::set_shape(std::uint32_t seed) {
+  shape_ = seed;
+  refresh();
+}
+
 void Outline::select(const Keys& at) {
-  selected_ = at;
-  auto* item = item_at(at);
+  selected_ = row_of(at);
+  auto* item = item_at(selected_);
   if (item == tree_->currentItem()) return;
   filling_ = true;
   tree_->setCurrentItem(item);

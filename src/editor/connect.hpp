@@ -31,7 +31,8 @@ void move_origin(Documents& documents, const std::string& path, const Keys& at, 
 void set_path(Documents& documents, const std::string& path, const Keys& at, bool on);
 // 애니메이션 (물건의 animation): 처음 넣는 모습. 없애기 = documents.remove
 //   Swing = 관절이 범위의 양끝을 오간다, Spin = 한 방향으로 계속 돈다, Lift = 30 cm 오르내린다 (관절이 없는 물건)
-enum class Motion { Swing, Spin, Lift };
+enum class Motion { Blank, Swing, Spin, Lift };  // Blank = 원래 자리의 키 하나: 나머지는 끌어서 찍는다
+// at = 물건, 또는 그 모양 하나: 그 모양일 때만 그렇게 움직인다
 void set_animation(Documents& documents, const std::string& path, const Keys& at, Motion motion);
 
 // 보이는 모양에 맞춘 충돌 모양들을 더한다. at = 부품 하나, 또는 물건 (보이기만 하는 부품 모두). 더한 부품들을 돌려준다

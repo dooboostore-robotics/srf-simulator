@@ -332,13 +332,13 @@ class Writer {
     out_ << "  </link>\n";
     if (!parent.empty()) joint(object, own, parent);
     if (object.soft) note("srf-simulator.urdf_convert.no_place_for", full + ": soft");
-    if (object.animation) note("srf-simulator.urdf_convert.no_place_for", full + ": animation");
+    if (look.animation) note("srf-simulator.urdf_convert.no_place_for", full + ": animation");
     if (object.path) note("srf-simulator.urdf_convert.no_place_for", full + ": path");
     if (object.belt) note("srf-simulator.urdf_convert.no_place_for", full + ": belt");
     if (!look.lights.empty()) note("srf-simulator.urdf_convert.no_place_for", full + ": lights");
     if (object.joint && object.joint->stiffness > 0.0) note("srf-simulator.urdf_convert.no_place_for", full + ": joint.stiffness");
     if (object.joint && object.joint->position != 0.0) note("srf-simulator.urdf_convert.no_place_for", full + ": joint.position");
-    for (const auto& child : object.objects) link(child, full + "/" + child.name, own);
+    for (const auto& child : object.inside(solid != nullptr ? solid->seed : 0)) link(child, full + "/" + child.name, own);
   }
 
   void joint(const ObjectConfig& object, const std::string& own, const std::string& parent) {

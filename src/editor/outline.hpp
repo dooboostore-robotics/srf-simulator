@@ -22,6 +22,7 @@ class Outline : public QWidget {
   Outline(Documents& documents, Whole whole, QWidget* parent = nullptr);
   void show_document(const std::string& path);
   void select(const Keys& at);  // {} = 문서 자신 (맨 위 줄)
+  void set_shape(std::uint32_t seed);  // 물건 문서: 이 모양의 부품들을 보인다
   void rename(const Keys& at);  // 이름을 그 자리에서 고친다
 
  signals:
@@ -40,6 +41,7 @@ class Outline : public QWidget {
   std::string path_;
   std::optional<std::vector<std::pair<Keys, std::string>>> shown_;  // 지금 보이는 줄들과 그 종류: 같으면 다시 만들지 않는다
   Keys selected_;
+  std::uint32_t shape_ = 0;
   QTreeWidget* tree_;
   QLineEdit* find_;
   bool filling_ = false;

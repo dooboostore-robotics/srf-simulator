@@ -4,6 +4,7 @@
 
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -14,6 +15,8 @@
 class QApplication;
 class QCloseEvent;
 class QLabel;
+class QSpinBox;
+class QTabBar;
 class QMenu;
 class QPlainTextEdit;
 class QToolBar;
@@ -48,7 +51,10 @@ class DocumentWindow : public QMainWindow {
   void show_title();
   void node_menu(QMenu& menu, const Keys& at);
   void animation_menu(QMenu& menu, const Keys& at);
+  [[nodiscard]] std::optional<Keys> mover(const Keys& wanted) const;
+  void show_timeline();
   QToolButton* motion_button();  // 도구 막대의 "움직임": 고른 것에 넣기 · 고치기 · 지우기
+  QToolButton* dice(const std::function<void()>& roll);  // seed 다시 뽑기
   void joint_menu(QMenu& menu, const Keys& at);  // 어떻게 붙었나 (물건 창의 안의 물건 · 부품)
   void add_export();  // File 메뉴의 "내보내기"
   void exported(const std::string& file, const std::vector<std::string>& notes);
@@ -60,6 +66,12 @@ class DocumentWindow : public QMainWindow {
   void remove(const Keys& at);
   void rename(const Keys& at, const std::string& name);
   [[nodiscard]] std::vector<std::string> robots_of(const std::string& object) const;  // 이 물건을 몸으로 쓰는 로봇들
+  [[nodiscard]] Keys shape_at(Keys object) const;  // 지금 모양의 부품이 적힐 자리: 물건 자신, 또는 그 one_of 의 모양
+  [[nodiscard]] Keys in_shape(const Keys& at) const;  // 같은 것의 지금 모양에서의 자리
+  void add_shapes(const std::function<void()>& add_seed);  // 둘째 줄: 모양 (물건) · 배치 (월드) 의 탭과 seed
+  void show_shapes();                                      // 탭을 문서에 맞춘다
+  void add_shape(const srf_engine::Json& value);
+  virtual void go(std::uint32_t seed) = 0;                 // 이 seed 의 모양 · 배치를 보고 고친다
   [[nodiscard]] std::string free_name(const Keys& in, const std::string& base) const;  // base_1, base_2 …
 
   Documents& documents_;
@@ -67,6 +79,10 @@ class DocumentWindow : public QMainWindow {
   Whole whole_;
   std::string path_;
   Keys chosen_;
+  std::uint32_t shape_ = 0;  // 고치고 있는 모양 · 배치 (0 = 원본)
+  QTabBar* tabs_ = nullptr;
+  QLabel* tried_ = nullptr;
+  QToolBar* shapes_ = nullptr;
   Stage* stage_;
   Outline* outline_;
   Timeline* timeline_;
@@ -82,6 +98,11 @@ class ObjectWindow : public DocumentWindow {
 
  public:
   ObjectWindow(Documents& documents, srf_engine::Node& node, const std::string& path);
+
+ private:
+  void go(std::uint32_t seed) override;
+
+  QSpinBox* try_ = nullptr;  // seed 넣어 보기
 };
 
 class MainWindow : public DocumentWindow {
@@ -107,6 +128,9 @@ class MainWindow : public DocumentWindow {
 
   Library* library_;
   std::map<std::string, ObjectWindow*> windows_;
+  void add_seed();  // 둘째 줄: 배치의 탭과 월드의 seed
+  void write_seed(const QString& text);  // "" = 안 적는다
+  void go(std::uint32_t seed) override;
   void add_play();  // 위쪽 가운데: 플레이 · 잠깐 멈춤 · 배속 · 시각
 };
 

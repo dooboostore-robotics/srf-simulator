@@ -156,7 +156,7 @@ class Writer {
     const Pose frame = pose_of(solid.frame()), back = frame.inverse();
     const ObjectConfig made = solid.config();
     const auto left = [&](bool any, const char* key) { if (any) left_out_.insert(i18n::text(key)); };
-    left(made.path || made.belt || made.animation || (made.joint && made.joint->walk), "srf-simulator.usd.left_motion");
+    left(made.path || made.belt || made.shape(solid.seed).animation || (made.joint && made.joint->walk), "srf-simulator.usd.left_motion");
     left(made.soft.has_value(), "srf-simulator.usd.left_soft"), left(!made.lights.empty(), "srf-simulator.usd.left_lamps"), left(!made.one_of.empty(), "srf-simulator.usd.left_shapes");
     std::vector<std::string> apis;
     std::string inside;

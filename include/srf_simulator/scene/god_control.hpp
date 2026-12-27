@@ -4,6 +4,7 @@
 //   휠: 누르는 동안 힘, 집은 동안 높이, 아니면 확대   Alt+끌기 · 가운데 단추: 둘러보기   Ctrl+끌기: 하던 장면 편집 그대로   1–7: 도구   Esc: 그만
 #include <QAction>
 #include <QElapsedTimer>
+#include <QEvent>
 #include <QObject>
 #include <QPointF>
 #include <QTimer>
@@ -40,6 +41,7 @@ class GodControl final : public QObject {
   void set_strength(double newton);
   void press(Qt::MouseButton button);
   void release(Qt::MouseButton button);
+  void turn_view(QEvent::Type type);  // 화면에는 왼쪽 끌기 (돌리기) 로 전한다
   void follow();  // 커서의 광선 · 옆의 글 · 커서 모양
   void place();   // 도구 막대의 자리
 
@@ -54,6 +56,7 @@ class GodControl final : public QObject {
   QPointF cursor_, pressed_at_;
   QElapsedTimer pressed_, moved_;
   bool left_ = false, looking_ = false;
+  bool turning_ = false, passing_ = false;  // 오른쪽 끌기로 화면을 돌리는 중 · 그것을 화면에 전하는 중
   bool movable_ = false;  // 커서 아래가 움직일 수 있는 것이다: 아니면 끌기는 화면의 것
   unsigned ticks_ = 0;
   QFrame* bar_ = nullptr;

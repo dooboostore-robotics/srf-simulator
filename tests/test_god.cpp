@@ -251,3 +251,18 @@ SRF_TEST(god_water_hits_things_and_goes_away) {
   s.run(2.3);
   CHECK(drops(10.0) == 0);
 }
+
+SRF_TEST(a_light_can_thrown_about_does_not_break_the_world) {  // 13 g 의 캔이 아주 빨리 돌면 저 혼자 빨라져 온 세상의 계산이 깨졌다
+  Scene s("  can: {extends: package://srf_simulator/objects/coca_cola_can.yaml, pose: {z: 1}}\n  box: " + kBox + "\n");
+  auto* physics = s.world.physics();
+  auto* data = physics->data();
+  const int first = physics->model()->jnt_dofadr[physics->model()->body_jntadr[physics->model()->body_rootid[physics->body("can")]]];
+  data->qvel[first + 3] = 700.0, data->qvel[first + 4] = 300.0, data->qvel[first + 5] = 900.0, data->qvel[first + 2] = 10.0;
+  double fastest = 0.0;
+  for (int i = 0; i < 300; ++i) {
+    s.run(0.01);
+    for (int k = 0; k < physics->model()->nv; ++k) fastest = std::max(fastest, std::abs(physics->data()->qvel[k]));
+  }
+  CHECK(fastest < 101.0);
+  CHECK(physics->data()->warning[mjWARN_BADQACC].number == 0);
+}

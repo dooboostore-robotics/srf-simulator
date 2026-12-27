@@ -181,6 +181,13 @@ void paint_path(QPainter& painter, const render::Camera& camera, const std::vect
   }
 }
 
+void paint_motion(QPainter& painter, const render::Camera& camera, const std::vector<Vec3>& way, const std::vector<Vec3>& keys) {
+  painter.setRenderHint(QPainter::Antialiasing);
+  for (std::size_t i = 0; i + 1 < way.size(); ++i) if (const auto a = pixel(camera, way[i]), b = pixel(camera, way[i + 1]); a && b) line(painter, {*a, *b}, QColor(90, 210, 255), 2.4);
+  painter.setPen(QPen(QColor(20, 22, 26), 1.4)), painter.setBrush(QColor(255, 214, 60));
+  for (const auto& key : keys) if (const auto at = pixel(camera, key)) painter.drawPolygon(QPolygonF{*at + QPointF(0, -7), *at + QPointF(7, 0), *at + QPointF(0, 7), *at + QPointF(-7, 0)});
+}
+
 std::optional<Vec3> on_floor(const render::Camera& camera, const QPointF& at, double z) {
   const Vec3 eye = camera.world_from_optical.t, d = camera.world_from_optical.rotate({(at.x() - camera.cx) / camera.fx, (at.y() - camera.cy) / camera.fy, 1.0});
   const double t = std::fabs(d.z) > 1e-6 ? (z - eye.z) / d.z : -1.0;

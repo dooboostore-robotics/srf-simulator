@@ -315,7 +315,12 @@ void God::blow(Physics& physics) {
     double area = 0.0;
     for (int k = 0; k < 3; ++k) area += 4.0 * std::abs(axis[0] * frame[k] + axis[1] * frame[3 + k] + axis[2] * frame[6 + k]) * half[(k + 1) % 3] * half[(k + 2) % 3];
     const double far = along / scale_;
-    const Vec force = axis * (input_.strength / 0.1 * area * (1.0 - out / wide) / (1.0 + far * far));
+    // 바람보다 빨리 가는 것은 밀지 않는다: 압력 = ½ · 1.2 kg/m³ · (바람 - 물건)²
+    const double pressure = input_.strength / 0.1 * (1.0 - out / wide) / (1.0 + far * far), wind = std::sqrt(pressure / 0.6);
+    mjtNum moving[6];
+    mj_objectVelocity(model, data, mjOBJ_BODY, body, moving, 0);
+    const double left = std::clamp(1.0 - dot(read(moving + 3), axis) / std::max(wind, 1e-9), 0.0, 1.0);
+    const Vec force = axis * (pressure * area * left * left);
     const Vec twist = cross(read(data->geom_xpos + 3 * geom) - read(data->xipos + 3 * body), force);
     for (std::size_t k = 0; k < 3; ++k) data->xfrc_applied[6 * body + static_cast<int>(k)] += force[k], data->xfrc_applied[6 * body + 3 + static_cast<int>(k)] += twist[k];
   }

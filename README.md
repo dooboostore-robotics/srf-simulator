@@ -488,7 +488,7 @@ Ready-made worlds, `package://srf_simulator/worlds/<name>.yaml`:
 | `recycling-plant` | 24 × 14 m sorting plant: a running conveyor with sorters, a forklift and walking workers, bales, a robot cell |
 | `cabinet` | a cabinet with drawers and a door on joints |
 
-A `seed` in the world changes what the objects look like, not where they stand or how far a door is open. To move something, write a file that `extends` the world and gives only the new `pose`.
+A `seed` in the world changes what the objects look like. When the world has layouts (`one_of`, see [docs/config.md](docs/config.md#several-layouts-of-a-world)) it also picks one of them. Without layouts, places and door angles stay; to move something, write a file that `extends` the world and gives only the new `pose`.
 
 ### The editor
 
@@ -507,11 +507,20 @@ A `seed` in the world changes what the objects look like, not where they stand o
 - **Collision shapes** (C): shown as green see-through shapes. Choose one and drag the square on a face to change its size. *Add part > Collision shape* adds one; *Make collision shapes* in the right-click menu fits them to what is seen. `solid_…` parts collide and are not seen.
 - **Joints and bones** (window of an object, B): a bone runs from a joint to the middle of what it moves. The *Joint* menu makes the chosen thing turn, turn without end, slide or stay fixed; a part is taken off and joined. On the chosen joint drag the yellow knob (position), the white ones (limits) or the purple one (the axis, any direction; it catches on x, y, z, and with *Snap* on every 45°). Drag a thing onto another in the tree to put it inside, *Joint only* (O) moves the joint and leaves the shape, *Try the joints* (P) moves them all.
 - **G, R, S**: move, turn, resize with the mouse; then X, Y or Z for one axis, a number for an exact value, Enter or click to finish, Esc to stop. 1, 3, 7, 0 look from the front, the side, the top, a corner.
-- **Animation** (the **Motion** button, or right click): back and forth, turn on and on, up and down. The words are those of CSS: how many times, direction, speed curve, before and after, paused. The timeline below the view plays it (▶), shows any moment (drag), and adds (double-click), moves (drag a ◆) and removes (right-click) keys.
+- **Animation**, made the way animation programs do it: press **+ Make it move** below the view, move the red line to a moment, then drag or turn the thing in the view. That moment is recorded as a key. The view has a red frame while you do this; Esc or **● Edit motion** goes back to the place in the file.
+  - Whole objects, things on a joint (drag the door itself) and objects in a world all work the same. An object without a joint can roll or slide as a whole.
+  - The timeline has one row for each position and rotation, or one for a joint. The number in front of a row is the value at the red line; typing one makes a key too. ◆ is a key; ◇ means nothing is written there, so it is the place in the file.
+  - Drag a ◆ to move it, drag an empty place to choose several, double-click a row to add one, right-click for copy, paste and remove. Dragging past the end makes the motion longer. **Length** stretches all of it.
+  - Keys: Space plays, ← → step (with Shift to the next key), K adds a key, Delete removes, Ctrl+C / Ctrl+V copy.
+  - Once, on and on, or there and back is chosen above the timeline; the rest of the CSS words are in the properties.
+  - **Speed curves**: the top row of the timeline draws the curve between each two keys. Click one (or the curve button): choose even, smooth, slow start, slow end, overshoot, pull back or jump, or drag the two blue points to make your own. **Use for all keys** gives every part the same one.
+  - The **Motion** button also has ready ones: up and down, turn on and on, back and forth.
 - **Goes along a path** (right click, in a world): drag the points on the floor, press the small ring between two to add one, right-click a point to rest there, come backwards or remove it.
 - **Tree** (left): everything in the world or object. Double-click opens the file an object comes from.
-- **Properties** (right): a bright name is written in this file, a dim one comes from `extends`; ↺ goes back to the inherited value. Drag the letter or arrow before a number to change it. The YAML text is in the second tab. A wrong value is explained in red and the last good picture stays.
+- **Properties** (right): a bright name is written in this file, a dim one comes from `extends`; ✕ goes back to the inherited value. Drag the letter or arrow before a number to change it. The YAML text is in the second tab. A wrong value is explained in red and the last good picture stays.
 - **Double-click** an object to edit its file. One that is written in the world itself has none: the editor offers to make it.
+- **Shapes and seed**: the tabs above an object are its shapes (`Original`, `shape_2 · seed 1` …). `+` adds one; double-click a tab to rename it, right-click to duplicate or remove it. The original is what stands there without a seed (seed 0 is the original too), and the other shapes inherit from it: pale fields are inherited, only what you change belongs to the shape, and `✕` goes back. A part you remove is gone in that shape only (right-click → Bring back). **Try a seed** just shows the shape a number picks (🎲 = any number). The world window has the seed of the world and 🎲 Roll in the same row; the fields hold, for each object, its seed, its shape and why it has that shape. A shape can move in its own way too, and so can the things inside it: a drawer can be longer, open further, have another motion or be missing in one tab only.
+- **Layouts of a world**: a world has the same tabs. Each is another layout, `Original`, `layout_2 · seed 1` …, and the seed of the world picks one. Move, add or remove objects in a tab and only that layout changes; robots are in all of them.
 - **Play** (▶, Ctrl+P) runs the physics of the world. W A S D drive the chosen robot (the first one if none is chosen); drag a movable thing to push it. Space pauses, the speed goes from 0.25 to 10 times. Stop puts everything back where the file says: nothing of the run is saved.
 - **Keys**: Ctrl+Z / Ctrl+Shift+Z undo and redo, Ctrl+D duplicate, Delete remove, F2 rename, F see the chosen one, Shift+F see all (Cmd on a Mac).
 - **Saving**: overwrite or save under another name. Files that come with the library are saved under another name only.
@@ -531,7 +540,7 @@ In the simulator window and in the editor, the **GOD mode** button (G; in the ed
 | Water | hold: pours | |
 | Rain | hold: rains around the pointer | |
 
-The right button picks up with every tool: move it, turn the wheel to raise it, let go while moving to throw it. Doors and drawers are pulled by the place you hold; robots too. Dragging where nothing can move (floor, walls) turns the view (left) or shifts it (right) as usual; wind, quake, water and rain use the left button on the floor too, so turn with Alt+drag there. Esc leaves.
+The right button picks up with every tool: move it, turn the wheel to raise it, let go while moving to throw it. Doors and drawers are pulled by the place you hold; robots too. Dragging where nothing can move (floor, walls) turns the view (left) or shifts it (right) as usual; wind, quake, water and rain use the left button on the floor too, so there the right button turns the view (also while the left one is held). Esc leaves.
 
 - **Strength** is in newtons (1 – 1000, the slider, or the wheel while pressing). A slap is that force for 0.1 s, picking up takes ten times that force, wind is the force on 0.1 m² close by, an earthquake shakes with 0.1 m/s² for each newton.
 - It is physics, not editing: the hand is a 1 kg body, so soft things give way under it and heavy things stay. Cameras and lidars of the robots see it.

@@ -59,6 +59,7 @@ struct AnimationConfig {
   struct Keyframe {
     double at = 0.0;                       // 0 = from, 1 = to
     std::map<std::string, double> values;  // 관절로 붙은 물건: "" = 관절의 값 (rad · m). 아니면 pose 에서 옮긴 x · y · z (m) · roll · pitch · yaw (rad)
+    std::string timing_function;           // 여기서 다음 키까지의 속도 곡선. "" = 아래의 전체 것
     bool operator==(const Keyframe&) const = default;
   };
   std::vector<Keyframe> keyframes;  // at 의 차례
@@ -76,7 +77,8 @@ struct AnimationConfig {
   };
   [[nodiscard]] std::optional<Moment> moment(double time) const;  // 없음 = 물리에 맡긴다
   [[nodiscard]] double value(const std::string& track, double base, double progress) const;
-  static std::optional<std::array<double, 4>> curve(const std::string& timing_function);  // 모르는 이름 = 없음
+  static std::optional<std::array<double, 4>> curve(const std::string& timing_function);  // cubic-bezier 의 두 점. step-end 와 모르는 이름 = 없음
+  static std::optional<double> eased(const std::string& timing_function, double x);       // 시간의 x (0 – 1) 만큼 지났을 때 간 만큼 (0 – 1, 넘을 수도 있다). 모르는 이름 = 없음
 };
 
 // 길을 따라 움직이는 물건 (걷는 사람 · 지게차): 걸음마다 길 위의 자리와 빠르기를 몸에 써 넣는다. 스스로 힘을 내는 것이 아니라 정해진 대로 가고, 밀리지 않으며, 남은 민다
@@ -139,7 +141,7 @@ struct ObjectConfig {
   ObjectPose pose;
   double scale = 1.0;              // 크기 배율: 모양 · 빛 · 안의 물건 (자리 · 크기 · 미는 관절의 거리) 까지. 읽을 때 이미 곱했다 — 여기 있는 길이는 모두 실제 m 이고, 저장할 때 나눠서 적는다. 무게는 그대로
   std::vector<std::pair<std::string, SolidPart>> parts;  // 이름 "" = 물건 칸에 바로 적은 모양 하나 (shape: box …)
-  std::vector<ObjectConfig> one_of;          // 다른 모양들 (저마다 name · parts · lights · contact_shadow 만). 파일에는 위의 모양에서 다른 칸만 적고, 여기에는 합친 것이 있다
+  std::vector<ObjectConfig> one_of;          // 다른 모양들 (저마다 name · parts · lights · contact_shadow · animation · objects 만). 파일에는 위의 모양에서 다른 칸만 적고, 여기에는 합친 것이 있다
   std::optional<Seed> seed;                  // 모양을 고르는 수. 없음 = 월드의 seed 와 이름에서, 월드에도 없으면 0 (위의 모양 그대로)
   std::optional<SoftConfig> soft;            // 있으면 눌린다. stiffness · core · yield 는 있어야 한다
   std::vector<Light> lights;
@@ -150,6 +152,7 @@ struct ObjectConfig {
   std::optional<BeltConfig> belt;    // 있으면 윗면이 흐른다
   std::optional<JointConfig> joint;  // 없음 = 부모에 안 붙었다 (자리만 부모 기준, body_type 대로 간다)
   std::vector<ObjectConfig> objects;  // 안의 물건들: pose 는 이 물건 기준. 월드에서의 이름은 "부모/자식"
+  bool own_objects = false;           // one_of 의 모양일 때: true = 안의 물건이 위의 모양과 다르다 (objects 에 합친 것이 다 있다), false = 위의 objects 를 같이 쓴다
   AboutConfig about;
   std::string urdf;                              // 푼 경로. 부품 · 안의 물건 대신 URDF 의 link 와 joint 가 나무다
   Packages packages;                             // urdf 안의 package:// 를 푸는 표 (load 가 받은 것). 파일에는 안 적는다
@@ -162,6 +165,7 @@ struct ObjectConfig {
     const std::size_t at = number % (1 + one_of.size());
     return at == 0 ? *this : one_of[at - 1];
   }
+  [[nodiscard]] const std::vector<ObjectConfig>& inside(std::uint32_t number) const { return shape(number).own_objects ? shape(number).objects : objects; }  // 그 모양에 든 물건들
 
   static ObjectConfig load(const std::string& path, const Packages& packages, const Texts& texts = {});
   static ObjectConfig from(const srf_engine::ConfigNode& node, const std::string& name);

@@ -346,6 +346,16 @@ void step_with_flex(const mjModel* model, mjData* data) {
   }
   mj_step2(model, data);
 }
+
+// 따로 노는 물건의 빠르기를 막는다 (100 m/s · 100 rad/s, 게임 엔진들의 기본값과 같다).
+//   가벼운 물건 (13 g 의 캔) 이 한 걸음에 반 라디안 넘게 돌면 회전의 적분이 힘을 만들어 내, 저 혼자 빨라지다가 온 세상의 계산이 깨진다
+void limit_speeds(const mjModel* model, mjData* data) {
+  for (int j = 0; j < model->njnt; ++j) {
+    if (model->jnt_type[j] != mjJNT_FREE) continue;
+    mjtNum* speed = data->qvel + model->jnt_dofadr[j];
+    for (mjtNum* part : {speed, speed + 3}) if (const mjtNum fast = mju_norm3(part); fast > 100.0) mju_scl3(part, part, 100.0 / fast);
+  }
+}
 }  // namespace
 
 void Physics::step(double dt) {
@@ -357,6 +367,7 @@ void Physics::step(double dt) {
   carry_ += dt;
   while (carry_ >= timestep_ * 0.5) {
     model_->nflex > 0 ? step_with_flex(model_.get(), data_) : mj_step(model_.get(), data_);
+    limit_speeds(model_.get(), data_);
     carry_ -= timestep_;
   }
 }

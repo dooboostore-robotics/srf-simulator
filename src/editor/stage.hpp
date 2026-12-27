@@ -41,8 +41,8 @@ class Stage : public QWidget {
   void show_document(const std::string& path);
   void select(const Keys& at);   // 문서 안의 자리: {"objects", "desk"} · {"parts", "leg_1"}
   void look_at(const Keys& at);  // 그것이 다 보이게. {} = 모두
+  [[nodiscard]] std::uint32_t drawn() const { return drawn_.value_or(0); }  // 월드의 seed 가 random 일 때 뽑은 수: 이 창에서는 그대로다
   void set_shape(std::uint32_t seed);  // 물건 문서: one_of 가운데 볼 모양
-  [[nodiscard]] int shapes() const { return shapes_; }
   void set_snap(bool on) { snap_ = on; }  // 끌 때 5 cm · 15° 에 맞춘다
   void set_grid(bool on);                 // 바닥 눈금 (1 m)
   void set_collision(bool on);  // 충돌 모양을 보고 고른다 (겉모습은 흐리게)
@@ -76,7 +76,9 @@ class Stage : public QWidget {
   void painted(const QString& picture, const srf_simulator::editor::Keys& at);       // 그림을 끌어다 놓았다. at = 커서 밑의 모양
   void failed(const QString& why);  // "" = 괜찮다. 틀린 글이면 마지막으로 맞던 모습을 그대로 둔다
   void loaded();
-  void touched();  // 화면을 눌렀다: 미리보기를 끝낼 때
+  void progressed(double progress);  // animate() 하는 동안: 지금 어디인가 (0 – 1)
+  void keyed(const std::map<std::string, double>& values);  // hold() 한 채로 옮기고 돌렸다: 그 순간의 값 ("" = 관절)
+  void key_pressed(int key, Qt::KeyboardModifiers with);  // hold() 하는 동안의 글쇠: 타임라인의 것이다
 
  private:
   // 화면의 조각 하나하나가 문서의 어디인가. id = 번호 + 1
@@ -89,10 +91,12 @@ class Stage : public QWidget {
     std::optional<JointConfig> joint = std::nullopt;  // 그 관절. 길이는 화면의 m
     std::optional<AnimationConfig> animation = std::nullopt;
   };
+  [[nodiscard]] int lead() const;  // 세워 두고 움직임을 적고 있는 물건의 번호. 0 = 없다
+  [[nodiscard]] Target aimed(int id) const;  // 끌 때의 기준: 움직임을 적고 있으면 pose = 그 순간 간 만큼, parent = 원래 자리
   bool reload();  // false = 읽히지 않는다 (까닭은 failed)
   void draw();
   // 물건 하나를 모양마다 다른 번호로 그린다. painting: 그림을 입힐 모양을 찾는다 (모양을 바로 적은 물건도 그 모양의 번호를 받는다)
-  void draw_parts(const WorldObject& object, const ObjectConfig& config, const Keys& names, Keys at, std::vector<render::Instance>& out, bool painting);
+  void draw_parts(const WorldObject& object, const ObjectConfig& config, Keys at, std::vector<render::Instance>& out, bool painting);
   [[nodiscard]] Keys shape_under(const QPointF& at);  // 커서 밑의 모양 (부품이거나, 모양을 바로 적은 물건). 비었다 = 없다
   void show_scene();  // instances_ 를 화면으로 (고른 것은 물들이고, 끄는 것은 옮겨서)
   bool eventFilter(QObject* watched, QEvent* event) override;
@@ -161,6 +165,7 @@ class Stage : public QWidget {
     srf_engine::Json part;
     srf_engine::msgs::Transform parent;
     double scale = 1.0;
+    std::optional<double> key = std::nullopt;  // 세워 둔 순간의 관절 값: 놓을 때 적는다
   };
   std::optional<Pull> pull_;
   QPointF cursor_;
@@ -180,6 +185,8 @@ class Stage : public QWidget {
   Keys selected_;
   std::uint32_t shape_ = 0;
   int shapes_ = 1;
+  Keys layout_;  // 월드 문서: 지금 배치의 자리 ({} = 원본, {one_of, 이름})
+  std::optional<std::uint32_t> drawn_;
   struct Dragged {
     int id;
     ObjectPose pose;           // 부모 기준

@@ -608,3 +608,171 @@ SRF_TEST(config_library_files_change_one_line_at_a_time) {
   std::printf("  파일 %d, 숫자 %d\n", files, numbers);
   CHECK(files > 5 && numbers > 50);
 }
+
+// 월드의 one_of: seed 가 배치를 고른다. 다른 배치는 원본을 물려받아 고친 칸만 적는다
+SRF_TEST(a_world_has_several_layouts_and_its_seed_picks_one) {
+  const Folder folder;
+  const std::string file = folder.write("w.yaml",
+                                        "objects:\n"
+                                        "  a: {extends: package://srf_simulator/objects/worker.yaml, pose: {x: 1, y: 2}}\n"
+                                        "  b: {extends: package://srf_simulator/objects/barrel.yaml}\n"
+                                        "one_of:\n"
+                                        "  layout_2: {objects: {a: {pose: {x: 5}}, b: null}}\n"
+                                        "  layout_3: {ground: {friction: 0.2}, objects: {c: {extends: package://srf_simulator/objects/stool.yaml, pose: {x: 3}}}}\n");
+  WorldConfig config = WorldConfig::load(file, kPackages);
+  CHECK(config.one_of.size() == 2);
+  const auto at = [&](std::optional<Seed> seed) {
+    config.seed = seed;
+    return std::make_unique<World>(config);
+  };
+  CHECK(at({})->find("b") != nullptr && at({})->find("c") == nullptr && at({})->find("a")->pose.x == 1.0);
+  const auto second = at(Seed{1}), third = at(Seed{2}), again = at(Seed{4});
+  CHECK(second->find("a")->pose.x == 5.0 && second->find("a")->pose.y == 2.0 && second->find("b") == nullptr);
+  CHECK(third->find("a")->pose.x == 1.0 && third->find("b") != nullptr && third->find("c") != nullptr);
+  CHECK(again->find("a")->pose.x == 5.0);  // 셋으로 나눈 나머지
+  CHECK(third->config().ground.friction == 0.2);
+  CHECK(!config.one_of[0].objects[0].source.empty());  // 고친 물건도 제 파일을 안다
+  // 도는 중에 다른 배치로
+  WorldConfig next = config;
+  next.seed = Seed{1};
+  CHECK(third->apply(next) && third->find("b") == nullptr && third->find("c") == nullptr);
+  // 저장하고 다시 읽어도 같다
+  config.seed = Seed{1};
+  config.save((folder.path / "again.yaml").string(), kPackages);
+  const WorldConfig read = WorldConfig::load((folder.path / "again.yaml").string(), kPackages);
+  CHECK(read.one_of.size() == 2 && read.one_of[0].objects.size() == 1 && read.one_of[0].objects[0].pose.x == 5.0 && read.one_of[1].objects.size() == 3);
+  // 돌던 월드를 고친 것만 저장: 고른 배치 하나만 남는다
+  second->config().save_changes((folder.path / "ran.yaml").string(), kPackages);
+  const WorldConfig ran = WorldConfig::load((folder.path / "ran.yaml").string(), kPackages);
+  CHECK(ran.one_of.empty() && ran.objects.size() == 1 && ran.objects[0].pose.x == 5.0);
+  bool refused = false;
+  try {
+    (void)WorldConfig::load(folder.write("bad.yaml", "objects: {}\none_of: {layout_2: {objects: {nope: null}}}\n"), kPackages);
+  } catch (const std::exception& error) {
+    refused = std::string(error.what()).find("one_of.layout_2.objects.nope") != std::string::npos;
+  }
+  CHECK(refused);
+}
+
+SRF_TEST(each_shape_of_one_of_can_move_in_its_own_way) {
+  const std::string path = "/tmp/srf_test_shape_motion.yaml";
+  const auto text = [](int seed) {
+    return "objects:\n  a:\n    seed: " + std::to_string(seed) + "\n    body_type: dynamic\n    mass: 1\n    shape: box\n    size: [0.2, 0.2, 0.2]\n"
+           "    animation: {duration: 1, fill_mode: forwards, timing_function: linear, keyframes: {to: {x: 1}}}\n"
+           "    one_of:\n      up: {animation: {keyframes: {to: {x: null, z: 0.5}}}}\n      still: {animation: null}\n      same: {color: [1, 0, 0]}\n";
+  };
+  const std::array<std::array<double, 2>, 4> ends{{{1.0, 0.0}, {0.0, 0.5}, {0.0, 0.0}, {1.0, 0.0}}};  // x · z
+  for (int seed = 0; seed < 4; ++seed) {
+    World world(WorldConfig::load(path, with_simulator_package({}), {{path, text(seed)}}));
+    for (int i = 0; i < 150; ++i) world.step(0.01);
+    const auto* a = world.find("a");
+    CHECK_NEAR(ends[static_cast<std::size_t>(seed)][0], a->pose.x, 0.01);
+    CHECK_NEAR(ends[static_cast<std::size_t>(seed)][1], a->z, 0.01);
+  }
+  const auto read = WorldConfig::load(path, with_simulator_package({}), {{path, text(0)}});  // 적었다 읽어도 같다
+  const std::string again = "/tmp/srf_test_shape_motion_again.yaml";
+  read.save(again, with_simulator_package({}));
+  const auto back = WorldConfig::load(again, with_simulator_package({}));
+  CHECK(back.objects[0].animation == read.objects[0].animation);
+  for (std::size_t i = 0; i < 3; ++i) CHECK(back.objects[0].one_of[i].animation == read.objects[0].one_of[i].animation);
+  CHECK(!back.objects[0].one_of[1].animation);
+}
+
+// 키마다의 속도 곡선 (CSS 의 키프레임 안 timing_function): 그 키에서 다음 키까지
+SRF_TEST(each_key_of_a_motion_has_its_own_curve) {
+  const Folder folder;
+  const std::string path = folder.write("w.yaml",
+      "objects:\n"
+      "  fan:\n    shape: box\n    size: [0.1, 0.1, 1]\n    body_type: static\n"
+      "    objects: {blade: {body_type: dynamic, mass: 1, shape: box, size: [0.6, 0.05, 0.02], pose: {z: 1.2}, joint: {type: continuous, axis: [0, 0, 1]}, "
+      "animation: {duration: 3, timing_function: linear, fill_mode: forwards, keyframes: {from: {position: 0, timing_function: step-end}, 50%: 1, to: {position: 2}}}}}\n"
+      "  box: {body_type: dynamic, mass: 1, shape: box, size: [0.1, 0.1, 0.1], pose: {x: 3}, "
+      "animation: {duration: 1, keyframes: {from: {x: 0, timing_function: linear}, 50%: {x: 1, timing_function: 'cubic-bezier(0.34, 1.56, 0.64, 1)'}, to: {x: 2}}}}\n");
+  const auto config = WorldConfig::load(path, kPackages);
+  const auto& blade = *config.objects[0].objects[0].animation;
+  CHECK_NEAR(0.0, blade.value("", 0.0, 0.49), 1e-9);  // 그대로 있다가
+  CHECK_NEAR(1.0, blade.value("", 0.0, 0.50), 1e-9);  // 한 번에
+  CHECK_NEAR(1.5, blade.value("", 0.0, 0.75), 1e-6);  // 안 적은 키는 전체의 것
+  const auto& box = *config.objects[1].animation;
+  CHECK_NEAR(0.5, box.value("x", 0.0, 0.25), 1e-6);
+  CHECK(box.value("x", 0.0, 0.85) > 2.0);  // 넘었다가 돌아온다
+  config.save((folder.path / "back.yaml").string(), kPackages);
+  const auto back = WorldConfig::load((folder.path / "back.yaml").string(), kPackages);
+  CHECK(*back.objects[0].objects[0].animation == blade && *back.objects[1].animation == box);
+  World world(config);  // 건너뛴 걸음이 빠르기로 들어가지 않는다
+  double fastest = 0.0;
+  for (int i = 0; i < 1000; ++i) {
+    world.step(0.002);
+    const auto* data = world.physics()->data();
+    fastest = std::max(fastest, std::fabs(data->qvel[world.physics()->model()->jnt_dofadr[world.physics()->joint("fan/blade/joint")]]));
+  }
+  CHECK(fastest < 2.0);
+  std::string refused;
+  try {
+    (void)WorldConfig::load(folder.write("bad.yaml", "objects: {a: {body_type: dynamic, mass: 1, shape: box, size: [1, 1, 1], animation: {keyframes: {to: {x: 1, timing_function: fast}}}}}\n"), kPackages);
+  } catch (const std::exception& error) {
+    refused = error.what();
+  }
+  CHECK(refused.find("step-end") != std::string::npos);
+}
+
+// 모양마다 안의 물건도 다르다: 원본을 물려받아 고친 것만 (길이 · 관절 · 움직임), 빼고 더한다
+SRF_TEST(each_shape_of_one_of_has_its_own_things_inside) {
+  const Folder folder;
+  (void)folder.write("chest.yaml",
+      "body_type: static\nscale: 2\nshape: box\nsize: [0.5, 0.5, 0.5]\n"
+      "objects:\n"
+      "  drawer: {body_type: dynamic, mass: 1, shape: box, size: [0.4, 0.4, 0.1], pose: {z: 0.6}, joint: {type: prismatic, axis: [1, 0, 0], limit: {lower: 0, upper: 0.3}}, "
+      "animation: {duration: 1, fill_mode: forwards, timing_function: linear, keyframes: {to: 0.1}}}\n"
+      "  lamp: {shape: box, size: [0.1, 0.1, 0.1], pose: {x: 1}, body_type: static}\n"
+      "one_of:\n"
+      "  long: {objects: {drawer: {size: [0.8, 0.4, 0.1], joint: {limit: {upper: 0.6}}, animation: {keyframes: {to: 0.5}}}}}\n"
+      "  bare: {objects: {lamp: null, drawer: {animation: null}, foot: {shape: box, size: [0.1, 0.1, 0.1], pose: {x: -1}, body_type: static}}}\n"
+      "  red: {color: [1, 0, 0]}\n");
+  const std::string path = folder.write("w.yaml", "objects:\n  a: {extends: chest.yaml}\n");
+  const auto slid = [](World& world) {
+    for (int i = 0; i < 600; ++i) world.step(0.002);
+    return world.physics()->data()->qpos[world.physics()->model()->jnt_qposadr[world.physics()->joint("a/drawer/joint")]];
+  };
+  const auto check = [&](const std::string& file) {
+    for (std::uint32_t seed = 0; seed < 4; ++seed) {
+      auto config = WorldConfig::load(file, kPackages);
+      config.objects[0].seed = Seed{seed};
+      World world(config);
+      const double at = slid(world);
+      if (seed != 2) CHECK_NEAR(seed == 1 ? 1.0 : 0.2, at, 1e-2);  // 배율 2
+      CHECK_NEAR(seed == 1 ? 0.8 : 0.4, dynamic_cast<const Solid*>(world.find("a/drawer"))->config().parts[0].second.a, 1e-9);
+      CHECK((world.find("a/lamp") == nullptr) == (seed == 2) && (world.find("a/foot") != nullptr) == (seed == 2));
+    }
+  };
+  check(path);
+  // 적었다가 다시 읽어도, 물려받은 파일에서 다른 칸만 적어도 같다
+  const auto read = WorldConfig::load(path, kPackages);
+  read.save((folder.path / "back.yaml").string(), kPackages);
+  check((folder.path / "back.yaml").string());
+  read.objects[0].save((folder.path / "whole.yaml").string(), kPackages);
+  check(folder.write("w2.yaml", "objects:\n  a: {extends: whole.yaml}\n"));
+  // 도는 월드에서 모양을 바꾸고, 돌던 것을 적는다
+  auto config = read;
+  config.objects[0].seed = Seed{1};
+  World world(config);
+  (void)slid(world);
+  config.objects[0].seed = Seed{2};
+  (void)world.apply(config);
+  CHECK(world.find("a/lamp") == nullptr && world.find("a/foot") != nullptr);
+  world.config().save((folder.path / "ran.yaml").string(), kPackages);
+  check((folder.path / "ran.yaml").string());
+  // 한 모양에서 물건 하나를 빼면 그것만 없어진다
+  auto fewer = config;
+  std::erase_if(fewer.objects[0].one_of[1].objects, [](const auto& one) { return one.name == "foot"; });
+  (void)world.apply(fewer);
+  CHECK(world.find("a/foot") == nullptr && world.find("a/drawer") != nullptr);
+  // 물려받는 쪽에서 되살리고 되돌린 것도 적힌다
+  auto undone = read;
+  undone.objects[0].one_of[0].own_objects = false, undone.objects[0].one_of[0].objects.clear();
+  undone.save((folder.path / "undone.yaml").string(), kPackages);
+  auto same = WorldConfig::load((folder.path / "undone.yaml").string(), kPackages);
+  same.objects[0].seed = Seed{1};
+  World again(same);
+  CHECK_NEAR(0.2, slid(again), 1e-2);
+}

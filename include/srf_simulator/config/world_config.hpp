@@ -16,11 +16,19 @@ struct LightingConfig {
 struct WorldConfig {
   std::string path;  // 읽은 파일 ("" = 코드로 만든 것)
   double gravity = 9.81;
-  std::optional<Seed> seed;  // seed 를 안 적은 물건들이 여기와 제 이름에서 고른다. 없음 = 모두 seed 0 (one_of 로 안 바꾼 모양)
+  std::optional<Seed> seed;  // seed 를 안 적은 물건들이 여기와 제 이름에서 고른다. 배치 (one_of) 도 여기서 고른다. 없음 = 모두 seed 0 (one_of 로 안 바꾼 것)
   SurfacePhysics ground;
   LightingConfig lighting;
   std::vector<ObjectConfig> objects;
   std::vector<RobotConfig> robots;  // objects 가운데 앱이 움직이는 것
+  std::string name;                 // one_of 의 하나일 때 그 이름
+  std::vector<WorldConfig> one_of;  // 다른 배치들. 파일에는 위의 배치에서 다른 칸 (objects · ground · lighting) 만 적고, 여기에는 합친 것이 있다
+
+  // 이 seed 의 배치: 0 = 나, 1 부터 one_of 의 차례대로. 개수를 넘으면 처음부터 다시 센다 (물건의 one_of 와 같다)
+  [[nodiscard]] const WorldConfig& layout(std::uint32_t number) const {
+    const std::size_t at = number % (1 + one_of.size());
+    return at == 0 ? *this : one_of[at - 1];
+  }
 
   static const std::vector<std::string>& fields();  // 월드 파일의 맨 위에 적을 수 있는 칸
   static WorldConfig load(const std::string& path, const Packages& packages, const Texts& texts = {});

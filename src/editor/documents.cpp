@@ -1,5 +1,7 @@
 #include "documents.hpp"
 
+#include "fields.hpp"
+
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
@@ -210,17 +212,50 @@ void Documents::set(const std::string& path, const Keys& at, const Json& value, 
 void Documents::remove(const std::string& path, const Keys& at, const std::string& tag) {
   Json root = written(path);
   put(root, at, 0, std::nullopt);
-  Texts texts = this->texts();
-  texts[name(path)] = yaml::update(text(path), root);
-  // 지워도 물려받은 것이 남는다: null 로 뺀다
-  if (!Documents::at(yaml::load(name(path), packages_, {}, texts), at).is_null()) put(root, at, 0, Json());
+  if (inherited(path, at)) put(root, at, 0, Json());  // 지워도 물려받은 것이 남는다: null 로 뺀다
   set_text(path, yaml::update(text(path), root), tag);
 }
 
-void Documents::forget(const std::string& path, const Keys& at) {
+bool Documents::inherited(const std::string& path, const Keys& at) const {
   Json root = written(path);
   put(root, at, 0, std::nullopt);
-  set_text(path, yaml::update(text(path), root));
+  Texts texts = this->texts();
+  texts[name(path)] = yaml::update(text(path), root);
+  return !seen(yaml::load(name(path), packages_, {}, texts), at).is_null();
+}
+
+// one_of 의 모양 (월드에서는 배치) 은 그것을 든 물건 · 월드에서 다른 칸만 적은 것이다 (config.cpp 의 one_of 와 같은 셈)
+Json Documents::seen(const Json& root, const Keys& at) {
+  for (std::size_t i = 0; i + 1 < at.size(); i += 2) {
+    if (at[i] != "one_of") continue;  // 월드의 배치 안에 다시 물건의 모양이 있을 수 있다
+    const auto split = at.begin() + static_cast<std::ptrdiff_t>(i);
+    const Json object = Documents::at(root, Keys(at.begin(), split));
+    Json base = Json::object();
+    for (const Whole whole : {Whole::World, Whole::Object})  // 겹치는 이름의 뜻이 같다
+      for (const Field& field : fields_of({"one_of", at[i + 1]}, whole))
+        if (std::string(field.name) != "scale" && object.contains(field.name)) base[field.name] = object[field.name];
+    return seen(yaml::merge(base, object["one_of"][at[i + 1]]), Keys(split + 2, at.end()));
+  }
+  return Documents::at(root, at);
+}
+
+Json Documents::shown(const std::string& path, const Keys& at) const { return seen(effective(path), at); }
+
+std::vector<std::string> Documents::shapes_of(const Json& object) {
+  std::vector<std::string> out;
+  for (const auto& [name, shape] : object["one_of"].as_object()) if (!shape.is_null()) out.push_back(name);
+  return out;
+}
+std::string Documents::shape_of(const Json& object, std::uint32_t seed) {
+  const auto names = shapes_of(object);
+  const std::size_t at = seed % (1 + names.size());
+  return at == 0 ? std::string() : names[at - 1];
+}
+
+void Documents::forget(const std::string& path, const Keys& at, const std::string& tag) {
+  Json root = written(path);
+  put(root, at, 0, std::nullopt);
+  set_text(path, yaml::update(text(path), root), tag);
 }
 
 void Documents::rename(const std::string& path, const Keys& at, const std::string& name, const std::string& tag) {
@@ -374,7 +409,7 @@ int Documents::retarget(const std::string& path, const std::string& from, const 
 
 bool is_world(Documents& documents, const std::string& path) {
   const Json& all = documents.effective(documents.open(path));
-  const bool object = all.contains("parts") || all.contains("shape") || all.contains("body_type") || all.contains("urdf") || all.contains("one_of");
+  const bool object = all.contains("parts") || all.contains("shape") || all.contains("body_type") || all.contains("urdf");
   return !object && (all.contains("objects") || all.contains("robots") || all.contains("lighting") || all.contains("gravity") || all.contains("ground"));
 }
 

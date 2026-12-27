@@ -31,7 +31,13 @@ std::shared_ptr<Mesh> metric_box(double sx, double sy, double sz) {
       };
       F3 n{};
       (axis == 0 ? n.x : axis == 1 ? n.y : n.z) = static_cast<float>(sign);
-      const auto uv = [&](double a, double b) { return UV{static_cast<float>((a + 1) * h[u]), static_cast<float>((b + 1) * h[v])}; };
+      // 밖에서 볼 때 그림이 똑바로: 옆면은 z 가, 위 · 아랫면은 y 가 그림의 위쪽이다 (그림 좌표는 위가 0)
+      const int up = axis == 2 ? 1 : 2, across = 3 - axis - up;
+      const double right = axis == 1 ? -sign : sign;
+      const auto uv = [&](double a, double b) {
+        const double along = across == u ? a : b, above = up == u ? a : b;
+        return UV{static_cast<float>((1 + right * along) * h[across]), static_cast<float>((1 - above) * h[up])};
+      };
       const std::array<double, 4> as{-1, 1, 1, -1}, bs{-1, -1, 1, 1};
       std::array<int, 4> order{0, 1, 2, 3};
       if (sign < 0) order = {0, 3, 2, 1};  // 바깥을 보게 감는 방향

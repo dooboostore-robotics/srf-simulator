@@ -2,6 +2,7 @@
 
 #include <QButtonGroup>
 #include <QComboBox>
+#include <QCoreApplication>
 #include <QFileDialog>
 #include <QFrame>
 #include <QHBoxLayout>
@@ -53,6 +54,11 @@ QCursor pointer(const char* icon, double ratio) {
   painter.drawPolygon(QPolygonF{{1, 1}, {1, 17}, {4.8, 13.5}, {7.4, 19.5}, {10, 18.4}, {7.5, 12.5}, {12.6, 12.3}});
   painter.end();
   return QCursor(picture, 1, 1);
+}
+// 빈 바닥에도 왼쪽 단추를 쓰는 도구: 화면은 오른쪽 끌기로 돌린다 (쓰는 동안에도)
+bool aims(GodInput::Tool tool) {
+  using Tool = GodInput::Tool;
+  return tool != Tool::Hand && tool != Tool::Hammer && tool != Tool::Drop;
 }
 QString number(double value) { return QString::number(value, 'f', value < 9.95 ? 1 : 0); }
 }  // namespace
@@ -138,7 +144,7 @@ void GodControl::turn(bool on) {
   } else if (runner_ != nullptr) {
     runner_->post([god = god_](World& world) { world.remove(*god); });
   }
-  left_ = looking_ = false, input_.push = input_.grab = false, input_.strikes = 0, input_.lift = 0.0, ticks_ = 0, movable_ = false;
+  left_ = looking_ = turning_ = false, input_.push = input_.grab = false, input_.strikes = 0, input_.lift = 0.0, ticks_ = 0, movable_ = false;
   bar_->setVisible(on), note_->hide();
   if (on) {
     cursor_ = view_.mapFromGlobal(QCursor::pos());
@@ -159,7 +165,7 @@ void GodControl::choose(int tool) {
   for (std::size_t i = 0; i < kTools.size(); ++i)  // 이름은 고른 것만: 좁은 화면에도 들어가게
     tools_->button(static_cast<int>(i))->setText(static_cast<int>(i) == tool ? QString(kTools[i].icon) + "  " + say(kTools[i].name) : QString(kTools[i].icon));
   view_.setCursor(pointer(kTools[static_cast<std::size_t>(tool)].icon, view_.devicePixelRatioF()));
-  how_->setText(say(kTools[static_cast<std::size_t>(tool)].how) + "\n" + say("srf-simulator.god.how_all"));
+  how_->setText(say(kTools[static_cast<std::size_t>(tool)].how) + "\n" + say(aims(input_.tool) ? "srf-simulator.god.how_all_aiming" : "srf-simulator.god.how_all"));
   const bool drop = input_.tool == GodInput::Tool::Drop;
   objects_->setVisible(drop);
   for (QWidget* one : {static_cast<QWidget*>(strength_), static_cast<QWidget*>(slider_), static_cast<QWidget*>(newtons_)}) one->setVisible(!drop && input_.tool != GodInput::Tool::Water && input_.tool != GodInput::Tool::Rain);
@@ -218,6 +224,13 @@ void GodControl::release(Qt::MouseButton button) {
   left_ = input_.push = false;
 }
 
+void GodControl::turn_view(QEvent::Type type) {
+  QMouseEvent event(type, cursor_, view_.mapToGlobal(cursor_), type == QEvent::MouseMove ? Qt::NoButton : Qt::LeftButton, type == QEvent::MouseButtonRelease ? Qt::NoButton : Qt::LeftButton, Qt::NoModifier);
+  passing_ = true;
+  QCoreApplication::sendEvent(&view_, &event);
+  passing_ = false;
+}
+
 void GodControl::follow() {
   using Tool = GodInput::Tool;
   if (left_ && (input_.tool == Tool::Hand || input_.tool == Tool::Hammer) && (pressed_.elapsed() > kHoldMs || (cursor_ - pressed_at_).manhattanLength() > 6.0)) input_.push = true;
@@ -256,7 +269,7 @@ void GodControl::place() {
 }
 
 bool GodControl::eventFilter(QObject* watched, QEvent* event) {
-  if (watched != &view_ || !action_.isChecked()) return false;
+  if (watched != &view_ || !action_.isChecked() || passing_) return false;
   switch (event->type()) {
     case QEvent::Resize: place(); return false;
     case QEvent::Enter: input_.present = true; return false;
@@ -287,10 +300,16 @@ bool GodControl::eventFilter(QObject* watched, QEvent* event) {
     case QEvent::MouseButtonDblClick: {
       const auto* mouse = static_cast<QMouseEvent*>(event);
       cursor_ = mouse->position(), input_.present = true;
-      if (left_ || input_.grab) return true;
-      using Tool = GodInput::Tool;
-      const bool aims = input_.tool != Tool::Hand && input_.tool != Tool::Hammer && input_.tool != Tool::Drop;  // 바람 · 지진 · 물 · 비: 빈 바닥에도 쓴다
-      const bool empty = mouse->button() == Qt::LeftButton ? (input_.tool == Tool::Drop || (!movable_ && !aims)) : !movable_;
+      if (mouse->button() == Qt::RightButton && aims(input_.tool) && !input_.grab && !looking_ && (left_ || !movable_)) {
+        turning_ = true;
+        turn_view(QEvent::MouseButtonPress);
+        return true;
+      }
+      if (left_ || input_.grab || turning_) {
+        if (turning_ && !left_ && mouse->button() == Qt::LeftButton) press(Qt::LeftButton);  // 돌리다가 불기
+        return true;
+      }
+      const bool empty = mouse->button() == Qt::LeftButton ? (input_.tool == GodInput::Tool::Drop || (!movable_ && !aims(input_.tool))) : !movable_;
       pressed_at_ = cursor_;
       if (empty || mouse->button() == Qt::MiddleButton || (mouse->modifiers() & (Qt::AltModifier | Qt::ControlModifier | Qt::MetaModifier))) return looking_ = true, false;  // 평소처럼 화면이 돈다
       view_.setFocus();
@@ -300,6 +319,7 @@ bool GodControl::eventFilter(QObject* watched, QEvent* event) {
     case QEvent::MouseMove: {
       cursor_ = static_cast<QMouseEvent*>(event)->position();
       input_.present = left_ || input_.grab || view_.rect().contains(cursor_.toPoint());
+      if (turning_) turn_view(QEvent::MouseMove);
       return !looking_;
     }
     case QEvent::MouseButtonRelease:
@@ -308,6 +328,11 @@ bool GodControl::eventFilter(QObject* watched, QEvent* event) {
         const auto* mouse = static_cast<QMouseEvent*>(event);
         if (input_.tool == GodInput::Tool::Drop && mouse->button() == Qt::LeftButton && mouse->modifiers() == Qt::NoModifier && (cursor_ - pressed_at_).manhattanLength() < 5.0) ++input_.strikes;
         return looking_ = false;
+      }
+      if (turning_ && static_cast<QMouseEvent*>(event)->button() == Qt::RightButton) {
+        turning_ = false;
+        turn_view(QEvent::MouseButtonRelease);
+        return true;
       }
       release(static_cast<QMouseEvent*>(event)->button());
       return true;

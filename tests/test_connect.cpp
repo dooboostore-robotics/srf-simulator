@@ -8,6 +8,7 @@
 
 #include "../src/editor/connect.hpp"
 #include "srf_engine/math.hpp"
+#include "srf_engine/util/yaml.hpp"
 #include "srf_simulator/robots/arm_robot.hpp"
 #include "test_framework.hpp"
 
@@ -161,6 +162,20 @@ SRF_TEST(motions_are_put_on_and_taken_off) {
   CHECK_NEAR(2.0, load().path->points[0].y, 1e-3);
   set_animation(documents, world, {"objects", "box"}, Motion::Lift);
   CHECK(load().animation && !load().path);
+  set_animation(documents, world, {"objects", "box"}, Motion::Blank);  // 앞의 것이 섞이지 않는다
+  CHECK(load().animation->keyframes.size() == 1 && load().animation->direction == AnimationConfig::Direction::Normal);
+
+  // 모양 하나에만, 물려받은 움직임을 갈아치운다. 무게 · 관절은 물건의 것이다
+  const std::string shapes = documents.create((fs::temp_directory_path() / "srf_shape_motion_test.yaml").string(),
+                                              "body_type: static\nparts: {body: {shape: box, size: [0.2, 0.2, 0.2]}}\none_of: {shape_2: {}, shape_3: {animation: null}}\n");
+  set_animation(documents, shapes, {}, Motion::Lift);
+  set_animation(documents, shapes, {"one_of", "shape_2"}, Motion::Spin);
+  const auto object = ObjectConfig::load(shapes, documents.packages(), documents.texts());
+  CHECK(object.body_type == BodyType::Dynamic && object.physics.mass);
+  CHECK_NEAR(0.3, object.animation->value("z", 0.0, 1.0), 1e-9);
+  CHECK_NEAR(0.0, object.one_of[0].animation->value("z", 0.0, 1.0), 1e-9);
+  CHECK_NEAR(6.2832, object.one_of[0].animation->value("yaw", 0.0, 1.0), 1e-9);
+  CHECK(object.one_of[0].animation->direction == AnimationConfig::Direction::Normal && !object.one_of[1].animation);
 }
 
 SRF_TEST(an_object_written_in_the_world_gets_a_file_of_its_own) {
@@ -177,4 +192,61 @@ SRF_TEST(an_object_written_in_the_world_gets_a_file_of_its_own) {
   documents.undo(world);
   CHECK(documents.written(world)["objects"]["lift"].contains("shape"));
   fs::remove_all(folder);
+}
+
+// 다른 모양 (one_of) 은 물건 자신의 모양을 물려받는다: 고친 칸만 적히고, 빼고, 되돌린다
+SRF_TEST(a_shape_inherits_from_the_object_and_writes_only_what_differs) {
+  Bench bench("body_type: dynamic\nmass: 1\nparts:\n  body: {shape: box, size: [0.2, 0.2, 0.3], color: [1, 0, 0]}\n  cap: {shape: cylinder, radius: 0.05, height: 0.02, pose: {z: 0.3}}\n");
+  Documents& documents = bench.documents;
+  const std::string& path = bench.path;
+  documents.set(path, {"one_of", "shape_2"}, srf_engine::Json::object());
+  CHECK(bench.load().one_of.size() == 1 && bench.load().one_of[0].parts.size() == 2);  // 아직 똑같다
+  const Keys body{"one_of", "shape_2", "parts", "body"}, cap{"one_of", "shape_2", "parts", "cap"};
+  CHECK(documents.shown(path, body)["size"].as_array()[2].as_double() == 0.3 && documents.inherited(path, body));
+
+  documents.set(path, {"one_of", "shape_2", "parts", "body", "pose", "yaw"}, srf_engine::Json(0.5));
+  CHECK(documents.written(path)["one_of"]["shape_2"]["parts"]["body"].as_object().size() == 1);
+  CHECK(bench.load().one_of[0].parts[0].second.yaw == 0.5 && bench.load().parts[0].second.yaw == 0.0);
+
+  documents.remove(path, cap);  // 물건에는 있으니 null 로
+  CHECK(documents.shown(path, cap).is_null() && bench.load().one_of[0].parts.size() == 1 && bench.load().parts.size() == 2);
+  documents.forget(path, cap);
+  CHECK(bench.load().one_of[0].parts.size() == 2);
+
+  documents.set(path, {"one_of", "shape_2", "parts", "knob"}, srf_engine::yaml::parse("v: {shape: sphere, radius: 0.02}")["v"]);  // 이 모양에만 있다
+  CHECK(!documents.inherited(path, {"one_of", "shape_2", "parts", "knob"}));
+  documents.remove(path, {"one_of", "shape_2", "parts", "knob"});
+  CHECK(!documents.written(path)["one_of"]["shape_2"]["parts"].contains("knob"));
+
+  documents.remove(path, {"one_of", "shape_2", "parts", "body", "size"});  // 상자를 공으로: 크기 칸은 물려받은 것도 빠진다
+  documents.set(path, {"one_of", "shape_2", "parts", "body", "shape"}, srf_engine::Json("sphere"));
+  documents.set(path, {"one_of", "shape_2", "parts", "body", "radius"}, srf_engine::Json(0.1));
+  CHECK(bench.load().one_of[0].parts[0].second.shape == SolidShape::Sphere && bench.load().parts[0].second.shape == SolidShape::Box);
+
+  const auto object = documents.effective(path);
+  CHECK(Documents::shape_of(object, 0).empty() && Documents::shape_of(object, 1) == "shape_2" && Documents::shape_of(object, 2).empty() && Documents::shape_of(object, 5) == "shape_2");
+  documents.remove(path, {"one_of", "shape_2"});
+  CHECK(bench.load().one_of.empty());
+}
+
+// 모양 (one_of) 하나에서만 안의 물건을 고친다: 움직임 · 관절 · 떼기. 원본과 다른 모양은 그대로
+SRF_TEST(the_things_inside_are_edited_for_one_shape) {
+  Documents documents{with_simulator_package({})};
+  const std::string path = documents.create((fs::temp_directory_path() / "srf_inside_test.yaml").string(),
+                                            "body_type: static\nparts: {shell: {shape: box, size: [0.5, 0.5, 0.5]}, knob: {shape: sphere, radius: 0.03, pose: {x: 0.3, z: 0.2}}}\n"
+                                            "objects: {drawer: {body_type: dynamic, mass: 1, shape: box, size: [0.4, 0.4, 0.1], pose: {z: 0.6}, joint: {type: prismatic, axis: [1, 0, 0], limit: {lower: 0, upper: 0.3}}}}\n"
+                                            "one_of: {shape_2: {}, shape_3: {}}\n");
+  const auto load = [&] { return ObjectConfig::load(path, documents.packages(), documents.texts()); };
+  const Keys drawer{"one_of", "shape_2", "objects", "drawer"};
+  CHECK(documents.shown(path, drawer)["mass"].as_double() == 1.0);  // 물려받은 것이 보인다
+  set_animation(documents, path, drawer, Motion::Swing);
+  CHECK(!load().objects[0].animation && load().inside(1)[0].animation && !load().inside(2)[0].animation);
+  set_joint(documents, path, drawer, JointType::Revolute);
+  CHECK(load().inside(1)[0].joint->type == JointType::Revolute && load().inside(2)[0].joint->type == JointType::Prismatic);
+  const Keys knob = separate(documents, path, {"one_of", "shape_2", "parts", "knob"}, JointType::Continuous);
+  CHECK((knob == Keys{"one_of", "shape_2", "objects", "knob"}));
+  CHECK(load().parts.size() == 2 && load().objects.size() == 1 && load().one_of[0].parts.size() == 1 && load().inside(1).size() == 2);
+  CHECK_NEAR(0.3, load().inside(1)[1].pose.x, 1e-9);
+  documents.remove(path, drawer);
+  CHECK(load().inside(1).size() == 1 && load().inside(2).size() == 1);
 }

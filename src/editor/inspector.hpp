@@ -22,7 +22,7 @@ class Inspector : public QScrollArea {
 
  public:
   Inspector(Documents& documents, Whole whole, QWidget* parent = nullptr);
-  void show_node(const std::string& path, const Keys& at);
+  void show_node(const std::string& path, const Keys& at, const QString& note = {});  // note: 이름 아래의 한 줄
 
  signals:
   void failed(const QString& why);
@@ -39,6 +39,7 @@ class Inspector : public QScrollArea {
   void build(const srf_engine::Json& node);
   void add_rows(QFormLayout* form, const srf_engine::Json& map, const Keys& at);
   void add_pose();
+  void add_seed(const srf_engine::Json& node);  // 어느 모양인가: seed 를 적거나, 모양을 고르거나, 월드에 맡긴다
   void add_row(QFormLayout* form, const Keys& at, const srf_engine::Json& value);
   QFormLayout* section(const QString& title);
   void fill_add_menu();
@@ -51,6 +52,7 @@ class Inspector : public QScrollArea {
   Whole whole_;
   std::string path_;
   Keys at_;
+  QString note_;
   std::string kinds_;  // 보이는 칸들의 이름과 종류: 같으면 값만 바꾼다 (치던 자리가 남는다)
   std::vector<Row> rows_;
   QVBoxLayout* column_ = nullptr;

@@ -41,7 +41,7 @@ class Documents : public QObject {
   void set_text(const std::string& path, const std::string& text, const std::string& tag = {});
   void set(const std::string& path, const Keys& at, const srf_engine::Json& value, const std::string& tag = {});
   void remove(const std::string& path, const Keys& at, const std::string& tag = {});  // 물려받은 칸이면 null 을 적는다
-  void forget(const std::string& path, const Keys& at);  // 이 파일에 적은 것만 지운다: 물려받은 값이 있으면 그 값이 된다
+  void forget(const std::string& path, const Keys& at, const std::string& tag = {});  // 이 파일에 적은 것만 지운다: 물려받은 값이 있으면 그 값이 된다
   void rename(const std::string& path, const Keys& at, const std::string& name, const std::string& tag = {});
   void revert(const std::string& path);  // 디스크의 글로 (되돌리기로 다시 살릴 수 있다)
   void undo(const std::string& path);
@@ -50,6 +50,15 @@ class Documents : public QObject {
   [[nodiscard]] srf_engine::Json written(const std::string& path) const;    // 이 파일에 적힌 것
   [[nodiscard]] const srf_engine::Json& effective(const std::string& path) const;  // extends 까지 합친 것 (경로는 적힌 그대로)
   [[nodiscard]] static const srf_engine::Json& at(const srf_engine::Json& root, const Keys& keys);  // 없으면 null
+
+  // 보이는 값: one_of 의 모양 안은 물건 자신의 모양에서 물려받은 것까지. 그 모양이 뺀 부품은 null
+  [[nodiscard]] srf_engine::Json shown(const std::string& path, const Keys& at) const;
+  [[nodiscard]] static srf_engine::Json seen(const srf_engine::Json& root, const Keys& at);
+  // 이 파일에 적은 것을 지워도 남는가 (extends 에서든, 물건 자신의 모양에서든)
+  [[nodiscard]] bool inherited(const std::string& path, const Keys& at) const;
+  // 이 seed 가 고르는 모양의 이름. "" = 물건 자신의 모양
+  [[nodiscard]] static std::vector<std::string> shapes_of(const srf_engine::Json& object);
+  [[nodiscard]] static std::string shape_of(const srf_engine::Json& object, std::uint32_t seed);
 
   void save(const std::string& path);
   // 새 자리에 쓴다. 쓰는 것을 모두 (물려받는 물건 · 메시 · 그림 · 로봇의 urdf — 프로그램에 든 것도) 그 폴더에 복사해, 폴더째 옮기거나 남에게 줘도 열린다.

@@ -406,3 +406,28 @@ SRF_TEST(round_surfaces_have_smooth_normals_and_edges_stay_sharp) {
     else CHECK(std::hypot(n[0] - p[0] / 0.1F, n[1] - p[1] / 0.1F, n[2]) < 0.05F);
   }
 }
+
+// 상자에 붙인 그림은 어느 면에서나 밖에서 똑바로 보인다 (뒤집히거나 거울상이면 글자를 못 읽는다)
+SRF_TEST(a_picture_on_a_box_reads_the_right_way_on_every_side) {
+  RobotVisual box;
+  box.type = RobotVisualType::Box, box.size = {0.4, 0.6, 0.8};
+  std::vector<render::Instance> out;
+  render::add_visual_instances({box}, 1, out, nullptr);
+  const auto& mesh = *out.at(0).mesh;
+  int faces = 0;
+  for (std::size_t i = 0; i < mesh.positions.size(); ++i) {
+    const auto& p = mesh.positions[i];
+    const auto& t = mesh.uvs[i];
+    const auto& n = mesh.normals[i][0];
+    const bool flat = std::fabs(n.z) > 0.5F;
+    const std::array<double, 3> up = flat ? std::array{0.0, 1.0, 0.0} : std::array{0.0, 0.0, 1.0};
+    const std::array<double, 3> right{up[1] * n.z - up[2] * n.y, up[2] * n.x - up[0] * n.z, up[0] * n.y - up[1] * n.x};  // up × 바깥 = 보는 사람의 오른쪽
+    for (std::size_t k = 1; k < 3; ++k) {
+      const double x = p[k].x - p[0].x, y = p[k].y - p[0].y, z = p[k].z - p[0].z;
+      CHECK(std::fabs((t[k].u - t[0].u) - (x * right[0] + y * right[1] + z * right[2])) < 1e-5);
+      CHECK(std::fabs((t[k].v - t[0].v) + (x * up[0] + y * up[1] + z * up[2])) < 1e-5);
+    }
+    ++faces;
+  }
+  CHECK(faces == 12);
+}

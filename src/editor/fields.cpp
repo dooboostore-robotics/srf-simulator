@@ -68,7 +68,13 @@ const std::vector<Field> kWorld{{"gravity", tr_later("srf-simulator.field.gravit
                                 {"ground", tr_later("srf-simulator.field.ground"), "{friction: 0.6}"},
                                 {"lighting", tr_later("srf-simulator.field.lighting"), "{key: 0.52, fill: 0.15}"},
                                 {"objects", tr_later("srf-simulator.field.objects"), "{}"},
-                                {"robots", tr_later("srf-simulator.field.robots"), "{}"}};
+                                {"robots", tr_later("srf-simulator.field.robots"), "{}"},
+                                {"one_of", tr_later("srf-simulator.field.one_of"), "{}"}};
+const std::vector<Field> kLayout = [] {  // 다른 배치가 적을 수 있는 칸
+  std::vector<Field> out;
+  for (const Field& field : kWorld) if (const std::string name = field.name; name == "ground" || name == "lighting" || name == "objects") out.push_back(field);
+  return out;
+}();
 const std::vector<Field> kLighting{{"key", tr_later("srf-simulator.field.key"), "0.52"},
                                    {"fill", tr_later("srf-simulator.field.fill"), "0.15"},
                                    {"key_direction", tr_later("srf-simulator.field.key_direction"), "[-0.35, -0.25, -1]"},
@@ -106,9 +112,15 @@ const std::vector<Field> kLight{{"position", tr_later("srf-simulator.field.posit
                                 {"color", tr_later("srf-simulator.field.color"), "[1, 0.95, 0.88]"},
                                 {"intensity", tr_later("srf-simulator.field.intensity"), "1"},
                                 {"range", tr_later("srf-simulator.field.range"), "6"}};
-const std::vector<Field> kShape{{"parts", tr_later("srf-simulator.field.parts"), "{}"},
-                                {"lights", tr_later("srf-simulator.field.lights"), "{}"},
-                                {"contact_shadow", tr_later("srf-simulator.field.contact_shadow"), "none"}};
+const std::vector<Field> kShape = [] {
+  std::vector<Field> out{{"parts", tr_later("srf-simulator.field.parts"), "{}"},
+                         {"lights", tr_later("srf-simulator.field.lights"), "{}"},
+                         {"contact_shadow", tr_later("srf-simulator.field.contact_shadow"), "none"},
+                         {"animation", tr_later("srf-simulator.field.animation"), "{duration: 2, iteration_count: infinite, keyframes: {from: {z: 0}, 50%: {z: 0.3}}}"},
+                         {"objects", tr_later("srf-simulator.field.objects"), "{}"}};
+  for (const Field& field : kPart) if (std::string(field.name) != "pose") out.push_back(field);  // 모양을 바로 적은 물건
+  return out;
+}();
 }  // namespace
 
 const std::vector<Field>& fields_of(const Keys& at, Whole whole) {
@@ -117,7 +129,7 @@ const std::vector<Field>& fields_of(const Keys& at, Whole whole) {
   const std::string above = at.size() > 1 ? at[at.size() - 2] : std::string();
   if (above == "parts") return kPart;
   if (above == "objects") return kObject;
-  if (above == "one_of") return kShape;
+  if (above == "one_of") return whole == Whole::World && at.size() == 2 ? kLayout : kShape;
   if (above == "lights") return kLight;
   if (last == "pose") return kPose;
   if (last == "joint") return kJoint;
@@ -148,7 +160,7 @@ std::vector<std::string> choices_of(const std::string& name, const Keys& at) {
     if (name == "direction") return {"normal", "reverse", "alternate", "alternate-reverse"};
     if (name == "fill_mode") return {"none", "forwards", "backwards", "both"};
     if (name == "play_state") return {"running", "paused"};
-    if (name == "timing_function") return {"linear", "ease", "ease-in", "ease-out", "ease-in-out"};
+    if (name == "timing_function") return {"linear", "ease", "ease-in", "ease-out", "ease-in-out", "step-end"};
   }
   return {};
 }

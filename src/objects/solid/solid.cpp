@@ -100,7 +100,7 @@ Solid::Solid(const ObjectConfig& config, Solid* parent) {
 
 void Solid::adopt(const ObjectConfig& config, Solid* parent) {
   parent_ = parent, config_ = config;
-  config_->objects.clear();
+  if (std::none_of(config_->one_of.begin(), config_->one_of.end(), [](const auto& shape) { return shape.own_objects; })) config_->objects.clear();  // 안의 물건은 저마다 안다. 모양마다 다르면 다른 모양의 것을 잃지 않게 둔다
   name = parent != nullptr ? parent->name + "/" + config.name : config.name;
   if (parent != nullptr) parent->children_.push_back(this);
   set_shape(config);
@@ -221,7 +221,7 @@ bool Solid::apply(const ObjectConfig& next) {
   };
   const bool moved = !(next.pose == before.pose);
   if (moved) on_path_.reset();
-  if (next.animation != before.animation) animated_since_.reset(), animated_.reset(), round_ = 0.0;
+  if (next.shape(seed).animation != before.shape(seed).animation) animated_since_.reset(), animated_.reset(), round_ = 0.0;
   if (next.path != before.path) on_path_.reset(), next_point_ = 0, waited_ = 0.0, arrived_ = false;
   const ObjectConfig &shape = next.shape(seed), &now_shape = before.shape(seed);
   const bool frozen = next.joint && before.joint && joint_ == nullptr && next.joint->position != before.joint->position;  // 굳힌 관절의 자리는 모양이다
@@ -229,7 +229,7 @@ bool Solid::apply(const ObjectConfig& next) {
                                                                           [](const auto& a, const auto& b) { return same_shape(a.second, b.second); });
   if (!reshaped && next.joint && jointed()) set_joint(*next.joint);
   config_ = next;
-  config_->objects.clear();
+  if (std::none_of(config_->one_of.begin(), config_->one_of.end(), [](const auto& shape) { return shape.own_objects; })) config_->objects.clear();  // 안의 물건은 저마다 안다. 모양마다 다르면 다른 모양의 것을 잃지 않게 둔다
   if (!reshaped) {
     lights_ = shape.lights, contact_shadow_ = shape.contact_shadow;
     set_object_physics(next.physics);
@@ -261,7 +261,7 @@ ObjectConfig Solid::config() const {
   out.physics = merged(out.physics, object_physics_);
   if (jointed()) {  // 자리는 부모에 박혀 있고, 간 만큼만 바뀐다
     const int id = joint_ != nullptr ? world->physics()->joint(name + "/joint") : -1;
-    if (id < 0 || out.joint->stiffness > 0.0 || out.joint->walk || out.animation) return out;  // 용수철이나 정해진 움직임이 돌려놓는다
+    if (id < 0 || out.joint->stiffness > 0.0 || out.joint->walk || out.shape(seed).animation) return out;  // 용수철이나 정해진 움직임이 돌려놓는다
     double q = world->physics()->data()->qpos[world->physics()->model()->jnt_qposadr[id]];
     if (out.joint->lower) q = std::clamp(q, *out.joint->lower, *out.joint->upper);  // 끝은 무르다: 밀면 조금 넘어간다
     if (std::abs(q - out.joint->position) > 1e-3) out.joint->position = std::round(q * 1e6) / 1e6 + 0.0;
@@ -275,7 +275,7 @@ ObjectConfig Solid::config() const {
     out.pose = {round(at.x), round(at.y), round(at.z), round(at.roll), round(at.pitch), round(at.yaw)};
     return out;
   }
-  if (out.animation) return out;  // 놓인 자리에서 정해진 대로 움직이는 중이다
+  if (out.shape(seed).animation) return out;  // 놓인 자리에서 정해진 대로 움직이는 중이다
   ObjectPose now{pose.x, pose.y, is_static ? base_z_ : z, 0.0, 0.0, pose.theta};
   if (!is_static) {
     const auto rpy = srf_engine::math::to_rpy({orientation[1], orientation[2], orientation[3], orientation[0]});
@@ -574,8 +574,8 @@ void Solid::tick(double time, double dt) {
   if (!attached_) attach(*world->physics());
   else if (config_ && config_->path) follow_path(*config_->path, dt);
   if (config_ && config_->belt) run_belt(*config_->belt, time, dt);
-  if (config_ && config_->joint && (config_->joint->walk || config_->animation)) swing(*config_->joint, time, dt);
-  else if (config_ && config_->animation) animate(time, dt);
+  if (config_ && config_->joint && (config_->joint->walk || config_->shape(seed).animation)) swing(*config_->joint, time, dt);
+  else if (config_ && config_->shape(seed).animation) animate(time, dt);
 }
 
 void Solid::sync(const Physics& physics) {

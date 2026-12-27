@@ -151,9 +151,10 @@ void WorldObject::sync(const Physics& physics) {
   orientation = p.q;
 }
 
-World::World(const WorldConfig& config, const MakeRobot& make_robot) : World(config.gravity) {
+World::World(const WorldConfig& whole, const MakeRobot& make_robot) : World(whole.gravity) {
   enable_physics();
-  seed_ = settled(config.seed, {}, "world");
+  seed_ = settled(whole.seed, {}, "world");
+  const WorldConfig& config = whole.layout(seed_ ? *seed_->number : 0U);
   path_ = config.path, lighting_ = config.lighting, robots_ = config.robots;
   set_ground_physics(config.ground);
   for (const auto& object : config.objects) {
@@ -192,7 +193,7 @@ Solid* World::add_tree(const ObjectConfig& config, Solid* parent) {
   made->seed = number(own, full, parent);
   made->adopt(own, parent);
   auto* solid = static_cast<Solid*>(add(std::move(made)));
-  for (const auto& child : config.objects) add_tree(child, solid);
+  for (const auto& child : config.inside(solid->seed)) add_tree(child, solid);
   return solid;
 }
 
@@ -213,18 +214,17 @@ void World::remove(WorldObject* object) {
   objects_.erase(found);
 }
 
-bool World::apply(const WorldConfig& config) {
+bool World::apply(const WorldConfig& whole) {
+  const auto next_seed = settled(whole.seed, seed_, "world");
+  const WorldConfig& config = whole.layout(next_seed ? *next_seed->number : 0U);
   bool rebuild = false;
   const auto is_robot = [](const WorldObject* object) { return dynamic_cast<const SimulatorRobot*>(object) != nullptr; };
   std::set<std::string> listed;
-  const std::function<void(const ObjectConfig&, const std::string&)> list = [&](const ObjectConfig& object, const std::string& above) {
-    listed.insert(above + object.name);
-    for (const auto& child : object.objects) list(child, above + object.name + "/");
-  };
-  for (const auto& object : config.objects) list(object, "");
+  for (const auto& object : config.objects) listed.insert(object.name);
   std::vector<std::string> gone;
   for (const auto& object : objects_) {
     if (object->name.empty() || listed.count(object->name) > 0) continue;
+    if (const auto* solid = dynamic_cast<const Solid*>(object.get()); solid != nullptr && solid->parent() != nullptr) continue;  // 안의 것은 apply_tree 가
     if (is_robot(object.get())) throw i18n::Error("srf-simulator.world.a_robot_cannot_be_removed", object->name.c_str());
     gone.push_back(object->name);
   }
@@ -232,7 +232,7 @@ bool World::apply(const WorldConfig& config) {
     return std::any_of(robots_.begin(), robots_.end(), [&](const RobotConfig& now) { return now.name == next.name && now.object == next.object && now.same_build(next); });
   });
   if (!same_robots) throw i18n::Error("srf-simulator.world.while_running_robots_cannot_be");
-  seed_ = settled(config.seed, seed_, "world");
+  seed_ = next_seed;
   for (const auto& name : gone) remove(find(name)), rebuild = true;  // 부모와 함께 이미 치워졌으면 아무 일도 없다
   path_ = config.path, lighting_ = config.lighting;
   if (gravity_ != config.gravity) {
@@ -265,7 +265,13 @@ bool World::apply_tree(const ObjectConfig& config, Solid* parent) {
     return true;
   }
   bool rebuild = solid->apply(own);
-  for (const auto& child : config.objects) rebuild = apply_tree(child, solid) || rebuild;
+  const auto& inside = config.inside(solid->seed);
+  const auto children = solid->children();
+  for (auto* child : children) {  // 이 모양에 없는 것
+    const std::string last = child->name.substr(child->name.rfind('/') + 1);
+    if (std::none_of(inside.begin(), inside.end(), [&](const auto& one) { return one.name == last; })) remove(child), rebuild = true;
+  }
+  for (const auto& child : inside) rebuild = apply_tree(child, solid) || rebuild;
   return rebuild;
 }
 
@@ -306,7 +312,10 @@ WorldConfig World::config() const {
   }
   const std::function<ObjectConfig(const Solid&)> tree = [&](const Solid& solid) {
     ObjectConfig object = solid.config();
-    for (const auto* child : solid.children()) object.objects.push_back(tree(*child));
+    const std::size_t shape = solid.seed % (1 + object.one_of.size());
+    auto& inside = shape > 0 && object.one_of[shape - 1].own_objects ? object.one_of[shape - 1].objects : object.objects;
+    inside.clear();
+    for (const auto* child : solid.children()) inside.push_back(tree(*child));
     return object;
   };
   for (const auto& object : objects_) {

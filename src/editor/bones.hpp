@@ -39,6 +39,7 @@ const QColor& color_of(std::optional<JointType> joint);  // 관절의 종류마�
 std::vector<Knob> knobs_of(const render::Camera& camera, const Bone& bone);
 void paint(QPainter& painter, const render::Camera& camera, const std::vector<Bone>& bones, const std::vector<Knob>& knobs, std::optional<std::size_t> lit);
 void paint_path(QPainter& painter, const render::Camera& camera, const std::vector<render::Vec3>& points);  // 가는 쪽으로 화살표
+void paint_motion(QPainter& painter, const render::Camera& camera, const std::vector<render::Vec3>& way, const std::vector<render::Vec3>& keys);  // 움직임이 지나는 길과 키의 자리
 std::optional<render::Vec3> on_floor(const render::Camera& camera, const QPointF& at, double z);  // 커서가 가리키는 높이 z 의 자리
 std::optional<std::size_t> knob_at(const render::Camera& camera, const std::vector<Knob>& knobs, const QPointF& at);
 int bone_at(const render::Camera& camera, const std::vector<Bone>& bones, const QPointF& at);  // 관절의 동그라미. 0 = 없다

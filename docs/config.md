@@ -6,7 +6,7 @@ A world is a YAML file. It is enough to bring the world back: `srf_simulator_wor
 
 | File | Holds | Read with |
 |---|---|---|
-| world | `gravity`, `seed`, `ground`, `lighting`, `objects`, `robots` | `WorldConfig::load` |
+| world | `gravity`, `seed`, `ground`, `lighting`, `objects`, `robots`, `one_of` | `WorldConfig::load` |
 | object | one object, used with `extends` | `ObjectConfig::load` |
 | robot | how a body moves: `body`, `drive`, `lidar`, `imu`, `arm`, `fly`, `noise` (`robots/*_robot.yaml`) | `RobotConfig::load` |
 | physics | `ground`, `objects`, `robots`: measured values that cover those of the world (`--physics`) | `PhysicsConfig::load` |
@@ -94,11 +94,11 @@ Fields, values and defaults mean what they mean in CSS `animation-…`; `_` stan
 
 | Field | Values (default first) |
 |---|---|
-| `keyframes` | `from`, `to`, `40%`. Of a jointed object one number each, else `x`, `y`, `z` (m), `roll`, `pitch`, `yaw` (rad). What `from` or `to` leaves out is where the object stands in the file |
+| `keyframes` | `from`, `to`, `40%`. Of a jointed object one number each (the same as `{position: number}`), else `x`, `y`, `z` (m), `roll`, `pitch`, `yaw` (rad). What `from` or `to` leaves out is where the object stands in the file |
 | `duration`, `delay` | seconds, 1 and 0. A negative `delay` starts in the middle |
 | `iteration_count` | 1, any number from 0 (also 2.5), `infinite` |
 | `direction` | `normal`, `reverse`, `alternate`, `alternate-reverse` |
-| `timing_function` | `ease`, `linear`, `ease-in`, `ease-out`, `ease-in-out`, `cubic-bezier(x1, y1, x2, y2)`; between each two keyframes |
+| `timing_function` | `ease`, `linear`, `ease-in`, `ease-out`, `ease-in-out`, `step-end` (waits, then jumps), `cubic-bezier(x1, y1, x2, y2)` (y below 0 or above 1 pulls back or overshoots); between each two keyframes. A keyframe may have its own, used from there to the next one: `50%: {x: 1, timing_function: linear}`, of a jointed object `50%: {position: 1.2, timing_function: linear}` |
 | `fill_mode` | `none`, `forwards`, `backwards`, `both` |
 | `play_state` | `running`, `paused` |
 
@@ -165,13 +165,37 @@ one_of:                                 # other shapes: only what differs from t
 
 - **`seed: 0` is the object as written, 1 the first entry of `one_of`, 2 the second.** Larger numbers start over: the remainder after division by 1 + the number of entries.
 - **Which seed an object uses**: its own `seed`; without one, a number made from the `seed` of the world and the name of the object, so cans in one world differ and a renamed one changes; when the world has no `seed` either, 0. A world without any `seed` shows every object as written.
-- The seed of the world picks shapes only. Places, sizes, weights and the angles of doors are what the files say. Robots have no `one_of`: their seed is for the noise.
+- The seed of the world picks shapes, and a layout when the world has any (next section). Nothing else follows it: sizes, weights and the angles of doors are what the files say. Robots have no `one_of`: their seed is for the noise.
+- An entry may differ in `parts`, `lights`, `contact_shadow`, `animation` and `objects`, so one shape can move and another stand still (`animation: null`). `scale`, mass and the joint of the object itself are the same in all shapes.
+- `objects` in an entry changes the objects inside for that shape only. They inherit too: write the fields that differ (length, joint, limits, motion, mass, …), `null` takes one away, a new name adds one.
+
+```yaml
+one_of:
+  long:  {objects: {drawer: {parts: {box: {size: [0.8, 0.4, 0.1]}}, joint: {limit: {upper: 0.6}}, animation: {keyframes: {50%: 0.5}}}}}
+  still: {objects: {drawer: {animation: null}, lamp: null}}
+```
 - An entry covers `shape` · `parts` · `lights` · `contact_shadow`. Mass and physics are the same for every shape.
 - Objects written directly inside an object that has a `one_of` share its number: the parts of one chair agree in size and color. One with `extends` of its own (cans on a table) gets its own.
 - `seed` is a whole number from 0 to 4294967295, or `random`: drawn once at the start and logged. A saved world contains the number, not `random`.
 - A file that extends this one changes all shapes at once with `parts`, adds names to `one_of`, and removes one with `name: null`. `plain_can.yaml` changes only the pictures.
 - `srf_simulator_world <world.yaml> --seed <number>|random` wins over the seed of the file. In code: `config.seed = Seed{7};` before `World(config)`.
 - A `mesh` is only drawn. Write at least one part that collides (a box or cylinder with `visible: false`).
+
+## Several layouts of a world
+
+`one_of` works in a world file as it does in an object: every entry is the world with only the written fields changed, `null` takes an object away, and `seed` picks one by the same rule.
+
+```yaml
+seed: 1                                    # 0 or none = the world as written, 1 = layout_2, 2 = layout_3
+objects:
+  box: {extends: package://srf_simulator/objects/cardboard_box.yaml, pose: {x: 1}}
+  chair: {extends: package://srf_simulator/objects/office_chair.yaml}
+one_of:
+  layout_2: {objects: {box: {pose: {x: 2, yaw: 1.57}}, chair: null}}     # the box stands elsewhere, no chair
+  layout_3: {objects: {stool: {extends: package://srf_simulator/objects/stool.yaml, pose: {y: 1}}}, lighting: {key: 0.2}}
+```
+
+A layout may have `objects`, `ground` and `lighting`. Gravity and the robots are the same in all layouts. The seed is also used for the shapes of the objects, so another layout shows other shapes too, unless the objects have a `seed` of their own. A world saved while it runs contains only the layout that was running.
 
 ## Saving
 

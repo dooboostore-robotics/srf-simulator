@@ -9,6 +9,8 @@
 
 #include <algorithm>
 #include <chrono>
+#include <random>
+#include <tuple>
 #include <cmath>
 
 #include "fields.hpp"
@@ -54,6 +56,18 @@ const ObjectConfig* child_of(const std::vector<ObjectConfig>& objects, const std
   return found == objects.end() ? nullptr : &*found;
 }
 
+// 이 몸의 설정과 문서에서의 자리: 부모들의 모양 (one_of) 을 거친다. scale = 바깥의 배율
+const ObjectConfig* config_of(const ObjectConfig& top, const Solid* solid, Keys& at, double& scale) {
+  if (solid == nullptr || solid->parent() == nullptr) return &top;
+  const ObjectConfig* above = config_of(top, solid->parent(), at, scale);
+  if (above == nullptr) return nullptr;
+  const std::uint32_t seed = solid->parent()->seed;
+  const std::string last = solid->name.substr(solid->name.rfind('/') + 1);
+  if (const ObjectConfig& shape = above->shape(seed); &shape != above) at.insert(at.end(), {"one_of", shape.name});
+  at.insert(at.end(), {"objects", last}), scale *= above->scale;
+  return child_of(above->inside(seed), last);
+}
+
 // 좌표계: 빨강 x · 초록 y · 파랑 z
 void add_axes(double length, std::vector<render::Instance>& out, std::vector<SharedScene::Label>& labels) {
   const double radius = length * 0.006, head = length * 0.08;
@@ -77,6 +91,12 @@ srf_engine::msgs::Transform place_of(const WorldObject& object) {
   out.rotation = object.is_static ? srf_engine::math::from_yaw(object.pose.theta)
                                   : srf_engine::msgs::Quaternion{object.orientation[1], object.orientation[2], object.orientation[3], object.orientation[0]};
   return out;
+}
+
+bool timeline_key(const QKeyEvent& key) {
+  const bool command = key.modifiers() & Qt::ControlModifier;
+  return key.key() == Qt::Key_Escape || key.key() == Qt::Key_Space || key.key() == Qt::Key_Delete || key.key() == Qt::Key_Backspace || key.key() == Qt::Key_Left || key.key() == Qt::Key_Right || key.key() == Qt::Key_K ||
+         (command && (key.key() == Qt::Key_C || key.key() == Qt::Key_V));
 }
 
 Keys names_of(const std::string& path) {  // desk/drawer → {desk, drawer}
@@ -110,39 +130,47 @@ Stage::Stage(Documents& documents, srf_engine::Node& node, Kind kind, QWidget* p
   connect(&documents_, &Documents::moved, this, [this](const QString& from, const QString& to) { if (from.toStdString() == path_) path_ = to.toStdString(); });
 
   swinging_.setInterval(16);
-  connect(&swinging_, &QTimer::timeout, this, &Stage::show_scene);
+  connect(&swinging_, &QTimer::timeout, this, [this] {
+    show_scene();
+    if (!only_chosen_) return;
+    for (const auto& target : targets_) if (target.at == selected_ && target.object) if (const auto now = progress_of(target)) emit progressed(*now);
+  });
   scene_.edits.overlay = [this](QPainter& painter, const render::Camera& camera) { overlay(painter, camera); };
   scene_.edits.select = [this](int id, const render::Vec3&) {
+    if (god()->isChecked()) return;  // 끼어드는 클릭은 고르기가 아니다
+    if (const int mine = lead(); mine > 0 && (id < 1 || targets_[static_cast<std::size_t>(mine - 1)].at.empty() || inside(id, selected_))) return;  // 움직임을 적는 동안에는 놓치지 않게
     select(id > 0 ? targets_[static_cast<std::size_t>(id - 1)].at : Keys{});
     emit selected(selected_);
   };
   scene_.edits.grabs = [this](int id) {  // 고른 것과, 월드의 움직이는 물건 · 로봇. 벽 · 바닥은 먼저 골라야 끌린다 (둘러보다가 옮기지 않게)
     if (god()->isChecked()) return false;  // 끼어드는 것은 손이 한다
+    if (const int mine = lead(); id > 0 && mine > 0) return !targets_[static_cast<std::size_t>(mine - 1)].joint && (targets_[static_cast<std::size_t>(mine - 1)].at.empty() || inside(id, selected_));
     if (id < 1 || moving()) return false;
     if (play_) return !played_object(id)->is_static;
     const Keys& at = targets_[static_cast<std::size_t>(id - 1)].at;
     if (at == selected_) return true;
-    const Json object = kind_ == Kind::World ? Documents::at(documents_.effective(path_), at) : Json();
+    const Json object = kind_ == Kind::World ? documents_.shown(path_, at) : Json();
     return object["body_type"].as_string() == "dynamic" || stands_on_floor(object);
   };
-  scene_.edits.liftable = [this](int id) { return !play_ && id > 0 && !stands_on_floor(Documents::at(documents_.effective(path_), targets_[static_cast<std::size_t>(id - 1)].at)); };
+  scene_.edits.liftable = [this](int id) { return lead() > 0 || (!play_ && id > 0 && !stands_on_floor(documents_.shown(path_, targets_[static_cast<std::size_t>(id - 1)].at))); };
   scene_.edits.place = [this](int id) {
     if (play_) {
       std::size_t index = 0;
       (void)played_object(id, &index);
       return index < play_->places.size() ? play_->places[index] : render::Vec3{};
     }
-    const auto at = place_of(id).translation;
+    const auto at = place_of(lead() > 0 ? lead() : id).translation;
     return render::Vec3{at.x, at.y, at.z};
   };
   scene_.edits.handles = [this]() -> std::optional<SceneEdits::Handles> {
-    if (selected_.empty() || coming_at_ || play_ || moving()) return std::nullopt;
+    const int mine = lead();
+    if (coming_at_ || play_ || (mine == 0 && (selected_.empty() || moving())) || (mine > 0 && targets_[static_cast<std::size_t>(mine - 1)].joint)) return std::nullopt;
     for (std::size_t i = 0; i < targets_.size(); ++i) {
-      if (targets_[i].at != selected_) continue;
+      if (targets_[i].at != selected_ || (mine > 0 && static_cast<int>(i) + 1 != mine)) continue;
       const auto at = place_of(static_cast<int>(i) + 1);
       SceneEdits::Handles out{static_cast<int>(i) + 1, {at.translation.x, at.translation.y, at.translation.z}, {}, {}};
-      const Json written = Documents::at(documents_.effective(path_), selected_);
-      const Target& target = targets_[i];
+      const Json written = documents_.shown(path_, selected_);
+      const Target target = aimed(static_cast<int>(i) + 1);
       const ObjectPose now = dragged_ && dragged_->id == out.id ? dragged_->pose : target.pose;
       const auto axis = [&](double pitch, double yaw, const srf_engine::msgs::Vector3& own) {  // 고리 하나 = 파일의 숫자 하나 (yaw, 그다음 pitch, 그다음 roll 로 돈다)
         const auto turned = srf_engine::math::rotate(target.parent.rotation, srf_engine::math::rotate(srf_engine::math::from_rpy(0.0, pitch, yaw), own));
@@ -150,10 +178,10 @@ Stage::Stage(Documents& documents, srf_engine::Node& node, Kind kind, QWidget* p
       };
       out.axes[2] = axis(0.0, 0.0, {0, 0, 1});
       const bool part = selected_.size() > 1 && selected_[selected_.size() - 2] == "parts";  // 부품에는 roll 이 없다
-      const bool tilts = part || (written["body_type"].as_string() == "dynamic" && !stands_on_floor(written));  // 고정 물건은 yaw 로만 돈다 (ObjectConfig)
+      const bool tilts = part || mine > 0 || (written["body_type"].as_string() == "dynamic" && !stands_on_floor(written));  // 고정 물건은 yaw 로만 돈다 (ObjectConfig)
       if (tilts) out.axes[1] = axis(0.0, now.yaw, {0, 1, 0});
       if (tilts && !part) out.axes[0] = axis(now.pitch, now.yaw, {1, 0, 0});
-      if (!stands_on_floor(written)) out.scale = dragged_ && dragged_->scale ? *dragged_->scale : written["scale"].is_number() ? written["scale"].as_double() : 1.0;  // 로봇은 제 크기 그대로
+      if (mine == 0 && !stands_on_floor(written)) out.scale = dragged_ && dragged_->scale ? *dragged_->scale : written["scale"].is_number() ? written["scale"].as_double() : 1.0;  // 로봇은 제 크기 그대로
       return out;
     }
     return std::nullopt;
@@ -227,8 +255,23 @@ void Stage::hold(std::optional<double> progress) {
   show_scene();
 }
 
+int Stage::lead() const {
+  if (!held_ || play_) return 0;
+  for (std::size_t i = 0; i < targets_.size(); ++i) if (targets_[i].object && targets_[i].animation && targets_[i].at == selected_) return static_cast<int>(i) + 1;
+  return 0;
+}
+
+Stage::Target Stage::aimed(int id) const {
+  Target out = targets_[static_cast<std::size_t>(id - 1)];
+  if (id != lead() || out.joint) return out;
+  const auto at = [&](const char* track) { return out.animation->value(track, 0.0, *held_); };
+  out.parent = compose(out.parent, transform_of(out.pose));
+  out.pose = {at("x"), at("y"), at("z"), at("roll"), at("pitch"), at("yaw")};
+  return out;
+}
+
 bool Stage::jointed() const {
-  return std::any_of(bones_.begin(), bones_.end(), [](const Bone& bone) { return bone.joint && bone.joint->type != JointType::Fixed; });
+  return (kind_ == Kind::Object && !config_.objects.empty() && config_.objects[0].shape(shape_).animation) || std::any_of(bones_.begin(), bones_.end(), [](const Bone& bone) { return bone.joint && bone.joint->type != JointType::Fixed; });
 }
 
 int Stage::target(const Keys& at, const ObjectPose& pose, const srf_engine::msgs::Transform& parent, double scale) {
@@ -237,7 +280,7 @@ int Stage::target(const Keys& at, const ObjectPose& pose, const srf_engine::msgs
 }
 
 srf_engine::msgs::Transform Stage::place_of(int id) const {
-  const Target& target = targets_[static_cast<std::size_t>(id - 1)];
+  const Target target = aimed(id);
   return compose(target.parent, transform_of(dragged_ && dragged_->id == id ? dragged_->pose : target.pose));
 }
 
@@ -264,7 +307,8 @@ render::Vec3 Stage::landing(const QPointF& at) const {
 render::Vec3 Stage::middle() const { return landing({width() / 2.0, height() / 2.0}); }
 
 void Stage::drag(int id, std::optional<double> x, std::optional<double> y, std::optional<double> z, std::optional<double> yaw) {
-  const Target& target = targets_[static_cast<std::size_t>(id - 1)];
+  if (lead() > 0) id = lead();
+  const Target target = aimed(id);
   if (!dragged_ || dragged_->id != id) {
     const Json pose = Documents::at(documents_.written(path_), target.at)["pose"];
     dragged_ = Dragged{id, target.pose, pose.is_object() ? pose : Json::object()};
@@ -288,11 +332,15 @@ void Stage::drag(int id, std::optional<double> x, std::optional<double> y, std::
 }
 
 void Stage::turn(int id, int axis, double by) {
-  const Target& target = targets_[static_cast<std::size_t>(id - 1)];
+  const Target target = aimed(id);
+  const auto angle_of = [&](ObjectPose& pose) -> double& { return axis == 0 ? pose.roll : axis == 1 ? pose.pitch : pose.yaw; };
+  const auto before = dragged_ && dragged_->id == id ? std::optional(angle_of(dragged_->pose)) : std::nullopt;
   const Json pose = Documents::at(documents_.written(path_), target.at)["pose"];
   dragged_ = Dragged{id, target.pose, pose.is_object() ? pose : Json::object()};
-  double& angle = axis == 0 ? dragged_->pose.roll : axis == 1 ? dragged_->pose.pitch : dragged_->pose.yaw;
-  angle = std::remainder(angle + by, 2.0 * M_PI);
+  double& angle = angle_of(dragged_->pose);
+  angle += by;
+  if (id != lead()) angle = std::remainder(angle, 2.0 * M_PI);
+  else if (before) angle = *before + std::remainder(angle - *before, 2.0 * M_PI);  // 움직임은 몇 바퀴든 이어서 돈다
   const double step = (snap_ ? 15.0 : 0.1) * M_PI / 180.0;
   angle = std::round(std::round(angle / step) * step * 1e6) / 1e6 + 0.0;
   dragged_->written[axis == 0 ? "roll" : axis == 1 ? "pitch" : "yaw"] = angle;
@@ -301,7 +349,7 @@ void Stage::turn(int id, int axis, double by) {
 
 void Stage::resize(int id, double by) {
   const Target& target = targets_[static_cast<std::size_t>(id - 1)];
-  const Json now = Documents::at(documents_.effective(path_), target.at)["scale"];
+  const Json now = documents_.shown(path_, target.at)["scale"];
   const double old = now.is_number() ? now.as_double() : 1.0;
   double scale = old * std::max(0.05, by);  // 가운데까지 끌어도 안 보이게 작아지지는 않는다
   scale = std::max(0.001, snap_ ? std::max(0.1, std::round(scale * 10.0) / 10.0) : std::round(scale * 1e3) / 1e3);
@@ -312,6 +360,15 @@ void Stage::resize(int id, double by) {
 void Stage::finish_drag() {
   if (!dragged_) return;
   const Dragged done = *dragged_;
+  if (done.id == lead()) {
+    const ObjectPose was = aimed(done.id).pose, &now = done.pose;
+    std::map<std::string, double> values;
+    for (const auto& [track, from, to] : {std::tuple{"x", was.x, now.x}, {"y", was.y, now.y}, {"z", was.z, now.z}, {"roll", was.roll, now.roll}, {"pitch", was.pitch, now.pitch}, {"yaw", was.yaw, now.yaw}}) if (std::fabs(to - from) > 1e-6) values[track] = to;
+    dragged_.reset();
+    if (values.empty()) show_scene();
+    else emit keyed(values);
+    return;
+  }
   Keys at = targets_[static_cast<std::size_t>(done.id - 1)].at;
   if (origins_ && targets_[static_cast<std::size_t>(done.id - 1)].object && !done.scale) {
     const auto value = [&](const char* key) { return done.written[key].as_double(); };
@@ -365,24 +422,29 @@ bool Stage::eventFilter(QObject*, QEvent* event) {
     case QEvent::MouseButtonPress: {
       const auto* mouse = static_cast<QMouseEvent*>(event);
       pressed_ = mouse->position();
-      if (held_ || only_chosen_) emit touched();
       if (follow_) {  // 왼쪽 = 이대로, 오른쪽 = 그만
         if (mouse->button() == Qt::LeftButton) follow_.reset(), finish_drag();
         else (void)type(Qt::Key_Escape, {});
         return true;
       }
-      if (mouse->button() != Qt::LeftButton || play_ || moving() || (mouse->modifiers() & Qt::ControlModifier)) return false;
+      if (mouse->button() != Qt::LeftButton || play_ || (moving() && lead() == 0) || (mouse->modifiers() & Qt::ControlModifier)) return false;
       const auto camera = scene_.camera();
       const auto all = knobs(camera);
-      if (const auto hit = knob_at(camera, all, pressed_)) {
+      auto hit = knob_at(camera, all, pressed_);
+      if (const int mine = lead(); !hit && mine > 0 && !all.empty()) {  // 관절: 몸을 잡아끌어도 돈다
+        const Keys on = under(pressed_).first;
+        if (on.size() >= selected_.size() && !on.empty() && std::equal(selected_.begin(), selected_.end(), on.begin())) hit = 0;
+      }
+      if (hit) {
         static int count = 0;
         const Target& on = targets_[static_cast<std::size_t>(all[*hit].id - 1)];
-        pull_ = Pull{all[*hit], on.at, "pull " + std::to_string(count++), 0.0, std::nullopt, on.joint.value_or(JointConfig{}), on.pose, Documents::at(documents_.effective(path_), on.at), on.parent, on.scale};
+        pull_ = Pull{all[*hit], on.at, "pull " + std::to_string(count++), 0.0, std::nullopt, on.joint.value_or(JointConfig{}), on.pose, documents_.shown(path_, on.at), on.parent, on.scale};
+        if (lead() > 0) pull_->joint.position = swing_at(on), pull_->key = pull_->joint.position;
         cursor_ = pressed_;
         if (pull_->knob.kind == Knob::Kind::Between) pull_->point = pull_->knob.at;  // 누르기만 해도 점이 생긴다
         return true;
       }
-      if (const int id = bones_on_ ? bone_at(camera, bones_shown_, pressed_) : 0; id > 0 && targets_[static_cast<std::size_t>(id - 1)].at != selected_) {
+      if (const int id = bones_on_ && !moving() ? bone_at(camera, bones_shown_, pressed_) : 0; id > 0 && targets_[static_cast<std::size_t>(id - 1)].at != selected_) {
         select(targets_[static_cast<std::size_t>(id - 1)].at);
         emit selected(selected_);
         return true;
@@ -397,22 +459,35 @@ bool Stage::eventFilter(QObject*, QEvent* event) {
       return pull_.has_value() || follow_.has_value();
     }
     case QEvent::ShortcutOverride:
-      if (follow_) event->accept();  // 숫자 · X · Y · Z 가 메뉴로 가지 않게
-      return follow_.has_value();
+      if (follow_ || ((lead() > 0 || (only_chosen_ && !play_)) && timeline_key(*static_cast<QKeyEvent*>(event)))) event->accept();  // 숫자 · X · Y · Z 가 메뉴로 가지 않게
+      return event->isAccepted();
     case QEvent::KeyPress: {
       const auto* key = static_cast<QKeyEvent*>(event);
+      if (!follow_ && (lead() > 0 || (only_chosen_ && !play_)) && timeline_key(*key)) {
+        emit key_pressed(key->key(), key->modifiers());
+        return true;
+      }
       return follow_ && type(key->key(), key->text());
     }
     case QEvent::Leave:
       cursor_ = {-1e4, -1e4};
       return false;
     case QEvent::MouseButtonRelease: {
+      if (pull_ && pull_->key) {
+        const double value = *pull_->key;
+        const bool same = std::fabs(value - pull_->joint.position) < 1e-9;
+        pull_.reset();
+        show_scene();
+        if (!same) emit keyed({{"", value}});
+        return true;
+      }
       if (pull_) {
-        const Keys at = pull_->at;
+        Keys at = pull_->at;
+        at.insert(at.end(), {"path", "points"});
         const std::optional<Json> points = pull_->point ? std::optional(path_points()) : std::nullopt;
         pull_.reset();
         try {
-          if (points) documents_.set(path_, {at[0], at[1], "path", "points"}, *points);
+          if (points) documents_.set(path_, at, *points);
         } catch (const std::exception& error) {
           emit failed(QString::fromStdString(srf_engine::i18n::local_message(error)));
         }
@@ -434,6 +509,7 @@ bool Stage::eventFilter(QObject*, QEvent* event) {
       return false;  // 화면도 놓은 것을 안다
     }
     case QEvent::MouseButtonDblClick: {
+      if (god()->isChecked()) return false;  // 빠르게 두 번 떨어뜨리기
       const Keys at = under(static_cast<QMouseEvent*>(event)->position()).first;
       if (!at.empty()) QMetaObject::invokeMethod(this, [this, at] { emit activated(at); }, Qt::QueuedConnection);
       return true;
@@ -483,7 +559,12 @@ bool Stage::reload() {
   try {
     WorldConfig next;
     if (kind_ == Kind::World) {
-      next = WorldConfig::load(path_, documents_.packages(), documents_.texts());
+      const WorldConfig whole = WorldConfig::load(path_, documents_.packages(), documents_.texts());
+      auto seed = whole.seed;
+      if (seed && !seed->number) seed->number = drawn_ ? *drawn_ : *(drawn_ = std::random_device{}());
+      next = whole.layout(seed ? *seed->number : 0U);
+      next.seed = seed, next.one_of.clear();
+      layout_ = next.name.empty() ? Keys{} : Keys{"one_of", next.name};
     } else {
       next = alone(path_, documents_.packages(), documents_.texts());
       shapes_ = 1 + static_cast<int>(next.objects[0].one_of.size());
@@ -520,19 +601,21 @@ void Stage::draw() {
     const ObjectConfig* config = child_of(config_.objects, names[0]);
     if (config == nullptr) continue;
     Keys at;
-    if (kind_ == Kind::World) at = {"objects", names[0]};
+    if (kind_ == Kind::World) at = layout_, at.insert(at.end(), {"objects", names[0]});
     ObjectPose placed = config->pose;
     if (kind_ == Kind::World || !config->urdf.empty()) {  // 월드에서는 놓은 물건 통째로
       ids_.back() = kind_ == Kind::World ? target(at, placed, transform_of({})) : -1;
-      if (names.size() == 1 && kind_ == Kind::World) targets_.back().object = true, targets_.back().animation = config->animation;
+      if (names.size() == 1 && kind_ == Kind::World) targets_.back().object = true, targets_.back().animation = config->shape(dynamic_cast<const Solid*>(object.get()) != nullptr ? static_cast<const Solid&>(*object).seed : 0U).animation, targets_.back().joint = config->joint;
       draw_object(*object, *config, ids_.back(), robots_, instances_, overhead_);
-      const ObjectConfig* own = config;
-      for (std::size_t i = 1; i < names.size() && own != nullptr; ++i) own = child_of(own->objects, names[i]);
       const auto* solid = dynamic_cast<const Solid*>(object.get());
+      Keys inside_at;
+      double inside_scale = 1.0;
+      const ObjectConfig* own = config_of(*config, solid, inside_at, inside_scale);
       if (solid != nullptr && own != nullptr) add_shells(*solid, own->shape(solid->seed), [&](const std::string&) { return ids_.back(); });
       continue;
     }
-    draw_parts(*object, *config, names, at, instances_, false);
+    if (names.size() == 1) (void)target({}, placed, transform_of({})), targets_.back().object = true, targets_.back().animation = config->shape(shape_).animation;  // 물건 전체
+    draw_parts(*object, *config, at, instances_, false);
   }
 
   add_bones();
@@ -545,23 +628,18 @@ void Stage::draw() {
   show_scene();
 }
 
-void Stage::draw_parts(const WorldObject& object, const ObjectConfig& config, const Keys& names, Keys at, std::vector<render::Instance>& out, bool painting) {
+void Stage::draw_parts(const WorldObject& object, const ObjectConfig& config, Keys at, std::vector<render::Instance>& out, bool painting) {
   std::vector<RobotVisual> visuals;
   object.visuals(visuals);
-  const ObjectConfig* chosen = &config;
   double scale = 1.0;
-  for (std::size_t i = 1; i < names.size() && chosen != nullptr; ++i) {
-    scale *= chosen->scale;
-    at.insert(at.end(), {"objects", names[i]});
-    chosen = child_of(chosen->objects, names[i]);
-  }
   const auto* solid = dynamic_cast<const Solid*>(&object);
+  const ObjectConfig* chosen = config_of(config, solid, at, scale);
   if (chosen == nullptr || solid == nullptr) return;
   const auto own = editor::place_of(object);
   // 안의 물건이 놓이는 기준 (부모): 거꾸로 셈한다
   const auto parent = compose(own, inverse(compose(transform_of(chosen->pose), chosen->joint ? motion(*chosen->joint) : transform_of({}))));
   const int whole = chosen != &config ? target(at, chosen->pose, parent, scale) : -1;
-  if (whole > 0) targets_.back().object = true, targets_.back().joint = chosen->joint, targets_.back().animation = chosen->animation;
+  if (whole > 0) targets_.back().object = true, targets_.back().joint = chosen->joint, targets_.back().animation = chosen->shape(solid->seed).animation;
   const ObjectConfig& shape = chosen->shape(solid->seed);
   if (&shape != chosen) at.insert(at.end(), {"one_of", shape.name});
   // 조각 = (접촉 그림자) + 보이는 부품들 차례로 + (벨트 이음매)
@@ -607,10 +685,9 @@ void Stage::add_shells(const Solid& solid, const ObjectConfig& shape, const std:
 
 void Stage::add_bones() {
   bones_.clear();
-  if (kind_ == Kind::World) return;
   for (std::size_t i = 0; i < targets_.size(); ++i) {
     const Target& target = targets_[i];
-    if (!target.object) continue;
+    if (!target.object || target.at.empty() || (kind_ == Kind::World && !target.joint)) continue;
     const int id = static_cast<int>(i) + 1;
     Bone bone;
     bone.id = id, bone.joint = target.joint, bone.own = target.joint.value_or(JointConfig{}), bone.from = vec(target.parent.translation);
@@ -655,6 +732,7 @@ std::optional<double> Stage::progress_of(const Target& target) const {
 
 double Stage::swing_at(const Target& target) const {
   const JointConfig& joint = *target.joint;
+  if (pull_ && pull_->key && target.at == pull_->at) return *pull_->key;
   if (const auto progress = progress_of(target)) return target.animation->value("", joint.position, *progress);
   if (!moving() || only_chosen_ || target.animation) return joint.position;
   const double time = swung_for_.elapsed() / 1000.0;
@@ -665,6 +743,12 @@ double Stage::swing_at(const Target& target) const {
 srf_engine::msgs::Transform Stage::swung(const Keys& at) const {
   auto out = transform_of({});
   if (!moving()) return out;
+  if (kind_ == Kind::Object && !config_.objects.empty() && config_.objects[0].shape(shape_).animation) {  // 물건 전체의 움직임
+    Target whole;
+    whole.animation = config_.objects[0].shape(shape_).animation;
+    const auto rest = transform_of(config_.objects[0].pose);
+    if (const auto progress = progress_of(whole)) out = compose(compose(rest, offset_of(*whole.animation, *progress)), inverse(rest));
+  }
   for (std::size_t depth = 2; depth <= at.size(); depth += 2) {  // 바깥 관절부터
     for (const auto& target : targets_) {
       if (!target.object || target.at.size() != depth || !std::equal(target.at.begin(), target.at.end(), at.begin())) continue;
@@ -682,7 +766,16 @@ srf_engine::msgs::Transform Stage::swung(const Keys& at) const {
 }
 
 std::vector<Knob> Stage::knobs(const render::Camera& camera) const {
-  if (kind_ == Kind::World && selected_.size() == 2 && !play_ && !dragged_ && !coming_at_ && !follow_ && !moving()) {  // 다니는 길의 점과 그 사이
+  if (const int mine = lead(); mine > 0) {
+    for (const auto& bone : bones_shown_) {
+      if (bone.id != mine) continue;
+      auto out = knobs_of(camera, bone);
+      std::erase_if(out, [](const Knob& knob) { return knob.kind != Knob::Kind::Position; });
+      return out;
+    }
+    return {};
+  }
+  if (kind_ == Kind::World && selected_.size() == layout_.size() + 2 && !play_ && !dragged_ && !coming_at_ && !follow_ && !moving()) {  // 다니는 길의 점과 그 사이
     std::vector<Knob> out;
     const Json points = path_points();
     const std::size_t count = points.as_array().size();
@@ -693,7 +786,7 @@ std::vector<Knob> Stage::knobs(const render::Camera& camera) const {
     const auto spot = [&](std::size_t i) { return render::Vec3{points.as_array()[i]["x"].as_double(), points.as_array()[i]["y"].as_double(), on->pose.z}; };
     if (!pull_)
       for (std::size_t i = 0; i <= count; ++i) {
-        if (i == count && !Documents::at(documents_.effective(path_), selected_)["path"]["loop"].is_null() && !Documents::at(documents_.effective(path_), selected_)["path"]["loop"].as_bool()) break;
+        if (i == count && !documents_.shown(path_, selected_)["path"]["loop"].is_null() && !documents_.shown(path_, selected_)["path"]["loop"].as_bool()) break;
         const render::Vec3 a = i == 0 ? render::Vec3{on->pose.x, on->pose.y, on->pose.z} : spot(i - 1), b = spot(i % count);
         if (std::hypot(a.x - b.x, a.y - b.y) < 0.2) continue;
         const render::Vec3 middle{(a.x + b.x) / 2.0, (a.y + b.y) / 2.0, a.z};
@@ -715,7 +808,7 @@ std::vector<Knob> Stage::knobs(const render::Camera& camera) const {
   for (std::size_t i = 0; i < targets_.size(); ++i) {  // 고른 도형의 면
     const Target& target = targets_[i];
     if (target.at != selected_ || target.object) continue;
-    const Json part = Documents::at(documents_.effective(path_), target.at);
+    const Json part = documents_.shown(path_, target.at);
     const std::string shape = part["shape"].as_string();
     if (shape.empty() || shape == "mesh") break;
     const double k = target.scale * (part["scale"].is_number() ? part["scale"].as_double() : 1.0), r = part["radius"].as_double() * k;
@@ -743,7 +836,7 @@ std::vector<Knob> Stage::knobs(const render::Camera& camera) const {
 }
 
 Json Stage::path_points() const {
-  const Json object = Documents::at(documents_.effective(path_), selected_);
+  const Json object = documents_.shown(path_, selected_);
   Json out = Json::array();
   if (!object["path"]["points"].is_array()) return out;
   const auto& points = object["path"]["points"].as_array();
@@ -767,6 +860,14 @@ void Stage::pull(const QPointF& to) {
     return;
   }
   now.by += pulled(scene_.camera(), now.knob, cursor_, to);
+  if (now.key) {
+    const bool slides = now.joint.type == JointType::Prismatic;
+    const double step = snap_ ? (slides ? 0.05 : M_PI / 12.0) : (slides ? 0.001 : M_PI / 1800.0);
+    now.key = std::round((now.joint.position + now.by) / step) * step;
+    if (now.joint.lower) now.key = std::clamp(*now.key, *now.joint.lower, *now.joint.upper);
+    show_scene();
+    return;
+  }
   const auto put = [&](std::initializer_list<std::string> more, const Json& value) {
     Keys at = now.at;
     at.insert(at.end(), more);
@@ -844,7 +945,7 @@ void Stage::pull(const QPointF& to) {
 }
 
 void Stage::begin(char what) {
-  if (play_ || moving() || pull_ || follow_) return;
+  if (play_ || (moving() && lead() == 0) || pull_ || follow_) return;
   const auto handles = scene_.edits.handles();
   if (!handles || (what == 's' && !handles->scale)) return;
   QPointF from = cursor_;
@@ -925,15 +1026,31 @@ void Stage::overlay(QPainter& painter, const render::Camera& camera) {
   } else {
     lit = knob_at(camera, all, cursor_);
   }
-  if (kind_ == Kind::World && !all.empty()) {
+  if (const int mine = lead(); mine > 0) {
+    const Target& on = targets_[static_cast<std::size_t>(mine - 1)];
+    if (!on.joint) {  // 지나는 길
+      const auto rest = compose(on.parent, transform_of(on.pose));
+      const auto at = [&](double progress) { return vec(compose(rest, offset_of(*on.animation, progress)).translation); };
+      std::vector<render::Vec3> way;
+      for (int i = 0; i <= 60; ++i) way.push_back(at(i / 60.0));
+      std::vector<render::Vec3> stops;
+      for (const auto& key : on.animation->keyframes) stops.push_back(at(key.at));
+      paint_motion(painter, camera, way, stops);
+    }
+    painter.setPen(QPen(QColor(255, 92, 92), 4.0)), painter.setBrush(Qt::NoBrush);
+    painter.drawRect(QRectF(0.0, 0.0, camera.width, camera.height).adjusted(2, 2, -2, -2));
+    say(painter, {14.0, 22.0}, QString("●  %1 s    ").arg(*held_ * on.animation->duration, 0, 'f', 2) + srf_engine::i18n::tr("srf-simulator.editor.how_to_key"), QColor(255, 130, 130));
+  } else if (kind_ == Kind::World && !all.empty()) {
     const Target& on = targets_[static_cast<std::size_t>(all.front().id - 1)];
     std::vector<render::Vec3> way{{on.pose.x, on.pose.y, on.pose.z}};
     for (const Json points = path_points(); const auto& one : points.as_array()) way.push_back({one["x"].as_double(), one["y"].as_double(), on.pose.z});
-    const Json loop = Documents::at(documents_.effective(path_), on.at)["path"]["loop"];
+    const Json loop = documents_.shown(path_, on.at)["path"]["loop"];
     if (loop.is_null() || loop.as_bool()) way.push_back(way[1]);
     paint_path(painter, camera, way);
   }
-  editor::paint(painter, camera, bones_on_ ? bones_shown_ : std::vector<Bone>{}, all, lit);
+  auto bones = bones_on_ && kind_ == Kind::Object ? bones_shown_ : std::vector<Bone>{};
+  if (kind_ == Kind::World) for (const auto& bone : bones_shown_) if (bone.id == lead()) bones.push_back(bone);
+  editor::paint(painter, camera, bones, all, lit);
   if (!follow_) return;
   QString text = srf_engine::i18n::tr(follow_->what == 'g' ? "srf-simulator.editor.move" : follow_->what == 'r' ? "srf-simulator.editor.turn" : "srf-simulator.editor.resize");
   if (follow_->what != 's' && (follow_->axis || follow_->what == 'r')) text += QString(" ") + "XYZ"[follow_->axis.value_or(2)];
@@ -941,7 +1058,7 @@ void Stage::overlay(QPainter& painter, const render::Camera& camera) {
     text += "  " + follow_->typed + (follow_->what == 'g' ? " m" : follow_->what == 'r' ? "°" : "×");
   } else if (dragged_) {
     const auto to = place_of(follow_->id).translation;
-    const Target& on = targets_[static_cast<std::size_t>(follow_->id - 1)];
+    const Target on = aimed(follow_->id);
     const auto& pose = dragged_->pose;
     const int axis = follow_->axis.value_or(2);
     if (follow_->what == 'g') text += QString("  %1  %2  %3 m").arg(to.x - follow_->place.x, 0, 'f', 3).arg(to.y - follow_->place.y, 0, 'f', 3).arg(to.z - follow_->place.z, 0, 'f', 3);
@@ -961,7 +1078,7 @@ Keys Stage::shape_under(const QPointF& at) {
     const Keys names = names_of(object->name);
     const ObjectConfig* config = child_of(config_.objects, names[0]);
     if (config == nullptr || !config->urdf.empty() || (!whole.empty() && names[0] != whole.back())) continue;
-    draw_parts(*object, *config, names, whole, shapes, true);
+    draw_parts(*object, *config, whole, shapes, true);
   }
   const auto hit = pick_surface(shapes, scene_.camera(), at.x(), at.y());
   const Keys out = hit ? targets_[static_cast<std::size_t>(hit->first - 1)].at : Keys{};
@@ -1076,10 +1193,10 @@ void Stage::look_at(const Keys& at) {
 void Stage::show_scene() {
   std::vector<render::Instance> shown = instances_, overhead = overhead_;
   render::Pose moved;
-  Keys moving;
+  std::optional<Keys> carried;  // 끄는 것
   if (dragged_) {
     const Target& target = targets_[static_cast<std::size_t>(dragged_->id - 1)];
-    moving = target.at;
+    carried = target.at;
     const auto change = compose(place_of(dragged_->id), inverse(compose(target.parent, transform_of(target.pose))));
     moved = pose_from(change);
     if (dragged_->scale) {  // 제 자리를 가운데로 키운다
@@ -1092,7 +1209,8 @@ void Stage::show_scene() {
   const bool still = dragged_ && origins_ && targets_[static_cast<std::size_t>(dragged_->id - 1)].object && !dragged_->scale;  // 관절의 자리만 간다
   std::map<int, render::Pose> swings;  // 움직여 보는 것
   if (this->moving()) for (std::size_t i = 0; i < targets_.size(); ++i) swings[static_cast<int>(i) + 1] = pose_from(swung(targets_[i].at));
-  const auto swing_of = [&](int id) { return swings.count(id) > 0 ? swings.at(id) : render::Pose{}; };
+  const auto goes = [&](int id) { return carried && id > 0 && (carried->empty() || inside(id, *carried)); };
+  const auto swing_of = [&](int id) { return goes(id) ? render::Pose{} : swings.count(id) > 0 ? swings.at(id) : render::Pose{}; };
   bones_shown_ = bones_;
   for (auto& bone : bones_shown_) {
     bone.chosen = targets_[static_cast<std::size_t>(bone.id - 1)].at == selected_;
@@ -1107,10 +1225,10 @@ void Stage::show_scene() {
         bone.joint->axis = {axis.x, axis.y, axis.z}, bone.joint->position = swing_at(targets_[static_cast<std::size_t>(bone.id - 1)]);
       }
     }
-    if (!inside(bone.id, moving)) continue;
+    if (!goes(bone.id)) continue;
     bone.head = moved.apply(bone.head);
     if (!still) bone.tip = moved.apply(bone.tip);
-    if (targets_[static_cast<std::size_t>(bone.id - 1)].at != moving) bone.from = moved.apply(bone.from);
+    if (targets_[static_cast<std::size_t>(bone.id - 1)].at != *carried) bone.from = moved.apply(bone.from);
   }
   std::vector<render::Instance> shells;
   for (const auto& shell : shells_) if (!play_ && (collision_ || inside(shell.id, selected_))) shells.push_back(shell);
@@ -1128,7 +1246,7 @@ void Stage::show_scene() {
     for (auto& instance : *list) {
       const bool ghost = instance.id > kGhost;
       if (ghost) instance.id -= kGhost;
-      if (inside(instance.id, moving) && !still) instance.pose = moved * instance.pose;
+      if (goes(instance.id) && !still) instance.pose = moved * instance.pose;
       if (!swings.empty()) instance.pose = swing_of(instance.id) * instance.pose;
       if (ghost) {
         instance.id = -1;

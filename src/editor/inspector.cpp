@@ -24,6 +24,7 @@
 #include <set>
 
 #include "connect.hpp"
+#include "srf_simulator/config/seed.hpp"
 #include "srf_engine/util/i18n.hpp"
 #include "srf_engine/util/yaml.hpp"
 
@@ -133,9 +134,9 @@ Inspector::Inspector(Documents& documents, Whole whole, QWidget* parent) : QScro
   connect(&documents_, &Documents::moved, this, [this](const QString& from, const QString& to) { if (from.toStdString() == path_) path_ = to.toStdString(); });
 }
 
-void Inspector::show_node(const std::string& path, const Keys& at) {
-  if (path == path_ && at == at_) return;
-  path_ = path, at_ = at, kinds_ = "?";
+void Inspector::show_node(const std::string& path, const Keys& at, const QString& note) {
+  if (path == path_ && at == at_ && note == note_) return;
+  path_ = path, at_ = at, note_ = note, kinds_ = "?";
   refresh();
 }
 
@@ -143,11 +144,13 @@ void Inspector::refresh() {
   if (path_.empty()) return;
   Json node;
   try {
-    node = Documents::at(documents_.effective(path_), at_);
+    node = documents_.shown(path_, at_);
   } catch (const std::exception&) {
     return;  // 읽히지 않는 글: 화면이 까닭을 말한다
   }
-  if (const std::string kinds = kinds_of(node); kinds != kinds_) {
+  std::string choices;
+  for (const auto& name : Documents::shapes_of(node)) choices += name + "|";
+  if (const std::string kinds = kinds_of(node) + choices; kinds != kinds_) {
     kinds_ = kinds;
     build(node);
   }
@@ -157,9 +160,8 @@ void Inspector::refresh() {
   } catch (const std::exception&) {
     return;
   }
-  const Json& all = documents_.effective(path_);
   for (const auto& row : rows_) {
-    row.show(Documents::at(all, row.at));
+    row.show(Documents::at(node, Keys(row.at.begin() + static_cast<std::ptrdiff_t>(at_.size()), row.at.end())));
     const bool own = !Documents::at(written, row.at).is_null();
     row.name->setEnabled(own);
     row.reset->setVisible(own);
@@ -190,7 +192,12 @@ void Inspector::build(const Json& node) {
   title->setObjectName("title");
   title->setTextFormat(Qt::PlainText);
   column_->addWidget(title);
-  const Json from = Documents::at(documents_.written(path_), at_)["extends"];
+  if (!note_.isEmpty()) {
+    auto* note = new QLabel(note_);
+    note->setWordWrap(true), note->setObjectName("note");
+    column_->addWidget(note);
+  }
+  const Json from = Documents::seen(documents_.written(path_), at_)["extends"];
   if (from.is_string()) {
     auto* source = new QPushButton(qt(i18n::text("srf-simulator.editor.edit_source", QFileInfo(qt(from.as_string())).completeBaseName().toStdString())));
     connect(source, &QPushButton::clicked, this, [this] { emit source_wanted(at_); });
@@ -203,6 +210,8 @@ void Inspector::build(const Json& node) {
   const auto& fields = fields_of(at_, whole_);
   std::set<std::string> done{"pose", "extends"};
   if (std::any_of(fields.begin(), fields.end(), [](const Field& field) { return std::string(field.name) == "pose"; }) && !at_.empty()) add_pose(), done.insert("scale");  // 자리 묶음에 있다
+
+  add_seed(node), done.insert("seed");
 
   const auto usable = [&](const std::string& key) { return done.count(key) == 0 && !node[key].is_null() && !node[key].is_object() && !names_things(key); };
   const auto each = [&](const std::set<std::string>* wanted, const QString& name) {
@@ -246,7 +255,7 @@ void Inspector::build(const Json& node) {
 
 void Inspector::add_rows(QFormLayout* form, const Json& map, const Keys& at) {
   for (const auto& [key, value] : map.as_object()) {
-    if (value.is_null()) continue;
+    if (value.is_null() || key == "keyframes") continue;  // 키는 화면 아래 타임라인에서
     Keys here = at;
     here.push_back(key);
     if (value.is_object()) add_rows(form, value, here);
@@ -260,7 +269,7 @@ void Inspector::add_pose() {
   Keys pose = at_;
   pose.push_back("pose");
   const bool part = at_.size() > 1 && at_[at_.size() - 2] == "parts";  // 부품에는 roll 이 없다
-  const bool floor = stands_on_floor(Documents::at(documents_.effective(path_), at_));
+  const bool floor = stands_on_floor(documents_.shown(path_, at_));
   const auto triple = [&](const char* label, const std::array<const char*, 3>& names, double unit) {
     auto* line = new QHBoxLayout;
     line->setSpacing(2);
@@ -288,6 +297,74 @@ void Inspector::add_pose() {
   add_row(form, at, Json(1.0));
 }
 
+void Inspector::add_seed(const Json& node) {
+  const auto names = Documents::shapes_of(node);
+  if (names.empty() || (at_.empty() ? is_world(documents_, path_) : at_[at_.size() - 2] != "objects")) return;  // 월드의 배치는 위의 탭에서
+  QFormLayout* form = section(i18n::tr("srf-simulator.editor.group_seed"));
+  Keys at = at_;
+  at.push_back("seed");
+  const auto put = [this, at](const QString& text) {  // 빈 칸 = 안 적는다
+    change([&] {
+      if (!text.isEmpty()) {
+        const Seed seed = Seed::parse(text.toStdString());
+        return documents_.set(path_, at, seed.number ? Json(static_cast<double>(*seed.number)) : Json("random"));
+      }
+      if (!Documents::at(documents_.written(path_), at).is_null()) documents_.forget(path_, at);
+    });
+  };
+  auto* seed = new QLineEdit;
+  seed->setPlaceholderText(i18n::tr("srf-simulator.editor.seed_follows"));
+  connect(seed, &QLineEdit::editingFinished, this, [this, seed, put, at] {
+    if (seed->text().trimmed() != qt(line_of(documents_.shown(path_, at))) && !(seed->text().trimmed().isEmpty() && documents_.shown(path_, at).is_null())) put(seed->text().trimmed());
+  });
+  auto* label = new QLabel("seed");
+  label->setFixedWidth(92);
+  auto* reset = new QToolButton;
+  reset->setText("✕"), reset->setAutoRaise(true), reset->setToolTip(i18n::tr("srf-simulator.editor.reset"));
+  connect(reset, &QToolButton::clicked, this, [put] { put({}); });
+  auto* line = new QHBoxLayout;
+  line->setSpacing(2);
+  line->addWidget(seed, 1);
+  line->addWidget(reset);
+  form->addRow(label, line);
+  auto* box = new QComboBox;
+  box->setObjectName("shapes");
+  box->setFocusPolicy(Qt::StrongFocus);
+  box->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon), box->setMinimumContentsLength(6);
+  box->addItem(i18n::tr("srf-simulator.editor.seed_auto"));
+  box->addItem(i18n::tr("srf-simulator.editor.base_shape"));
+  for (std::size_t i = 0; i < names.size(); ++i) box->addItem(QString("%1  ·  seed %2").arg(qt(names[i])).arg(i + 1));
+  connect(box, &QComboBox::activated, this, [put](int index) { put(index == 0 ? QString() : QString::number(index - 1)); });
+  auto* name = new QLabel(i18n::tr("srf-simulator.editor.group_shape"));
+  name->setFixedWidth(92);
+  form->addRow(name, box);
+  auto* why = new QLabel;
+  why->setWordWrap(true), why->setObjectName("note");
+  form->addRow(why);
+  const auto show = [this, seed, box, why, names, at](const Json& now) {
+    if (!seed->hasFocus() || !seed->isModified()) seed->setText(now.is_null() ? QString() : qt(line_of(now)));
+    const auto called = [&](std::uint32_t number) {
+      const std::size_t i = number % (1 + names.size());
+      return i == 0 ? std::string(i18n::tr("srf-simulator.editor.base_shape")) : names[i - 1];
+    };
+    if (now.is_number()) {
+      const auto number = static_cast<std::uint32_t>(now.as_double());
+      const QSignalBlocker quiet(box);
+      box->setCurrentIndex(1 + static_cast<int>(number % (1 + names.size())));
+      const bool here = !Documents::at(documents_.written(path_), at).is_null();
+      return why->setText(qt(i18n::text(here ? "srf-simulator.editor.seed_here" : "srf-simulator.editor.seed_in_file", line_of(now), called(number))));
+    }
+    box->setCurrentIndex(0);
+    if (now.is_string()) return why->setText(i18n::tr("srf-simulator.editor.seed_random"));
+    if (whole_ == Whole::Object) return why->setText(i18n::tr("srf-simulator.editor.seed_where_placed"));
+    const Json above = documents_.effective(path_)["seed"];
+    if (above.is_string()) return why->setText(i18n::tr("srf-simulator.editor.seed_random"));
+    if (above.is_null()) return why->setText(i18n::tr("srf-simulator.editor.seed_nowhere"));
+    why->setText(qt(i18n::text("srf-simulator.editor.seed_from_world", line_of(above), called(seed_for(static_cast<std::uint32_t>(above.as_double()), at_.back())))));
+  };
+  rows_.push_back({at, show, label, reset});
+}
+
 void Inspector::add_row(QFormLayout* form, const Keys& at, const Json& value) {
   const std::string name = at.back();
   const Keys above(at.begin(), at.end() - 1);
@@ -301,16 +378,9 @@ void Inspector::add_row(QFormLayout* form, const Keys& at, const Json& value) {
   // 관절의 각은 도로 보인다 (파일은 rad)
   double unit = 1.0;
   if (const auto joint = std::find(above.begin(), above.end(), "joint"); joint != above.end() && (name == "lower" || name == "upper" || name == "position")) {
-    const bool slides = Documents::at(documents_.effective(path_), Keys(above.begin(), joint + 1))["type"].as_string() == "prismatic";
+    const bool slides = documents_.shown(path_, Keys(above.begin(), joint + 1))["type"].as_string() == "prismatic";
     if (!slides) unit = M_PI / 180.0;
     label->setText(label->text() + (slides ? " (m)" : " (°)"));
-  }
-
-  if (const auto animation = std::find(above.begin(), above.end(), "animation"); animation != above.end() && std::find(animation, above.end(), "keyframes") != above.end()) {
-    const std::string joint = Documents::at(documents_.effective(path_), Keys(above.begin(), animation))["joint"]["type"].as_string();
-    const bool slides = above.back() == "keyframes" ? joint == "prismatic" : name == "x" || name == "y" || name == "z";
-    if (!slides) unit = M_PI / 180.0;
-    label->setText(qt(above.back() == "keyframes" ? name : above.back() + " " + name) + (slides ? " (m)" : " (°)"));
   }
 
   if (const auto choices = choices_of(name, above); !choices.empty()) {
@@ -341,7 +411,7 @@ void Inspector::add_row(QFormLayout* form, const Keys& at, const Json& value) {
       return QColor::fromRgbF(part(0), part(1), part(2));
     };
     connect(button, &QPushButton::clicked, this, [this, at, color_of] {
-      const Json old = Documents::at(documents_.effective(path_), at);
+      const Json old = documents_.shown(path_, at);
       QColorDialog dialog(color_of(old), this);
       dialog.setOption(QColorDialog::NoButtons, false);
       const auto put = [this, at](const QColor& color) {  // 고르는 동안에도 화면이 따라 바뀐다
@@ -362,10 +432,10 @@ void Inspector::add_row(QFormLayout* form, const Keys& at, const Json& value) {
     std::vector<Number*> boxes;
     for (std::size_t i = 0; i < count; ++i) {
       auto* number = new Number([this, at, i, count, unit](double now) {
-        if (!Documents::at(documents_.effective(path_), at).is_array()) return set(at, Json(unit == 1.0 ? now : std::round(now * unit * 1e6) / 1e6));  // 안 적은 scale 도
+        if (!documents_.shown(path_, at).is_array()) return set(at, Json(unit == 1.0 ? now : std::round(now * unit * 1e6) / 1e6));  // 안 적은 scale 도
         Json list = Json::array();
-        const auto& old = Documents::at(documents_.effective(path_), at).as_array();
-        for (std::size_t k = 0; k < old.size(); ++k) list.push(k == i ? Json(now) : old[k]);
+        const Json old = documents_.shown(path_, at);
+        for (std::size_t k = 0; k < old.as_array().size(); ++k) list.push(k == i ? Json(now) : old.as_array()[k]);
         set(at, list);
       });
       line->addWidget(new Scrub(count == 1 ? QString("↔") : QString("XYZ").mid(static_cast<int>(i), 1), count == 1 ? QColor(150, 155, 165) : kAxis[i], number));
@@ -385,14 +455,14 @@ void Inspector::add_row(QFormLayout* form, const Keys& at, const Json& value) {
     auto* button = new QPushButton;
     button->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);  // 긴 파일 이름이 창을 밀지 않게
     connect(button, &QPushButton::clicked, this, [this, at, name] {
-      if (const std::string file = pick_file(name, Documents::at(documents_.effective(path_), at).as_string()); !file.empty()) set(at, Json(file));
+      if (const std::string file = pick_file(name, documents_.shown(path_, at).as_string()); !file.empty()) set(at, Json(file));
     });
     row.show = [button](const Json& now) { button->setText(QFileInfo(qt(now.as_string())).fileName() + " …"), button->setToolTip(qt(now.as_string())); };
     line->addWidget(button, 1);
   } else {
     auto* text = new QLineEdit;
     connect(text, &QLineEdit::editingFinished, this, [this, text, at] {
-      const Json old = Documents::at(documents_.effective(path_), at);
+      const Json old = documents_.shown(path_, at);
       if (text->text() == qt(line_of(old))) return;
       change([&] {
         const Json now = yaml::parse("v: " + text->text().toStdString())["v"];
@@ -402,7 +472,7 @@ void Inspector::add_row(QFormLayout* form, const Keys& at, const Json& value) {
     row.show = [text](const Json& now) { if (!text->hasFocus() || !text->isModified()) text->setText(qt(line_of(now))); };
     line->addWidget(text, 1);
   }
-  row.reset->setText("↺");
+  row.reset->setText("✕");
   row.reset->setAutoRaise(true);
   row.reset->setToolTip(i18n::tr("srf-simulator.editor.reset"));
   QSizePolicy keep = row.reset->sizePolicy();
@@ -427,7 +497,7 @@ void Inspector::change(const std::function<void()>& what) {
 }
 
 void Inspector::set(const Keys& at, const Json& value) {
-  if (Documents::at(documents_.effective(path_), at).dump() == value.dump()) return;
+  if (documents_.shown(path_, at).dump() == value.dump()) return;
   std::string tag = "set";
   for (const auto& key : at) tag += "/" + key;
   change([&] { documents_.set(path_, at, value, tag); });
@@ -447,7 +517,7 @@ std::string Inspector::pick_file(const std::string& field, const std::string& no
 }
 
 void Inspector::set_shape(const std::string& shape) {
-  const Json now = Documents::at(documents_.effective(path_), at_);
+  const Json now = documents_.shown(path_, at_);
   // 지금 크기에서 새 모양의 크기를 어림한다
   const auto& size = now["size"].as_array();
   const double wide = size.size() == 3 ? std::min(size[0].as_double(), size[1].as_double()) / 2.0 : now["radius"].as_double(0.05);
@@ -481,9 +551,9 @@ void Inspector::fill_add_menu() {
   QMenu* menu = add_->menu();
   menu->clear();
   const auto put = [&](QMenu* to, const Keys& at) {
-    const Json now = Documents::at(documents_.effective(path_), at);
+    const Json now = documents_.shown(path_, at);
     for (const Field& field : fields_of(at, whole_)) {
-      if ((now.contains(field.name) && !now[field.name].is_null()) || names_things(field.name) || std::string(field.name) == "pose") continue;
+      if ((now.contains(field.name) && !now[field.name].is_null()) || names_things(field.name) || std::string(field.name) == "pose" || std::string(field.name) == "seed") continue;  // seed 는 제 묶음이 있다
       if (std::string(field.name) == "scale" && !at_.empty()) continue;  // 늘 보이는 칸
       to->addAction(i18n::tr(field.label), this, [this, at, field] {
         Keys here = at;
@@ -495,7 +565,7 @@ void Inspector::fill_add_menu() {
           value = Json(file);
         }
         if (std::string(field.name) == "animation") {
-          const std::string joint = Documents::at(documents_.effective(path_), at)["joint"]["type"].as_string();
+          const std::string joint = documents_.shown(path_, at)["joint"]["type"].as_string();
           return change([&] { set_animation(documents_, path_, at, joint == "continuous" ? Motion::Spin : joint.empty() || joint == "fixed" ? Motion::Lift : Motion::Swing); });
         }
         if (std::string(field.name) == "joint") return change([&] { set_joint(documents_, path_, at, JointType::Fixed); });
@@ -504,7 +574,8 @@ void Inspector::fill_add_menu() {
     }
   };
   put(menu, at_);
-  for (const auto& [key, value] : Documents::at(documents_.effective(path_), at_).as_object()) {  // 관절 · 조명 … 안의 칸
+  const Json here = documents_.shown(path_, at_);
+  for (const auto& [key, value] : here.as_object()) {  // 관절 · 조명 … 안의 칸
     if (!value.is_object() || key == "pose" || names_things(key)) continue;
     Keys at = at_;
     at.push_back(key);

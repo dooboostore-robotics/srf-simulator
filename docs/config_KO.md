@@ -6,7 +6,7 @@
 
 | 파일 | 담는 것 | 읽기 |
 |---|---|---|
-| 월드 | `gravity`, `seed`, `ground`, `lighting`, `objects`, `robots` | `WorldConfig::load` |
+| 월드 | `gravity`, `seed`, `ground`, `lighting`, `objects`, `robots`, `one_of` | `WorldConfig::load` |
 | 물건 | 물건 하나, `extends` 로 부른다 | `ObjectConfig::load` |
 | 로봇 | 몸을 움직이는 법: `body`, `drive`, `lidar`, `imu`, `arm`, `fly`, `noise` (`robots/*_robot.yaml`) | `RobotConfig::load` |
 | 물성 | `ground`, `objects`, `robots`: 재서 얻은 값, 월드의 값을 덮는다 (`--physics`) | `PhysicsConfig::load` |
@@ -94,11 +94,11 @@ lift:                                      # 세상 바로 아래의 물건: pos
 
 | 칸 | 값 (맨 앞이 안 적었을 때) |
 |---|---|
-| `keyframes` | `from`, `to`, `40%`. 관절로 붙은 물건은 숫자 하나씩, 아니면 `x`, `y`, `z` (m), `roll`, `pitch`, `yaw` (rad). `from` · `to` 에서 안 적은 것은 파일에 적힌 자리다 |
+| `keyframes` | `from`, `to`, `40%`. 관절로 붙은 물건은 숫자 하나씩 (`{position: 숫자}` 와 같다), 아니면 `x`, `y`, `z` (m), `roll`, `pitch`, `yaw` (rad). `from` · `to` 에서 안 적은 것은 파일에 적힌 자리다 |
 | `duration`, `delay` | 초. 1 과 0. 음수 `delay` 는 도중에서 시작한다 |
 | `iteration_count` | 1, 0 부터의 숫자 (2.5 도 된다), `infinite` |
 | `direction` | `normal`, `reverse`, `alternate`, `alternate-reverse` |
-| `timing_function` | `ease`, `linear`, `ease-in`, `ease-out`, `ease-in-out`, `cubic-bezier(x1, y1, x2, y2)`. 키프레임 둘 사이마다 |
+| `timing_function` | `ease`, `linear`, `ease-in`, `ease-out`, `ease-in-out`, `step-end` (있다가 한 번에), `cubic-bezier(x1, y1, x2, y2)` (y 가 0 아래나 1 위면 뺐다 가거나 넘었다 온다). 키프레임 둘 사이마다. 키프레임에 따로 적으면 거기서 다음 키까지 쓴다: `50%: {x: 1, timing_function: linear}`, 관절로 붙은 물건은 `50%: {position: 1.2, timing_function: linear}` |
 | `fill_mode` | `none`, `forwards`, `backwards`, `both` |
 | `play_state` | `running`, `paused` |
 
@@ -165,13 +165,37 @@ one_of:                                 # 다른 모양들: 위의 물건에서 
 
 - **`seed: 0` 은 적힌 물건 그대로, 1 은 `one_of` 의 첫째, 2 는 둘째다.** 더 큰 수는 처음부터 다시 센다: 1 + 개수로 나눈 나머지.
 - **물건이 쓰는 seed**: 제 `seed`. 없으면 월드의 `seed` 와 제 이름에서 얻은 수 — 한 월드의 캔끼리 다르고, 이름을 바꾸면 모습도 바뀐다. 월드에도 `seed` 가 없으면 0. 아무 데도 `seed` 를 안 적은 월드는 모든 물건이 적힌 그대로 보인다.
-- 월드의 seed 는 모양만 고른다. 자리 · 크기 · 무게 · 문이 열린 각은 파일에 적힌 그대로다. 로봇에는 `one_of` 가 없다: 로봇의 seed 는 잡음에 쓴다.
+- 월드의 seed 는 모양을 고르고, 월드에 배치가 있으면 배치도 고른다 (다음 절). 크기 · 무게 · 문이 열린 각은 파일에 적힌 그대로다. 로봇에는 `one_of` 가 없다: 로봇의 seed 는 잡음에 쓴다.
+- 모양마다 다를 수 있는 것은 `parts`, `lights`, `contact_shadow`, `animation`, `objects` 이다. 어떤 모양은 움직이고 어떤 모양은 서 있게 할 수 있다 (`animation: null`). `scale` · 무게 · 그 물건 자신의 관절은 모든 모양이 같다.
+- 한 칸의 `objects` 는 그 모양에서만 안의 물건을 바꾼다. 이것도 물려받는다: 다른 칸만 적고 (길이 · 관절 · 한계 · 움직임 · 무게 …), `null` 은 빼고, 새 이름은 더한다.
+
+```yaml
+one_of:
+  long:  {objects: {drawer: {parts: {box: {size: [0.8, 0.4, 0.1]}}, joint: {limit: {upper: 0.6}}, animation: {keyframes: {50%: 0.5}}}}}
+  still: {objects: {drawer: {animation: null}, lamp: null}}
+```
 - 다른 모양에는 `shape` · `parts` · `lights` · `contact_shadow` 만 적는다. 무게와 물성은 모양이 달라도 같다.
 - `one_of` 가 있는 물건 안에 바로 적은 물건은 그 번호를 같이 쓴다: 의자의 조각끼리 크기와 색이 맞는다. 자기 `extends` 가 있는 것 (탁자 위의 캔) 은 저마다 다르다.
 - `seed` 는 0 – 4294967295 의 정수나 `random` 이다. `random` 은 켤 때 한 번 뽑아 로그에 적고, 저장한 월드에는 그 숫자가 적힌다.
 - 물려받는 쪽은 `parts` 로 모든 모양을 한꺼번에 바꾸고, `one_of` 에 이름을 더하고, `이름: null` 로 뺀다. `plain_can.yaml` 은 그림만 바꾼 예다.
 - `srf_simulator_world <월드.yaml> --seed <숫자>|random` 이 파일의 seed 를 이긴다. 코드에서는 `World(config)` 앞에 `config.seed = Seed{7};`.
 - `mesh` 는 그리기만 한다. 부딪히는 모양 (`visible: false` 인 상자 · 원기둥) 을 하나는 적는다.
+
+## 월드의 배치 여럿
+
+월드 파일의 `one_of` 도 물건의 것과 같다: 한 칸이 그 월드에서 적은 것만 바꾼 배치이고, `null` 은 물건을 빼고, `seed` 가 같은 셈으로 하나를 고른다.
+
+```yaml
+seed: 1                                    # 0 이나 없음 = 적힌 그대로, 1 = layout_2, 2 = layout_3
+objects:
+  box: {extends: package://srf_simulator/objects/cardboard_box.yaml, pose: {x: 1}}
+  chair: {extends: package://srf_simulator/objects/office_chair.yaml}
+one_of:
+  layout_2: {objects: {box: {pose: {x: 2, yaw: 1.57}}, chair: null}}     # 상자가 다른 곳에, 의자는 없다
+  layout_3: {objects: {stool: {extends: package://srf_simulator/objects/stool.yaml, pose: {y: 1}}}, lighting: {key: 0.2}}
+```
+
+배치에는 `objects`, `ground`, `lighting` 을 적는다. 중력과 로봇은 모든 배치가 같다. 같은 seed 로 물건의 모양도 고르므로, 제 `seed` 가 없는 물건은 배치가 바뀌면 모양도 바뀔 수 있다. 도는 월드를 저장하면 그때 돌던 배치만 적힌다.
 
 ## 저장
 

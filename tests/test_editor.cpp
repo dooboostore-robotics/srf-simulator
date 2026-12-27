@@ -1,6 +1,8 @@
 // 편집기의 문서 (src/editor/documents): 고치기 · 되돌리기 · 저장 · 다른 이름으로 저장
 #include <filesystem>
 #include <fstream>
+
+#include <unistd.h>
 #include <sstream>
 
 #include "../src/editor/documents.hpp"
@@ -16,7 +18,7 @@ namespace fs = std::filesystem;
 
 namespace {
 struct Folder {
-  fs::path path = fs::weakly_canonical(fs::temp_directory_path()) / "srf_editor_test";
+  fs::path path = fs::weakly_canonical(fs::temp_directory_path()) / ("srf_editor_test_" + std::to_string(::getpid()));
   Folder() { fs::remove_all(path), fs::create_directories(path); }
   ~Folder() { fs::remove_all(path); }
   std::string write(const std::string& name, const std::string& text) const {

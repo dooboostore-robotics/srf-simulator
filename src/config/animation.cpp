@@ -19,8 +19,18 @@ std::optional<std::array<double, 4>> AnimationConfig::curve(const std::string& n
   return std::nullopt;
 }
 
+std::optional<double> AnimationConfig::eased(const std::string& name, double x) {
+  if (name == "step-end") return x < 1.0 ? 0.0 : 1.0;  // 그대로 있다가 한 번에
+  const auto p = curve(name);
+  if (!p) return std::nullopt;
+  const auto bezier = [](double a, double b, double t) { return 3.0 * a * t * (1.0 - t) * (1.0 - t) + 3.0 * b * t * t * (1.0 - t) + t * t * t; };
+  double low = 0.0, high = 1.0;
+  for (int i = 0; i < 40; ++i) (bezier((*p)[0], (*p)[2], (low + high) / 2.0) < x ? low : high) = (low + high) / 2.0;
+  return bezier((*p)[1], (*p)[3], (low + high) / 2.0);
+}
+
 double AnimationConfig::value(const std::string& track, double base, double progress) const {
-  const Keyframe start{0.0, {{track, base}}}, finish{1.0, {{track, base}}};  // 안 적은 from · to 는 원래 자리
+  const Keyframe start{0.0, {{track, base}}, {}}, finish{1.0, {{track, base}}, {}};  // 안 적은 from · to 는 원래 자리
   const Keyframe *before = &start, *after = &finish;
   for (const auto& key : keyframes) {
     if (key.values.count(track) == 0) continue;
@@ -30,11 +40,7 @@ double AnimationConfig::value(const std::string& track, double base, double prog
   const double from = before->values.at(track), to = after->values.at(track);
   if (after->at <= before->at) return from;
   const double x = std::clamp((progress - before->at) / (after->at - before->at), 0.0, 1.0);
-  const auto p = *curve(timing_function);
-  const auto bezier = [](double a, double b, double t) { return 3.0 * a * t * (1.0 - t) * (1.0 - t) + 3.0 * b * t * t * (1.0 - t) + t * t * t; };
-  double low = 0.0, high = 1.0;
-  for (int i = 0; i < 40; ++i) (bezier(p[0], p[2], (low + high) / 2.0) < x ? low : high) = (low + high) / 2.0;
-  return from + (to - from) * bezier(p[1], p[3], (low + high) / 2.0);
+  return from + (to - from) * *eased(before->timing_function.empty() ? timing_function : before->timing_function, x);
 }
 
 std::optional<AnimationConfig::Moment> AnimationConfig::moment(double time) const {

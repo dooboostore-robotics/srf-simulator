@@ -251,7 +251,7 @@ if(Qt6_FOUND)
       src/editor/library.cpp src/editor/library.hpp
       src/editor/outline.cpp src/editor/outline.hpp
       src/editor/stage.cpp src/editor/stage.hpp
-      src/editor/timeline.cpp src/editor/timeline.hpp
+      src/editor/timeline.cpp src/editor/timeline.hpp src/editor/curve.cpp src/editor/curve.hpp
       src/editor/windows.cpp src/editor/windows.hpp)
     target_link_libraries(srf_simulator_editor PRIVATE srf_simulator_scene srf_simulator_robots $<TARGET_NAME_IF_EXISTS:srf_simulator_usd>)
     target_compile_options(srf_simulator_editor PRIVATE -Wall -Wextra -Wpedantic)
@@ -336,6 +336,7 @@ if((SRF_SIMULATOR_BUILD_TESTS OR SRF_BUILD_TESTS) AND TARGET srf_simulator::rend
     ${SRF_ENGINE_SOURCE_DIR}/tests/test_main.cpp
     src/editor/documents.cpp src/editor/documents.hpp  # 편집기의 문서 (창 없이)
     src/editor/connect.cpp src/editor/connect.hpp
+    src/editor/fields.cpp src/editor/fields.hpp
   )
   target_include_directories(srf_simulator_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests)
   target_link_libraries(srf_simulator_tests PRIVATE srf_simulator::assets srf_simulator::render srf_simulator::robots srf_localization::srf_localization $<TARGET_NAME_IF_EXISTS:srf_simulator_usd>)
