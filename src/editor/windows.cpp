@@ -236,6 +236,7 @@ DocumentWindow::DocumentWindow(Documents& documents, srf_engine::Node& node, Who
   };
   connect(outline_, &Outline::activated, this, activated);
   connect(stage_, &Stage::activated, this, activated);
+  connect(stage_, &Stage::painted, this, [this](const QString& picture, const Keys& at) { paint(picture.toStdString(), at); });
   const auto menu_at = [this](const Keys& at, const QPoint& global) {
     if (stage_->playing()) return;
     choose(at);
@@ -371,6 +372,20 @@ std::string DocumentWindow::free_name(const Keys& in, const std::string& base) c
   int n = 1;
   while (now.contains(base + "_" + std::to_string(n))) ++n;
   return base + "_" + std::to_string(n);
+}
+
+void DocumentWindow::paint(const std::string& picture, Keys at) {
+  guarded([&] {
+    const Json now = Documents::at(documents_.effective(path_), at);
+    if (!now.contains("shape")) {  // 모양이 하나뿐인 물건은 물건을 골라도 된다
+      if (now["parts"].as_object().size() != 1) return statusBar()->showMessage(tr_text("srf-simulator.editor.texture_needs_a_shape"), 8000);
+      at.insert(at.end(), {"parts", now["parts"].as_object().begin()->first});
+    }
+    Keys to = at;
+    to.push_back("texture");
+    documents_.set(path_, to, Json(srf_engine::portable_path(picture, path_, documents_.packages())));
+    choose(at);
+  });
 }
 
 void DocumentWindow::duplicate(const Keys& at) {
@@ -530,6 +545,13 @@ MainWindow::MainWindow(Documents& documents, srf_engine::Node& node) : DocumentW
   });
   import_action->setIcon(QIcon::fromTheme("document-import"));
 #endif
+  file_->addAction(tr_text("srf-simulator.editor.add_textures"), this, [this] {
+    QSettings settings;
+    const QStringList files = QFileDialog::getOpenFileNames(this, tr_text("srf-simulator.editor.add_textures"), settings.value("texture_folder").toString(), "*.png *.jpg *.jpeg");
+    if (files.isEmpty()) return;
+    settings.setValue("texture_folder", QFileInfo(files.front()).absolutePath());
+    add_pictures(files);
+  });
   file_->addSeparator();
   auto* fresh = file_->addAction(tr_text("srf-simulator.editor.new_world"), QKeySequence::New, this, &MainWindow::new_world);
   file_->addAction(tr_text("srf-simulator.editor.new_object"), QKeySequence("Ctrl+Shift+N"), this, [this] {
@@ -565,14 +587,20 @@ MainWindow::MainWindow(Documents& documents, srf_engine::Node& node) : DocumentW
     });
   });
   connect(this, &DocumentWindow::open_wanted, this, [this](const QString& path) { (void)open_object(path.toStdString()); });
+  connect(library_, &Library::pictures_dropped, this, &MainWindow::add_pictures);
+  connect(stage_, &Stage::painted, this, [this](const QString& picture) { add_pictures({picture}); });
   connect(library_, &Library::activated, this, [this](const QString& path, bool world) {
+    if (is_picture(path.toStdString())) return paint(path.toStdString(), chosen_);
     if (world) open_world(path.toStdString());
     else (void)open_object(path.toStdString());
   });
   connect(library_, &Library::menu_wanted, this, [this](const QString& path, bool world, const QPoint& at) {
     const std::string file = path.toStdString();
     QMenu menu(this);
-    if (world) {
+    if (is_picture(file)) {
+      menu.addAction(tr_text("srf-simulator.editor.put_on_chosen"), this, [this, file] { paint(file, chosen_); });
+      if (Library::mine(file)) menu.addAction(tr_text("srf-simulator.editor.forget"), this, [this, file] { library_->forget(file); });
+    } else if (world) {
       menu.addAction(tr_text("srf-simulator.editor.open"), this, [this, file] { open_world(file); });
     } else {
       menu.addAction(tr_text("srf-simulator.editor.place"), this, [this, file] { place(file, stage_->middle()); });
@@ -648,6 +676,13 @@ void MainWindow::new_world() {
   static int count = 0;
   const std::string path = (fs::temp_directory_path() / "srf_simulator_editor" / ("my_world" + (count++ == 0 ? std::string() : "_" + std::to_string(count)) + ".yaml")).string();
   open_world(documents_.create(path, "objects: {}\n"));
+}
+
+void MainWindow::add_pictures(const QStringList& files) {
+  for (const auto& file : files) {
+    const std::string path = file.toStdString();
+    if (!Library::mine(path) && path.rfind(documents_.packages().at("srf_simulator"), 0) != 0) library_->show_file(path);
+  }
 }
 
 std::string MainWindow::import_file(const std::string& file) {

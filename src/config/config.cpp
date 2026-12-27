@@ -330,7 +330,8 @@ SolidPart read_part(const ConfigNode& node, bool own) {
   if (node.has("texture_size")) part.surface.size = need("texture_size");
   part.surface.gloss = unit("gloss", 0.0, 10.0), part.surface.opacity = unit("opacity", 1.0), part.surface.contrast = unit("contrast", 1.0, 10.0);
   if (node.has("roughness")) part.surface.roughness = unit("roughness", 1.0);
-  part.surface.metallic = unit("metallic", 0.0), part.emission = unit("emission", 0.0, 100.0);
+  if (node.has("metallic")) part.surface.metallic = unit("metallic", 0.0);
+  part.emission = unit("emission", 0.0, 100.0);
   part.collides = node.flag("collides").value_or(part.shape != SolidShape::Mesh);
   if (part.shape == SolidShape::Mesh && part.collides) node.fail("collides", "srf-simulator.config.a_mesh_is_only_drawn");
   part.visible = node.flag("visible").value_or(true), part.sensed = node.flag("sensed").value_or(true);
@@ -368,7 +369,7 @@ void write_part(Json& out, const SolidPart& part, const std::string& mesh_name, 
   if (part.color != usual.color) out["color"] = list(part.color);
   if (!part.surface.texture.empty()) out["texture"] = Json(srf_engine::portable_path(texture_path(part.surface.texture), file, packages));
   put(out, "texture_size", part.surface.size, 1.0), put(out, "gloss", part.surface.gloss, 0.0), put(out, "opacity", part.surface.opacity, 1.0);
-  put(out, "contrast", part.surface.contrast, 1.0), put(out, "roughness", part.surface.roughness), put(out, "metallic", part.surface.metallic, 0.0);
+  put(out, "contrast", part.surface.contrast, 1.0), put(out, "roughness", part.surface.roughness), put(out, "metallic", part.surface.metallic);
   put(out, "emission", part.emission, 0.0), put(out, "collides", part.collides, part.shape != SolidShape::Mesh);
   put(out, "visible", part.visible, true), put(out, "sensed", part.sensed, true), put(out, "scanned", part.scan_mesh, false), put(out, "overhead", part.overhead, false);
   put(out, "density", part.density, 1.0);

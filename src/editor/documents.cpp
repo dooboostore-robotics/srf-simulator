@@ -99,6 +99,8 @@ std::string copied(const fs::path& from, const fs::path& folder, const std::vect
   return file(folder, stem, "").string();
 }
 
+const std::vector<std::string> kMaps{"", "_normal", "_rough", "_metallic"};  // 그림과 그 옆의 맵
+
 // 쓴 파일 옆의 허락 글도 따라간다
 void bring_license(const fs::path& from, const fs::path& to) {
   for (const char* file : {"LICENSE", "LICENSE.txt", "LICENSE.md"}) if (fs::is_regular_file(from / file)) (void)copied(from / file, to, {""});
@@ -106,7 +108,7 @@ void bring_license(const fs::path& from, const fs::path& to) {
 
 std::string copy_into(const std::string& file, const fs::path& folder, bool picture = false) {
   bring_license(fs::path(file).parent_path(), folder);
-  return copied(file, folder, picture ? std::vector<std::string>{"", "_normal", "_rough"} : std::vector<std::string>{""});
+  return copied(file, folder, picture ? kMaps : std::vector<std::string>{""});
 }
 
 // urdf 와 그 메시를 ROS 패키지 하나로: <robots>/<이름>_description/urdf/<이름>.urdf · meshes/. 안의 경로는 모두 package://<이름>_description/meshes/…
@@ -357,6 +359,20 @@ bool is_world(Documents& documents, const std::string& path) {
   const Json& all = documents.effective(documents.open(path));
   const bool object = all.contains("parts") || all.contains("shape") || all.contains("body_type") || all.contains("urdf") || all.contains("one_of");
   return !object && (all.contains("objects") || all.contains("robots") || all.contains("lighting") || all.contains("gravity") || all.contains("ground"));
+}
+
+bool is_picture(const std::string& path) {
+  std::string kind = fs::path(path).extension().string();
+  std::transform(kind.begin(), kind.end(), kind.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  return kind == ".png" || kind == ".jpg" || kind == ".jpeg";
+}
+
+bool is_companion(const std::string& path) {
+  const fs::path file(path);
+  const std::string stem = file.stem().string();
+  return std::any_of(kMaps.begin() + 1, kMaps.end(), [&](const std::string& map) {
+    return stem.ends_with(map) && fs::exists(file.parent_path() / (stem.substr(0, stem.size() - map.size()) + file.extension().string()));
+  });
 }
 
 }  // namespace srf_simulator::editor

@@ -430,7 +430,12 @@ class Writer {
     } else {
       surface += "float inputs:roughness = " + number(m.roughness.value_or(0.5F)) + "\n";
     }
-    surface += "float inputs:metallic = " + number(m.metallic) + "\n";
+    if (m.metallic_map) {
+      sampler("metal", picture(beside("_metallic")), "raw", "", "float outputs:r\n");
+      surface += "float inputs:metallic.connect = <%s/metal.outputs:r>\n";
+    } else {
+      surface += "float inputs:metallic = " + number(m.metallic) + "\n";
+    }
     if (!shaders.empty()) shaders += "def Shader \"st\"\n{\nuniform token info:id = \"UsdPrimvarReader_float2\"\nstring inputs:varname = \"st\"\nfloat2 outputs:result\n}\n";
     return material("{\ntoken outputs:surface.connect = <%s/surface.outputs:surface>\ndef Shader \"surface\"\n{\nuniform token info:id = \"UsdPreviewSurface\"\n" + surface + "token outputs:surface\n}\n" + shaders + "}\n", "look");
   }

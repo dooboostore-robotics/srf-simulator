@@ -228,6 +228,15 @@ SRF_TEST(surface_maps_and_roughness_reach_the_camera_material) {
   CHECK(fixed.metallic == 0.0F);
   surface.metallic = 1.0;
   CHECK(material(surface).metallic == 1.0F);
+  // 금속 맵도 같다: 숫자를 안 적으면 그림 옆의 _metallic
+  namespace fs = std::filesystem;
+  const fs::path wood = texture_path("wood"), mine = fs::temp_directory_path() / "srf_metallic_test.jpg", map = fs::temp_directory_path() / "srf_metallic_test_metallic.jpg";
+  fs::copy_file(wood, mine, fs::copy_options::overwrite_existing), fs::copy_file(wood, map, fs::copy_options::overwrite_existing);
+  Surface own{mine.string(), 0.3, 0.5};
+  CHECK(material(own).metallic_map != nullptr);
+  own.metallic = 0.0;
+  CHECK(!material(own).metallic_map && material(own).metallic == 0.0F);
+  fs::remove(mine), fs::remove(map);
 }
 
 // 금속은 확산이 없다: 옆에서 비춘 등은 안 보이고 (비금속은 보인다), 거울 방향의 등은 바탕색 (F0) 을 띤다. 금속성 1/2 은 둘의 가운데
@@ -347,6 +356,23 @@ SRF_TEST(metal_matches_between_cpu_and_gpu_and_changes_only_the_colour) {
   const auto n = static_cast<double>(metal[0].rgb.size());
   std::printf("  GPU - CPU: mean %.3f, > 3: %.3f %%\n", sum / n, 100.0 * static_cast<double>(far) / n);
   CHECK(sum / n < 0.5 && static_cast<double>(far) / n < 0.01);
+}
+
+// 금속 맵: 흰 곳은 metallic = 1, 검은 곳은 0 인 재질과 같은 그림 (CPU · GPU 모두)
+SRF_TEST(metallic_map_mixes_metal_and_paint_on_one_surface) {
+  render::Material material = render::solid({0.8F, 0.7F, 0.5F}, 0.4F, 60.0F), metal = material, paint = material;
+  material.metallic_map = image(64, [](double x, double) { return x < 0 ? std::array{1.0, 1.0, 1.0} : std::array{0.0, 0.0, 0.0}; });
+  metal.metallic = 1.0F;
+  const auto draw = [&](const render::Material& one) {
+    std::vector<render::Frame> out;
+    on_both(camera_at({0.0, -1.5, 0.3}), {instance(plate(), {}, one)}, {}, plain_options(), [&](const render::Frame& f) { out.push_back(f); });
+    return out;
+  };
+  const auto mixed = draw(material), all = draw(metal), none = draw(paint);
+  for (std::size_t i = 0; i < mixed.size(); ++i) {
+    CHECK(std::abs(red(all[i], 80, 120) - red(none[i], 80, 120)) > 5);
+    CHECK(std::abs(red(mixed[i], 80, 120) - red(all[i], 80, 120)) <= 1 && std::abs(red(mixed[i], 160, 120) - red(none[i], 160, 120)) <= 1);
+  }
 }
 
 // 둥근 면은 점마다 법선이 이어지고 (면마다 하나가 아니다), 꺾인 모서리는 날카롭게 남는다

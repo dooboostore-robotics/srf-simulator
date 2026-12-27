@@ -47,6 +47,7 @@ class DocumentWindow : public QMainWindow {
   void node_menu(QMenu& menu, const Keys& at);
   void add_export();  // File 메뉴의 "USD 내보내기"
   void guarded(const std::function<void()>& what);
+  void paint(const std::string& picture, Keys at);  // 그 모양에 그림을 입힌다
   void edit_source(const Keys& at);  // 물려받는 파일을 연다
   void duplicate(const Keys& at);
   void remove(const Keys& at);
@@ -93,6 +94,7 @@ class MainWindow : public DocumentWindow {
 
  private:
   void packages();
+  void add_pictures(const QStringList& files);  // 그림을 목록에 등록한다: 있는 자리만 기억하고, 복사는 다른 이름으로 저장할 때
   void moved(const std::string& from, const std::string& to);
 
   Library* library_;

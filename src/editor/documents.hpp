@@ -91,6 +91,9 @@ class Documents : public QObject {
   std::map<std::string, Document> documents_;
 };
 
+bool is_picture(const std::string& path);  // 겉면에 입히는 그림 (png · jpg)
+bool is_companion(const std::string& path);  // 다른 그림 옆의 노멀 · 거칠기 · 금속 맵: 그 그림을 따라다닌다
+
 // 월드 파일인가 물건 파일인가: 폴더가 아니라 글을 본다
 bool is_world(Documents& documents, const std::string& path);
 

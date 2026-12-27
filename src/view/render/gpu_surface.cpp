@@ -68,6 +68,7 @@ layout(std140, binding = 0) uniform Ubuf { mat4 mvp; vec4 eye; vec4 sun_dir; vec
 layout(binding = 1) uniform sampler2D tex;
 layout(binding = 2) uniform sampler2D normal_tex;  // 미세 굴곡 (OpenGL 규약 노멀 맵, 없으면 평평)
 layout(binding = 3) uniform sampler2D rough_tex;   // 거칠기 (없으면 0.5)
+layout(binding = 4) uniform sampler2D metallic_tex;  // 금속성 (없으면 0). v_metallic 이 음수일 때 쓴다
 vec3 to_linear(vec3 c) { return pow(max(c, vec3(0.0)), vec3(2.2)); }
 vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 void main() {
@@ -103,7 +104,7 @@ void main() {
     reflected += c * metal_light(base, n, view, l, shininess);
     spec += c * pow(max(dot(n, normalize(l + view)), 0.0), shininess);
   }
-  vec3 color = mix(base * light + spec * gloss * 0.8, reflected, v_metallic) + base * v_emission * 3.0;
+  vec3 color = mix(base * light + spec * gloss * 0.8, reflected, v_metallic < 0.0 ? texture(metallic_tex, v_uv).r : v_metallic) + base * v_emission * 3.0;
   color = aces(color * 1.1);
   frag_color = vec4(pow(color, vec3(1.0 / 2.2)), v_color.a);
 }
@@ -148,16 +149,16 @@ struct GpuSurface::Resources {
   };
   // 그림 하나: 텍스처 + 그와 묶인 바인딩 + 그 그림의 면 정점 버퍼. 빈 이름 = 흰 1×1 (그림 없는 면 · 선 · 점)
   struct Material {
-    std::array<std::unique_ptr<QRhiTexture>, 3> textures;  // 색 · 노멀 · 거칠기
+    std::array<std::unique_ptr<QRhiTexture>, 4> textures;  // 색 · 노멀 · 거칠기 · 금속성
     std::unique_ptr<QRhiShaderResourceBindings> bindings;
     Stream stream, decal_stream;
-    std::array<QImage, 3> pending;  // 아직 GPU 로 올리지 않은 그림
+    std::array<QImage, 4> pending;  // 아직 GPU 로 올리지 않은 그림
   };
   std::map<std::string, Material> materials;
   Stream line_stream, point_stream;
   QShader vertex, fragment;
 
-  // 그림 (파일 경로) → 재질. 처음 보면 파일을 읽어 만든다: 색 <이름>.jpg + 같은 자리의 <이름>_normal.jpg · <이름>_rough.jpg (없으면 평평 · 0.5).
+  // 그림 (파일 경로) → 재질. 처음 보면 파일을 읽어 만든다: 색 <이름>.jpg + 같은 자리의 <이름>_normal.jpg · <이름>_rough.jpg · <이름>_metallic.jpg (없으면 평평 · 0.5 · 0).
   //   색 그림을 못 읽으면 흰색으로 그리고 한 번만 알린다
   Material& material(const std::string& path) {
     auto found = materials.find(path);
@@ -179,8 +180,8 @@ struct GpuSurface::Resources {
       const auto dot = path.rfind('.');
       return path.empty() || dot == std::string::npos ? std::string() : path.substr(0, dot) + suffix + path.substr(dot);
     };
-    m.pending = {load(path, Qt::white, true), load(companion("_normal"), QColor(128, 128, 255), false), load(companion("_rough"), QColor(128, 128, 128), false)};
-    for (std::size_t i = 0; i < 3; ++i) {
+    m.pending = {load(path, Qt::white, true), load(companion("_normal"), QColor(128, 128, 255), false), load(companion("_rough"), QColor(128, 128, 128), false), load(companion("_metallic"), Qt::black, false)};
+    for (std::size_t i = 0; i < m.textures.size(); ++i) {
       m.textures[i].reset(rhi->newTexture(QRhiTexture::RGBA8, m.pending[i].size(), 1, QRhiTexture::MipMapped | QRhiTexture::UsedWithGenerateMips));
       m.textures[i]->create();
     }
@@ -189,7 +190,8 @@ struct GpuSurface::Resources {
                                                                       uniform.get()),
                              QRhiShaderResourceBinding::sampledTexture(1, QRhiShaderResourceBinding::FragmentStage, m.textures[0].get(), sampler.get()),
                              QRhiShaderResourceBinding::sampledTexture(2, QRhiShaderResourceBinding::FragmentStage, m.textures[1].get(), sampler.get()),
-                             QRhiShaderResourceBinding::sampledTexture(3, QRhiShaderResourceBinding::FragmentStage, m.textures[2].get(), sampler.get())});
+                             QRhiShaderResourceBinding::sampledTexture(3, QRhiShaderResourceBinding::FragmentStage, m.textures[2].get(), sampler.get()),
+                             QRhiShaderResourceBinding::sampledTexture(4, QRhiShaderResourceBinding::FragmentStage, m.textures[3].get(), sampler.get())});
     m.bindings->create();
     return m;
   }
@@ -301,7 +303,7 @@ void GpuSurface::render(QRhiCommandBuffer* cb) {
     updates->updateDynamicBuffer(stream.buffer.get(), 0, count * static_cast<qsizetype>(sizeof(GpuVertex)), vertices.data());
   };
   const auto upload_textures = [&](Resources::Material& m) {  // 처음 쓰는 그림: GPU 로 올리고 밉맵을 만든다
-    for (std::size_t i = 0; i < 3; ++i) {
+    for (std::size_t i = 0; i < m.textures.size(); ++i) {
       if (m.pending[i].isNull()) continue;
       updates->uploadTexture(m.textures[i].get(), m.pending[i]);
       updates->generateMips(m.textures[i].get());

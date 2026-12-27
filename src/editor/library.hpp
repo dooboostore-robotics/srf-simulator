@@ -26,13 +26,18 @@ class Library : public QWidget {
   // 파일을 목록에 넣고 (package 밖이면 내 파일로 기억한다) 고른다
   void show_file(const std::string& path);
   void remember(const std::string& path);
+  void forget(const std::string& path);                    // 내 파일 목록에서 뺀다 (파일은 그대로)
+  [[nodiscard]] static bool mine(const std::string& path);  // 내 파일로 기억한 것인가
   void set_open(const std::string& world);  // 지금 열린 월드: 굵게
 
  signals:
   void activated(const QString& path, bool world);
+  void pictures_dropped(const QStringList& files);  // 그림 파일을 목록에 끌어다 놓았다
   void menu_wanted(const QString& path, bool world, const QPoint& global);
 
  private:
+  void dragEnterEvent(QDragEnterEvent* event) override;
+  void dropEvent(QDropEvent* event) override;
   struct Group {
     QString name;
     bool world;

@@ -92,6 +92,10 @@ SRF_TEST(saved_under_another_name_takes_everything_along) {
   const fs::path data = own.at("srf_simulator");
   fs::create_directories(folder.path / "from");
   for (const char* map : {"", "_normal", "_rough"}) fs::copy_file(data / "textures" / ("wood" + std::string(map) + ".jpg"), folder.path / "from" / ("skin" + std::string(map) + ".jpg"));
+  fs::copy_file(data / "textures" / "wood_rough.jpg", folder.path / "from" / "skin_metallic.jpg");
+  CHECK(editor::is_picture("a/Skin.JPG") && !editor::is_picture("a/skin.yaml"));
+  CHECK(!editor::is_companion((folder.path / "from" / "skin.jpg").string()) && editor::is_companion((folder.path / "from" / "skin_metallic.jpg").string()));
+  CHECK(!editor::is_companion((data / "textures" / "brushed_metal.jpg").string()));
   folder.write("from/lid.obj", "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n");
   folder.write("from/LICENSE.txt", "CC BY 4.0");
   folder.write("from/mine.yaml", "# 뚜껑\nbody_type: static\nparts:\n  lid: {shape: mesh, mesh: lid.obj, texture: skin.jpg}\n");
@@ -127,5 +131,5 @@ SRF_TEST(saved_under_another_name_takes_everything_along) {
   CHECK(fs::weakly_canonical(urdf).string().rfind(root, 0) == 0 && read(urdf).find("package://turtlebot3_description") == std::string::npos);
   World made(after, robots::make_robot);  // 로봇의 메시까지 읽힌다
   CHECK(read((given / "objects" / "mine.yaml").string()).find("# 뚜껑") != std::string::npos && fs::exists(given / "objects" / "desk_2.yaml") && !fs::exists(given / "objects" / "mine_2.yaml"));
-  for (const char* file : {"textures/skin.jpg", "textures/skin_normal.jpg", "textures/skin_rough.jpg", "textures/LICENSE.txt", "meshes/mine/lid.obj", "objects/LICENSE.txt"}) CHECK(fs::exists(given / file));
+  for (const char* file : {"textures/skin.jpg", "textures/skin_normal.jpg", "textures/skin_rough.jpg", "textures/skin_metallic.jpg", "textures/LICENSE.txt", "meshes/mine/lid.obj", "objects/LICENSE.txt"}) CHECK(fs::exists(given / file));
 }

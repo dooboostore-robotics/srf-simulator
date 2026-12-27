@@ -53,12 +53,16 @@ class Stage : public QWidget {
   void activated(const srf_simulator::editor::Keys& at);  // 두 번 눌렀다
   void menu_wanted(const srf_simulator::editor::Keys& at, const QPoint& global);  // 오른쪽 클릭
   void dropped(const QString& path, double x, double y, double z);                 // 파일을 끌어다 놓았다
+  void painted(const QString& picture, const srf_simulator::editor::Keys& at);       // 그림을 끌어다 놓았다. at = 커서 밑의 모양
   void failed(const QString& why);  // "" = 괜찮다. 틀린 글이면 마지막으로 맞던 모습을 그대로 둔다
   void loaded();
 
  private:
   bool reload();  // false = 읽히지 않는다 (까닭은 failed)
   void draw();
+  // 물건 하나를 모양마다 다른 번호로 그린다. painting: 그림을 입힐 모양을 찾는다 (모양을 바로 적은 물건도 그 모양의 번호를 받는다)
+  void draw_parts(const WorldObject& object, const ObjectConfig& config, const Keys& names, Keys at, std::vector<render::Instance>& out, bool painting);
+  [[nodiscard]] Keys shape_under(const QPointF& at);  // 커서 밑의 모양 (부품이거나, 모양을 바로 적은 물건). 비었다 = 없다
   void show_scene();  // instances_ 를 화면으로 (고른 것은 물들이고, 끄는 것은 옮겨서)
   bool eventFilter(QObject* watched, QEvent* event) override;
   void drag(int id, std::optional<double> x, std::optional<double> y, std::optional<double> z, std::optional<double> yaw);

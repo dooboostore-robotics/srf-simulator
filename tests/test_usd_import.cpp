@@ -121,6 +121,27 @@ SRF_TEST(a_broken_usd_leaves_nothing_behind) {
   CHECK(!fs::exists(fs::path(mine) / "a") && !fs::exists(fs::path(mine) / "b"));
 }
 
+SRF_TEST(a_metallic_map_goes_out_and_comes_back) {
+  Folder folder;
+  const Packages packages = with_simulator_package({});
+  QImage skin(8, 8, QImage::Format_RGB888), metal(8, 8, QImage::Format_RGB888);
+  skin.fill(QColor(200, 90, 60)), metal.fill(Qt::white);
+  for (int y = 0; y < 8; ++y) for (int x = 0; x < 4; ++x) metal.setPixelColor(x, y, Qt::black);
+  CHECK(skin.save(QString::fromStdString((folder.path / "skin.png").string())) && metal.save(QString::fromStdString((folder.path / "skin_metallic.png").string())));
+  WorldConfig world;
+  world.objects.push_back(ObjectConfig::load(folder.write("tin.yaml", "body_type: static\nparts:\n  a: {shape: box, size: [0.2, 0.2, 0.2], texture: skin.png}\n"), packages));
+  const auto back = ObjectConfig::load(import_usd(export_usd(world, (folder.path / "tin.usdz").string()).file, (folder.path / "mine").string()).file, packages);
+  int seen = 0;
+  for (const auto& [name, part] : back.parts) {
+    if (part.surface.texture.empty()) continue;
+    const fs::path file(part.surface.texture);
+    const QImage map(QString::fromStdString((file.parent_path() / (file.stem().string() + "_metallic.png")).string()));
+    CHECK(!part.surface.metallic && map.width() == 8 && qRed(map.pixel(1, 4)) < 3 && qRed(map.pixel(6, 4)) > 252);
+    ++seen;
+  }
+  CHECK(seen > 0);
+}
+
 SRF_TEST(an_object_comes_back_from_every_kind_of_usd) {
   Folder folder;
   const Packages packages = with_simulator_package({});

@@ -503,7 +503,7 @@ std::array<float, 4> shade(const ScreenTriangle& tri, float w0, float w1, float 
   const double kd = l.key * std::max(0.0, dot(n, ctx.key)) + l.fill * std::max(0.0, dot(n, ctx.fill));
   const Vec3 h = normalized(ctx.key + view);
   const double spec = specular * std::pow(std::max(0.0, dot(n, h)), shininess) * l.key * 1.6;
-  const double metallic = ctx.surface_maps ? std::clamp(m.metallic, 0.0F, 1.0F) : 0.0;
+  const double metallic = !ctx.surface_maps ? 0.0 : m.metallic_map ? static_cast<double>(sample(*m.metallic_map)[0]) : static_cast<double>(std::clamp(m.metallic, 0.0F, 1.0F));
   const auto reflected = metallic > 0.0 ? metal(albedo, n, view, shininess, ctx) : std::array<double, 3>{};
   std::array<float, 4> out{};
   for (int i = 0; i < 3; ++i) {

@@ -98,7 +98,7 @@ std::shared_ptr<const Mesh> shape(const std::shared_ptr<const srf_simulator::Mes
   return (mesh_cache[in.get()] = {in, convert(*in)}).second;
 }
 
-// 재질 그림 옆의 노멀 · 거칠기 맵 (같은 이름 + _normal / _rough — ambientCG 내보내기 규약). 없으면 nullptr
+// 재질 그림 옆의 노멀 · 거칠기 맵 (같은 이름 + _normal / _rough / _metallic). 없으면 nullptr
 std::shared_ptr<const Texture> sibling_map(const std::string& path, const char* suffix) {
   const auto dot = path.find_last_of('.');
   if (dot == std::string::npos || path.empty() || path.front() != '/') return nullptr;
@@ -152,9 +152,10 @@ void add_visual_instances(const std::vector<RobotVisual>& visuals, int id, std::
       material.texture = v.contrast == 1.0 ? textures::get(v.texture) : textures::contrast(v.texture, static_cast<float>(v.contrast));
       material.normal_map = sibling_map(v.texture, "_normal");
       if (!v.roughness) material.rough_map = sibling_map(v.texture, "_rough");
+      if (!v.metallic) material.metallic_map = sibling_map(v.texture, "_metallic");
     }
     if (v.roughness) material.roughness = static_cast<float>(*v.roughness);
-    material.metallic = static_cast<float>(v.metallic);
+    material.metallic = static_cast<float>(v.metallic.value_or(0.0));
     material.specular = static_cast<float>(0.04 + 0.5 * v.gloss);
     material.shininess = static_cast<float>(16.0 + 80.0 * v.gloss);
     material.emissive = static_cast<float>(std::clamp(v.emission, 0.0, 1.0));

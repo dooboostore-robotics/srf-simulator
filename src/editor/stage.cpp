@@ -58,6 +58,16 @@ void add_axes(double length, std::vector<render::Instance>& out, std::vector<Sha
     labels.push_back({(along[i] * render::Pose::translation(0, 0, length + head * 2.0)).t, names[i]});
   }
 }
+
+Keys names_of(const std::string& path) {  // desk/drawer → {desk, drawer}
+  Keys out;
+  for (std::size_t from = 0; from <= path.size();) {
+    const auto slash = std::min(path.find('/', from), path.size());
+    out.push_back(path.substr(from, slash - from));
+    from = slash + 1;
+  }
+  return out;
+}
 }  // namespace
 
 Stage::Stage(Documents& documents, srf_engine::Node& node, Kind kind, QWidget* parent) : QWidget(parent), documents_(documents), kind_(kind) {
@@ -268,7 +278,7 @@ QString file_of(const QMimeData* mime) {
 #ifdef SRF_SIMULATOR_USD
   if (is_usd(file.toStdString())) return file;  // 놓을 때 가져온다
 #endif
-  return file.endsWith(".yaml") ? file : QString();
+  return file.endsWith(".yaml") || is_picture(file.toStdString()) ? file : QString();
 }
 }  // namespace
 
@@ -314,6 +324,7 @@ bool Stage::eventFilter(QObject*, QEvent* event) {
       auto* drag = static_cast<QDragEnterEvent*>(event);
       const QString path = file_of(drag->mimeData());
       if (path.isEmpty()) return true;
+      coming_.clear();
       if (path.endsWith(".yaml")) (void)preview(path);
       drag->setDropAction(Qt::CopyAction);
       drag->accept();
@@ -339,6 +350,10 @@ bool Stage::eventFilter(QObject*, QEvent* event) {
       drop->setDropAction(Qt::CopyAction);
       drop->accept();
       const QString path = file_of(drop->mimeData());
+      if (is_picture(path.toStdString())) {
+        QMetaObject::invokeMethod(this, [this, path, on = shape_under(drop->position())] { emit painted(path, on); }, Qt::QueuedConnection);
+        return true;
+      }
       QMetaObject::invokeMethod(this, [this, path, at] { emit dropped(path, rounded(at.x), rounded(at.y), std::max(0.0, rounded(at.z))); }, Qt::QueuedConnection);
       return true;
     }
@@ -379,60 +394,21 @@ void Stage::draw() {
   ids_.clear();
   instances_.clear();
   overhead_.clear();
-  std::vector<RobotVisual> visuals;
-  const std::size_t inner = kind_ == Kind::Object ? 1 : 0;  // 물건 문서: 이름의 첫 조각 "object" 는 문서 자신이다
   for (const auto& object : world_->objects()) {
     ids_.push_back(0);
-    Keys names;
-    for (std::size_t from = 0; from <= object->name.size();) {
-      const auto slash = std::min(object->name.find('/', from), object->name.size());
-      names.push_back(object->name.substr(from, slash - from));
-      from = slash + 1;
-    }
+    const Keys names = names_of(object->name);
     if (names.empty()) continue;
     const ObjectConfig* config = child_of(config_.objects, names[0]);
     if (config == nullptr) continue;
     Keys at;
-    if (inner == 0) at = {"objects", names[0]};
+    if (kind_ == Kind::World) at = {"objects", names[0]};
     ObjectPose placed = config->pose;
     if (kind_ == Kind::World || !config->urdf.empty()) {  // 월드에서는 놓은 물건 통째로
       ids_.back() = kind_ == Kind::World ? target(at, placed, transform_of({})) : -1;
       draw_object(*object, *config, ids_.back(), robots_, instances_, overhead_);
       continue;
     }
-    visuals.clear();
-    object->visuals(visuals);
-    const ObjectConfig* chosen = config;
-    double scale = 1.0;
-    for (std::size_t i = inner; i < names.size() && chosen != nullptr; ++i) {
-      scale *= chosen->scale;
-      at.insert(at.end(), {"objects", names[i]});
-      chosen = child_of(chosen->objects, names[i]);
-    }
-    const auto* solid = dynamic_cast<const Solid*>(object.get());
-    if (chosen == nullptr || solid == nullptr) continue;
-    srf_engine::msgs::Transform own;
-    own.translation = {object->pose.x, object->pose.y, object->z};
-    own.rotation = object->is_static ? srf_engine::math::from_yaw(object->pose.theta)
-                                     : srf_engine::msgs::Quaternion{object->orientation[1], object->orientation[2], object->orientation[3], object->orientation[0]};
-    // 안의 물건이 놓이는 기준 (부모): 거꾸로 셈한다
-    const auto parent = compose(own, inverse(compose(transform_of(chosen->pose), chosen->joint ? motion(*chosen->joint) : transform_of({}))));
-    const int whole = chosen != config ? target(at, chosen->pose, parent, scale) : -1;
-    const ObjectConfig& shape = chosen->shape(solid->seed);
-    if (&shape != chosen) at.insert(at.end(), {"one_of", shape.name});
-    // 조각 = (접촉 그림자) + 보이는 부품들 차례로 + (벨트 이음매)
-    std::size_t next = 0;
-    while (next < visuals.size() && visuals[next].decal) ++next;
-    render::add_visual_instances({visuals.begin(), visuals.begin() + static_cast<std::ptrdiff_t>(next)}, -1, instances_, &overhead_);
-    for (const auto& [name, part] : shape.parts) {
-      if (!part.visible || next >= visuals.size()) continue;
-      Keys part_at = at;
-      if (!name.empty()) part_at.insert(part_at.end(), {"parts", name});
-      const int id = name.empty() ? whole : target(part_at, {part.x, part.y, part.z0, 0.0, part.pitch, part.yaw}, own, scale * chosen->scale);  // 모양을 바로 적은 안의 물건은 통째로
-      render::add_visual_instances({visuals[next]}, id, instances_, nullptr);
-      ++next;
-    }
-    render::add_visual_instances({visuals.begin() + static_cast<std::ptrdiff_t>(next), visuals.end()}, -1, instances_, &overhead_);
+    draw_parts(*object, *config, names, at, instances_, false);
   }
 
   if (std::exchange(look_, false)) {
@@ -442,6 +418,60 @@ void Stage::draw() {
     look(box);
   }
   show_scene();
+}
+
+void Stage::draw_parts(const WorldObject& object, const ObjectConfig& config, const Keys& names, Keys at, std::vector<render::Instance>& out, bool painting) {
+  std::vector<RobotVisual> visuals;
+  object.visuals(visuals);
+  const ObjectConfig* chosen = &config;
+  double scale = 1.0;
+  for (std::size_t i = 1; i < names.size() && chosen != nullptr; ++i) {
+    scale *= chosen->scale;
+    at.insert(at.end(), {"objects", names[i]});
+    chosen = child_of(chosen->objects, names[i]);
+  }
+  const auto* solid = dynamic_cast<const Solid*>(&object);
+  if (chosen == nullptr || solid == nullptr) return;
+  srf_engine::msgs::Transform own;
+  own.translation = {object.pose.x, object.pose.y, object.z};
+  own.rotation = object.is_static ? srf_engine::math::from_yaw(object.pose.theta)
+                                   : srf_engine::msgs::Quaternion{object.orientation[1], object.orientation[2], object.orientation[3], object.orientation[0]};
+  // 안의 물건이 놓이는 기준 (부모): 거꾸로 셈한다
+  const auto parent = compose(own, inverse(compose(transform_of(chosen->pose), chosen->joint ? motion(*chosen->joint) : transform_of({}))));
+  const int whole = chosen != &config ? target(at, chosen->pose, parent, scale) : -1;
+  const ObjectConfig& shape = chosen->shape(solid->seed);
+  if (&shape != chosen) at.insert(at.end(), {"one_of", shape.name});
+  // 조각 = (접촉 그림자) + 보이는 부품들 차례로 + (벨트 이음매)
+  std::size_t next = 0;
+  while (next < visuals.size() && visuals[next].decal) ++next;
+  if (!painting) render::add_visual_instances({visuals.begin(), visuals.begin() + static_cast<std::ptrdiff_t>(next)}, -1, out, &overhead_);
+  for (const auto& [name, part] : shape.parts) {
+    if (!part.visible || next >= visuals.size()) continue;
+    Keys part_at = at;
+    if (!name.empty()) part_at.insert(part_at.end(), {"parts", name});
+    const int id = name.empty() && !painting ? whole : target(part_at, {part.x, part.y, part.z0, 0.0, part.pitch, part.yaw}, own, scale * chosen->scale);  // 모양을 바로 적은 안의 물건은 통째로
+    if (!painting || kind_ == Kind::Object || !visuals[next].overhead) render::add_visual_instances({visuals[next]}, id, out, nullptr);
+    ++next;
+  }
+  if (!painting) render::add_visual_instances({visuals.begin() + static_cast<std::ptrdiff_t>(next), visuals.end()}, -1, out, &overhead_);
+}
+
+Keys Stage::shape_under(const QPointF& at) {
+  if (!world_) return {};
+  const Keys whole = kind_ == Kind::World ? under(at).first : Keys{};
+  if (kind_ == Kind::World && whole.empty()) return {};
+  const std::size_t before = targets_.size();
+  std::vector<render::Instance> shapes;
+  for (const auto& object : world_->objects()) {
+    const Keys names = names_of(object->name);
+    const ObjectConfig* config = child_of(config_.objects, names[0]);
+    if (config == nullptr || !config->urdf.empty() || (!whole.empty() && names[0] != whole.back())) continue;
+    draw_parts(*object, *config, names, whole, shapes, true);
+  }
+  const auto hit = pick_surface(shapes, scene_.camera(), at.x(), at.y());
+  const Keys out = hit ? targets_[static_cast<std::size_t>(hit->first - 1)].at : Keys{};
+  targets_.resize(before, {});  // 여기서만 쓴 번호
+  return out;
 }
 
 bool Stage::play(double speed) {

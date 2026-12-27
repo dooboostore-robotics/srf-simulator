@@ -116,8 +116,7 @@ struct Look {  // 재질 하나
   Point color{0.6, 0.6, 0.6};
   double roughness = 0.5, metallic = 0.0, opacity = 1.0, emission = 0.0;
   std::string texture;                // 만든 그림 파일의 이름
-  bool rough_map = false;
-  std::optional<Picture> metal;  // 쓰는 자리만 평균한다 (한 그림을 여러 재질이 나눠 쓴다)
+  bool rough_map = false, metallic_map = false;
   std::string uv = "st";              // 그림 좌표의 이름
   std::array<double, 2> scale{1, 1}, move{0, 0};
   double turn = 0.0;                  // rad
@@ -325,7 +324,7 @@ class Reader {
       one["shape"] = "mesh", one["mesh"] = file + ".obj", one["color"] = numbers(look.color);
       if (!look.texture.empty()) one["texture"] = look.texture;
       if (!look.rough_map) one["roughness"] = rounded(look.roughness);
-      if (const double metallic = look.metal ? metallic_of(mesh, *look.metal) : look.metallic; metallic > 0.01) one["metallic"] = std::round(metallic * 100) / 100;
+      if (!look.metallic_map && look.metallic > 0.01) one["metallic"] = std::round(look.metallic * 100) / 100;
       if (look.opacity < 1.0) one["opacity"] = rounded(look.opacity);
       if (look.emission > 0.0) one["emission"] = rounded(look.emission);
       parts[part] = one;
@@ -463,25 +462,6 @@ class Reader {
   template <class... Values>
   void note(const char* key, const Values&... values) {
     if (std::string text = i18n::text(key, values...); std::find(notes.begin(), notes.end(), text) == notes.end()) notes.push_back(std::move(text));
-  }
-
-  // ponytail: 우리 재질의 금속은 한 값뿐이라 이 메시가 쓰는 자리의 평균이다. 한 재질 안에 금속과 아닌 것이 섞이면 렌더러에 금속 맵이 있어야 한다
-  static double metallic_of(const Mesh& mesh, const Picture& metal) {
-    double sum = 0.0, area = 0.0;
-    for (std::size_t i = 0; i + 2 < mesh.indices.size(); i += 3) {
-      std::array<Point, 3> p;
-      double u = 0.0, v = 0.0;
-      for (std::size_t k = 0; k < 3; ++k) {
-        const std::size_t at = mesh.indices[i + k];
-        p[k] = {mesh.positions[at][0], mesh.positions[at][1], mesh.positions[at][2]};
-        u += mesh.uvs[at][0] / 3.0, v += mesh.uvs[at][1] / 3.0;
-      }
-      const Point n = cross(minus(p[1], p[0]), minus(p[2], p[0]));
-      const double size = std::hypot(n[0], n[1], n[2]);
-      const int w = metal.image.width(), h = metal.image.height();
-      sum += size * metal.at(std::min(w - 1, static_cast<int>((u - std::floor(u)) * w)), std::min(h - 1, static_cast<int>((v - std::floor(v)) * h))), area += size;
-    }
-    return sum / std::max(area, 1e-18);
   }
 
   void walk(const usd::UsdPrim& prim, Around in) {
@@ -774,13 +754,12 @@ class Reader {
     look.opacity = clear ? 1.0 : std::clamp(static_cast<double>(data.opacity), 0.0, 1.0);
     look.emission = std::clamp(static_cast<double>(std::max({data.emissive_color[0], data.emissive_color[1], data.emissive_color[2]})), 0.0, 1.0);
     if (const auto glow = picture(surface, "emissiveColor", look)) look.emission = std::clamp(static_cast<double>(std::max({glow->scale[0], glow->scale[1], glow->scale[2]})), 0.0, 1.0);
-    look.metal = metal;
-    if (!base && !rough && !normal && !clear) return;
+    if (!base && !rough && !metal && !normal && !clear) return;
     if (base) for (std::size_t k = 0; k < 3; ++k) look.color[k] = srgb(base->scale[k]);
-    look.rough_map = rough.has_value();
+    look.rough_map = rough.has_value(), look.metallic_map = metal.has_value();
     // 같은 그림을 쓰는 재질은 파일을 나눠 쓴다
     std::string sources = std::to_string(data.opacity_threshold);
-    for (const auto* one : {&base, &rough, &normal, &clear}) sources += "\n" + (*one ? (*one)->name() : std::string());
+    for (const auto* one : {&base, &rough, &metal, &normal, &clear}) sources += "\n" + (*one ? (*one)->name() : std::string());
     std::string& known = pictures_[sources];
     if (!known.empty()) return void(look.texture = known);
     std::string file = name;
@@ -800,10 +779,11 @@ class Reader {
     }
     save(color, look.texture);
     if (normal) save(normal->image.convertToFormat(QImage::Format_RGB888), file + "_normal.png");
-    if (rough) {
-      QImage gray(rough->image.size(), QImage::Format_Grayscale8);
-      for (int y = 0; y < gray.height(); ++y) for (int x = 0; x < gray.width(); ++x) gray.scanLine(y)[x] = static_cast<uchar>(std::lround(255 * rough->at(x, y)));
-      save(gray, file + "_rough.png");
+    for (const auto& [one, suffix] : {std::pair{&rough, "_rough.png"}, std::pair{&metal, "_metallic.png"}}) {
+      if (!*one) continue;
+      QImage gray((*one)->image.size(), QImage::Format_Grayscale8);
+      for (int y = 0; y < gray.height(); ++y) for (int x = 0; x < gray.width(); ++x) gray.scanLine(y)[x] = static_cast<uchar>(std::lround(255 * (*one)->at(x, y)));
+      save(gray, file + suffix);
     }
   }
   void save(const QImage& image, const std::string& name) const {

@@ -76,7 +76,9 @@ uniform sampler2D u_normal_map;
 uniform int u_has_rough;
 uniform sampler2D u_rough_map;
 uniform float u_rough;  // 거칠기 맵이 없을 때 (음수 = 정하지 않음: u_spec · u_shin 그대로)
-uniform float u_metallic;
+uniform int u_has_metallic;
+uniform sampler2D u_metallic_map;
+uniform float u_metallic;  // 맵이 없을 때
 uniform float u_emissive;
 uniform vec3 u_key;
 uniform vec3 u_fill;
@@ -107,10 +109,11 @@ void main() {
   vec3 h = normalize(u_key + view);
   float spec = specular * pow(max(0.0, dot(n, h)), shininess) * u_key_k * 1.6;
   vec3 lit = albedo.rgb * (mix(u_ground, u_sky, up) + kd) + spec;
-  if (u_metallic > 0.0) {
+  float metallic = u_has_metallic != 0 ? texture(u_metallic_map, uv).r : u_metallic;
+  if (metallic > 0.0) {
     vec3 reflected = metal_ambient(albedo.rgb, n, view, u_up, u_sky, u_ground, shininess) + metal_light(albedo.rgb, n, view, u_key, shininess) * u_key_k +
                  metal_light(albedo.rgb, n, view, u_fill, shininess) * u_fill_k;
-    lit = mix(lit, reflected, u_metallic);
+    lit = mix(lit, reflected, metallic);
   }
   vec3 c = u_emissive >= 1.0 ? albedo.rgb : lit * (1.0 - u_emissive) + albedo.rgb * u_emissive;
   o_color = vec4(c, u_pass == 0 ? 1.0 : albedo.a);
@@ -206,6 +209,7 @@ class GpuRenderer {
     glUniform1i(loc("u_tex"), 0);
     glUniform1i(loc("u_normal_map"), 1);
     glUniform1i(loc("u_rough_map"), 2);
+    glUniform1i(loc("u_metallic_map"), 3);
     // 핀홀 (fx, fy, cx, cy) → 클립. 화면 행 0 (광학 +y 아래 쪽 위) 이 NDC -1 (framebuffer 아래) — 읽을 때 뒤집지 않는다
     const float n = static_cast<float>(camera.near), f = static_cast<float>(camera.far);
     const float proj[16] = {float(2.0 * camera.fx / width), 0, 0, 0,
@@ -328,6 +332,7 @@ class GpuRenderer {
     };
     bind("u_has_normal", GL_TEXTURE1, surface_maps_ ? mat.normal_map : nullptr);
     bind("u_has_rough", GL_TEXTURE2, surface_maps_ ? mat.rough_map : nullptr);
+    bind("u_has_metallic", GL_TEXTURE3, surface_maps_ ? mat.metallic_map : nullptr);
     bind("u_has_tex", GL_TEXTURE0, mat.texture);
     glActiveTexture(GL_TEXTURE0);
     glUniform1f(loc("u_rough"), surface_maps_ && mat.roughness ? std::clamp(*mat.roughness, 0.0F, 1.0F) : -1.0F);

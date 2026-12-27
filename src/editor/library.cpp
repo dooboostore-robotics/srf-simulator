@@ -3,10 +3,12 @@
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
+#include <QDragEnterEvent>
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QImageReader>
 #include <QMimeData>
 #include <QPointer>
 #include <QSettings>
@@ -33,6 +35,12 @@ constexpr int kWide = 112, kHigh = 84;
 
 QString qt(const std::string& text) { return QString::fromStdString(text); }
 QString stem(const std::string& path) { return QFileInfo(qt(path)).completeBaseName(); }
+
+QStringList pictures_in(const QMimeData* mime) {
+  QStringList out;
+  for (const auto& url : mime->urls()) if (const QString file = url.toLocalFile(); is_picture(file.toStdString())) out << file;
+  return out;
+}
 
 class Items : public QListWidget {
  public:
@@ -61,6 +69,7 @@ class Items : public QListWidget {
 }  // namespace
 
 Library::Library(Documents& documents, QWidget* parent) : QWidget(parent), documents_(documents) {
+  setAcceptDrops(true);
   pool_.setMaxThreadCount(3);  // 3D 화면이 쓸 몫을 남긴다
   find_ = new QLineEdit;
   find_->setPlaceholderText(i18n::tr("srf-simulator.editor.find_in_all"));
@@ -107,9 +116,13 @@ void Library::read_groups() {
   const int now = names_->currentRow();
   const QString chosen = now >= 0 ? groups_[static_cast<std::size_t>(now)].name : QString();
   groups_.clear();
-  Group worlds{i18n::tr("srf-simulator.editor.my_worlds"), true, {}}, objects{i18n::tr("srf-simulator.editor.my_objects"), false, {}};
+  Group worlds{i18n::tr("srf-simulator.editor.my_worlds"), true, {}}, objects{i18n::tr("srf-simulator.editor.my_objects"), false, {}}, pictures{i18n::tr("srf-simulator.editor.my_textures"), false, {}};
   for (const auto& path : QSettings().value("files").toStringList()) {
     if (!fs::exists(path.toStdString())) continue;
+    if (is_picture(path.toStdString())) {
+      pictures.files.push_back(path.toStdString());
+      continue;
+    }
     bool world = true;  // 지금은 읽히지 않는 글: 월드로 열어 까닭을 보게 둔다
     try {
       world = is_world(documents_, path.toStdString());
@@ -119,12 +132,13 @@ void Library::read_groups() {
   }
   if (!objects.files.empty()) groups_.push_back(objects);
   if (!worlds.files.empty()) groups_.push_back(worlds);
+  if (!pictures.files.empty()) groups_.push_back(pictures);
   for (const auto& [name, folder] : documents_.packages()) {
-    for (const auto& [sub, label, world] : {std::tuple{"objects", "srf-simulator.editor.objects", false}, std::tuple{"robots", "srf-simulator.editor.robots", false}, std::tuple{"worlds", "srf-simulator.editor.worlds", true}}) {
+    for (const auto& [sub, label, world] : {std::tuple{"objects", "srf-simulator.editor.objects", false}, std::tuple{"robots", "srf-simulator.editor.robots", false}, std::tuple{"worlds", "srf-simulator.editor.worlds", true}, std::tuple{"textures", "srf-simulator.editor.textures", false}}) {
       std::set<std::string> found;
       std::error_code error;
       for (const auto& entry : fs::directory_iterator(fs::path(folder) / sub, error))
-        if (entry.path().extension() == ".yaml" && !entry.path().stem().string().ends_with("_robot")) found.insert(fs::weakly_canonical(entry.path()).string());  // *_robot.yaml = 움직이는 방식 (몸이 아니다)
+        if (std::string(sub) == "textures" ? is_picture(entry.path().string()) && !is_companion(entry.path().string()) : entry.path().extension() == ".yaml" && !entry.path().stem().string().ends_with("_robot")) found.insert(fs::weakly_canonical(entry.path()).string());  // *_robot.yaml = 움직이는 방식 (몸이 아니다)
       if (found.empty()) continue;
       const QString title = i18n::tr(label);
       groups_.push_back({documents_.packages().size() > 1 ? title + "  ·  " + qt(name) : title, world, {found.begin(), found.end()}});
@@ -170,7 +184,13 @@ void Library::want_picture(QListWidgetItem* item, const std::string& path, bool 
     QImage image(saved);
     if (image.isNull()) {
       try {
-        image = picture_of(path, world, packages, kWide * 2, kHigh * 2);
+        if (is_picture(path)) {
+          QImageReader reader(qt(path));
+          image = reader.read().scaled(kWide * 2, kHigh * 2, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+          if (image.isNull()) return;
+        } else {
+          image = picture_of(path, world, packages, kWide * 2, kHigh * 2);
+        }
         QDir().mkpath(folder);
         image.save(saved);
       } catch (const std::exception&) {  // 틀린 파일: 빈 그림으로 둔다. 까닭은 열 때 보인다
@@ -204,6 +224,25 @@ void Library::mark() {
 void Library::set_open(const std::string& world) {
   open_ = world;
   mark();
+}
+
+void Library::dragEnterEvent(QDragEnterEvent* event) {
+  if (!pictures_in(event->mimeData()).isEmpty()) event->acceptProposedAction();
+}
+
+void Library::dropEvent(QDropEvent* event) {
+  event->acceptProposedAction();
+  emit pictures_dropped(pictures_in(event->mimeData()));
+}
+
+bool Library::mine(const std::string& path) { return QSettings().value("files").toStringList().contains(qt(path)); }
+
+void Library::forget(const std::string& path) {
+  QSettings settings;
+  QStringList mine = settings.value("files").toStringList();
+  mine.removeAll(qt(path));
+  settings.setValue("files", mine);
+  read_groups();
 }
 
 void Library::remember(const std::string& path) {

@@ -67,7 +67,9 @@ uniform vec3 u_color;
 uniform float u_opacity;
 uniform float u_specular;
 uniform float u_shininess;
-uniform float u_metallic;
+uniform bool u_has_metallic;
+uniform sampler2D u_metallic_map;
+uniform float u_metallic;  // 맵이 없을 때
 uniform float u_emissive;
 uniform bool u_has_texture;
 uniform sampler2D u_texture;
@@ -104,10 +106,11 @@ void main() {
   float spec = pow(max(dot(n, normalize(key_dir + view)), 0.0), shine) * spec_k;
   spec += pow(max(dot(n, normalize(fill_dir + view)), 0.0), shine) * spec_k * 0.35;
   vec3 rgb = base * (ambient + u_key * key + u_fill * fill) + vec3(spec);
-  if (u_metallic > 0.0) {
+  float metallic = u_has_metallic ? texture2D(u_metallic_map, v_uv).r : u_metallic;
+  if (metallic > 0.0) {
     vec3 reflected = metal_ambient(base, n, view, vec3(0.0, 0.0, 1.0), u_sky, u_ground, shine) + metal_light(base, n, view, key_dir, shine) * u_key +
                  metal_light(base, n, view, fill_dir, shine) * u_fill;
-    rgb = mix(rgb, reflected, u_metallic);
+    rgb = mix(rgb, reflected, metallic);
   }
   rgb = mix(rgb, base, clamp(u_emissive, 0.0, 1.0));
   gl_FragColor = vec4(clamp(rgb, 0.0, 1.0), clamp(u_opacity * texel.a, 0.0, 1.0));
@@ -228,6 +231,8 @@ void GpuSceneView::initializeGL() {
   u_specular_ = program_->uniformLocation("u_specular");
   u_shininess_ = program_->uniformLocation("u_shininess");
   u_metallic_ = program_->uniformLocation("u_metallic");
+  u_has_metallic_ = program_->uniformLocation("u_has_metallic");
+  u_metallic_map_ = program_->uniformLocation("u_metallic_map");
   u_emissive_ = program_->uniformLocation("u_emissive");
   u_has_texture_ = program_->uniformLocation("u_has_texture");
   u_texture_ = program_->uniformLocation("u_texture");
@@ -454,6 +459,7 @@ void GpuSceneView::draw_instance(const render::Instance& instance) {
   glUniform1i(u_has_texture_, texture != 0 ? 1 : 0);
   const unsigned normal = !decal && material.normal_map ? texture_id(material.normal_map, false) : 0;
   const unsigned rough = !decal && material.rough_map ? texture_id(material.rough_map, false) : 0;
+  const unsigned metallic = !decal && material.metallic_map ? texture_id(material.metallic_map, false) : 0;
   glActiveTexture(GL_TEXTURE1);
   glBindTexture(GL_TEXTURE_2D, normal);
   glUniform1i(u_normal_map_, 1);
@@ -462,6 +468,10 @@ void GpuSceneView::draw_instance(const render::Instance& instance) {
   glBindTexture(GL_TEXTURE_2D, rough);
   glUniform1i(u_rough_map_, 2);
   glUniform1i(u_has_rough_, rough != 0 ? 1 : 0);
+  glActiveTexture(GL_TEXTURE3);
+  glBindTexture(GL_TEXTURE_2D, metallic);
+  glUniform1i(u_metallic_map_, 3);
+  glUniform1i(u_has_metallic_, metallic != 0 ? 1 : 0);
   glUniform1f(u_rough_, std::clamp(material.roughness.value_or(0.5F), 0.0F, 1.0F));  // 창은 전부터 맵 없는 재질을 0.5 로 그린다
   glActiveTexture(GL_TEXTURE0);
 

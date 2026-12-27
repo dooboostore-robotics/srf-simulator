@@ -71,6 +71,7 @@ struct Material {
   std::shared_ptr<const Texture> normal_map;  // 표면 미세 굴곡 (접선 공간 노멀, OpenGL 규약: 초록 = 그림 위 — 천 짜임 · 나뭇결 · 회벽). 같은 uv 로, sRGB 변환 없이 읽는다
   std::shared_ptr<const Texture> rough_map;   // 거칠기 (흰색 = 거칠어 반사가 퍼진다 · 검정 = 매끈). specular · shininess 에 곱한다
   std::optional<float> roughness;            // rough_map 이 없을 때 표면 전체의 거칠기 0..1 (한 값짜리 rough_map 과 같다). 비우면 specular · shininess 그대로
+  std::shared_ptr<const Texture> metallic_map;  // 금속성 (흰색 = 금속). 있으면 metallic 대신
   float metallic = 0.0F;                     // 금속성 0 (비금속) ~ 1 (맨 금속): 금속은 확산이 없고 color × texture 색으로 하늘 · 바닥 빛과 등을 비춘다 (반사 너비 = shininess · 거칠기). 0 이면 이 값이 없던 때와 같다
   float opacity = 1.0F;                      // Alpha: 텍스처 알파와 곱한다
   bool see_through = false;                  // true 면 불투명 전용 뷰(truth·센서)에서도 알파로 섞어 뒤가 비친다 (투명 PET 병)
