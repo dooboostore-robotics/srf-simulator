@@ -1,4 +1,5 @@
 // URDF ↔ 물건: 관절의 종류 · 축 · 범위 · 자리가 오가며 그대로이고, 만든 것이 물리에서 돈다
+#include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
