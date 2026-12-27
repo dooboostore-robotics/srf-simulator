@@ -492,7 +492,7 @@ A `seed` in the world changes what the objects look like. When the world has lay
 
 ### The editor
 
-`srf_simulator_editor` makes and changes these files in a window: `./build/srf_simulator_editor [world.yaml | object.yaml] [--package name=folder] [--lang ko|en]`. Without a file it starts with an empty space and its axes.
+`srf_simulator_editor` makes and changes these files in a window: `./build/srf_simulator_editor [world.yaml | object.yaml] [--package name=folder] [--lang ko|en]`. The **Language** menu switches between English and Korean while it runs, keeps what is not saved, and remembers the choice. Without a file it starts with an empty space and its axes.
 
 ![The editor: what is in the world on the left, the 3D view in the middle, the properties of the chosen object on the right, the files with pictures below](docs/images/editor.png)
 

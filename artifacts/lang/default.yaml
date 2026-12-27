@@ -219,6 +219,8 @@ translation:
   "srf-simulator.editor.joint_first": "Move only this: choose a joint"
   "srf-simulator.editor.key_after": "Next key (Shift+→)"
   "srf-simulator.editor.key_before": "Previous key (Shift+←)"
+  "srf-simulator.editor.language": "Language"
+  "srf-simulator.editor.language_name": "English"
   "srf-simulator.editor.layouts": "Layout"
   "srf-simulator.editor.length": "Length"
   "srf-simulator.editor.loaded": "%s is in the list. Drag it into the view."

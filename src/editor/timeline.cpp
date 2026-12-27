@@ -86,7 +86,7 @@ Timeline::Timeline(Documents& documents, QWidget* parent) : QWidget(parent), doc
   repeat_ = new QComboBox;
   repeat_->setObjectName("repeat"), repeat_->setPlaceholderText("…");
   for (const char* text : {i18n::tr_later("srf-simulator.editor.play_once"), i18n::tr_later("srf-simulator.editor.play_on"), i18n::tr_later("srf-simulator.editor.play_back")}) repeat_->addItem(i18n::tr(text));
-  repeat_->setFocusPolicy(Qt::StrongFocus);
+  repeat_->setFocusPolicy(Qt::StrongFocus), repeat_->setFixedWidth(104);
   auto* bar = new QHBoxLayout;
   bar->setSpacing(4);
   for (QWidget* one : std::initializer_list<QWidget*>{record_, back, before, play_, after, add, curve, clock_}) bar->addWidget(one);

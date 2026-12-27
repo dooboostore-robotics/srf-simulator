@@ -89,6 +89,7 @@ int run(int argc, char** argv) {
       if (view.size() != 6) throw i18n::Error("srf-simulator.world.view_takes_six_numbers_the");
     }
     else if (a == "--objects") list = true;
+    else if (a == "--lang") (void)next();  // main 이 읽었다
     else if (a == "--package") {
       const std::string value = next();
       const auto at = value.find('=');
@@ -128,8 +129,9 @@ int run(int argc, char** argv) {
 }  // namespace
 
 int main(int argc, char** argv) {
-  srf_engine::i18n::set_language(srf_engine::i18n::choose_language());
   try {
+    const auto flag = std::find(argv, argv + argc, std::string("--lang"));
+    srf_engine::i18n::set_language(srf_engine::i18n::choose_language(flag + 1 < argv + argc ? *(flag + 1) : ""));
     return run(argc, argv);
   } catch (const std::exception& error) {
     std::fprintf(stderr, "%s\n", srf_engine::i18n::local_message(error).c_str());

@@ -5,6 +5,7 @@
 #include <QSettings>
 
 #include <cstdio>
+#include <functional>
 #include <string>
 
 #include "editor/documents.hpp"
@@ -41,15 +42,26 @@ int main(int argc, char** argv) {
         file = a;
       }
     }
-    i18n::set_language(i18n::choose_language(language));
+    i18n::set_language(i18n::choose_language(language, QSettings().value("language").toString().toStdString()));
 
     srf_engine::App app;
     srf_engine::Node node(app.context(), "simulator_editor");
     editor::Documents documents(with_simulator_package(packages));
-    editor::MainWindow window(documents, node);
-    window.show();
-    if (!file.empty()) window.open(file);
-    return QApplication::exec();
+    auto* window = new editor::MainWindow(documents, node);
+    const std::function<void()> listen = [&] {
+      QObject::connect(window, &editor::DocumentWindow::language_wanted, &qt, [&](const QString& wanted) {  // 이 컴퓨터에 기억한다. --lang 이 이긴다
+        QSettings().setValue("language", wanted);
+        i18n::set_language(wanted.toStdString());
+        window = window->again();
+        listen();
+      });
+    };
+    listen();
+    window->show();
+    if (!file.empty()) window->open(file);
+    const int out = QApplication::exec();
+    delete window;
+    return out;
   } catch (const std::exception& error) {
     std::fprintf(stderr, "%s\n", i18n::local_message(error).c_str());
     return 1;

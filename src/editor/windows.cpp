@@ -187,6 +187,7 @@ DocumentWindow::DocumentWindow(Documents& documents, srf_engine::Node& node, Who
   };
   setCorner(Qt::BottomRightCorner, Qt::RightDockWidgetArea);
   outline_ = new Outline(documents_, whole_);
+  outline_->setMinimumWidth(180);  // 글이 긴 언어에서도 목록이 찌그러지지 않게
   inspector_ = new Inspector(documents_, whole_);
   text_ = new QPlainTextEdit;
   text_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
@@ -435,6 +436,16 @@ void DocumentWindow::exported(const std::string& file, const std::vector<std::st
   QStringList lines;
   for (const auto& note : notes) lines << "• " + qt(note);
   if (!lines.isEmpty()) QMessageBox::information(this, stem(file), lines.join("\n"));
+}
+
+void DocumentWindow::add_language() {
+  auto* menu = menuBar()->addMenu(tr_text("srf-simulator.editor.language"));
+  menu->setObjectName("language");
+  for (const auto& code : i18n::languages()) {
+    const QString name = [&] { const i18n::InLanguage in(code); return tr_text("srf-simulator.editor.language_name"); }();  // 그 언어로 적은 제 이름
+    auto* action = menu->addAction(name, this, [this, code] { if (code != i18n::language()) emit language_wanted(qt(code)); }, Qt::QueuedConnection);  // 메뉴가 닫힌 뒤에
+    action->setCheckable(true), action->setChecked(code == i18n::language());
+  }
 }
 
 void DocumentWindow::add_export() {
@@ -955,7 +966,14 @@ ObjectWindow::ObjectWindow(Documents& documents, srf_engine::Node& node, const s
     if (shape_ > Documents::shapes_of(documents_.effective(path_)).size()) go(shape_);
     show_shapes();
   });
+  add_language();
   show_document(path);
+}
+
+void ObjectWindow::look_like(const ObjectWindow& other) {
+  setGeometry(other.geometry());
+  go(other.shape_);
+  choose(other.chosen_);
 }
 
 void ObjectWindow::go(std::uint32_t seed) {
@@ -971,7 +989,7 @@ void ObjectWindow::go(std::uint32_t seed) {
 
 // ---- 시작 창 ----
 
-MainWindow::MainWindow(Documents& documents, srf_engine::Node& node) : DocumentWindow(documents, node, Whole::World) {
+MainWindow::MainWindow(Documents& documents, srf_engine::Node& node, const std::string& world) : DocumentWindow(documents, node, Whole::World) {
   resize(1480, 940);
   library_ = new Library(documents_);
   auto* files = new QDockWidget(tr_text("srf-simulator.editor.files"));
@@ -1071,7 +1089,23 @@ MainWindow::MainWindow(Documents& documents, srf_engine::Node& node) : DocumentW
   connect(&documents_, &Documents::moved, this, [this](const QString& from, const QString& to) { moved(from.toStdString(), to.toStdString()); });
   add_play();
   add_seed();
-  new_world();
+  add_language();
+  world.empty() ? new_world() : open_world(world);
+}
+
+MainWindow* MainWindow::again() {
+  auto* next = new MainWindow(documents_, node_, path_);
+  next->setWindowState(windowState());
+  next->show();
+  next->setGeometry(geometry());
+  next->choose(chosen_);
+  for (const auto& [file, window] : std::map(windows_)) {
+    if (auto* object = next->open_object(file)) object->look_like(*window);
+    window->close();
+  }
+  hide();
+  deleteLater();
+  return next;
 }
 
 void MainWindow::write_seed(const QString& text) {
@@ -1279,6 +1313,7 @@ ObjectWindow* MainWindow::open_object(const std::string& path) {
     }
     auto* window = new ObjectWindow(documents_, node_, file);
     windows_[file] = window;
+    connect(window, &DocumentWindow::language_wanted, this, &DocumentWindow::language_wanted);
     connect(window, &DocumentWindow::open_wanted, this, [this](const QString& other) { (void)open_object(other.toStdString()); });
     connect(window, &QObject::destroyed, this, [this, window] { std::erase_if(windows_, [&](const auto& entry) { return entry.second == window; }); });
     window->show();

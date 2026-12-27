@@ -43,6 +43,7 @@ class DocumentWindow : public QMainWindow {
   void choose(const Keys& at);  // 세 곳 (든 것 · 3D · 속성) 이 같은 것을 고른다
 
  signals:
+  void language_wanted(const QString& language);
   void open_wanted(const QString& path);  // 물건 파일을 편집 창으로
 
  protected:
@@ -56,6 +57,7 @@ class DocumentWindow : public QMainWindow {
   QToolButton* motion_button();  // 도구 막대의 "움직임": 고른 것에 넣기 · 고치기 · 지우기
   QToolButton* dice(const std::function<void()>& roll);  // seed 다시 뽑기
   void joint_menu(QMenu& menu, const Keys& at);  // 어떻게 붙었나 (물건 창의 안의 물건 · 부품)
+  void add_language();  // 맨 끝의 메뉴: 언어 고르기
   void add_export();  // File 메뉴의 "내보내기"
   void exported(const std::string& file, const std::vector<std::string>& notes);
   void guarded(const std::function<void()>& what);
@@ -98,6 +100,7 @@ class ObjectWindow : public DocumentWindow {
 
  public:
   ObjectWindow(Documents& documents, srf_engine::Node& node, const std::string& path);
+  void look_like(const ObjectWindow& other);  // 같은 자리 · 같은 모양 탭 · 같은 고름
 
  private:
   void go(std::uint32_t seed) override;
@@ -109,7 +112,8 @@ class MainWindow : public DocumentWindow {
   Q_OBJECT
 
  public:
-  MainWindow(Documents& documents, srf_engine::Node& node);
+  MainWindow(Documents& documents, srf_engine::Node& node, const std::string& world = {});  // "" = 빈 월드
+  [[nodiscard]] MainWindow* again();  // 지금 언어로 다시 만든 같은 창: 문서는 그대로다 (저장 안 한 것도). 이 창은 사라진다
   void open(const std::string& path);  // 월드면 이 창에, 물건이면 편집 창에
   std::string import_file(const std::string& path);  // USD 면 내 물건으로 바꾸어 목록에 넣고 그 파일을, 아니면 그대로. "" = 못 했다 (까닭은 말했다)
   void load(const std::string& path);  // 월드면 이 창에, 물건이면 목록에 (고른 채로)

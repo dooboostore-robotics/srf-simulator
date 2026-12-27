@@ -485,7 +485,7 @@ World world(WorldConfig::load("corridor.yaml", with_simulator_package({})));   /
 
 ### 편집기
 
-`srf_simulator_editor` 는 이 파일들을 창에서 만들고 고친다: `./build/srf_simulator_editor [월드.yaml | 물건.yaml] [--package 이름=폴더] [--lang ko|en]`. 파일을 주지 않으면 좌표계만 있는 빈 공간에서 시작한다.
+`srf_simulator_editor` 는 이 파일들을 창에서 만들고 고친다: `./build/srf_simulator_editor [월드.yaml | 물건.yaml] [--package 이름=폴더] [--lang ko|en]`. 켜 둔 채로는 **언어** 메뉴에서 한국어와 영어를 바꾼다: 저장 안 한 것은 그대로 있고, 고른 언어를 기억한다. 파일을 주지 않으면 좌표계만 있는 빈 공간에서 시작한다.
 
 ![편집기: 왼쪽은 월드에 놓인 것, 가운데는 3D 화면, 오른쪽은 고른 것의 속성, 아래는 그림이 있는 파일 목록](docs/images/editor.png)
 

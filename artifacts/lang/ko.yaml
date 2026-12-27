@@ -219,6 +219,8 @@ translation:
   "srf-simulator.editor.joint_first": "이것만 움직이기: 관절 고르기"
   "srf-simulator.editor.key_after": "다음 키 (Shift+→)"
   "srf-simulator.editor.key_before": "앞 키 (Shift+←)"
+  "srf-simulator.editor.language": "언어 (Language)"
+  "srf-simulator.editor.language_name": "한국어"
   "srf-simulator.editor.layouts": "배치"
   "srf-simulator.editor.length": "길이"
   "srf-simulator.editor.loaded": "%s 를 목록에 불러왔습니다. 화면으로 끌어다 놓으세요."
