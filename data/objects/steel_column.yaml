@@ -4,13 +4,13 @@ friction: 0.35             # 칠한 쇠. 어림
 restitution: 0.2
 contact_time: 0.004
 parts:
-  mesh_1: {shape: mesh, mesh: meshes/steel_column/mesh_3.obj, color: [0.35, 0.33, 0.31], texture: ../textures/metal_2.jpg, texture_size: 0.4, gloss: 0.3}
-  mesh_2: {shape: mesh, mesh: meshes/steel_column/mesh_4.obj, color: [0.95, 0.95, 0.95], texture: ../textures/hazard.png, texture_size: 0.4, gloss: 0.3, roughness: 0.4, pose: {x: 0.173, z: 0.52}}
-  mesh_3: {shape: mesh, mesh: meshes/steel_column/mesh_4.obj, color: [0.95, 0.95, 0.95], texture: ../textures/hazard.png, texture_size: 0.4, gloss: 0.3, roughness: 0.4, pose: {y: 0.173, z: 0.52, yaw: 1.5708}}
-  mesh_4: {shape: mesh, mesh: meshes/steel_column/mesh_4.obj, color: [0.95, 0.95, 0.95], texture: ../textures/hazard.png, texture_size: 0.4, gloss: 0.3, roughness: 0.4, pose: {x: -0.173, z: 0.52, yaw: 3.14159}}
-  mesh_5: {shape: mesh, mesh: meshes/steel_column/mesh_4.obj, color: [0.95, 0.95, 0.95], texture: ../textures/hazard.png, texture_size: 0.4, gloss: 0.3, roughness: 0.4, pose: {y: -0.173, z: 0.52, yaw: 4.71239}}
-  mesh_6: {shape: mesh, mesh: meshes/steel_column/mesh_1.obj, color: [0.756, 0.516, 0.05], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.35, contrast: 0.3}
-  mesh_7: {shape: mesh, mesh: meshes/steel_column/mesh_2.obj, color: [0.756, 0.516, 0.05], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.35, contrast: 0.3}
+  mesh_1: {shape: mesh, mesh: ./meshes/steel_column/mesh_3.obj, color: [0.35, 0.33, 0.31], texture: ../textures/metal_2.jpg, texture_size: 0.4, gloss: 0.3}
+  mesh_2: {shape: mesh, mesh: ./meshes/steel_column/mesh_4.obj, color: [0.95, 0.95, 0.95], texture: ../textures/hazard.png, texture_size: 0.4, gloss: 0.3, roughness: 0.4, pose: {x: 0.173, z: 0.52}}
+  mesh_3: {shape: mesh, mesh: ./meshes/steel_column/mesh_4.obj, color: [0.95, 0.95, 0.95], texture: ../textures/hazard.png, texture_size: 0.4, gloss: 0.3, roughness: 0.4, pose: {y: 0.173, z: 0.52, yaw: 1.5708}}
+  mesh_4: {shape: mesh, mesh: ./meshes/steel_column/mesh_4.obj, color: [0.95, 0.95, 0.95], texture: ../textures/hazard.png, texture_size: 0.4, gloss: 0.3, roughness: 0.4, pose: {x: -0.173, z: 0.52, yaw: 3.14159}}
+  mesh_5: {shape: mesh, mesh: ./meshes/steel_column/mesh_4.obj, color: [0.95, 0.95, 0.95], texture: ../textures/hazard.png, texture_size: 0.4, gloss: 0.3, roughness: 0.4, pose: {y: -0.173, z: 0.52, yaw: 4.71239}}
+  mesh_6: {shape: mesh, mesh: ./meshes/steel_column/mesh_1.obj, color: [0.756, 0.516, 0.05], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.35, contrast: 0.3}
+  mesh_7: {shape: mesh, mesh: ./meshes/steel_column/mesh_2.obj, color: [0.756, 0.516, 0.05], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.35, contrast: 0.3}
   mark_1: {shape: box, size: [0.0008, 0.02063, 0.01262], color: [0.35, 0.33, 0.31], collides: false, sensed: false, pose: {x: 0.1773, y: -0.07369, z: 0.28778}}
   mark_2: {shape: box, size: [0.0008, 0.08401, 0.00586], color: [0.35, 0.33, 0.31], collides: false, sensed: false, pose: {x: 0.1773, y: 0.12513, z: 0.44755}}
   mark_3: {shape: box, size: [0.0008, 0.07369, 0.00968], color: [0.35, 0.33, 0.31], collides: false, sensed: false, pose: {x: 0.1773, y: -0.09429, z: 0.7346}}
@@ -28,8 +28,8 @@ parts:
 one_of:
   shape_2:
     parts:
-      mesh_6: {mesh: meshes/steel_column/mesh_5.obj, color: [0.723, 0.497, 0.047]}
-      mesh_7: {mesh: meshes/steel_column/mesh_6.obj, color: [0.723, 0.497, 0.047]}
+      mesh_6: {mesh: ./meshes/steel_column/mesh_5.obj, color: [0.723, 0.497, 0.047]}
+      mesh_7: {mesh: ./meshes/steel_column/mesh_6.obj, color: [0.723, 0.497, 0.047]}
       mark_1: {size: [0.0008, 0.05947, 0.01462], pose: {y: -0.07867, z: 0.60126}}
       mark_2: {size: [0.0008, 0.04718, 0.01419], pose: {y: -0.0058, z: 0.20835}}
       mark_3: {size: [0.0008, 0.07961, 0.01802], pose: {y: 0.03046, z: 0.33857}}
@@ -64,8 +64,8 @@ one_of:
       solid_2: {color: [0.704, 0.496, 0.035]}
   shape_4:
     parts:
-      mesh_6: {mesh: meshes/steel_column/mesh_5.obj, color: [0.748, 0.51, 0.047]}
-      mesh_7: {mesh: meshes/steel_column/mesh_6.obj, color: [0.748, 0.51, 0.047]}
+      mesh_6: {mesh: ./meshes/steel_column/mesh_5.obj, color: [0.748, 0.51, 0.047]}
+      mesh_7: {mesh: ./meshes/steel_column/mesh_6.obj, color: [0.748, 0.51, 0.047]}
       mark_1: {size: [0.0008, 0.0809, 0.00675], pose: {y: 0.06047, z: 0.44118}}
       mark_2: {size: [0.0008, 0.06235, 0.01874], pose: {y: -0.04175, z: 0.38492}}
       mark_3: {size: [0.0008, 0.0394, 0.01164], pose: {y: -0.04626, z: 0.62777}}

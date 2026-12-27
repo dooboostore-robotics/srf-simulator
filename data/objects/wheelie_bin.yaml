@@ -12,10 +12,10 @@ parts:
   solid_2: {shape: sphere, radius: 0.08, color: [0.06, 0.06, 0.065], visible: false, pose: {x: -0.375, y: 0.3075}}
   solid_3: {shape: sphere, radius: 0.08, color: [0.06, 0.06, 0.065], visible: false, pose: {x: 0.375, y: -0.3075}}
   solid_4: {shape: sphere, radius: 0.08, color: [0.06, 0.06, 0.065], visible: false, pose: {x: 0.375, y: 0.3075}}
-  mesh_1: {shape: mesh, mesh: meshes/wheelie_bin/mesh_3.obj, color: [0.55, 0.56, 0.58], texture: ../textures/metal_2.jpg, texture_size: 0.2, gloss: 0.55}
-  mesh_2: {shape: mesh, mesh: meshes/wheelie_bin/mesh_4.obj, color: [0.92, 0.92, 0.9], texture: ../textures/label_plastic.png, gloss: 0.3, roughness: 0.45, pose: {y: -0.42697, z: 0.69275, yaw: -1.5708}}
-  mesh_3: {shape: mesh, mesh: meshes/wheelie_bin/mesh_1.obj, color: [0.066, 0.164, 0.461], texture: ../textures/plastic_1.jpg, texture_size: 0.35, gloss: 0.35}
-  mesh_4: {shape: mesh, mesh: meshes/wheelie_bin/mesh_2.obj, color: [0.06, 0.06, 0.065], texture: ../textures/rubber.jpg, texture_size: 0.1, gloss: 0.15}
+  mesh_1: {shape: mesh, mesh: ./meshes/wheelie_bin/mesh_3.obj, color: [0.55, 0.56, 0.58], texture: ../textures/metal_2.jpg, texture_size: 0.2, gloss: 0.55}
+  mesh_2: {shape: mesh, mesh: ./meshes/wheelie_bin/mesh_4.obj, color: [0.92, 0.92, 0.9], texture: ../textures/label_plastic.png, gloss: 0.3, roughness: 0.45, pose: {y: -0.42697, z: 0.69275, yaw: -1.5708}}
+  mesh_3: {shape: mesh, mesh: ./meshes/wheelie_bin/mesh_1.obj, color: [0.066, 0.164, 0.461], texture: ../textures/plastic_1.jpg, texture_size: 0.35, gloss: 0.35}
+  mesh_4: {shape: mesh, mesh: ./meshes/wheelie_bin/mesh_2.obj, color: [0.06, 0.06, 0.065], texture: ../textures/rubber.jpg, texture_size: 0.1, gloss: 0.15}
   solid_5: {shape: box, size: [0.1, 0.89, 0.935], color: [0.066, 0.164, 0.461], visible: false, pose: {x: -0.5, z: 0.195}}
   solid_6: {shape: box, size: [0.9, 0.1, 0.935], color: [0.066, 0.164, 0.461], visible: false, pose: {y: -0.415, z: 0.195}}
   solid_7: {shape: box, size: [0.1, 0.89, 0.935], color: [0.066, 0.164, 0.461], visible: false, pose: {x: 0.5, z: 0.195}}
@@ -25,7 +25,7 @@ one_of:
   shape_2:
     parts:
       mesh_3: {color: [0.049, 0.151, 0.435]}
-      mesh_4: {mesh: meshes/wheelie_bin/mesh_5.obj}
+      mesh_4: {mesh: ./meshes/wheelie_bin/mesh_5.obj}
       solid_5: {color: [0.049, 0.151, 0.435]}
       solid_6: {color: [0.049, 0.151, 0.435]}
       solid_7: {color: [0.049, 0.151, 0.435]}
@@ -34,7 +34,7 @@ one_of:
   shape_3:
     parts:
       mesh_3: {color: [0.05, 0.167, 0.397]}
-      mesh_4: {mesh: meshes/wheelie_bin/mesh_6.obj}
+      mesh_4: {mesh: ./meshes/wheelie_bin/mesh_6.obj}
       solid_5: {color: [0.05, 0.167, 0.397]}
       solid_6: {color: [0.05, 0.167, 0.397]}
       solid_7: {color: [0.05, 0.167, 0.397]}
@@ -43,7 +43,7 @@ one_of:
   shape_4:
     parts:
       mesh_3: {color: [0.056, 0.156, 0.454]}
-      mesh_4: {mesh: meshes/wheelie_bin/mesh_7.obj}
+      mesh_4: {mesh: ./meshes/wheelie_bin/mesh_7.obj}
       solid_5: {color: [0.056, 0.156, 0.454]}
       solid_6: {color: [0.056, 0.156, 0.454]}
       solid_7: {color: [0.056, 0.156, 0.454]}
@@ -57,8 +57,8 @@ objects:
     restitution: 0.1
     contact_time: 0.01
     parts:
-      mesh_1: {shape: mesh, mesh: meshes/wheelie_bin/lid_mesh_8.obj, color: [0.07, 0.07, 0.08], texture: ../textures/plastic_1.jpg, texture_size: 0.35, gloss: 0.35, pose: {y: -0.475, z: 0.02}}
-      mesh_2: {shape: mesh, mesh: meshes/wheelie_bin/lid_mesh_9.obj, color: [0.06, 0.06, 0.065], texture: ../textures/plastic_1.jpg, texture_size: 0.35, gloss: 0.35}
+      mesh_1: {shape: mesh, mesh: ./meshes/wheelie_bin/lid_mesh_8.obj, color: [0.07, 0.07, 0.08], texture: ../textures/plastic_1.jpg, texture_size: 0.35, gloss: 0.35, pose: {y: -0.475, z: 0.02}}
+      mesh_2: {shape: mesh, mesh: ./meshes/wheelie_bin/lid_mesh_9.obj, color: [0.06, 0.06, 0.065], texture: ../textures/plastic_1.jpg, texture_size: 0.35, gloss: 0.35}
       solid_1: {shape: box, size: [1.12, 0.97, 0.045], color: [0.07, 0.07, 0.08], visible: false, pose: {y: -0.475, z: 0.002}}
     pose: {y: 0.475, z: 1.135}
     joint: {type: revolute, axis: [1, 0, 0], limit: {lower: -1.9, upper: 0.0}, damping: 0.3, friction: 0.5}

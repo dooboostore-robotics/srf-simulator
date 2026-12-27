@@ -321,8 +321,8 @@ class Reader {
       const std::string file = free(plain(look_path.substr(look_path.find_last_of('/') + 1), "body"), files_), part = free(file, used);
       save_obj(mesh, (folder_ / (file + ".obj")).string());
       Json one = Json::object();
-      one["shape"] = "mesh", one["mesh"] = file + ".obj", one["color"] = numbers(look.color);
-      if (!look.texture.empty()) one["texture"] = look.texture;
+      one["shape"] = "mesh", one["mesh"] = "./" + file + ".obj", one["color"] = numbers(look.color);
+      if (!look.texture.empty()) one["texture"] = "./" + look.texture;
       if (!look.rough_map) one["roughness"] = rounded(look.roughness);
       if (!look.metallic_map && look.metallic > 0.01) one["metallic"] = std::round(look.metallic * 100) / 100;
       if (look.opacity < 1.0) one["opacity"] = rounded(look.opacity);

@@ -1,5 +1,5 @@
 # 두 손을 앞으로 뻗어 번갈아 고르는 시늉을 하는 작업자 (집지는 않는다). 나머지는 worker.yaml 그대로
-extends: worker.yaml
+extends: ./worker.yaml
 objects:
   left_arm: {animation: {duration: 1.965, delay: -0.98, iteration_count: infinite, direction: alternate, timing_function: ease-in-out, keyframes: {from: -0.42, to: -1.02}}}
   right_arm: {animation: {duration: 1.965, delay: -0.33, iteration_count: infinite, direction: alternate, timing_function: ease-in-out, keyframes: {from: -1.02, to: -0.42}}}

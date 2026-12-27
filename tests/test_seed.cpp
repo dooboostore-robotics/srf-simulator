@@ -18,7 +18,7 @@ namespace {
 using namespace srf_simulator;
 namespace fs = std::filesystem;
 
-const Packages kPackages = with_simulator_package({});
+const Paths kPaths = with_simulator_package({});
 const std::string kObjects = "package://srf_simulator/objects/";
 
 struct Folder {
@@ -27,7 +27,7 @@ struct Folder {
   ~Folder() { fs::remove_all(path); }
   WorldConfig world(const std::string& yaml, const std::string& name = "w.yaml") const {
     const std::string file = (path / name).string();
-    return WorldConfig::load(file, kPackages, {{file, yaml}});
+    return WorldConfig::load(file, kPaths, {{file, yaml}});
   }
 };
 
@@ -105,10 +105,10 @@ SRF_TEST(one_of_is_chosen_by_the_seed) {
   // 저장: 물려받은 모양은 다시 적지 않고, 뽑은 숫자로 같은 것이 된다
   const World random(world(", seed: random"));
   const std::string saved = (folder.path / "one_of.yaml").string();
-  random.config().save(saved, kPackages);
+  random.config().save(saved, kPaths);
   std::ifstream file(saved);
   CHECK(!has(std::string((std::istreambuf_iterator<char>(file)), {}), "one_of"));
-  CHECK_EQ(look(*random.find("can")), look(*World(WorldConfig::load(saved, kPackages)).find("can")));
+  CHECK_EQ(look(*random.find("can")), look(*World(WorldConfig::load(saved, kPaths)).find("can")));
   // 물려받는 쪽: 공통 조각을 덮으면 모든 모양에, 모양을 빼고 더할 수 있다
   const auto edited = world(", parts: {top: {color: [1, 0, 0]}}, one_of: {shape_6: null, mine: {parts: {top: null}}}").objects.at(0);
   CHECK_EQ(std::size_t{5}, edited.one_of.size());
@@ -121,11 +121,11 @@ SRF_TEST(one_of_is_chosen_by_the_seed) {
   // 다른 파일의 물건으로 바꿔 저장해도 (one_of 의 이름이 겹친다) 모양마다 그대로다
   const auto swapped = folder.path / "swapped.yaml";
   const std::string base = (folder.path / "base.yaml").string();
-  world("", "barrel").save(base, kPackages);
-  WorldConfig other = WorldConfig::load(base, kPackages);
+  world("", "barrel").save(base, kPaths);
+  WorldConfig other = WorldConfig::load(base, kPaths);
   other.objects.at(0) = world("", "bale").objects.at(0);
-  other.save_changes(swapped.string(), kPackages);
-  const auto back = WorldConfig::load(swapped.string(), kPackages).objects.at(0);
+  other.save_changes(swapped.string(), kPaths);
+  const auto back = WorldConfig::load(swapped.string(), kPaths).objects.at(0);
   CHECK_EQ(other.objects.at(0).one_of.size(), back.one_of.size());
   for (std::uint32_t seed = 0; seed <= back.one_of.size(); ++seed) {
     CHECK_EQ(other.objects.at(0).shape(seed).parts.size(), back.shape(seed).parts.size());
@@ -139,7 +139,7 @@ SRF_TEST(one_of_is_chosen_by_the_seed) {
   const auto said = [&](const std::string& fields) { return error_of([&] { (void)world(fields); }); };
   CHECK(has(said(", one_of: {shape_2: {mass: 1}}"), "shape_2"));
   CHECK(has(said(", one_of: {shape_2: {parts: {solid: null}}}"), "collides"));
-  CHECK(has(said(", one_of: {shape_2: {parts: {body: {mesh: none.obj}}}}"), "none.obj"));
+  CHECK(has(said(", one_of: {shape_2: {parts: {body: {mesh: ./none.obj}}}}"), "none.obj"));
 }
 
 SRF_TEST(door_leaves_follow_the_door) {

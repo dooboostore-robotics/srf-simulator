@@ -1,0 +1,39 @@
+# Boston Dynamics Spot + 팔 (56 kg)
+urdf: ./boston_dynamics/spot_description/urdf/spot_arm.urdf
+objects:                                 # 처음 자세 (rad)
+  fl_uleg: {joint: {position: 1.04}}
+  fl_lleg: {joint: {position: -1.8}}
+  fr_uleg: {joint: {position: 1.04}}
+  fr_lleg: {joint: {position: -1.8}}
+  hl_uleg: {joint: {position: 1.04}}
+  hl_lleg: {joint: {position: -1.8}}
+  hr_uleg: {joint: {position: 1.04}}
+  hr_lleg: {joint: {position: -1.8}}
+  arm_link_sh1: {joint: {position: -3.14}}
+  arm_link_el0: {joint: {position: 3.06}}
+body: {link: base_footprint, radius: 0.55, height: 0.75}
+legs:
+  joints:
+    fl_hx: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    fl_hy: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    fl_kn: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    fr_hx: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    fr_hy: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    fr_kn: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    hl_hx: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    hl_hy: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    hl_kn: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    hr_hx: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    hr_hy: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    hr_kn: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    arm_sh0: {gain: 100, speed_gain: 10, max_force: 90, armature: 0.01}
+    arm_sh1: {gain: 100, speed_gain: 10, max_force: 90, armature: 0.01}
+    arm_el0: {gain: 100, speed_gain: 10, max_force: 90, armature: 0.01}
+    arm_el1: {gain: 100, speed_gain: 10, max_force: 90, armature: 0.01}
+    arm_wr0: {gain: 40, speed_gain: 4, max_force: 30, armature: 0.01}
+    arm_wr1: {gain: 40, speed_gain: 4, max_force: 30, armature: 0.01}
+    arm_f1x: {gain: 40, speed_gain: 4, max_force: 30, armature: 0.005}
+  profile_speed: 2.0                     # rad/s. 어림
+  profile_acceleration: 6.0              # rad/s². 어림
+  hand_speed: 0.5
+  tool: arm_link_wr1

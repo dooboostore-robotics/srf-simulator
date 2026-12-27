@@ -7,26 +7,26 @@ rolling_friction: 0.001
 restitution: 0.05
 contact_time: 0.015
 parts:
-  mesh_1: {shape: mesh, mesh: meshes/bale/mesh_1.obj, color: [0.869, 0.876, 0.882], texture: ../textures/bale_cardboard.jpg, texture_size: 1.1, gloss: 0.05, roughness: 0.85, pose: {z: 0.55}}
-  mesh_2: {shape: mesh, mesh: meshes/bale/mesh_2.obj, color: [0.869, 0.876, 0.882], texture: ../textures/bale_cardboard.jpg, texture_size: 0.7, gloss: 0.05, roughness: 0.6}
-  mesh_3: {shape: mesh, mesh: meshes/bale/mesh_3.obj, color: [0.3, 0.3, 0.31], texture: ../textures/metal_2.jpg, texture_size: 0.1, gloss: 0.5}
+  mesh_1: {shape: mesh, mesh: ./meshes/bale/mesh_1.obj, color: [0.869, 0.876, 0.882], texture: ../textures/bale_cardboard.jpg, texture_size: 1.1, gloss: 0.05, roughness: 0.85, pose: {z: 0.55}}
+  mesh_2: {shape: mesh, mesh: ./meshes/bale/mesh_2.obj, color: [0.869, 0.876, 0.882], texture: ../textures/bale_cardboard.jpg, texture_size: 0.7, gloss: 0.05, roughness: 0.6}
+  mesh_3: {shape: mesh, mesh: ./meshes/bale/mesh_3.obj, color: [0.3, 0.3, 0.31], texture: ../textures/metal_2.jpg, texture_size: 0.1, gloss: 0.5}
   solid_1: {shape: box, size: [1.08259, 1.08628, 1.1], color: [0.869, 0.876, 0.882], visible: false}
 one_of:
   shape_2:
     parts:
-      mesh_1: {mesh: meshes/bale/mesh_4.obj, color: [0.878, 0.884, 0.883]}
-      mesh_2: {mesh: meshes/bale/mesh_5.obj, color: [0.878, 0.884, 0.883]}
-      mesh_3: {mesh: meshes/bale/mesh_6.obj}
+      mesh_1: {mesh: ./meshes/bale/mesh_4.obj, color: [0.878, 0.884, 0.883]}
+      mesh_2: {mesh: ./meshes/bale/mesh_5.obj, color: [0.878, 0.884, 0.883]}
+      mesh_3: {mesh: ./meshes/bale/mesh_6.obj}
       solid_1: {size: [1.07014, 1.06625, 1.1], color: [0.878, 0.884, 0.883]}
   shape_3:
     parts:
-      mesh_1: {mesh: meshes/bale/mesh_7.obj, color: [0.862, 0.879, 0.871]}
-      mesh_2: {mesh: meshes/bale/mesh_8.obj, color: [0.862, 0.879, 0.871]}
-      mesh_3: {mesh: meshes/bale/mesh_9.obj}
+      mesh_1: {mesh: ./meshes/bale/mesh_7.obj, color: [0.862, 0.879, 0.871]}
+      mesh_2: {mesh: ./meshes/bale/mesh_8.obj, color: [0.862, 0.879, 0.871]}
+      mesh_3: {mesh: ./meshes/bale/mesh_9.obj}
       solid_1: {size: [1.05911, 1.07123, 1.1], color: [0.862, 0.879, 0.871]}
   shape_4:
     parts:
-      mesh_1: {mesh: meshes/bale/mesh_10.obj, color: [0.958, 0.951, 0.944]}
-      mesh_2: {mesh: meshes/bale/mesh_11.obj, color: [0.958, 0.951, 0.944]}
-      mesh_3: {mesh: meshes/bale/mesh_12.obj}
+      mesh_1: {mesh: ./meshes/bale/mesh_10.obj, color: [0.958, 0.951, 0.944]}
+      mesh_2: {mesh: ./meshes/bale/mesh_11.obj, color: [0.958, 0.951, 0.944]}
+      mesh_3: {mesh: ./meshes/bale/mesh_12.obj}
       solid_1: {size: [1.08129, 1.07205, 1.1], color: [0.958, 0.951, 0.944]}

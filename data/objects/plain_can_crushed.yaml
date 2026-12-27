@@ -1,5 +1,5 @@
 # 상표 없는 접힌 캔
-extends: coca_cola_can_crushed.yaml
+extends: ./coca_cola_can_crushed.yaml
 parts:
   body: {texture: ../textures/plain_can_1.jpg}
 one_of:

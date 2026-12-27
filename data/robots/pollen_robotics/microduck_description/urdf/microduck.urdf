@@ -1,0 +1,134 @@
+<?xml version="1.0" ?>
+<robot name="microduck">
+  <material name="color_10"><color rgba="0.26 0.28 0.3 1"/></material>
+  <material name="color_1"><color rgba="0.29 0.29 0.29 1"/></material>
+  <material name="color_2"><color rgba="0.35 0.38 0.4 1"/></material>
+  <material name="color_12"><color rgba="0.7 0.68 0.62 1"/></material>
+  <material name="color_13"><color rgba="0.77 0.89 0.95 1"/></material>
+  <material name="color_3"><color rgba="0.8 0.78 0.71 1"/></material>
+  <material name="color_11"><color rgba="0.8 0.8 0.8 1"/></material>
+  <material name="color_4"><color rgba="0.81 0.86 0.9 1"/></material>
+  <material name="color_5"><color rgba="0.85 0.85 0.84 1"/></material>
+  <material name="color_7"><color rgba="0.92 0.92 0.92 1"/></material>
+  <material name="color_8"><color rgba="0.97 0.53 0 1"/></material>
+  <material name="color_9"><color rgba="0.98 0.71 0 1"/></material>
+  <material name="color_6"><color rgba="1 0.76 0.05 1"/></material>
+  <link name="base_footprint"/>
+  <link name="trunk_base">
+    <inertial><origin xyz="-0.0199039 -1.87539e-05 0.00353488" rpy="0.6526226 -0.0862601 1.683521"/><mass value="0.220155"/><inertia ixx="0.0001749723" ixy="0" ixz="0" iyy="0.0001739551" iyz="0" izz="0.0001135856"/></inertial>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/trunk_base.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/trunk_base_1.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/trunk_base_2.stl"/></geometry><material name="color_3"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/trunk_base_3.stl"/></geometry><material name="color_4"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/trunk_base_4.stl"/></geometry><material name="color_5"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/trunk_base_5.stl"/></geometry><material name="color_6"/></visual>
+    <collision><geometry><mesh filename="package://microduck_description/meshes/collision/trunk_base.stl"/></geometry></collision>
+  </link>
+  <link name="yaw2roll">
+    <inertial><origin xyz="0.00194374 -3.17942e-06 0.01693" rpy="-0.04694432 -0.0007811849 1.57201"/><mass value="0.028088"/><inertia ixx="5.101293e-06" ixy="0" ixz="0" iyy="4.165564e-06" iyz="0" izz="3.087044e-06"/></inertial>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/yaw2roll.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/yaw2roll_1.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/yaw2roll_2.stl"/></geometry><material name="color_4"/></visual>
+  </link>
+  <link name="hip_l">
+    <inertial><origin xyz="-1.13606e-06 0.0113488 -0.00536263" rpy="0.8117973 -0.0001477374 0.0002799638"/><mass value="0.005234"/><inertia ixx="9.62065e-07" ixy="0" ixz="0" iyy="9.257333e-07" iyz="0" izz="2.759217e-07"/></inertial>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/hip_l.stl"/></geometry><material name="color_3"/></visual>
+  </link>
+  <link name="upper_leg_left">
+    <inertial><origin xyz="0.0221708 -0.00641174 0.016135" rpy="1.548772 0.7782397 1.090194"/><mass value="0.065082"/><inertia ixx="2.710203e-05" ixy="0" ixz="0" iyy="2.512642e-05" iyz="0" izz="1.137405e-05"/></inertial>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/upper_leg_left.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/upper_leg_left_1.stl"/></geometry><material name="color_3"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/upper_leg_left_2.stl"/></geometry><material name="color_4"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/upper_leg_left_3.stl"/></geometry><material name="color_5"/></visual>
+  </link>
+  <link name="leg_left">
+    <inertial><origin xyz="0.0306362 0.000300167 -0.00911026" rpy="1.891747 0.02773083 1.58298"/><mass value="0.02425"/><inertia ixx="6.375225e-06" ixy="0" ixz="0" iyy="5.724822e-06" iyz="0" izz="2.145214e-06"/></inertial>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/leg_left.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/leg_left_1.stl"/></geometry><material name="color_3"/></visual>
+    <collision><geometry><mesh filename="package://microduck_description/meshes/collision/leg_left.stl"/></geometry></collision>
+  </link>
+  <link name="ankle_left">
+    <inertial><origin xyz="-0.00567296 -0.0134307 -0.0156558" rpy="1.634567 -0.02747381 1.647169"/><mass value="0.029302"/><inertia ixx="1.164641e-05" ixy="0" ixz="0" iyy="8.259491e-06" iyz="0" izz="6.717607e-06"/></inertial>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/ankle_left.stl"/></geometry><material name="color_7"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/ankle_left_1.stl"/></geometry><material name="color_8"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/ankle_left_2.stl"/></geometry><material name="color_9"/></visual>
+    <collision><geometry><mesh filename="package://microduck_description/meshes/collision/ankle_left.stl"/></geometry></collision>
+  </link>
+  <link name="cable_guide">
+    <inertial><origin xyz="0.000728261 -0.0236875 0.0154416" rpy="1.565265 0.179371 0.001535996"/><mass value="0.048732"/><inertia ixx="2.034659e-05" ixy="0" ixz="0" iyy="1.903331e-05" iyz="0" izz="4.964091e-06"/></inertial>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/cable_guide.stl"/></geometry><material name="color_10"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/cable_guide_1.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/cable_guide_2.stl"/></geometry><material name="color_11"/></visual>
+  </link>
+  <link name="neck_pitch">
+    <inertial><origin xyz="0 -0.00731749 -0.0147481" rpy="0.01448547 3.270385e-06 4.737639e-08"/><mass value="0.006309"/><inertia ixx="1.47561e-06" ixy="0" ixz="0" iyy="1.214128e-06" iyz="0" izz="5.584824e-07"/></inertial>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/neck_pitch.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/neck_pitch_1.stl"/></geometry><material name="color_12"/></visual>
+  </link>
+  <link name="yaw_bearing_surface">
+    <inertial><origin xyz="-0.00614975 0.000437311 0.0160437" rpy="2.037727 0.1281371 1.677701"/><mass value="0.032476"/><inertia ixx="5.535475e-06" ixy="0" ixz="0" iyy="5.116831e-06" iyz="0" izz="4.365054e-06"/></inertial>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/yaw_bearing_surface.stl"/></geometry><material name="color_10"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/yaw_bearing_surface_1.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/yaw_bearing_surface_2.stl"/></geometry><material name="color_13"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/yaw_bearing_surface_3.stl"/></geometry><material name="color_4"/></visual>
+  </link>
+  <link name="bottom_head_shell">
+    <inertial><origin xyz="0.000187147 -0.00915993 -0.0272873" rpy="-0.02247203 0.135374 1.57189"/><mass value="0.193322"/><inertia ixx="0.0003029599" ixy="0" ixz="0" iyy="0.0002416275" iyz="0" izz="0.0001251516"/></inertial>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/bottom_head_shell.stl"/></geometry><material name="color_10"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/bottom_head_shell_1.stl"/></geometry><material name="color_3"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/bottom_head_shell_2.stl"/></geometry><material name="color_4"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/bottom_head_shell_3.stl"/></geometry><material name="color_8"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/bottom_head_shell_4.stl"/></geometry><material name="color_6"/></visual>
+  </link>
+  <link name="jaw">
+    <inertial><origin xyz="-0.0351299 -0.0140057 -0.0386668" rpy="0.08840383 0.007450111 1.810502"/><mass value="0.015752"/><inertia ixx="2.164479e-05" ixy="0" ixz="0" iyy="1.598631e-05" iyz="0" izz="6.357157e-06"/></inertial>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/jaw.stl"/></geometry><material name="color_8"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/jaw_1.stl"/></geometry><material name="color_9"/></visual>
+  </link>
+  <link name="yaw2roll_2">
+    <inertial><origin xyz="0.00194374 5.74041e-05 0.01693" rpy="-0.0470153 0.002775005 1.558493"/><mass value="0.028088"/><inertia ixx="5.101447e-06" ixy="0" ixz="0" iyy="4.18772e-06" iyz="0" izz="3.109313e-06"/></inertial>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/yaw2roll_2.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/yaw2roll_2_1.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/yaw2roll_2_2.stl"/></geometry><material name="color_4"/></visual>
+  </link>
+  <link name="hip_l_2">
+    <inertial><origin xyz="0.0113488 1.13604e-06 -0.00536263" rpy="2.329795 0.0001477374 1.571076"/><mass value="0.005234"/><inertia ixx="9.62065e-07" ixy="0" ixz="0" iyy="9.257333e-07" iyz="0" izz="2.759217e-07"/></inertial>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/hip_l_2.stl"/></geometry><material name="color_3"/></visual>
+  </link>
+  <link name="upper_leg_right">
+    <inertial><origin xyz="0.0221723 0.00645127 0.0161348" rpy="1.548022 -0.7598586 2.050394"/><mass value="0.065082"/><inertia ixx="2.704918e-05" ixy="0" ixz="0" iyy="2.511338e-05" iyz="0" izz="1.130254e-05"/></inertial>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/upper_leg_right.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/upper_leg_right_1.stl"/></geometry><material name="color_3"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/upper_leg_right_2.stl"/></geometry><material name="color_4"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/upper_leg_right_3.stl"/></geometry><material name="color_5"/></visual>
+  </link>
+  <link name="leg_right">
+    <inertial><origin xyz="0.0306357 -0.000352929 -0.00911035" rpy="1.891756 -0.03371774 1.556116"/><mass value="0.02425"/><inertia ixx="6.376242e-06" ixy="0" ixz="0" iyy="5.744988e-06" iyz="0" izz="2.16481e-06"/></inertial>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/leg_right.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/leg_right_1.stl"/></geometry><material name="color_3"/></visual>
+    <collision><geometry><mesh filename="package://microduck_description/meshes/collision/leg_right.stl"/></geometry></collision>
+  </link>
+  <link name="ankle_right">
+    <inertial><origin xyz="-0.00567115 0.01343 -0.0156543" rpy="1.634382 0.02754267 1.494376"/><mass value="0.029302"/><inertia ixx="1.164716e-05" ixy="0" ixz="0" iyy="8.259751e-06" iyz="0" izz="6.718036e-06"/></inertial>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/ankle_right.stl"/></geometry><material name="color_7"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/ankle_right_1.stl"/></geometry><material name="color_8"/></visual>
+    <visual><geometry><mesh filename="package://microduck_description/meshes/ankle_right_2.stl"/></geometry><material name="color_9"/></visual>
+    <collision><geometry><mesh filename="package://microduck_description/meshes/collision/ankle_right.stl"/></geometry></collision>
+  </link>
+  <joint name="base_footprint_joint" type="fixed"><origin xyz="0 0 0.1065266"/><parent link="base_footprint"/><child link="trunk_base"/></joint>
+  <joint name="left_hip_yaw" type="revolute"><origin xyz="0.00714386 0.0175 -0.005" rpy="3.141593 0 0"/><parent link="trunk_base"/><child link="yaw2roll"/><axis xyz="0 0 1"/><limit lower="-0.4363323" upper="0.5235988" effort="0.96" velocity="10"/></joint>
+  <joint name="left_hip_roll" type="revolute"><origin xyz="0.0166 0 0.0125" rpy="0 -1.570796 -3.141593"/><parent link="yaw2roll"/><child link="hip_l"/><axis xyz="0 0 1"/><limit lower="-0.3839724" upper="0.3839724" effort="0.96" velocity="10"/></joint>
+  <joint name="left_hip_pitch" type="revolute"><origin xyz="0 0.021 -0.0185" rpy="0 1.570796 1.570796"/><parent link="hip_l"/><child link="upper_leg_left"/><axis xyz="0 0 1"/><limit lower="-1.570796" upper="1.570796" effort="0.96" velocity="10"/></joint>
+  <joint name="left_knee" type="revolute"><origin xyz="0.0357771 -0.022 0" rpy="-3.141593 0 -1.570796"/><parent link="upper_leg_left"/><child link="leg_left"/><axis xyz="0 0 1"/><limit lower="-1.570796" upper="1.570796" effort="0.96" velocity="10"/></joint>
+  <joint name="left_ankle" type="revolute"><origin xyz="0.042 0 -0.0265" rpy="-3.141593 0 -1.570796"/><parent link="leg_left"/><child link="ankle_left"/><axis xyz="0 0 1"/><limit lower="-1.570796" upper="1.570796" effort="0.96" velocity="10"/></joint>
+  <joint name="neck_pitch" type="revolute"><origin xyz="0.0271439 0.0145 0.0325" rpy="-1.570796 0 3.141593"/><parent link="trunk_base"/><child link="cable_guide"/><axis xyz="0 0 1"/><limit lower="-1.570796" upper="1.047198" effort="0.96" velocity="10"/></joint>
+  <joint name="head_pitch" type="revolute"><origin xyz="-7.482e-06 -0.0500229 0" rpy="-3.141593 0 3.141593"/><parent link="cable_guide"/><child link="neck_pitch"/><axis xyz="0 0 1"/><limit lower="-1.570796" upper="1.570796" effort="0.96" velocity="10"/></joint>
+  <joint name="head_yaw" type="revolute"><origin xyz="0 -0.0167931 -0.0146" rpy="0 -1.570796 1.570796"/><parent link="neck_pitch"/><child link="yaw_bearing_surface"/><axis xyz="0 0 1"/><limit lower="-2.96706" upper="2.96706" effort="0.96" velocity="10"/></joint>
+  <joint name="head_roll" type="revolute"><origin xyz="0 0.016 0.0165" rpy="-1.570796 0 0"/><parent link="yaw_bearing_surface"/><child link="bottom_head_shell"/><axis xyz="0 0 1"/><limit lower="-0.4363323" upper="0.4363323" effort="0.96" velocity="10"/></joint>
+  <joint name="mouth" type="revolute"><origin xyz="0.0401 -0.0032 -0.016" rpy="0 -1.570796 3.141593"/><parent link="bottom_head_shell"/><child link="jaw"/><axis xyz="0 0 1"/><limit lower="-0.08726646" upper="0.5235988" effort="0.96" velocity="10"/></joint>
+  <joint name="right_hip_yaw" type="revolute"><origin xyz="0.00714386 -0.0175 -0.005" rpy="3.141593 0 0"/><parent link="trunk_base"/><child link="yaw2roll_2"/><axis xyz="0 0 1"/><limit lower="-0.5235988" upper="0.4363323" effort="0.96" velocity="10"/></joint>
+  <joint name="right_hip_roll" type="revolute"><origin xyz="0.0166 0 0.0125" rpy="1.570796 0 1.570796"/><parent link="yaw2roll_2"/><child link="hip_l_2"/><axis xyz="0 0 1"/><limit lower="-0.3839724" upper="0.3839724" effort="0.96" velocity="10"/></joint>
+  <joint name="right_hip_pitch" type="revolute"><origin xyz="0.021 0 -0.0185" rpy="0 1.570796 0"/><parent link="hip_l_2"/><child link="upper_leg_right"/><axis xyz="0 0 1"/><limit lower="-1.570796" upper="1.570796" effort="0.96" velocity="10"/></joint>
+  <joint name="right_knee" type="revolute"><origin xyz="0.0357771 0.022 0" rpy="3.141593 0 1.570796"/><parent link="upper_leg_right"/><child link="leg_right"/><axis xyz="0 0 1"/><limit lower="-1.570796" upper="1.570796" effort="0.96" velocity="10"/></joint>
+  <joint name="right_ankle" type="revolute"><origin xyz="0.042 0 -0.0265" rpy="3.141593 0 1.570796"/><parent link="leg_right"/><child link="ankle_right"/><axis xyz="0 0 1"/><limit lower="-1.570796" upper="1.570796" effort="0.96" velocity="10"/></joint>
+</robot>

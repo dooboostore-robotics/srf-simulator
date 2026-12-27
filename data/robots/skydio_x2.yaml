@@ -1,0 +1,9 @@
+# Skydio X2 (1.3 kg): 몸 좌표 속도 명령을 따라 난다. 프로펠러의 힘은 흉내 내지 않는다
+urdf: ./skydio/x2_description/urdf/skydio_x2.urdf
+body: {radius: 0.35, height: 0.12}
+fly:
+  altitude: 1.0                          # m
+  max_altitude: 10.0
+  climb_speed: 0.5                       # m/s
+  response_time: 0.3                    # s, 속도가 명령을 따라가는 시간 상수
+  odom_period: 0.02

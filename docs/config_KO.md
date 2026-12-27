@@ -8,7 +8,7 @@
 |---|---|---|
 | 월드 | `gravity`, `seed`, `ground`, `lighting`, `objects`, `robots`, `one_of` | `WorldConfig::load` |
 | 물건 | 물건 하나, `extends` 로 부른다 | `ObjectConfig::load` |
-| 로봇 | 몸을 움직이는 법: `body`, `drive`, `lidar`, `imu`, `arm`, `fly`, `noise` (`robots/*_robot.yaml`) | `RobotConfig::load` |
+| 로봇 | 로봇 하나: `urdf` 와 움직이는 법. `extends` 로 쓴다 ([아래](#로봇-robots)) | `RobotConfig::load` |
 | 물성 | `ground`, `objects`, `robots`: 재서 얻은 값, 월드의 값을 덮는다 (`--physics`) | `PhysicsConfig::load` |
 
 ```yaml
@@ -20,7 +20,7 @@ objects:
   can_2: {extends: package://srf_simulator/objects/coca_cola_can_crushed.yaml}
 ```
 
-`extends` 는 파일을 물려받는다. 다른 칸만 적는다. `이름: null` 은 물려받은 물건을 뺀다. `srf_simulator_world --objects` 가 물건 파일의 목록을 보인다. 만들어 둔 월드는 `data/worlds/` 에 있다: `arena`, `blue-maze`, `blue-maze-2`, `brick-room`, `cabinet`, `classroom`, `coworking`, `maze`, `office`, `recycling-facility`, `recycling-plant`, `room`, `town`. 코드에서는 `World world(WorldConfig::load("package://srf_simulator/worlds/office.yaml", with_simulator_package({})));`
+경로 (`extends` · `mesh` · `texture` · `urdf` · `srdf`): `./x` 와 `../x` 는 그것을 적은 파일 기준, 앞에 아무것도 없는 `x/y` 는 앱의 base 폴더 기준 ([srf-engine](https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/README_KO.md#설정-파일의-경로)), `package://<이름>/…` 는 그 package 기준이다. `extends` 는 파일을 물려받는다. 다른 칸만 적는다. `이름: null` 은 물려받은 물건을 뺀다. `srf_simulator_world --objects` 가 물건 파일의 목록을 보인다. 만들어 둔 월드는 `data/worlds/` 에 있다: `arena`, `blue-maze`, `blue-maze-2`, `brick-room`, `cabinet`, `classroom`, `coworking`, `maze`, `office`, `recycling-facility`, `recycling-plant`, `room`, `town`. 코드에서는 `World world(WorldConfig::load("package://srf_simulator/worlds/office.yaml", with_simulator_package({})));`
 
 ## 물건
 
@@ -79,6 +79,29 @@ objects:
 | 0.3 | 0.18 – 0.20 | 0.30 – 0.31 | 0.29 – 0.30 | 0.22 – 0.23 |
 | 0.6 | 0.54 – 0.55 | 0.62 | 0.60 | 0.58 |
 | 0.8 | 0.77 – 0.78 | 0.82 | 0.81 | 0.78 – 0.79 |
+
+## 로봇 (`robots`)
+
+```yaml
+robots:
+  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation.yaml, pose: {x: 0.7, y: 0.7}}
+```
+
+로봇은 파일 하나이고, `objects` 가 아니라 `robots` 에 놓는다. 이름은 App 의 이름이다. 같은 월드의 물건은 그 이름을 쓸 수 없다.
+
+| 칸 | 뜻 |
+|---|---|
+| `urdf` | 꼭 있어야 한다. 모양, 크기, 무게, 관절 한계가 여기서 온다 |
+| `pose` | 서 있는 자리. `x`, `y`, `yaw` 만 |
+| `objects` | URDF 의 link 에 덮는 값, 이름으로 (`mass`, `friction`, `joint` …) |
+| `body` | 몸 전체의 `link`, `radius`, `height`, `center_of_mass`, `friction`, `joint_damping`, `joint_armature` |
+| `drive`, `arm`, `legs`, `fly` | 두 바퀴, 팔, 다리로 서는 몸, 날기. 하나는 있어야 한다. `legs` 는 `arm` 과 같은 칸에 온몸의 관절을 적고 다른 것과 같이 적지 않는다: 몸이 바닥에 고정되지 않는다. 서는 자세는 `objects: {<link>: {joint: {position: 0.9}}}` |
+| `drive.tire` | `{elasticity, thickness}`: 바퀴마다 두른 고무의 탄성 (MPa) 과 두께 (m). 얼마나 눌리는지, 닿은 길이, 그 안의 압력은 바퀴에 실린 무게와 URDF 의 원통 크기에서 저절로 나온다. 더 실린 쪽이 더 눌린다: 몸이 기울고, 돌 때 바깥 바퀴로 무게가 옮겨가고, 눌린 바퀴는 한 바퀴에 덜 간다. 고무는 2 – 5, 스펀지는 0.03 – 0.3 (어림). 4 mm 고무를 두른 TurtleBot 은 0.1 mm 만 눌린다. 안 적으면 딱딱하다. 옆으로 휘는 것 · 열 · 공기압은 없다 |
+| `lidar`, `imu` | 센서: 달린 link, 주기, 재는 거리 |
+| `noise` | 로봇을 `noisy` 로 만들었을 때만 |
+| `command_delay`, `status_delay`, `current_ratio` | s, s: 명령이 닿기까지와 잰 값이 돌아오기까지. 모터가 전류로 셈한 것보다 몇 배의 힘을 내나 |
+
+내 로봇: [`data/robots`](../data/robots/README_KO.md) 에서 가장 가까운 파일을 복사해 `urdf` 와 값을 고친다. 물성 파일도 똑같이 덮는다: `robots: {pak: {objects: {base_link: {mass: 1.9}}, command_delay: 0.03}}`. 이름은 로봇의 이름이거나 물려받은 파일의 이름이다.
 
 ## 애니메이션 (`animation`)
 
@@ -156,10 +179,10 @@ bottle: {extends: package://srf_simulator/objects/pokemon_soda_bottle_soft.yaml,
 ```yaml
 # data/objects/coca_cola_can.yaml
 parts:                                  # 물건 그대로: seed 0
-  body:  {shape: mesh, mesh: meshes/coca_cola_can/body.obj, texture: ../textures/coca_cola_250ml_wrap.jpg}
+  body:  {shape: mesh, mesh: ./meshes/coca_cola_can/body.obj, texture: ../textures/coca_cola_250ml_wrap.jpg}
   solid: {shape: cylinder, radius: 0.02625, height: 0.133, visible: false}
 one_of:                                 # 다른 모양들: 위의 물건에서 다른 칸만
-  shape_2: {parts: {body: {mesh: meshes/coca_cola_can/body_dented_1.obj, pose: {yaw: 1.87}}}}   # seed 1
+  shape_2: {parts: {body: {mesh: ./meshes/coca_cola_can/body_dented_1.obj, pose: {yaw: 1.87}}}}   # seed 1
   shape_3: {parts: {body: null, bag: {shape: box, size: [0.1, 0.1, 0.1]}}}                      # seed 2: null 은 부품을 뺀다
 ```
 
@@ -195,7 +218,7 @@ one_of:
   layout_3: {objects: {stool: {extends: package://srf_simulator/objects/stool.yaml, pose: {y: 1}}}, lighting: {key: 0.2}}
 ```
 
-배치에는 `objects`, `ground`, `lighting` 을 적는다. 중력과 로봇은 모든 배치가 같다. 같은 seed 로 물건의 모양도 고르므로, 제 `seed` 가 없는 물건은 배치가 바뀌면 모양도 바뀔 수 있다. 도는 월드를 저장하면 그때 돌던 배치만 적힌다.
+배치에는 `objects`, `ground`, `lighting` 과 로봇의 다른 자리 (`robots: {pak: {pose: {x: 2}}}`) 를 적는다. 중력과 로봇의 다른 것은 모든 배치가 같다. 같은 seed 로 물건의 모양도 고르므로, 제 `seed` 가 없는 물건은 배치가 바뀌면 모양도 바뀔 수 있다. 도는 월드를 저장하면 그때 돌던 배치만 적힌다.
 
 ## 저장
 

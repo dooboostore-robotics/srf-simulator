@@ -12,8 +12,8 @@ parts:
   solid_3: {shape: box, size: [0.3, 0.008, 0.144], color: [0.063, 0.163, 0.453], visible: false, pose: {x: 0.194, z: 0.006, yaw: 1.5708}}
   solid_4: {shape: box, size: [0.4, 0.008, 0.144], color: [0.063, 0.163, 0.453], visible: false, pose: {y: 0.144, z: 0.006, yaw: 3.14159}}
   solid_5: {shape: box, size: [0.3, 0.008, 0.144], color: [0.063, 0.163, 0.453], visible: false, pose: {x: -0.194, z: 0.006, yaw: 4.71239}}
-  mesh_1: {shape: mesh, mesh: meshes/sorting_basket/mesh_1.obj, color: [0.063, 0.163, 0.453], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
-  mesh_2: {shape: mesh, mesh: meshes/sorting_basket/mesh_2.obj, color: [0.016, 0.041, 0.113], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.1}
+  mesh_1: {shape: mesh, mesh: ./meshes/sorting_basket/mesh_1.obj, color: [0.063, 0.163, 0.453], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+  mesh_2: {shape: mesh, mesh: ./meshes/sorting_basket/mesh_2.obj, color: [0.016, 0.041, 0.113], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.1}
 one_of:
   shape_2:
     parts:

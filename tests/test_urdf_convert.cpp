@@ -21,7 +21,7 @@ struct Folder {
   Folder() { fs::remove_all(path), fs::create_directories(path); }
   ~Folder() { fs::remove_all(path); }
 };
-const Packages kPackages = with_simulator_package({});
+const Paths kPaths = with_simulator_package({});
 
 void same(const ObjectConfig& a, const ObjectConfig& b) {
   CHECK(a.objects.size() == b.objects.size());
@@ -54,14 +54,14 @@ void runs(const ObjectConfig& object) {
 SRF_TEST(an_object_goes_to_urdf_and_back) {
   Folder folder;
   for (const char* name : {"drawer_cabinet", "door", "office_chair"}) {
-    const auto object = ObjectConfig::load("package://srf_simulator/objects/" + std::string(name) + ".yaml", kPackages);
+    const auto object = ObjectConfig::load("package://srf_simulator/objects/" + std::string(name) + ".yaml", kPaths);
     const auto out = robots::export_urdf(object, folder.path.string());
     std::string why;
     mjSpec* spec = read_urdf(out.file, why, {});  // 남의 프로그램 (MuJoCo) 도 읽는다
     CHECK(spec != nullptr);
     if (spec != nullptr) mj_deleteSpec(spec);
     CHECK(fs::exists(folder.path / (std::string(name) + "_description") / "package.xml"));
-    const auto back = ObjectConfig::load(robots::import_urdf(out.file, folder.path.string(), {}).file, kPackages);
+    const auto back = ObjectConfig::load(robots::import_urdf(out.file, folder.path.string(), {}).file, kPaths);
     same(object, back);
     runs(back);
   }
@@ -73,7 +73,7 @@ SRF_TEST(an_axis_may_point_anywhere) {
   std::ofstream(file) << R"(<robot name="slanted"><link name="world"/><link name="arm"><inertial><mass value="2"/><inertia ixx="0.1" iyy="0.1" izz="0.1" ixy="0" ixz="0" iyz="0"/></inertial>
 <collision><origin xyz="0.2 0 0" rpy="0.4 0 1.5708"/><geometry><box size="0.3 0.1 0.05"/></geometry></collision></link>
 <joint name="j" type="revolute"><parent link="world"/><child link="arm"/><origin xyz="0 0 1" rpy="0.3 0.2 0.1"/><axis xyz="1 1 0.5"/><limit lower="-1" upper="1" effort="1" velocity="1"/><dynamics damping="0.7" friction="0.2"/></joint></robot>)";
-  const auto object = ObjectConfig::load(robots::import_urdf(file, folder.path.string(), {}).file, kPackages);
+  const auto object = ObjectConfig::load(robots::import_urdf(file, folder.path.string(), {}).file, kPaths);
   CHECK(object.body_type == BodyType::Static && object.objects.size() == 1);
   const auto& arm = object.objects.at(0);
   CHECK_NEAR(arm.joint->axis[2] / arm.joint->axis[0], 0.5, 1e-6);
@@ -84,8 +84,8 @@ SRF_TEST(an_axis_may_point_anywhere) {
 SRF_TEST(the_robots_of_the_library_open_as_objects) {
   Folder folder;
   for (const char* name : {"robotis/turtlebot3_description/urdf/turtlebot3_waffle_pi.urdf", "universal_robots/ur_description/urdf/ur5e.urdf", "robotis/turtlebot3_manipulation_description/urdf/turtlebot3_manipulation.urdf", "drone_description/urdf/drone.urdf"}) {
-    const auto done = robots::import_urdf(robots::robots_directory() + "/" + name, folder.path.string(), kPackages);
+    const auto done = robots::import_urdf(robots::robots_directory() + "/" + name, folder.path.string(), kPaths);
     for (const auto& note : done.notes) std::printf("  %s: %s\n", fs::path(name).stem().c_str(), note.c_str());
-    runs(ObjectConfig::load(done.file, kPackages));
+    runs(ObjectConfig::load(done.file, kPaths));
   }
 }

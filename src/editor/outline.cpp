@@ -53,7 +53,7 @@ void walk(const Json& node, const Keys& at, bool deep, std::uint32_t shape, cons
     where.insert(where.end(), {"one_of", name});
     own = Documents::seen(node, {"one_of", name});
   }
-  if (!deep) return list(own, where, "objects", where != at);  // 월드의 배치는 물건을 바꾼다
+  if (!deep) return list(own, where, "robots", false), list(own, where, "objects", where != at);  // 월드의 배치는 물건을 바꾼다. 로봇은 어느 배치에나 있다
   for (const char* kind : {"objects", "parts", "lights"}) list(own, where, kind, where != at);
 }
 // 나무에서의 자리: 모양은 줄이 따로 없다 (탭이다)
@@ -91,6 +91,11 @@ QIcon icon_of(const Look& look) {
     painter.drawEllipse(QRectF(4.5, 4.5, 7, 7));
     painter.setPen(QPen(QColor(255, 214, 90), 1.3));
     for (int i = 0; i < 8; ++i) painter.drawLine(QPointF(8 + 5.2 * std::cos(i * M_PI / 4), 8 + 5.2 * std::sin(i * M_PI / 4)), QPointF(8 + 7 * std::cos(i * M_PI / 4), 8 + 7 * std::sin(i * M_PI / 4)));
+  } else if (look.kind == "robots") {
+    const QColor color(90, 200, 230);
+    painter.setPen(QPen(color, 1.3)), painter.setBrush(QColor(color.red(), color.green(), color.blue(), 90));
+    painter.drawRoundedRect(QRectF(2.5, 5, 11, 8), 2, 2);
+    painter.drawLine(QPointF(8, 5), QPointF(8, 2)), painter.drawEllipse(QPointF(5.7, 9), 0.9, 0.9), painter.drawEllipse(QPointF(10.3, 9), 0.9, 0.9);
   } else if (look.kind == "objects") {  // 안의 물건은 그 관절의 색으로 뼈, 맨 위 물건은 상자
     const QColor color = look.joint == "-" ? QColor(255, 170, 80) : color_of(type_of(look.joint));
     painter.setPen(QPen(color, 1.3)), painter.setBrush(look.joint == "-" || !look.joint.empty() ? QColor(color.red(), color.green(), color.blue(), 90) : Qt::NoBrush);
@@ -222,7 +227,7 @@ void Outline::refresh() {
       item->setData(0, kAt, pack(at));
       item->setFlags(item->flags() | Qt::ItemIsEditable);
       const std::string& kind = at[at.size() - 2];
-      const char* what = kind == "parts" ? i18n::tr("srf-simulator.editor.a_part") : kind == "lights" ? i18n::tr("srf-simulator.editor.a_light") : i18n::tr("srf-simulator.editor.an_object");
+      const char* what = kind == "parts" ? i18n::tr("srf-simulator.editor.a_part") : kind == "lights" ? i18n::tr("srf-simulator.editor.a_light") : kind == "robots" ? i18n::tr("srf-simulator.editor.a_robot") : i18n::tr("srf-simulator.editor.an_object");
       item->setToolTip(0, one["shape"].is_string() ? QString("%1 (%2)").arg(what, QString::fromStdString(one["shape"].as_string())) : QString(what));
       const Look look = look_of(at, one, whole_ == Whole::Object);
       item->setIcon(0, icon_of(look));

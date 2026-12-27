@@ -1,0 +1,27 @@
+# Enactic OpenArm: 받침대 위의 두 팔 (7 관절씩) 과 두 손. 손가락도 관절로 부린다 (m)
+urdf: ./enactic/openarm_description/urdf/openarm.urdf
+body: {link: openarm_body_link0, radius: 0.25, height: 1.0, friction: 0.9}
+arm:
+  joints:
+    openarm_left_finger_joint1: {gain: 10, speed_gain: 0.2, max_force: 7, armature: 0.002}
+    openarm_left_finger_joint2: {gain: 10, speed_gain: 0.2, max_force: 7, armature: 0.002}
+    openarm_left_joint1: {gain: 230, speed_gain: 2.7, max_force: 40, armature: 0.016}
+    openarm_left_joint2: {gain: 230, speed_gain: 2.7, max_force: 40, armature: 0.016}
+    openarm_left_joint3: {gain: 190, speed_gain: 2.2, max_force: 27, armature: 0.03}
+    openarm_left_joint4: {gain: 190, speed_gain: 2.2, max_force: 27, armature: 0.03}
+    openarm_left_joint5: {gain: 30, speed_gain: 1.5, max_force: 7, armature: 0.002}
+    openarm_left_joint6: {gain: 30, speed_gain: 1.5, max_force: 7, armature: 0.002}
+    openarm_left_joint7: {gain: 30, speed_gain: 1.5, max_force: 7, armature: 0.002}
+    openarm_right_finger_joint1: {gain: 10, speed_gain: 0.2, max_force: 7, armature: 0.002}
+    openarm_right_finger_joint2: {gain: 10, speed_gain: 0.2, max_force: 7, armature: 0.002}
+    openarm_right_joint1: {gain: 230, speed_gain: 2.7, max_force: 40, armature: 0.016}
+    openarm_right_joint2: {gain: 230, speed_gain: 2.7, max_force: 40, armature: 0.016}
+    openarm_right_joint3: {gain: 190, speed_gain: 2.2, max_force: 27, armature: 0.03}
+    openarm_right_joint4: {gain: 190, speed_gain: 2.2, max_force: 27, armature: 0.03}
+    openarm_right_joint5: {gain: 30, speed_gain: 1.5, max_force: 7, armature: 0.002}
+    openarm_right_joint6: {gain: 30, speed_gain: 1.5, max_force: 7, armature: 0.002}
+    openarm_right_joint7: {gain: 30, speed_gain: 1.5, max_force: 7, armature: 0.002}
+  profile_speed: 2.0                     # rad/s. 어림
+  profile_acceleration: 8.0              # rad/s². 어림
+  hand_speed: 0.6
+  tool: openarm_right_tcp

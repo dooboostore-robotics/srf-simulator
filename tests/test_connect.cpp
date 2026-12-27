@@ -35,7 +35,7 @@ struct Bench {
   Documents documents{with_simulator_package({})};
   std::string path;
   explicit Bench(const std::string& text) : path(documents.create((fs::temp_directory_path() / "srf_connect_test.yaml").string(), text)) {}
-  [[nodiscard]] ObjectConfig load() const { return ObjectConfig::load(path, documents.packages(), documents.texts()); }
+  [[nodiscard]] ObjectConfig load() const { return ObjectConfig::load(path, documents.paths(), documents.texts()); }
 };
 constexpr const char* kCabinet =
     "body_type: static\n"
@@ -156,7 +156,7 @@ SRF_TEST(motions_are_put_on_and_taken_off) {
 
   Documents documents{with_simulator_package({})};
   const std::string world = documents.create((fs::temp_directory_path() / "srf_motion_test.yaml").string(), "objects:\n  box: {body_type: static, shape: box, size: [0.2, 0.2, 0.2], pose: {x: 1, yaw: 1.5708}}\n");
-  const auto load = [&] { return WorldConfig::load(world, documents.packages(), documents.texts()).objects.at(0); };
+  const auto load = [&] { return WorldConfig::load(world, documents.paths(), documents.texts()).objects.at(0); };
   set_path(documents, world, {"objects", "box"}, true);
   CHECK(load().path && load().path->points.size() == 2 && load().body_type == BodyType::Dynamic);
   CHECK_NEAR(2.0, load().path->points[0].y, 1e-3);
@@ -170,7 +170,7 @@ SRF_TEST(motions_are_put_on_and_taken_off) {
                                               "body_type: static\nparts: {body: {shape: box, size: [0.2, 0.2, 0.2]}}\none_of: {shape_2: {}, shape_3: {animation: null}}\n");
   set_animation(documents, shapes, {}, Motion::Lift);
   set_animation(documents, shapes, {"one_of", "shape_2"}, Motion::Spin);
-  const auto object = ObjectConfig::load(shapes, documents.packages(), documents.texts());
+  const auto object = ObjectConfig::load(shapes, documents.paths(), documents.texts());
   CHECK(object.body_type == BodyType::Dynamic && object.physics.mass);
   CHECK_NEAR(0.3, object.animation->value("z", 0.0, 1.0), 1e-9);
   CHECK_NEAR(0.0, object.one_of[0].animation->value("z", 0.0, 1.0), 1e-9);
@@ -182,12 +182,12 @@ SRF_TEST(an_object_written_in_the_world_gets_a_file_of_its_own) {
   const fs::path folder = fs::temp_directory_path() / ("srf_take_out_" + std::to_string(::getpid()));
   Documents documents{with_simulator_package({})};
   const std::string world = documents.create((folder / "world.yaml").string(), "objects:\n  lift: {body_type: dynamic, mass: 20, shape: box, size: [0.6, 0.6, 0.1], texture: package://srf_simulator/textures/wood_4.jpg, pose: {x: 1.5}, animation: {duration: 2, keyframes: {from: {z: 0}, to: {z: 0.6}}}}\n");
-  const auto before = WorldConfig::load(world, documents.packages(), documents.texts()).objects.at(0);
+  const auto before = WorldConfig::load(world, documents.paths(), documents.texts()).objects.at(0);
   const std::string made = documents.take_out(world, {"objects", "lift"}, (folder / "objects").string());
   CHECK(fs::exists(made) && fs::path(made).filename() == "lift.yaml");
   const srf_engine::Json now = documents.written(world)["objects"]["lift"];
-  CHECK(now["extends"].as_string() == "objects/lift.yaml" && !now.contains("shape") && now.contains("animation"));
-  const auto after = WorldConfig::load(world, documents.packages(), documents.texts()).objects.at(0);
+  CHECK(now["extends"].as_string() == "./objects/lift.yaml" && !now.contains("shape") && now.contains("animation"));
+  const auto after = WorldConfig::load(world, documents.paths(), documents.texts()).objects.at(0);
   CHECK(after.pose == before.pose && after.animation == before.animation && after.parts.at(0).second.a == before.parts.at(0).second.a && after.parts.at(0).second.surface.texture == before.parts.at(0).second.surface.texture);
   documents.undo(world);
   CHECK(documents.written(world)["objects"]["lift"].contains("shape"));
@@ -236,7 +236,7 @@ SRF_TEST(the_things_inside_are_edited_for_one_shape) {
                                             "body_type: static\nparts: {shell: {shape: box, size: [0.5, 0.5, 0.5]}, knob: {shape: sphere, radius: 0.03, pose: {x: 0.3, z: 0.2}}}\n"
                                             "objects: {drawer: {body_type: dynamic, mass: 1, shape: box, size: [0.4, 0.4, 0.1], pose: {z: 0.6}, joint: {type: prismatic, axis: [1, 0, 0], limit: {lower: 0, upper: 0.3}}}}\n"
                                             "one_of: {shape_2: {}, shape_3: {}}\n");
-  const auto load = [&] { return ObjectConfig::load(path, documents.packages(), documents.texts()); };
+  const auto load = [&] { return ObjectConfig::load(path, documents.paths(), documents.texts()); };
   const Keys drawer{"one_of", "shape_2", "objects", "drawer"};
   CHECK(documents.shown(path, drawer)["mass"].as_double() == 1.0);  // 물려받은 것이 보인다
   set_animation(documents, path, drawer, Motion::Swing);

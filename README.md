@@ -31,11 +31,9 @@ Put a TurtleBot3 in a furnished office, drive it for two seconds and read its li
 using namespace srf_simulator;
 
 int main() {
-  const auto packages = with_simulator_package({});
-  World office(WorldConfig::load("package://srf_simulator/worlds/office.yaml", packages));  // 30 x 18 m, desks, chairs, doors, physics
-  auto body = std::make_unique<robots::WheeledRobot>(
-      ObjectConfig::load("package://srf_simulator/robots/turtlebot3_waffle_pi.yaml", packages),
-      RobotConfig::load("package://srf_simulator/robots/turtlebot3_waffle_pi_robot.yaml", packages), /*noisy*/ true);
+  const auto paths = with_simulator_package({});
+  World office(WorldConfig::load("package://srf_simulator/worlds/office.yaml", paths));  // 30 x 18 m, desks, chairs, doors, physics
+  auto body = std::make_unique<robots::WheeledRobot>(RobotConfig::load("package://srf_simulator/robots/turtlebot3_waffle_pi.yaml", paths), /*noisy*/ true);
   auto& robot = *body;
   office.add(std::move(body), srf_engine::msgs::Pose2D{26.0, 8.0, 0.0});
   robot.set_scan_callback([&](const srf_engine::msgs::LaserScan& scan) {
@@ -204,9 +202,9 @@ The same from code, one object at a time:
 ```cpp
 #include "srf_simulator/objects/solid/solid.hpp"
 
-const auto packages = with_simulator_package({});
+const auto paths = with_simulator_package({});
 world.enable_physics();  // objects are MuJoCo bodies
-auto desk = ObjectConfig::load("package://srf_simulator/objects/desk.yaml", packages);
+auto desk = ObjectConfig::load("package://srf_simulator/objects/desk.yaml", paths);
 desk.seed = Seed{2};  // the second entry of one_of; leave it out for the desk as written
 world.add(std::make_unique<Solid>(desk), srf_engine::msgs::Pose2D{2.0, 1.0, 0.0});
 ```
@@ -594,7 +592,7 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 
 ## Ready-made robots
 
-A robot is two files in `data/robots/`: `<name>.yaml` is its body (URDF, weight and friction of its links), `<name>_robot.yaml` says how the body moves (wheel size, motors, sensors, arm). Three classes run any of them:
+A robot is one file, `data/robots/<name>.yaml`: it names the URDF, which gives the shape, and holds what the URDF does not say (wheel size, motors, sensors, arm, friction of the links). A world puts it under `robots` ([fields](docs/config.md#robots-robots)). Three classes run any of them:
 
 | Class | What it simulates |
 |---|---|
@@ -605,7 +603,7 @@ A robot is two files in `data/robots/`: `<name>.yaml` is its body (URDF, weight 
 | Files | Robot |
 |---|---|
 | `turtlebot3_waffle_pi` | ROBOTIS TurtleBot3 Waffle Pi |
-| `turtlebot3_manipulation` | Waffle Pi + OpenMANIPULATOR-X. No RealSense: a robot with more sensors derives from `ArmRobot` and passes its own copy of the URDF / SRDF |
+| `turtlebot3_manipulation` | Waffle Pi + OpenMANIPULATOR-X. No RealSense: a robot with more sensors is a file of its own that names its own copy of the URDF / SRDF |
 | `ur5e`, `ur3e` | 6-axis UR arms without a tool. The motor gains of the UR3e are estimates |
 | `drone` | srf's simple drone |
 
@@ -672,3 +670,5 @@ CMake targets: the table in [Architecture and how it works](#architecture-and-ho
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+Some robots under `data/robots/` keep the license of their source. The meshes of `data/robots/pollen_robotics/` are **not for commercial use** (CC BY-NC-SA 4.0); delete that folder if you need to. See [Robot descriptions](data/robots/README.md#licenses).

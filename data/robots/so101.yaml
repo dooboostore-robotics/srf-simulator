@@ -1,0 +1,15 @@
+# SO-101 (The Robot Studio · LeRobot, 5 관절 + 집게). 받침이 바닥에 고정된다
+urdf: ./the_robot_studio/so101_description/urdf/so101.urdf
+body: {link: base, radius: 0.08, height: 0.4, friction: 0.9}
+arm:
+  joints:
+    shoulder_pan: {gain: 998.22, speed_gain: 2.731, max_force: 2.94, armature: 0.028}
+    shoulder_lift: {gain: 998.22, speed_gain: 2.731, max_force: 2.94, armature: 0.028}
+    elbow_flex: {gain: 998.22, speed_gain: 2.731, max_force: 2.94, armature: 0.028}
+    wrist_flex: {gain: 998.22, speed_gain: 2.731, max_force: 2.94, armature: 0.028}
+    wrist_roll: {gain: 998.22, speed_gain: 2.731, max_force: 2.94, armature: 0.028}
+    gripper: {gain: 998.22, speed_gain: 2.731, max_force: 2.94, armature: 0.028}
+  profile_speed: 3.0                     # rad/s. 어림
+  profile_acceleration: 15.0             # rad/s². 어림
+  hand_speed: 0.8
+  tool: gripper

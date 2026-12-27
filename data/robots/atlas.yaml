@@ -1,0 +1,91 @@
+# 전기 아틀라스 (공장용) 를 닮은 휴먼노이드: 1.9 m, 90 kg, 관절 56 (다리 12, 팔 14, 허리 2, 목 2, 손가락 26)
+#   공개된 로봇 모델이 없어 제원표와 사진을 보고 만들었다. 모터의 값은 모두 어림이다 (한 손 20 kg, 두 손 50 kg 을 드는 만큼)
+urdf: ./boston_dynamics/atlas_description/urdf/atlas.urdf
+objects:                                 # 처음 자세 (rad): 무릎을 조금 굽혀 무게가 발 가운데에 온다
+  torso: {joint: {position: 0.06}}
+  left_hip_pitch_link: {joint: {position: -0.2}}
+  left_shin: {joint: {position: 0.442}}
+  left_ankle_link: {joint: {position: -0.242}}
+  left_shoulder_pitch_link: {joint: {position: 0.12}}
+  left_forearm: {joint: {position: -0.35}}
+  left_index_1: {joint: {position: 0.25}}
+  left_middle_1: {joint: {position: 0.25}}
+  left_ring_1: {joint: {position: 0.25}}
+  left_index_2: {joint: {position: 0.3}}
+  left_middle_2: {joint: {position: 0.3}}
+  left_ring_2: {joint: {position: 0.3}}
+  right_hip_pitch_link: {joint: {position: -0.2}}
+  right_shin: {joint: {position: 0.442}}
+  right_ankle_link: {joint: {position: -0.242}}
+  right_shoulder_pitch_link: {joint: {position: 0.12}}
+  right_forearm: {joint: {position: -0.35}}
+  right_index_1: {joint: {position: 0.25}}
+  right_middle_1: {joint: {position: 0.25}}
+  right_ring_1: {joint: {position: 0.25}}
+  right_index_2: {joint: {position: 0.3}}
+  right_middle_2: {joint: {position: 0.3}}
+  right_ring_2: {joint: {position: 0.3}}
+  left_shoulder_roll_link: {joint: {position: 0.1}}
+  right_shoulder_roll_link: {joint: {position: -0.1}}
+body: {link: base_footprint, radius: 0.35, height: 1.9}
+legs:
+  joints:
+    waist_yaw: {gain: 4000, speed_gain: 120, max_force: 300, armature: 0.12}
+    waist_pitch: {gain: 4000, speed_gain: 120, max_force: 300, armature: 0.12}
+    neck_yaw: {gain: 60, speed_gain: 2, max_force: 30, armature: 0.01}
+    neck_pitch: {gain: 60, speed_gain: 2, max_force: 30, armature: 0.01}
+    left_hip_pitch: {gain: 3000, speed_gain: 90, max_force: 400, armature: 0.12}
+    left_hip_roll: {gain: 3000, speed_gain: 90, max_force: 300, armature: 0.12}
+    left_hip_yaw: {gain: 3000, speed_gain: 90, max_force: 300, armature: 0.12}
+    left_knee: {gain: 3000, speed_gain: 90, max_force: 400, armature: 0.12}
+    left_ankle_pitch: {gain: 3000, speed_gain: 60, max_force: 250, armature: 0.08}
+    left_ankle_roll: {gain: 2000, speed_gain: 40, max_force: 120, armature: 0.06}
+    right_hip_pitch: {gain: 3000, speed_gain: 90, max_force: 400, armature: 0.12}
+    right_hip_roll: {gain: 3000, speed_gain: 90, max_force: 300, armature: 0.12}
+    right_hip_yaw: {gain: 3000, speed_gain: 90, max_force: 300, armature: 0.12}
+    right_knee: {gain: 3000, speed_gain: 90, max_force: 400, armature: 0.12}
+    right_ankle_pitch: {gain: 3000, speed_gain: 60, max_force: 250, armature: 0.08}
+    right_ankle_roll: {gain: 2000, speed_gain: 40, max_force: 120, armature: 0.06}
+    left_shoulder_pitch: {gain: 600, speed_gain: 18, max_force: 200, armature: 0.06}
+    left_shoulder_roll: {gain: 600, speed_gain: 18, max_force: 200, armature: 0.06}
+    left_shoulder_yaw: {gain: 400, speed_gain: 10, max_force: 100, armature: 0.03}
+    left_elbow: {gain: 500, speed_gain: 14, max_force: 150, armature: 0.04}
+    left_wrist_yaw: {gain: 100, speed_gain: 2.5, max_force: 40, armature: 0.01}
+    left_wrist_pitch: {gain: 100, speed_gain: 2.5, max_force: 40, armature: 0.01}
+    left_wrist_roll: {gain: 100, speed_gain: 2.5, max_force: 40, armature: 0.01}
+    left_index_1_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    left_index_2_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    left_index_3_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    left_middle_1_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    left_middle_2_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    left_middle_3_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    left_ring_1_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    left_ring_2_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    left_ring_3_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    left_thumb_1_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    left_thumb_2_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    left_thumb_3_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    left_thumb_4_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    right_shoulder_pitch: {gain: 600, speed_gain: 18, max_force: 200, armature: 0.06}
+    right_shoulder_roll: {gain: 600, speed_gain: 18, max_force: 200, armature: 0.06}
+    right_shoulder_yaw: {gain: 400, speed_gain: 10, max_force: 100, armature: 0.03}
+    right_elbow: {gain: 500, speed_gain: 14, max_force: 150, armature: 0.04}
+    right_wrist_yaw: {gain: 100, speed_gain: 2.5, max_force: 40, armature: 0.01}
+    right_wrist_pitch: {gain: 100, speed_gain: 2.5, max_force: 40, armature: 0.01}
+    right_wrist_roll: {gain: 100, speed_gain: 2.5, max_force: 40, armature: 0.01}
+    right_index_1_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    right_index_2_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    right_index_3_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    right_middle_1_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    right_middle_2_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    right_middle_3_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    right_ring_1_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    right_ring_2_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    right_ring_3_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    right_thumb_1_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    right_thumb_2_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    right_thumb_3_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+    right_thumb_4_joint: {gain: 4, speed_gain: 0.1, max_force: 6, armature: 0.002}
+  profile_speed: 2.0                     # rad/s. 어림
+  profile_acceleration: 6.0              # rad/s². 어림
+  hand_speed: 0.5

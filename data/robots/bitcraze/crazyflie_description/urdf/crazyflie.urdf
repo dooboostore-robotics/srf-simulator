@@ -1,0 +1,54 @@
+<?xml version="1.0" ?>
+<robot name="crazyflie">
+  <material name="color_1"><color rgba="0.1 0.1 0.1 1"/></material>
+  <material name="color_2"><color rgba="0.11 0.18 0 1"/></material>
+  <material name="color_3"><color rgba="0.63 0.66 0.68 1"/></material>
+  <material name="color_4"><color rgba="0.79 0.82 0.93 1"/></material>
+  <material name="color_5"><color rgba="0.9 0.9 0.9 1"/></material>
+  <material name="color_6"><color rgba="0.97 0.88 0.6 1"/></material>
+  <material name="color_7"><color rgba="1 1 1 1"/></material>
+  <link name="base_link"/>
+  <link name="body">
+    <inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.027"/><inertia ixx="2.3951e-05" ixy="0" ixz="0" iyy="2.3951e-05" iyz="0" izz="3.2347e-05"/></inertial>
+    <visual><geometry><mesh filename="package://crazyflie_description/meshes/body.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://crazyflie_description/meshes/body_1.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://crazyflie_description/meshes/body_2.stl"/></geometry><material name="color_3"/></visual>
+    <visual><geometry><mesh filename="package://crazyflie_description/meshes/body_3.stl"/></geometry><material name="color_4"/></visual>
+    <visual><geometry><mesh filename="package://crazyflie_description/meshes/body_4.stl"/></geometry><material name="color_5"/></visual>
+    <visual><geometry><mesh filename="package://crazyflie_description/meshes/body_5.stl"/></geometry><material name="color_6"/></visual>
+    <visual><geometry><mesh filename="package://crazyflie_description/meshes/body_6.stl"/></geometry><material name="color_7"/></visual>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_1.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_2.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_3.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_4.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_5.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_6.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_7.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_8.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_9.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_10.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_11.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_12.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_13.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_14.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_15.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_16.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_17.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_18.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_19.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_20.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_21.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_22.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_23.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_24.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_25.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_26.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_27.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_28.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_29.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_30.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://crazyflie_description/meshes/collision/body_31.stl"/></geometry></collision>
+  </link>
+  <joint name="base_link_joint" type="fixed"><origin xyz="0 0 0.012517"/><parent link="base_link"/><child link="body"/></joint>
+</robot>

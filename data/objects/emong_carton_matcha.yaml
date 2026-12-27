@@ -1,5 +1,5 @@
 # 남양 에몽 190ml 우유팩: 말차에몽. 나머지는 emong_carton_choco.yaml 그대로
-extends: emong_carton_choco.yaml
+extends: ./emong_carton_choco.yaml
 parts:
   mesh_1: {texture: ../textures/matcha_emong_190ml_front.jpg}
   mesh_2: {texture: ../textures/matcha_emong_190ml_front.jpg}

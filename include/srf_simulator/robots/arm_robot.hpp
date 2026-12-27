@@ -14,14 +14,14 @@
 namespace srf_simulator::robots {
 
 // 팔 달린 로봇 = WheeledRobot (바퀴 · 센서. drive 가 없으면 바닥에 고정) + Arm. 예: turtlebot3_manipulation · ur5e
+//   다리로 서는 로봇 (legs: spot · go2 · g1) 도 이것이다: 온몸의 관절을 Arm 이 지키고, 몸통은 고정되지 않아 밀면 버티거나 넘어진다. 걷기는 관절 명령을 주는 쪽의 일
 //   센서를 더 단 로봇은 URDF 를 제 폴더에 복사해 고친 것을 준다. 움직임을 고칠 로봇은 이 클래스를 상속한다.
 //   팔 장착 자리 (ArmMount): 모터 보드 시뮬 (opencr-srf/sim) 이 관절 명령을 주고 상태를 읽는다
 class ArmRobot : public WheeledRobot, public mounts::ArmMount {
  public:
   using Joints = Arm::Joints;
 
-  ArmRobot(const RobotConfig& robot, std::string urdf_path, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt, const Packages& packages = {});
-  ArmRobot(const ObjectConfig& body, const RobotConfig& robot, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt) : ArmRobot(robot, body.urdf, noisy, seed, body.packages) { configure(body), links_changed(body.links, {}); }
+  explicit ArmRobot(const RobotConfig& robot, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt);
 
   [[nodiscard]] std::map<std::string, double> joint_positions() const override;  // 바퀴 + 팔 + 두 손가락
   void sync(const Physics& physics) override;
@@ -61,7 +61,7 @@ class ArmRobot : public WheeledRobot, public mounts::ArmMount {
   DelayLine<mounts::ArmState> readings_line_;  // status_delay 만큼 앞의 값
 };
 
-// 설정대로의 로봇: arm 이 있으면 ArmRobot, fly 면 FlyingRobot, 아니면 WheeledRobot. World 의 make_robot 자리에 그대로 준다
-[[nodiscard]] std::unique_ptr<SimulatorRobot> make_robot(const ObjectConfig& body, const RobotConfig& robot);
+// 설정대로의 로봇: arm · legs 가 있으면 ArmRobot, fly 면 FlyingRobot, 아니면 WheeledRobot. World 의 make_robot 자리에 그대로 준다
+[[nodiscard]] std::unique_ptr<SimulatorRobot> make_robot(const RobotConfig& robot);
 
 }  // namespace srf_simulator::robots

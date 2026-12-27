@@ -13,11 +13,11 @@ namespace {
 
 using namespace srf_simulator;
 
-const Packages kPackages = with_simulator_package({});
+const Paths kPaths = with_simulator_package({});
 
 WorldConfig world_of(const std::string& yaml) {
   const std::string file = (std::filesystem::temp_directory_path() / "srf_simulator_test_soft.yaml").string();
-  return WorldConfig::load(file, kPackages, {{file, yaml}});
+  return WorldConfig::load(file, kPaths, {{file, yaml}});
 }
 std::string item(const std::string& file, const std::string& more) {
   return "gravity: 0\nobjects:\n  item:\n    extends: package://srf_simulator/objects/" + file + ".yaml\n    pose: {z: 0.5}\n" + more;
@@ -199,8 +199,8 @@ SRF_TEST(soft_from_a_file_without_a_class) {
 SRF_TEST(soft_is_saved) {
   const Squeeze s(item("pokemon_soda_bottle_soft", "    soft: {yield: 0.004}\n"), 0.170);
   const std::string file = (std::filesystem::temp_directory_path() / "srf_simulator_test_soft_saved.yaml").string();
-  s.world.config().save(file, kPackages);
-  const auto back = WorldConfig::load(file, kPackages);
+  s.world.config().save(file, kPaths);
+  const auto back = WorldConfig::load(file, kPaths);
   std::filesystem::remove(file);
   CHECK(back.objects.at(0).soft.has_value());
   CHECK_NEAR(0.004, back.objects.at(0).soft->yield.value_or(0.0), 1e-12);

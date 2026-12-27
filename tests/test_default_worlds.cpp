@@ -49,10 +49,10 @@ void settles(const std::string& name, World& world) {
 }  // namespace
 
 SRF_TEST(default_worlds_place_nothing_inside_another) {
-  const auto packages = with_simulator_package({});
-  for (const auto& file : std::filesystem::directory_iterator(packages.at("srf_simulator") + "/worlds")) {
+  const Paths paths = with_simulator_package({});
+  for (const auto& file : std::filesystem::directory_iterator(paths.packages.at("srf_simulator") + "/worlds")) {
     if (file.path().extension() != ".yaml") continue;
-    auto config = WorldConfig::load(file.path().string(), packages);
+    auto config = WorldConfig::load(file.path().string(), paths);
     if (!config.seed) config.seed = Seed::parse("1");
     World world(config, robots::make_robot);
     settles(file.path().stem().string(), world);
@@ -61,10 +61,10 @@ SRF_TEST(default_worlds_place_nothing_inside_another) {
 
 // 카메라 · 깊이 센서가 보는 바닥 판이 모든 물건 밑에 있다 (사무실은 x = 29 m 까지 간다)
 SRF_TEST(the_drawn_ground_reaches_under_every_object) {
-  const auto packages = with_simulator_package({});
-  for (const auto& file : std::filesystem::directory_iterator(packages.at("srf_simulator") + "/worlds")) {
+  const Paths paths = with_simulator_package({});
+  for (const auto& file : std::filesystem::directory_iterator(paths.packages.at("srf_simulator") + "/worlds")) {
     if (file.path().extension() != ".yaml") continue;
-    World world(WorldConfig::load(file.path().string(), packages), robots::make_robot);
+    World world(WorldConfig::load(file.path().string(), paths), robots::make_robot);
     std::vector<render::Instance> ground;
     render::add_basic_world_instances(World(), ground);  // 빈 월드의 장면 = 바닥뿐
     CHECK_EQ(std::size_t{1}, ground.size());

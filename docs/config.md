@@ -8,7 +8,7 @@ A world is a YAML file. It is enough to bring the world back: `srf_simulator_wor
 |---|---|---|
 | world | `gravity`, `seed`, `ground`, `lighting`, `objects`, `robots`, `one_of` | `WorldConfig::load` |
 | object | one object, used with `extends` | `ObjectConfig::load` |
-| robot | how a body moves: `body`, `drive`, `lidar`, `imu`, `arm`, `fly`, `noise` (`robots/*_robot.yaml`) | `RobotConfig::load` |
+| robot | one robot: `urdf` and how it moves, used with `extends` ([below](#robots-robots)) | `RobotConfig::load` |
 | physics | `ground`, `objects`, `robots`: measured values that cover those of the world (`--physics`) | `PhysicsConfig::load` |
 
 ```yaml
@@ -20,7 +20,7 @@ objects:
   can_2: {extends: package://srf_simulator/objects/coca_cola_can_crushed.yaml}
 ```
 
-`extends` takes over a file; only the fields that differ are written. `name: null` removes an inherited object. `srf_simulator_world --objects` lists the object files. Ready-made worlds are in `data/worlds/`: `arena`, `blue-maze`, `blue-maze-2`, `brick-room`, `cabinet`, `classroom`, `coworking`, `maze`, `office`, `recycling-facility`, `recycling-plant`, `room`, `town`. In code: `World world(WorldConfig::load("package://srf_simulator/worlds/office.yaml", with_simulator_package({})));`
+Paths (`extends`, `mesh`, `texture`, `urdf`, `srdf`): `./x` and `../x` start at the file they are written in, a bare `x/y` at the base folder of the App ([srf-engine](https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/README.md#paths-in-settings-files)), `package://<name>/…` at that package. `extends` takes over a file; only the fields that differ are written. `name: null` removes an inherited object. `srf_simulator_world --objects` lists the object files. Ready-made worlds are in `data/worlds/`: `arena`, `blue-maze`, `blue-maze-2`, `brick-room`, `cabinet`, `classroom`, `coworking`, `maze`, `office`, `recycling-facility`, `recycling-plant`, `room`, `town`. In code: `World world(WorldConfig::load("package://srf_simulator/worlds/office.yaml", with_simulator_package({})));`
 
 ## Objects
 
@@ -79,6 +79,29 @@ Leave a field out to keep the value of the code.
 | 0.3 | 0.18 – 0.20 | 0.30 – 0.31 | 0.29 – 0.30 | 0.22 – 0.23 |
 | 0.6 | 0.54 – 0.55 | 0.62 | 0.60 | 0.58 |
 | 0.8 | 0.77 – 0.78 | 0.82 | 0.81 | 0.78 – 0.79 |
+
+## Robots (`robots`)
+
+```yaml
+robots:
+  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation.yaml, pose: {x: 0.7, y: 0.7}}
+```
+
+A robot is one file and stands under `robots`, not under `objects`. Its name is the name of the App; an object of the same world cannot have it too.
+
+| Field | Meaning |
+|---|---|
+| `urdf` | required. Shape, size, weight and joint limits come from it |
+| `pose` | where it stands. Only `x`, `y` and `yaw` |
+| `objects` | values for links of the URDF, by name (`mass`, `friction`, `joint` …) |
+| `body` | `link`, `radius`, `height`, `center_of_mass`, `friction`, `joint_damping`, `joint_armature` of the whole body |
+| `drive`, `arm`, `legs`, `fly` | two wheels, an arm, a body that stands on its joints, flying. At least one. `legs` takes the fields of `arm` with every joint of the body and goes with none of the others: the body is not fixed to the floor. Its standing pose: `objects: {<link>: {joint: {position: 0.9}}}` |
+| `drive.tire` | `{elasticity, thickness}`: rubber (MPa) of that thickness (m) around each wheel. How far it flattens, how long the contact is and the pressure in it follow from the load on the wheel and the size of its cylinder in the URDF. The side that carries more sinks more: the body leans, weight moves to the outer wheel in a turn, and a flat tire rolls less far per turn. Rubber is 2 – 5, foam 0.03 – 0.3 (rules of thumb). A TurtleBot on 4 mm of rubber sinks only 0.1 mm. Left out: rigid wheels. No sideways flex, no heat, no air pressure |
+| `lidar`, `imu` | sensors: the link they sit on, period, range |
+| `noise` | only when the robot is made `noisy` |
+| `command_delay`, `status_delay`, `current_ratio` | s and s: how late commands arrive and readings come back. How much more torque the motors give than their current says |
+
+Your own robot: copy the closest file of [`data/robots`](../data/robots/README.md) and change its `urdf` and values. A physics file covers robots the same way: `robots: {pak: {objects: {base_link: {mass: 1.9}}, command_delay: 0.03}}`, by the name of the robot or of a file it extends.
 
 ## Animation
 
@@ -156,10 +179,10 @@ bottle: {extends: package://srf_simulator/objects/pokemon_soda_bottle_soft.yaml,
 ```yaml
 # data/objects/coca_cola_can.yaml
 parts:                                  # the object: seed 0
-  body:  {shape: mesh, mesh: meshes/coca_cola_can/body.obj, texture: ../textures/coca_cola_250ml_wrap.jpg}
+  body:  {shape: mesh, mesh: ./meshes/coca_cola_can/body.obj, texture: ../textures/coca_cola_250ml_wrap.jpg}
   solid: {shape: cylinder, radius: 0.02625, height: 0.133, visible: false}
 one_of:                                 # other shapes: only what differs from the object above
-  shape_2: {parts: {body: {mesh: meshes/coca_cola_can/body_dented_1.obj, pose: {yaw: 1.87}}}}   # seed 1
+  shape_2: {parts: {body: {mesh: ./meshes/coca_cola_can/body_dented_1.obj, pose: {yaw: 1.87}}}}   # seed 1
   shape_3: {parts: {body: null, bag: {shape: box, size: [0.1, 0.1, 0.1]}}}                      # seed 2: null takes a part away
 ```
 
@@ -195,7 +218,7 @@ one_of:
   layout_3: {objects: {stool: {extends: package://srf_simulator/objects/stool.yaml, pose: {y: 1}}}, lighting: {key: 0.2}}
 ```
 
-A layout may have `objects`, `ground` and `lighting`. Gravity and the robots are the same in all layouts. The seed is also used for the shapes of the objects, so another layout shows other shapes too, unless the objects have a `seed` of their own. A world saved while it runs contains only the layout that was running.
+A layout may have `objects`, `ground` and `lighting`, and another `pose` for a robot (`robots: {pak: {pose: {x: 2}}}`). Gravity and everything else about the robots are the same in all layouts. The seed is also used for the shapes of the objects, so another layout shows other shapes too, unless the objects have a `seed` of their own. A world saved while it runs contains only the layout that was running.
 
 ## Saving
 

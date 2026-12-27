@@ -1,5 +1,5 @@
 # 유리 칸막이, 길이 1.6 m. 나머지는 glass_partition.yaml 그대로
-extends: glass_partition.yaml
+extends: ./glass_partition.yaml
 parts:
   box_1: {size: [1.6, 0.012, 2.56], pose: {x: null}}
   box_2: {size: [0.06, 0.04, 0.06], color: [0.78, 0.8, 0.83], texture: ../textures/brushed_metal.jpg, texture_size: 0.4, gloss: 0.7, metallic: 1, pose: {x: -0.8, z: 1.27}, roughness: null}

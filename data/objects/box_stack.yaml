@@ -18,13 +18,13 @@ parts:
   solid_9: {shape: box, size: [0.348, 0.468, 0.31], color: [1, 0.832, 0.658], visible: false, pose: {x: 0.00322, y: 0.23958, z: 0.31, yaw: 0.00722}}
   solid_10: {shape: box, size: [0.348, 0.468, 0.31], color: [1, 0.832, 0.658], visible: false, pose: {x: 0.36018, y: -0.24104, z: 0.31, yaw: -0.00636}}
   solid_11: {shape: box, size: [0.348, 0.468, 0.31], color: [1, 0.832, 0.658], visible: false, pose: {x: 0.36112, y: 0.23807, z: 0.31, yaw: -0.00379}}
-  mesh_1: {shape: mesh, mesh: meshes/box_stack/mesh_1.obj, color: [0.9, 0.749, 0.592], texture: ../textures/cardboard_plain.jpg, texture_size: 0.3, gloss: 0.03}
-  mesh_2: {shape: mesh, mesh: meshes/box_stack/mesh_2.obj, color: [1, 0.832, 0.658], texture: ../textures/cardboard_plain.jpg, texture_size: 0.3, gloss: 0.03}
-  mesh_3: {shape: mesh, mesh: meshes/box_stack/mesh_3.obj, color: [1.1, 0.916, 0.724], texture: ../textures/cardboard_plain.jpg, texture_size: 0.3, gloss: 0.03}
-  mesh_4: {shape: mesh, mesh: meshes/box_stack/mesh_4.obj, color: [0.62, 0.43, 0.24], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.5}
-  mesh_5: {shape: mesh, mesh: meshes/box_stack/mesh_5.obj, color: [0.85, 0.85, 0.82], texture: ../textures/paper.jpg, texture_size: 0.3, gloss: 0.1}
-  mesh_6: {shape: mesh, mesh: meshes/box_stack/mesh_6.obj, color: [0.12, 0.1, 0.09], texture: ../textures/paper.jpg, texture_size: 0.3, gloss: 0.05}
-  mesh_7: {shape: mesh, mesh: meshes/box_stack/mesh_7.obj, color: [0.1, 0.22, 0.45], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
+  mesh_1: {shape: mesh, mesh: ./meshes/box_stack/mesh_1.obj, color: [0.9, 0.749, 0.592], texture: ../textures/cardboard_plain.jpg, texture_size: 0.3, gloss: 0.03}
+  mesh_2: {shape: mesh, mesh: ./meshes/box_stack/mesh_2.obj, color: [1, 0.832, 0.658], texture: ../textures/cardboard_plain.jpg, texture_size: 0.3, gloss: 0.03}
+  mesh_3: {shape: mesh, mesh: ./meshes/box_stack/mesh_3.obj, color: [1.1, 0.916, 0.724], texture: ../textures/cardboard_plain.jpg, texture_size: 0.3, gloss: 0.03}
+  mesh_4: {shape: mesh, mesh: ./meshes/box_stack/mesh_4.obj, color: [0.62, 0.43, 0.24], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.5}
+  mesh_5: {shape: mesh, mesh: ./meshes/box_stack/mesh_5.obj, color: [0.85, 0.85, 0.82], texture: ../textures/paper.jpg, texture_size: 0.3, gloss: 0.1}
+  mesh_6: {shape: mesh, mesh: ./meshes/box_stack/mesh_6.obj, color: [0.12, 0.1, 0.09], texture: ../textures/paper.jpg, texture_size: 0.3, gloss: 0.05}
+  mesh_7: {shape: mesh, mesh: ./meshes/box_stack/mesh_7.obj, color: [0.1, 0.22, 0.45], texture: ../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4}
 one_of:
   shape_2:
     parts:
@@ -38,12 +38,12 @@ one_of:
       solid_8: {color: [1, 0.846, 0.662], pose: {x: 0.00043, y: 0.2381, yaw: -0.0119}}
       solid_9: {color: [1, 0.846, 0.662], pose: {x: 0.35726, y: -0.24135, yaw: 0.00511}}
       solid_10: {color: [1, 0.846, 0.662], pose: {x: 0.35742, y: 0.23621, yaw: 0.00961}}
-      mesh_1: {mesh: meshes/box_stack/mesh_8.obj, color: [0.9, 0.762, 0.596]}
-      mesh_2: {mesh: meshes/box_stack/mesh_9.obj, color: [1, 0.846, 0.662]}
-      mesh_3: {mesh: meshes/box_stack/mesh_10.obj, color: [1.1, 0.931, 0.728]}
-      mesh_4: {mesh: meshes/box_stack/mesh_11.obj}
-      mesh_5: {mesh: meshes/box_stack/mesh_12.obj}
-      mesh_6: {mesh: meshes/box_stack/mesh_13.obj}
+      mesh_1: {mesh: ./meshes/box_stack/mesh_8.obj, color: [0.9, 0.762, 0.596]}
+      mesh_2: {mesh: ./meshes/box_stack/mesh_9.obj, color: [1, 0.846, 0.662]}
+      mesh_3: {mesh: ./meshes/box_stack/mesh_10.obj, color: [1.1, 0.931, 0.728]}
+      mesh_4: {mesh: ./meshes/box_stack/mesh_11.obj}
+      mesh_5: {mesh: ./meshes/box_stack/mesh_12.obj}
+      mesh_6: {mesh: ./meshes/box_stack/mesh_13.obj}
       solid_11: null
   shape_3:
     parts:
@@ -59,13 +59,13 @@ one_of:
       solid_10: {color: [0.931, 0.785, 0.611], pose: {x: 0.00349, y: 0.24243, yaw: -0.00615}}
       solid_11: {color: [0.931, 0.785, 0.611], pose: {x: 0.36219, y: -0.24272, yaw: -0.01153}}
       solid_12: {shape: box, size: [0.348, 0.468, 0.31], color: [0.931, 0.785, 0.611], visible: false, pose: {x: 0.3586, y: 0.23691, z: 0.31, yaw: 0.00151}}
-      mesh_1: {mesh: meshes/box_stack/mesh_14.obj, color: [0.838, 0.706, 0.55]}
-      mesh_2: {mesh: meshes/box_stack/mesh_15.obj, color: [0.931, 0.785, 0.611]}
-      mesh_3: {mesh: meshes/box_stack/mesh_16.obj, color: [1.024, 0.863, 0.672]}
-      mesh_4: {mesh: meshes/box_stack/mesh_17.obj}
-      mesh_5: {mesh: meshes/box_stack/mesh_18.obj}
-      mesh_6: {mesh: meshes/box_stack/mesh_19.obj}
-      mesh_7: {mesh: meshes/box_stack/mesh_20.obj}
+      mesh_1: {mesh: ./meshes/box_stack/mesh_14.obj, color: [0.838, 0.706, 0.55]}
+      mesh_2: {mesh: ./meshes/box_stack/mesh_15.obj, color: [0.931, 0.785, 0.611]}
+      mesh_3: {mesh: ./meshes/box_stack/mesh_16.obj, color: [1.024, 0.863, 0.672]}
+      mesh_4: {mesh: ./meshes/box_stack/mesh_17.obj}
+      mesh_5: {mesh: ./meshes/box_stack/mesh_18.obj}
+      mesh_6: {mesh: ./meshes/box_stack/mesh_19.obj}
+      mesh_7: {mesh: ./meshes/box_stack/mesh_20.obj}
   shape_4:
     parts:
       solid_1: {color: [1, 0.849, 0.658], pose: {x: -0.35884, y: -0.24063, yaw: 0.00735}}
@@ -80,10 +80,10 @@ one_of:
       solid_10: {color: [1, 0.849, 0.658], pose: {x: -0.00142, y: 0.23869, yaw: -0.0002}}
       solid_11: {color: [1, 0.849, 0.658], pose: {x: 0.35901, y: -0.24353, yaw: -0.00546}}
       solid_12: {shape: box, size: [0.348, 0.468, 0.31], color: [1, 0.849, 0.658], visible: false, pose: {x: 0.35727, y: 0.24084, z: 0.31, yaw: 0.00153}}
-      mesh_1: {mesh: meshes/box_stack/mesh_21.obj, color: [0.9, 0.765, 0.592]}
-      mesh_2: {mesh: meshes/box_stack/mesh_22.obj, color: [1, 0.849, 0.658]}
-      mesh_3: {mesh: meshes/box_stack/mesh_23.obj, color: [1.1, 0.934, 0.724]}
-      mesh_4: {mesh: meshes/box_stack/mesh_24.obj}
-      mesh_5: {mesh: meshes/box_stack/mesh_25.obj}
-      mesh_6: {mesh: meshes/box_stack/mesh_26.obj}
-      mesh_7: {mesh: meshes/box_stack/mesh_20.obj}
+      mesh_1: {mesh: ./meshes/box_stack/mesh_21.obj, color: [0.9, 0.765, 0.592]}
+      mesh_2: {mesh: ./meshes/box_stack/mesh_22.obj, color: [1, 0.849, 0.658]}
+      mesh_3: {mesh: ./meshes/box_stack/mesh_23.obj, color: [1.1, 0.934, 0.724]}
+      mesh_4: {mesh: ./meshes/box_stack/mesh_24.obj}
+      mesh_5: {mesh: ./meshes/box_stack/mesh_25.obj}
+      mesh_6: {mesh: ./meshes/box_stack/mesh_26.obj}
+      mesh_7: {mesh: ./meshes/box_stack/mesh_20.obj}

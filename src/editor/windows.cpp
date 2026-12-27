@@ -370,6 +370,10 @@ void DocumentWindow::show_title() {
   setWindowTitle(QString("%1%2 — %3").arg(documents_.modified(path_) ? "● " : "", stem(path_), qApp->applicationDisplayName()));
 }
 
+namespace {
+bool is_robot(const Keys& at) { return at.size() > 1 && at[at.size() - 2] == "robots"; }  // 월드의 로봇
+}  // namespace
+
 Keys DocumentWindow::shape_at(Keys object) const {
   if (const std::string name = Documents::shape_of(documents_.shown(path_, object), shape_); !name.empty()) object.insert(object.end(), {"one_of", name});
   return object;
@@ -379,7 +383,7 @@ Keys DocumentWindow::in_shape(const Keys& at) const {
   Keys out;
   if (whole_ == Whole::World) {
     out.assign(at.begin() + (!at.empty() && at[0] == "one_of" ? 2 : 0), at.end());
-    if (!out.empty() && out[0] != "objects") return at;  // 로봇 · 중력은 모든 배치가 같다
+    if (!out.empty() && out[0] != "objects" && out[0] != "robots") return at;  // 중력은 모든 배치가 같다
     Keys layout = shape_at({});
     layout.insert(layout.end(), out.begin(), out.end());
     return layout;
@@ -456,7 +460,7 @@ void DocumentWindow::add_export() {
       if (folder.isEmpty()) return;
       settings.setValue("save_folder", folder);
       guarded([&] {
-        ObjectConfig object = ObjectConfig::load(path_, documents_.packages(), documents_.texts());
+        ObjectConfig object = ObjectConfig::load(path_, documents_.paths(), documents_.texts());
         const auto done = robots::export_urdf(object, folder.toStdString());
         exported(done.file, done.notes);
       });
@@ -473,7 +477,7 @@ void DocumentWindow::add_export() {
     if (!is_usd(file.toStdString())) file += kind.mid(kind.indexOf("(*") + 2).chopped(1);
     QApplication::setOverrideCursor(Qt::WaitCursor);
     try {
-      const WorldConfig config = whole_ == Whole::World ? WorldConfig::load(path_, documents_.packages(), documents_.texts()) : alone(path_, documents_.packages(), documents_.texts());
+      const WorldConfig config = whole_ == Whole::World ? WorldConfig::load(path_, documents_.paths(), documents_.texts()) : alone(path_, documents_.paths(), documents_.texts());
       const UsdExport done = export_usd(config, file.toStdString());
       QApplication::restoreOverrideCursor();
       exported(done.file, done.notes);
@@ -511,7 +515,7 @@ void DocumentWindow::node_menu(QMenu& menu, const Keys& at) {
   menu.addAction(tr_text("srf-simulator.editor.see_chosen"), this, [this, at] { stage_->look_at(at); });
   menu.addAction(tr_text("srf-simulator.editor.duplicate"), this, [this, at] { duplicate(at); });
   menu.addAction(tr_text("srf-simulator.editor.rename"), this, [this, at] { outline_->rename(at); });
-  if (whole_ == Whole::World && robots_of(at.back()).empty()) {  // 로봇은 앱이 몬다
+  if (whole_ == Whole::World && !is_robot(at)) {  // 로봇은 앱이 몬다
     const bool has = !documents_.shown(path_, at)["path"]["points"].as_array().empty();
     auto* path = menu.addAction(tr_text("srf-simulator.editor.goes_along"), this, [this, at, has] {
       guarded([&] {
@@ -665,19 +669,18 @@ void DocumentWindow::edit_source(const Keys& at) {
   guarded([&] {
     const Json extends = Documents::seen(documents_.written(path_), at)["extends"];
     if (!extends.is_string()) throw i18n::Error("srf-simulator.editor.no_file_of_its_own", at.empty() ? "" : at.back().c_str());
-    emit open_wanted(qt(srf_engine::yaml::resolve_path(extends.as_string(), path_, documents_.packages())));
+    emit open_wanted(qt(srf_engine::yaml::resolve_path(extends.as_string(), path_, documents_.paths())));
   });
 }
 
-std::vector<std::string> DocumentWindow::robots_of(const std::string& object) const {
-  std::vector<std::string> out;
-  const Json robots = documents_.effective(path_)["robots"];
-  for (const auto& [name, robot] : robots.as_object()) if (robot["object"].as_string() == object) out.push_back(name);
-  return out;
-}
-
 std::string DocumentWindow::free_name(const Keys& in, const std::string& base) const {
-  const Json now = documents_.shown(path_, in);
+  Json now = documents_.shown(path_, in);
+  if (whole_ == Whole::World && (in.back() == "objects" || in.back() == "robots")) {  // 월드의 이름은 물건과 로봇을 통틀어 하나씩이다
+    Keys other = in;
+    other.back() = in.back() == "objects" ? "robots" : "objects";
+    const Json there = documents_.shown(path_, other);
+    for (const auto& [name, one] : there.as_object()) now[name] = one;
+  }
   int n = 1;
   while (now.contains(base + "_" + std::to_string(n))) ++n;
   return base + "_" + std::to_string(n);
@@ -692,7 +695,7 @@ void DocumentWindow::paint(const std::string& picture, Keys at) {
     }
     Keys to = at;
     to.push_back("texture");
-    documents_.set(path_, to, Json(srf_engine::portable_path(picture, path_, documents_.packages())));
+    documents_.set(path_, to, Json(srf_engine::portable_path(picture, path_, documents_.paths())));
     choose(at);
   });
 }
@@ -701,27 +704,19 @@ void DocumentWindow::duplicate(const Keys& at) {
   if (at.empty()) return;
   guarded([&] {
     Keys in(at.begin(), at.end() - 1);
-    if (whole_ == Whole::World && !robots_of(at.back()).empty()) in = {"objects"};  // 로봇은 모든 배치에 있다
+    if (is_robot(at)) in = {"robots"};  // 로봇은 모든 배치에 있다
     Json copy = Documents::seen(documents_.written(path_), at);
     if (!copy.is_object()) copy = Documents::at(documents_.effective(path_), at);  // 물려받은 것
     if (whole_ == Whole::Object && std::find(at.begin(), at.end(), "one_of") != at.end()) copy = documents_.shown(path_, at);  // 다른 칸만 적혀 있다
     if (!copy.is_object()) return;
     const Json place = documents_.shown(path_, at)["pose"];
-    if (in.back() == "objects" || in.back() == "parts") {
+    if (in.back() == "objects" || in.back() == "robots" || in.back() == "parts") {
       const bool world = whole_ == Whole::World;
       copy["pose"]["x"] = place["x"].as_double() + (world ? 0.3 : 0.05);  // 겹치지 않게 조금 옆에
     }
     const std::string name = free_name(in, base_of(at.back())), tag = "duplicate " + name;
     Keys to = in;
     to.push_back(name);
-    if (whole_ == Whole::World) {
-      for (const auto& robot : robots_of(at.back())) {
-        Json moves = Documents::at(documents_.written(path_), {"robots", robot});
-        if (!moves.is_object()) moves = documents_.shown(path_, {"robots", robot});
-        moves["object"] = Json(name);
-        documents_.set(path_, {"robots", free_name({"robots"}, base_of(robot))}, moves, tag);
-      }
-    }
     documents_.set(path_, to, copy, tag);
     choose(to);
   });
@@ -731,8 +726,11 @@ void DocumentWindow::remove(const Keys& at) {
   if (at.empty()) return;
   guarded([&] {
     const std::string tag = "remove " + at.back();  // 되돌리기는 한 번에
-    if (whole_ == Whole::World && at.size() == 4 && !robots_of(at.back()).empty()) throw i18n::Error("srf-simulator.editor.robots_are_everywhere", at.back().c_str());
-    if (whole_ == Whole::World) for (const auto& robot : robots_of(at.back())) documents_.remove(path_, {"robots", robot}, tag);
+    if (at.size() == 4 && is_robot(at)) throw i18n::Error("srf-simulator.editor.robots_are_everywhere", at.back().c_str());
+    if (is_robot(at)) {  // 배치마다 적은 자리도 같이
+      const Json layouts = documents_.written(path_)["one_of"];
+      for (const auto& [layout, one] : layouts.as_object()) if (one["robots"].contains(at.back())) documents_.forget(path_, {"one_of", layout, "robots", at.back()}, tag);
+    }
     documents_.remove(path_, at, tag);
   });
 }
@@ -744,7 +742,11 @@ void DocumentWindow::rename(const Keys& at, const std::string& name) {
     if (name.find('/') != std::string::npos || !documents_.shown(path_, to).is_null()) throw i18n::Error("srf-simulator.editor.name_is_taken", name.c_str());
     if (documents_.inherited(path_, at)) throw i18n::Error("srf-simulator.editor.name_is_inherited", at.back().c_str());
     const std::string tag = "rename " + at.back() + " " + name;
-    if (whole_ == Whole::World) for (const auto& robot : robots_of(at.back())) documents_.set(path_, {"robots", robot, "object"}, Json(name), tag);
+    if (whole_ == Whole::World && (at.front() == "objects" || at.front() == "robots") && !documents_.shown(path_, {at.front() == "objects" ? "robots" : "objects", name}).is_null()) throw i18n::Error("srf-simulator.editor.name_is_taken", name.c_str());
+    if (is_robot(at)) {
+      const Json layouts = documents_.written(path_)["one_of"];
+      for (const auto& [layout, one] : layouts.as_object()) if (one["robots"].contains(at.back())) documents_.rename(path_, {"one_of", layout, "robots", at.back()}, name, tag);
+    }
     documents_.rename(path_, at, name, tag);
     choose(to);
   });
@@ -881,9 +883,9 @@ ObjectWindow::ObjectWindow(Documents& documents, srf_engine::Node& node, const s
       guarded([&] {
         Json value = srf_engine::yaml::parse(std::string("v: ") + part.yaml)["v"];
         if (std::string(part.kind) == "mesh") {
-          const QString file = QFileDialog::getOpenFileName(this, tr_text(part.label), qt((fs::path(documents_.packages().at("srf_simulator")) / "objects" / "meshes").string()), "*.obj *.stl");
+          const QString file = QFileDialog::getOpenFileName(this, tr_text(part.label), qt((fs::path(documents_.paths().packages.at("srf_simulator")) / "objects" / "meshes").string()), "*.obj *.stl");
           if (file.isEmpty()) return;
-          value["mesh"] = Json(srf_engine::portable_path(file.toStdString(), path_, documents_.packages()));
+          value["mesh"] = Json(srf_engine::portable_path(file.toStdString(), path_, documents_.paths()));
         }
         Keys in = shape_at(object_of(chosen_));
         in.push_back("parts");
@@ -1000,7 +1002,7 @@ MainWindow::MainWindow(Documents& documents, srf_engine::Node& node, const std::
 
   const auto open_file = [this](const char* title, const char* folder) {
     QSettings settings;
-    const QString last = settings.value("open_folder", qt((fs::path(documents_.packages().at("srf_simulator")) / folder).string())).toString();
+    const QString last = settings.value("open_folder", qt((fs::path(documents_.paths().packages.at("srf_simulator")) / folder).string())).toString();
     const QString file = QFileDialog::getOpenFileName(this, tr_text(title), last, "YAML (*.yaml *.yml)");
     if (file.isEmpty()) return;
     settings.setValue("open_folder", QFileInfo(file).absolutePath());
@@ -1228,7 +1230,7 @@ void MainWindow::new_world() {
 void MainWindow::add_pictures(const QStringList& files) {
   for (const auto& file : files) {
     const std::string path = file.toStdString();
-    if (!Library::mine(path) && path.rfind(documents_.packages().at("srf_simulator"), 0) != 0) library_->show_file(path);
+    if (!Library::mine(path) && path.rfind(documents_.paths().packages.at("srf_simulator"), 0) != 0) library_->show_file(path);
   }
 }
 
@@ -1243,7 +1245,7 @@ std::string MainWindow::import_file(const std::string& file) {
   robots::UrdfConversion done;
   QApplication::setOverrideCursor(Qt::WaitCursor);
   try {
-    if (urdf) done = robots::import_urdf(file, folder, documents_.packages());
+    if (urdf) done = robots::import_urdf(file, folder, documents_.paths());
 #ifdef SRF_SIMULATOR_USD
     if (!urdf) {
       auto made = import_usd(file, folder);
@@ -1341,27 +1343,23 @@ void MainWindow::moved(const std::string& from, const std::string& to) {
 
 void MainWindow::place(const std::string& object, const render::Vec3& at) {
   guarded([&] {
-    const std::string kind = fs::path(object).stem().string(), moves = (fs::path(object).parent_path() / (kind + "_robot.yaml")).string();
-    Keys to = fs::exists(moves) ? Keys{} : shape_at({});  // 로봇은 모든 배치에
-    to.push_back("objects");
+    const std::string kind = fs::path(object).stem().string();
+    const Json& all = documents_.effective(documents_.open(object));
+    const bool robot = all.contains("drive") || all.contains("arm") || all.contains("legs") || all.contains("fly");
+    Keys to = robot ? Keys{} : shape_at({});  // 로봇은 모든 배치에
+    to.push_back(robot ? "robots" : "objects");
     const std::string name = free_name(to, kind), tag = "place " + name;
     to.push_back(name);
-    const auto file = [this](const std::string& path) { return Json(srf_engine::portable_path(path, path_, documents_.packages())); };
+    const auto file = [this](const std::string& path) { return Json(srf_engine::portable_path(path, path_, documents_.paths())); };
     Json entry = Json::object(), pose = Json::object();
     entry["extends"] = file(object);
     pose["x"] = at.x, pose["y"] = at.y;
     if (at.z > 0.0 && !stands_on_floor(documents_.effective(documents_.open(object)))) pose["z"] = at.z;
     entry["pose"] = pose;
     if (!documents_.effective(documents_.open(object))["joint"].is_null()) entry["joint"] = Json();  // 서랍처럼 다른 물건에 붙이는 것: 붙임을 풀고 따로 놓는다
-    // 로봇의 몸이면 움직이는 방식 (<이름>_robot.yaml) 도 같이
-    if (fs::exists(moves)) {
-      Json robot = Json::object();
-      robot["extends"] = file(moves), robot["object"] = Json(name);
-      documents_.set(path_, {"robots", name}, robot, tag);
-    }
     documents_.set(path_, to, entry, tag);
     try {  // 이것 때문에 (또는 전부터) 월드가 읽히지 않으면 놓지 않고 까닭을 말한다: 목록에만 있고 안 보이면 까닭을 모른다
-      (void)WorldConfig::load(path_, documents_.packages(), documents_.texts());
+      (void)WorldConfig::load(path_, documents_.paths(), documents_.texts());
     } catch (const std::exception& error) {
       documents_.undo(path_);
       return say_error(this, error);
@@ -1387,7 +1385,7 @@ void MainWindow::packages() {
       table->setItem(at, column, item);
     }
   };
-  for (const auto& [name, folder] : documents_.packages()) row(qt(name), qt(folder), name == "srf_simulator");
+  for (const auto& [name, folder] : documents_.paths().packages) row(qt(name), qt(folder), name == "srf_simulator");
   auto* note = new QLabel(tr_text("srf-simulator.editor.about_packages"));
   note->setWordWrap(true);
   auto* add = new QPushButton(tr_text("srf-simulator.editor.add_folder"));
@@ -1404,7 +1402,7 @@ void MainWindow::packages() {
   connect(drop, &QPushButton::clicked, &dialog, [table] { if (table->currentRow() >= 0 && table->item(table->currentRow(), 0)->flags() != Qt::NoItemFlags) table->removeRow(table->currentRow()); });
   connect(done, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
   connect(done, &QDialogButtonBox::accepted, &dialog, [&] {
-    Packages next{{"srf_simulator", documents_.packages().at("srf_simulator")}};
+    Packages next{{"srf_simulator", documents_.paths().packages.at("srf_simulator")}};
     QVariantMap saved;
     for (int at = 0; at < table->rowCount(); ++at) {
       const QString name = table->item(at, 0)->text().trimmed(), folder = table->item(at, 1)->text().trimmed();

@@ -19,10 +19,10 @@ using Robot = robots::ArmRobot;
 
 namespace {
 
-const Packages kPackages = with_simulator_package({});
+const Paths kPaths = with_simulator_package({});
 
-std::unique_ptr<SimulatorRobot> make(const ObjectConfig& body, const RobotConfig& config) {
-  auto robot = std::make_unique<Robot>(body, config);
+std::unique_ptr<SimulatorRobot> make(const RobotConfig& config) {
+  auto robot = std::make_unique<Robot>(config);
   robot->set_manual_arm(false);
   return robot;
 }
@@ -35,9 +35,11 @@ std::string write(const std::string& name, const std::string& text) {
 
 // 트윈의 보통 로봇: 둥근 바퀴면, 늦음
 const std::string kRobot = R"(
-objects:
-  robot1:
+robots:
+  pak:
     extends: package://srf_simulator/robots/turtlebot3_manipulation.yaml
+    command_delay: 0.03
+    status_delay: 0.015
     objects:
       wheel_left_link: {shape: ellipsoid, friction: 0.8}
       wheel_right_link: {shape: ellipsoid, friction: 0.8}
@@ -45,13 +47,11 @@ objects:
       link3: {joint: {friction: 0.1}}
       link4: {joint: {friction: 0.1}}
       link5: {joint: {friction: 0.1}}
-robots:
-  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1, command_delay: 0.03, status_delay: 0.015}
 )";
 
 WorldConfig with(const std::string& cells) {
-  WorldConfig config = WorldConfig::load(write("world.yaml", kRobot), kPackages);
-  if (!cells.empty()) config.apply(PhysicsConfig::load(write("cells.yaml", cells), kPackages));
+  WorldConfig config = WorldConfig::load(write("world.yaml", kRobot), kPaths);
+  if (!cells.empty()) config.apply(PhysicsConfig::load(write("cells.yaml", cells), kPaths));
   return config;
 }
 
@@ -61,11 +61,11 @@ struct Cell {
 };
 std::string on(const std::string& name, const std::string& value) { return name + ": " + value; }
 std::string links(const std::vector<std::string>& all) {
-  std::string out = "objects: {turtlebot3_manipulation: {objects: {";
+  std::string out = "robots: {turtlebot3_manipulation: {objects: {";
   for (std::size_t i = 0; i < all.size(); ++i) out += (i > 0 ? ", " : "") + all[i];
   return out + "}}}\n";
 }
-std::string robot(const std::string& value) { return "robots: {turtlebot3_manipulation_robot: {" + value + "}}\n"; }
+std::string robot(const std::string& value) { return "robots: {turtlebot3_manipulation: {" + value + "}}\n"; }
 
 std::vector<Cell> cells() {
   std::vector<Cell> out{
@@ -115,7 +115,7 @@ double difference(const mjModel* m, const mjModel* other, std::string& where) {
 
 // 같은 명령에 걸음마다: 몸 · 관절의 참값과 모터 보드가 읽는 값
 std::vector<double> drive(World& world, int steps) {
-  auto& body = dynamic_cast<Robot&>(*world.find("robot1"));
+  auto& body = dynamic_cast<Robot&>(*world.find("pak"));
   std::vector<double> out;
   for (int i = 0; i < steps; ++i) {
     if (i == 0) body.set_command({{0.15, 0.0, 0.0}, {0.0, 0.0, 0.6}}), body.set_arm_command({0.4, -0.6, 0.4, 0.5, 0.015});
@@ -180,7 +180,7 @@ SRF_TEST(robot_dial_survives_a_rebuild) {
   World world(with(""), make);
   world.step(0.01);
   CHECK(!world.apply(config));
-  config.objects.push_back(ObjectConfig::load(kPackages.at("srf_simulator") + "/objects/box.yaml", kPackages));
+  config.objects.push_back(ObjectConfig::load(kPaths.packages.at("srf_simulator") + "/objects/box.yaml", kPaths));
   config.objects.back().pose = {2.0, 0.0};
   CHECK(world.apply(config));
   world.step(0.01);
@@ -197,10 +197,10 @@ SRF_TEST(robot_drive_turns_the_wheels_it_names) {
     WorldConfig config = with("");
     config.robots.front().left = left, config.robots.front().right = right;
     World world(config, make);
-    auto& body = dynamic_cast<Robot&>(*world.find("robot1"));
+    auto& body = dynamic_cast<Robot&>(*world.find("pak"));
     body.set_command({{0.0, 0.0, 0.0}, {0.0, 0.0, 0.5}});
     for (int i = 0; i < 100; ++i) world.step(0.01);
-    return world.find("robot1")->pose.theta;
+    return world.find("pak")->pose.theta;
   };
   const double usual = turned("wheel_left_link", "wheel_right_link"), swapped = turned("wheel_right_link", "wheel_left_link");
   CHECK(usual > 0.3);
@@ -210,11 +210,11 @@ SRF_TEST(robot_drive_turns_the_wheels_it_names) {
 // 진짜처럼 구른다: 돌 때 바퀴가 헛돌지 않고, 모터의 가장 빠른 속도를 넘지 않고, 손으로 기울이면 바퀴가 돌아간 각과 상관없이 타이어의 모서리로 딛는다
 SRF_TEST(a_provided_robot_turns_without_slip_and_stands_on_its_tire) {
   const auto config = [](double most) {
-    auto out = WorldConfig::load(write("roll.yaml", "objects:\n  car: {extends: package://srf_simulator/robots/turtlebot3_waffle_pi.yaml}\nrobots:\n  car: {extends: package://srf_simulator/robots/turtlebot3_waffle_pi_robot.yaml, object: car, drive: {motor: {max_speed: " +
-                                                       std::to_string(most) + "}}}\n"), kPackages);
+    auto out = WorldConfig::load(write("roll.yaml", "robots:\n  car: {extends: package://srf_simulator/robots/turtlebot3_waffle_pi.yaml, drive: {motor: {max_speed: " +
+                                                       std::to_string(most) + "}}}\n"), kPaths);
     return out;
   };
-  const auto wheeled = [](const ObjectConfig& body, const RobotConfig& robot) { return std::make_unique<robots::WheeledRobot>(body, robot); };
+  const auto wheeled = [](const RobotConfig& robot) { return std::make_unique<robots::WheeledRobot>(robot); };
   World world(config(0.0), wheeled), slow(config(5.0), wheeled);
   auto& car = dynamic_cast<robots::WheeledRobot&>(*world.find("car"));
   world.step(0.5), car.set_command({{0.0, 0.0, 0.0}, {0.0, 0.0, 0.3}}), world.step(1.0);
@@ -235,11 +235,11 @@ SRF_TEST(a_provided_robot_turns_without_slip_and_stands_on_its_tire) {
 // 31 값을 모두 준 로봇이 physical-ai-ws 의 VariedTurtleBot (옛 길, 2026-12-25 에 잰 값) 과 같은 곳에 간다: 트윈이 맞춰 둔 값이 그대로 쓰인다
 SRF_TEST(robot_cells_move_like_the_twin_they_came_from) {
   WorldConfig config = with("");
-  for (const auto& cell : cells()) config.apply(PhysicsConfig::load(write("cells.yaml", cell.yaml), kPackages));
+  for (const auto& cell : cells()) config.apply(PhysicsConfig::load(write("cells.yaml", cell.yaml), kPaths));
   World world(config, make);
   world.step(0.01);
   drive(world, 200);
-  const auto& body = dynamic_cast<Robot&>(*world.find("robot1"));
+  const auto& body = dynamic_cast<Robot&>(*world.find("pak"));
   const auto arm = body.arm_state();
   const std::vector<double> now{body.pose.x, body.pose.y, body.pose.theta, body.left_position(), body.right_position(), arm.position[0], arm.position[1], arm.position[2], arm.position[3], arm.position[4], arm.effort[1], arm.effort[2]};
   const std::vector<double> old{0.2178147749, 0.0424873222, -0.2242893928, 7.5936549695, 6.2429301917, -0.2943666717, 0.3364963132, 0.4074385392, 0.7931769846, -0.0049993714, -0.4800000000, -0.4800000000};

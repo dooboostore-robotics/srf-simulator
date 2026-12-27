@@ -278,6 +278,9 @@ bool Physics::compile(std::string& error) {
     return false;
   }
   mjData* data = mj_makeData(model);
+  // 새 위치 모터는 관절이 놓인 자리에서 시작한다: 첫 명령은 다음 tick 에 오는데, 그 사이 0 으로 당기면 선 로봇이 튀어 오른다
+  for (int a = 0; a < model->nu; ++a)
+    if (model->actuator_trntype[a] == mjTRN_JOINT && model->actuator_biasprm[a * mjNBIAS + 1] != 0.0) data->ctrl[a] = data->qpos[model->jnt_qposadr[model->actuator_trnid[2 * a]]];
   if (model_ != nullptr) {
     // 있던 관절 (같은 이름) 의 자세·속도, 모터 명령, 시각을 새 모델로 옮긴다 — 몸을 더하고 빼도 나머지는 그대로 간다
     data->time = data_->time;
@@ -419,6 +422,28 @@ void Physics::set_geom_pose(const std::string& name, const std::array<double, 3>
   for (int k = 0; k < 3; ++k) model_->geom_pos[3 * id + k] = pos[static_cast<std::size_t>(k)];
   for (int k = 0; k < 4; ++k) model_->geom_quat[4 * id + k] = quat[static_cast<std::size_t>(k)];
   mj_forward(model_.get(), data_);
+}
+
+std::optional<double> Physics::spring(const std::string& name) const {
+  const int id = dirty_ ? -1 : joint(name);
+  if (id < 0) return std::nullopt;
+  return data_->qpos[model_->jnt_qposadr[id]];
+}
+
+void Physics::set_spring(const std::string& name, double stiffness, double rest, double damping, double armature) {
+  const int id = dirty_ ? -1 : joint(name);
+  if (id < 0) return;
+  const int dof = model_->jnt_dofadr[id];
+  model_->jnt_stiffness[id] = stiffness, model_->qpos_spring[model_->jnt_qposadr[id]] = rest, model_->dof_damping[dof] = damping, model_->dof_armature[dof] = armature;
+}
+
+void Physics::shrink_geom(const std::string& name, double by) {
+  const mjsElement* element = mjs_findElement(spec_, mjOBJ_GEOM, name.c_str());
+  const int id = model_ && !dirty_ ? mj_name2id(model_.get(), mjOBJ_GEOM, name.c_str()) : -1;
+  if (element == nullptr || id < 0) return;
+  const double radius = mjs_asGeom(const_cast<mjsElement*>(element))->size[0];
+  model_->geom_size[3 * id] = std::max(0.1 * radius, radius - by);
+  if (model_->geom_type[id] == mjGEOM_ELLIPSOID) model_->geom_size[3 * id + 1] = model_->geom_size[3 * id];
 }
 
 void Physics::enable_actuator(const std::string& name, bool enabled) {

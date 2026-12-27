@@ -4,10 +4,10 @@ friction: 0.3              # 칠한 알루미늄. 어림
 restitution: 0.2
 contact_time: 0.005
 parts:
-  mesh_1: {shape: mesh, mesh: meshes/sign/mesh_1.obj, color: [0.55, 0.56, 0.57], texture: ../textures/brushed_metal.jpg, texture_size: 0.3, gloss: 0.5, metallic: 1, pose: {x: 0.0015, z: 0.15}}
-  mesh_2: {shape: mesh, mesh: meshes/sign/mesh_3.obj, color: [0.7, 0.71, 0.72], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.6, metallic: 1}
+  mesh_1: {shape: mesh, mesh: ./meshes/sign/mesh_1.obj, color: [0.55, 0.56, 0.57], texture: ../textures/brushed_metal.jpg, texture_size: 0.3, gloss: 0.5, metallic: 1, pose: {x: 0.0015, z: 0.15}}
+  mesh_2: {shape: mesh, mesh: ./meshes/sign/mesh_3.obj, color: [0.7, 0.71, 0.72], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 0.6, metallic: 1}
   solid_1: {shape: box, size: [0.008, 1.2, 0.3], color: [0.55, 0.56, 0.57], visible: false, pose: {x: 0.0015}}
-  mesh_3: {shape: mesh, mesh: meshes/sign/mesh_2.obj, color: [0.975, 0.975, 0.975], texture: ../textures/sign_exit.png, gloss: 0.35, roughness: 0.4, pose: {x: 0.0035, z: 0.15}}
+  mesh_3: {shape: mesh, mesh: ./meshes/sign/mesh_2.obj, color: [0.975, 0.975, 0.975], texture: ../textures/sign_exit.png, gloss: 0.35, roughness: 0.4, pose: {x: 0.0035, z: 0.15}}
 one_of:
   shape_2: {parts: {mesh_3: {color: [0.932, 0.932, 0.932]}}}
   shape_3: {parts: {mesh_3: {color: [0.895, 0.895, 0.895]}}}

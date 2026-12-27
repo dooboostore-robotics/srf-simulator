@@ -82,6 +82,11 @@ class Physics {
   void place(const std::string& body, const Pose3D& pose);
   // 고정 형상 (월드 몸에 붙은 것) 을 옮긴다 — 장면 편집. 지금 모델과 명세를 함께 고쳐 다시 컴파일해도 그 자리에 남는다
   void set_geom_pose(const std::string& geom, const std::array<double, 3>& pos, const std::array<double, 4>& quat_wxyz);
+  // 도는 모델의 용수철 관절 (걸음마다 부른다): 지금 자리 (없으면 nullopt) · 값 바꾸기
+  [[nodiscard]] std::optional<double> spring(const std::string& joint) const;
+  void set_spring(const std::string& joint, double stiffness, double rest, double damping, double armature);
+  // 도는 모델에서 둥근 형상 (원통 · 타원체) 의 반지름을 처음보다 by 만큼 작게 한다
+  void shrink_geom(const std::string& geom, double by);
   // 모터를 끄고 켠다 (끄면 이득 0 = 힘 0, 켜면 명세의 이득). 다시 컴파일하면 켜진 채가 되니, 끄는 쪽이 매 tick 부른다
   void enable_actuator(const std::string& name, bool enabled);
   // 광선: from 에서 dir 쪽 첫 형상까지 거리 (없으면 +inf). groups[i] = 1 이면 그 group 을 본다

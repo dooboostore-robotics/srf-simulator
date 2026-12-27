@@ -1,0 +1,110 @@
+<?xml version="1.0" ?>
+<robot name="go2">
+  <material name="color_1"><color rgba="0 0 0 1"/></material>
+  <material name="color_2"><color rgba="0.67 0.69 0.77 1"/></material>
+  <material name="color_4"><color rgba="0.9 0.95 0.95 1"/></material>
+  <material name="color_3"><color rgba="1 1 1 1"/></material>
+  <link name="base_footprint"/>
+  <link name="base">
+    <inertial><origin xyz="0.021112 0 -0.005366" rpy="-2.964932 -1.552526 -0.1783494"/><mass value="6.921"/><inertia ixx="0.107027" ixy="0" ixz="0" iyy="0.0980771" iyz="0" izz="0.0244531"/></inertial>
+    <visual><geometry><mesh filename="package://go2_description/meshes/base.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://go2_description/meshes/base_1.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://go2_description/meshes/base_2.stl"/></geometry><material name="color_3"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><box size="0.3762 0.0935 0.114"/></geometry></collision>
+    <collision><origin xyz="0.285 0 0.01" rpy="0 0 0"/><geometry><cylinder radius="0.05" length="0.09"/></geometry></collision>
+    <collision><origin xyz="0.293 0 -0.06" rpy="0 0 0"/><geometry><sphere radius="0.047"/></geometry></collision>
+  </link>
+  <link name="FL_hip">
+    <inertial><origin xyz="-0.0054 0.00194 -0.000105" rpy="1.580271 0.004958737 1.57826"/><mass value="0.678"/><inertia ixx="0.00088403" ixy="0" ixz="0" iyy="0.000596003" iyz="0" izz="0.000479967"/></inertial>
+    <visual><geometry><mesh filename="package://go2_description/meshes/FL_hip.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://go2_description/meshes/FL_hip_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><origin xyz="0 0.08 0" rpy="1.570796 0 0"/><geometry><cylinder radius="0.046" length="0.04"/></geometry></collision>
+  </link>
+  <link name="FL_thigh">
+    <inertial><origin xyz="-0.00374 -0.0223 -0.0327" rpy="0.1197438 -0.1271434 1.166037"/><mass value="1.152"/><inertia ixx="0.00594973" ixy="0" ixz="0" iyy="0.00584149" iyz="0" izz="0.000878787"/></inertial>
+    <visual><geometry><mesh filename="package://go2_description/meshes/FL_thigh.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://go2_description/meshes/FL_thigh_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><origin xyz="0 0 -0.1065" rpy="0 1.570796 0"/><geometry><box size="0.213 0.0245 0.034"/></geometry></collision>
+  </link>
+  <link name="FL_calf">
+    <inertial><origin xyz="0.00629595 -0.000622121 -0.141417" rpy="-0.00414268 -0.00856558 1.560682"/><mass value="0.241352"/><inertia ixx="0.0014901" ixy="0" ixz="0" iyy="0.00146356" iyz="0" izz="5.31397e-05"/></inertial>
+    <visual><geometry><mesh filename="package://go2_description/meshes/FL_calf.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://go2_description/meshes/FL_calf_1.stl"/></geometry><material name="color_2"/></visual>
+    <collision><origin xyz="0.008 0 -0.06" rpy="0 -0.2099996 0"/><geometry><cylinder radius="0.012" length="0.12"/></geometry></collision>
+    <collision><origin xyz="0.02 0 -0.148" rpy="0 0.04999998 0"/><geometry><cylinder radius="0.011" length="0.065"/></geometry></collision>
+    <collision><origin xyz="-0.002 0 -0.213" rpy="0 0 0"/><geometry><sphere radius="0.022"/></geometry></collision>
+  </link>
+  <link name="FR_hip">
+    <inertial><origin xyz="-0.0054 -0.00194 -0.000105" rpy="1.580271 -0.004958737 1.563333"/><mass value="0.678"/><inertia ixx="0.00088403" ixy="0" ixz="0" iyy="0.000596003" iyz="0" izz="0.000479967"/></inertial>
+    <visual><geometry><mesh filename="package://go2_description/meshes/FR_hip.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://go2_description/meshes/FR_hip_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><origin xyz="0 -0.08 0" rpy="1.570796 0 0"/><geometry><cylinder radius="0.046" length="0.04"/></geometry></collision>
+  </link>
+  <link name="FR_thigh">
+    <inertial><origin xyz="-0.00374 0.0223 -0.0327" rpy="0.1197438 0.1271434 1.975556"/><mass value="1.152"/><inertia ixx="0.00594973" ixy="0" ixz="0" iyy="0.00584149" iyz="0" izz="0.000878787"/></inertial>
+    <visual><geometry><mesh filename="package://go2_description/meshes/FR_thigh.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://go2_description/meshes/FR_thigh_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><origin xyz="0 0 -0.1065" rpy="0 1.570796 0"/><geometry><box size="0.213 0.0245 0.034"/></geometry></collision>
+  </link>
+  <link name="FR_calf">
+    <inertial><origin xyz="0.00629595 0.000622121 -0.141417" rpy="-0.00414268 0.00856558 1.58091"/><mass value="0.241352"/><inertia ixx="0.0014901" ixy="0" ixz="0" iyy="0.00146356" iyz="0" izz="5.31397e-05"/></inertial>
+    <visual><geometry><mesh filename="package://go2_description/meshes/FR_calf.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://go2_description/meshes/FR_calf_1.stl"/></geometry><material name="color_2"/></visual>
+    <collision><origin xyz="0.01 0 -0.06" rpy="0 -0.2 0"/><geometry><cylinder radius="0.013" length="0.12"/></geometry></collision>
+    <collision><origin xyz="0.02 0 -0.148" rpy="0 0.04999998 0"/><geometry><cylinder radius="0.011" length="0.065"/></geometry></collision>
+    <collision><origin xyz="-0.002 0 -0.213" rpy="0 0 0"/><geometry><sphere radius="0.022"/></geometry></collision>
+  </link>
+  <link name="RL_hip">
+    <inertial><origin xyz="0.0054 0.00194 -0.000105" rpy="1.561322 0.004958737 1.563333"/><mass value="0.678"/><inertia ixx="0.00088403" ixy="0" ixz="0" iyy="0.000596003" iyz="0" izz="0.000479967"/></inertial>
+    <visual><geometry><mesh filename="package://go2_description/meshes/RL_hip.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://go2_description/meshes/RL_hip_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><origin xyz="0 0.08 0" rpy="1.570796 0 0"/><geometry><cylinder radius="0.046" length="0.04"/></geometry></collision>
+  </link>
+  <link name="RL_thigh">
+    <inertial><origin xyz="-0.00374 -0.0223 -0.0327" rpy="0.1197438 -0.1271434 1.166037"/><mass value="1.152"/><inertia ixx="0.00594973" ixy="0" ixz="0" iyy="0.00584149" iyz="0" izz="0.000878787"/></inertial>
+    <visual><geometry><mesh filename="package://go2_description/meshes/RL_thigh.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://go2_description/meshes/RL_thigh_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><origin xyz="0 0 -0.1065" rpy="0 1.570796 0"/><geometry><box size="0.213 0.0245 0.034"/></geometry></collision>
+  </link>
+  <link name="RL_calf">
+    <inertial><origin xyz="0.00629595 -0.000622121 -0.141417" rpy="-0.00414268 -0.00856558 1.560682"/><mass value="0.241352"/><inertia ixx="0.0014901" ixy="0" ixz="0" iyy="0.00146356" iyz="0" izz="5.31397e-05"/></inertial>
+    <visual><geometry><mesh filename="package://go2_description/meshes/RL_calf.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://go2_description/meshes/RL_calf_1.stl"/></geometry><material name="color_2"/></visual>
+    <collision><origin xyz="0.01 0 -0.06" rpy="0 -0.2 0"/><geometry><cylinder radius="0.013" length="0.12"/></geometry></collision>
+    <collision><origin xyz="0.02 0 -0.148" rpy="0 0.04999998 0"/><geometry><cylinder radius="0.011" length="0.065"/></geometry></collision>
+    <collision><origin xyz="-0.002 0 -0.213" rpy="0 0 0"/><geometry><sphere radius="0.022"/></geometry></collision>
+  </link>
+  <link name="RR_hip">
+    <inertial><origin xyz="0.0054 -0.00194 -0.000105" rpy="1.561322 -0.004958737 1.57826"/><mass value="0.678"/><inertia ixx="0.00088403" ixy="0" ixz="0" iyy="0.000596003" iyz="0" izz="0.000479967"/></inertial>
+    <visual><geometry><mesh filename="package://go2_description/meshes/RR_hip.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://go2_description/meshes/RR_hip_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><origin xyz="0 -0.08 0" rpy="1.570796 0 0"/><geometry><cylinder radius="0.046" length="0.04"/></geometry></collision>
+  </link>
+  <link name="RR_thigh">
+    <inertial><origin xyz="-0.00374 0.0223 -0.0327" rpy="0.1197438 0.1271434 1.975556"/><mass value="1.152"/><inertia ixx="0.00594973" ixy="0" ixz="0" iyy="0.00584149" iyz="0" izz="0.000878787"/></inertial>
+    <visual><geometry><mesh filename="package://go2_description/meshes/RR_thigh.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://go2_description/meshes/RR_thigh_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><origin xyz="0 0 -0.1065" rpy="0 1.570796 0"/><geometry><box size="0.213 0.0245 0.034"/></geometry></collision>
+  </link>
+  <link name="RR_calf">
+    <inertial><origin xyz="0.00629595 0.000622121 -0.141417" rpy="-0.00414268 0.00856558 1.58091"/><mass value="0.241352"/><inertia ixx="0.0014901" ixy="0" ixz="0" iyy="0.00146356" iyz="0" izz="5.31397e-05"/></inertial>
+    <visual><geometry><mesh filename="package://go2_description/meshes/RR_calf.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://go2_description/meshes/RR_calf_1.stl"/></geometry><material name="color_2"/></visual>
+    <collision><origin xyz="0.01 0 -0.06" rpy="0 -0.2 0"/><geometry><cylinder radius="0.013" length="0.12"/></geometry></collision>
+    <collision><origin xyz="0.02 0 -0.148" rpy="0 0.04999998 0"/><geometry><cylinder radius="0.011" length="0.065"/></geometry></collision>
+    <collision><origin xyz="-0.002 0 -0.213" rpy="0 0 0"/><geometry><sphere radius="0.022"/></geometry></collision>
+  </link>
+  <joint name="base_footprint_joint" type="fixed"><origin xyz="0 0 0.2883725"/><parent link="base_footprint"/><child link="base"/></joint>
+  <joint name="FL_hip_joint" type="revolute"><origin xyz="0.1934 0.0465 0" rpy="0 0 0"/><parent link="base"/><child link="FL_hip"/><axis xyz="1 0 0"/><limit lower="-1.0472" upper="1.0472" effort="23.7" velocity="10"/></joint>
+  <joint name="FL_thigh_joint" type="revolute"><origin xyz="0 0.0955 0" rpy="0 0 0"/><parent link="FL_hip"/><child link="FL_thigh"/><axis xyz="0 1 0"/><limit lower="-1.5708" upper="3.4907" effort="23.7" velocity="10"/></joint>
+  <joint name="FL_calf_joint" type="revolute"><origin xyz="0 0 -0.213" rpy="0 0 0"/><parent link="FL_thigh"/><child link="FL_calf"/><axis xyz="0 1 0"/><limit lower="-2.7227" upper="-0.83776" effort="45.43" velocity="10"/></joint>
+  <joint name="FR_hip_joint" type="revolute"><origin xyz="0.1934 -0.0465 0" rpy="0 0 0"/><parent link="base"/><child link="FR_hip"/><axis xyz="1 0 0"/><limit lower="-1.0472" upper="1.0472" effort="23.7" velocity="10"/></joint>
+  <joint name="FR_thigh_joint" type="revolute"><origin xyz="0 -0.0955 0" rpy="0 0 0"/><parent link="FR_hip"/><child link="FR_thigh"/><axis xyz="0 1 0"/><limit lower="-1.5708" upper="3.4907" effort="23.7" velocity="10"/></joint>
+  <joint name="FR_calf_joint" type="revolute"><origin xyz="0 0 -0.213" rpy="0 0 0"/><parent link="FR_thigh"/><child link="FR_calf"/><axis xyz="0 1 0"/><limit lower="-2.7227" upper="-0.83776" effort="45.43" velocity="10"/></joint>
+  <joint name="RL_hip_joint" type="revolute"><origin xyz="-0.1934 0.0465 0" rpy="0 0 0"/><parent link="base"/><child link="RL_hip"/><axis xyz="1 0 0"/><limit lower="-1.0472" upper="1.0472" effort="23.7" velocity="10"/></joint>
+  <joint name="RL_thigh_joint" type="revolute"><origin xyz="0 0.0955 0" rpy="0 0 0"/><parent link="RL_hip"/><child link="RL_thigh"/><axis xyz="0 1 0"/><limit lower="-0.5236" upper="4.5379" effort="23.7" velocity="10"/></joint>
+  <joint name="RL_calf_joint" type="revolute"><origin xyz="0 0 -0.213" rpy="0 0 0"/><parent link="RL_thigh"/><child link="RL_calf"/><axis xyz="0 1 0"/><limit lower="-2.7227" upper="-0.83776" effort="45.43" velocity="10"/></joint>
+  <joint name="RR_hip_joint" type="revolute"><origin xyz="-0.1934 -0.0465 0" rpy="0 0 0"/><parent link="base"/><child link="RR_hip"/><axis xyz="1 0 0"/><limit lower="-1.0472" upper="1.0472" effort="23.7" velocity="10"/></joint>
+  <joint name="RR_thigh_joint" type="revolute"><origin xyz="0 -0.0955 0" rpy="0 0 0"/><parent link="RR_hip"/><child link="RR_thigh"/><axis xyz="0 1 0"/><limit lower="-0.5236" upper="4.5379" effort="23.7" velocity="10"/></joint>
+  <joint name="RR_calf_joint" type="revolute"><origin xyz="0 0 -0.213" rpy="0 0 0"/><parent link="RR_thigh"/><child link="RR_calf"/><axis xyz="0 1 0"/><limit lower="-2.7227" upper="-0.83776" effort="45.43" velocity="10"/></joint>
+</robot>

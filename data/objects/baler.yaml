@@ -4,20 +4,20 @@ friction: 0.35             # 칠한 쇠. 어림
 restitution: 0.2
 contact_time: 0.004
 parts:
-  mesh_1: {shape: mesh, mesh: meshes/baler/mesh_4.obj, color: [0.6, 0.61, 0.63], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.6}
-  mesh_2: {shape: mesh, mesh: meshes/baler/mesh_5.obj, color: [0.08, 0.08, 0.09], texture: ../textures/rubber.jpg, texture_size: 0.2, gloss: 0.2}
+  mesh_1: {shape: mesh, mesh: ./meshes/baler/mesh_4.obj, color: [0.6, 0.61, 0.63], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.6}
+  mesh_2: {shape: mesh, mesh: ./meshes/baler/mesh_5.obj, color: [0.08, 0.08, 0.09], texture: ../textures/rubber.jpg, texture_size: 0.2, gloss: 0.2}
   box_1: {shape: box, size: [0.024, 2.54, 0.25], color: [0.95, 0.95, 0.95], texture: ../textures/hazard.png, texture_size: 0.5, gloss: 0.3, roughness: 0.45, collides: false, pose: {x: 1.26}}
   box_2: {shape: box, size: [0.024, 2.54, 0.25], color: [0.95, 0.95, 0.95], texture: ../textures/hazard.png, texture_size: 0.5, gloss: 0.3, roughness: 0.45, collides: false, pose: {y: 1.26, yaw: 1.5708}}
   box_3: {shape: box, size: [0.024, 2.54, 0.25], color: [0.95, 0.95, 0.95], texture: ../textures/hazard.png, texture_size: 0.5, gloss: 0.3, roughness: 0.45, collides: false, pose: {x: -1.26, yaw: 3.14159}}
   box_4: {shape: box, size: [0.024, 2.54, 0.25], color: [0.95, 0.95, 0.95], texture: ../textures/hazard.png, texture_size: 0.5, gloss: 0.3, roughness: 0.45, collides: false, pose: {y: -1.26, yaw: 4.71239}}
-  mesh_3: {shape: mesh, mesh: meshes/baler/mesh_6.obj, color: [0.42, 0.44, 0.46], texture: ../textures/metal_2.jpg, gloss: 0.4, contrast: 0.3}
-  mesh_4: {shape: mesh, mesh: meshes/baler/mesh_7.obj, color: [0.75, 0.76, 0.74], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.3}
-  mesh_5: {shape: mesh, mesh: meshes/baler/mesh_8.obj, color: [0.72, 0.05, 0.04], gloss: 0.7, roughness: 0.3}
-  mesh_6: {shape: mesh, mesh: meshes/baler/mesh_9.obj, color: [0.08, 0.45, 0.14], gloss: 0.7, roughness: 0.3}
-  mesh_7: {shape: mesh, mesh: meshes/baler/mesh_10.obj, color: [0.95, 0.55, 0.08], gloss: 0.7, roughness: 0.3, emission: 0.5}
-  mesh_8: {shape: mesh, mesh: meshes/baler/mesh_1.obj, color: [0.067, 0.152, 0.355], texture: ../textures/metal_2.jpg, gloss: 0.4, contrast: 0.3}
-  mesh_9: {shape: mesh, mesh: meshes/baler/mesh_2.obj, color: [0.077, 0.175, 0.409], texture: ../textures/metal_2.jpg, gloss: 0.4, contrast: 0.3}
-  mesh_10: {shape: mesh, mesh: meshes/baler/mesh_3.obj, color: [0.72, 0.502, 0.041], texture: ../textures/metal_2.jpg, gloss: 0.4, contrast: 0.3}
+  mesh_3: {shape: mesh, mesh: ./meshes/baler/mesh_6.obj, color: [0.42, 0.44, 0.46], texture: ../textures/metal_2.jpg, gloss: 0.4, contrast: 0.3}
+  mesh_4: {shape: mesh, mesh: ./meshes/baler/mesh_7.obj, color: [0.75, 0.76, 0.74], texture: ../textures/plastic_1.jpg, texture_size: 0.3, gloss: 0.3}
+  mesh_5: {shape: mesh, mesh: ./meshes/baler/mesh_8.obj, color: [0.72, 0.05, 0.04], gloss: 0.7, roughness: 0.3}
+  mesh_6: {shape: mesh, mesh: ./meshes/baler/mesh_9.obj, color: [0.08, 0.45, 0.14], gloss: 0.7, roughness: 0.3}
+  mesh_7: {shape: mesh, mesh: ./meshes/baler/mesh_10.obj, color: [0.95, 0.55, 0.08], gloss: 0.7, roughness: 0.3, emission: 0.5}
+  mesh_8: {shape: mesh, mesh: ./meshes/baler/mesh_1.obj, color: [0.067, 0.152, 0.355], texture: ../textures/metal_2.jpg, gloss: 0.4, contrast: 0.3}
+  mesh_9: {shape: mesh, mesh: ./meshes/baler/mesh_2.obj, color: [0.077, 0.175, 0.409], texture: ../textures/metal_2.jpg, gloss: 0.4, contrast: 0.3}
+  mesh_10: {shape: mesh, mesh: ./meshes/baler/mesh_3.obj, color: [0.72, 0.502, 0.041], texture: ../textures/metal_2.jpg, gloss: 0.4, contrast: 0.3}
   mark_1: {shape: box, size: [0.03819, 0.0006, 0.00363], color: [0.292, 0.254, 0.245], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.93413, y: -1.2505, z: 1.35271, pitch: -0.07137}}
   mark_2: {shape: box, size: [0.03755, 0.0006, 0.00181], color: [0.357, 0.318, 0.309], roughness: 0.6, collides: false, sensed: false, pose: {x: 1.10271, y: -1.2505, z: 1.33269, pitch: -0.16448}}
   mark_3: {shape: box, size: [0.09106, 0.0006, 0.00294], color: [0.348, 0.336, 0.323], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.4114, y: -1.2505, z: 0.43895, pitch: -0.05591}}

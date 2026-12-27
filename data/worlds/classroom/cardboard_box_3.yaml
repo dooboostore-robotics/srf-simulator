@@ -5,11 +5,11 @@ parts:
   box_1: {shape: box, size: [0.38623, 0.341, 0.34701], color: [0.45, 0.4, 0.33], texture: ../../textures/cardboard_plain.jpg, texture_size: 0.12, gloss: 0.05, collides: false, pose: {z: 0.003}}
   box_2: {shape: box, size: [0.40103, 0.3558, 0.002], color: [1, 1, 1], texture: ../../textures/cardboard_plain.jpg, texture_size: 0.12, gloss: 0.05, collides: false}
   solid_1: {shape: box, size: [0.40023, 0.355, 0.35301], color: [1, 1, 1], visible: false}
-  mesh_1: {shape: mesh, mesh: meshes/cardboard_box_3_1.obj, color: [1, 1, 1], texture: ../../textures/cardboard_plain.jpg, texture_size: 0.12, gloss: 0.05, pose: {y: -0.20364, z: 0.43783}}
-  mesh_2: {shape: mesh, mesh: meshes/cardboard_box_3_2.obj, color: [1, 1, 1], texture: ../../textures/cardboard_big.jpg, gloss: 0.05, pose: {y: 0.1779, z: 0.17651, yaw: 1.5708}}
-  mesh_3: {shape: mesh, mesh: meshes/cardboard_box_3_3.obj, color: [1, 1, 1], texture: ../../textures/cardboard_big.jpg, gloss: 0.05, pose: {y: -0.1779, z: 0.17651, yaw: -1.5708}}
-  mesh_4: {shape: mesh, mesh: meshes/cardboard_box_3_4.obj, color: [1, 1, 1], texture: ../../textures/cardboard_side.jpg, gloss: 0.05, pose: {x: 0.20052, z: 0.17651}}
-  mesh_5: {shape: mesh, mesh: meshes/cardboard_box_3_5.obj, color: [1, 1, 1], texture: ../../textures/cardboard_side.jpg, gloss: 0.05, pose: {x: -0.20052, z: 0.17651, yaw: 3.14159}}
+  mesh_1: {shape: mesh, mesh: ./meshes/cardboard_box_3_1.obj, color: [1, 1, 1], texture: ../../textures/cardboard_plain.jpg, texture_size: 0.12, gloss: 0.05, pose: {y: -0.20364, z: 0.43783}}
+  mesh_2: {shape: mesh, mesh: ./meshes/cardboard_box_3_2.obj, color: [1, 1, 1], texture: ../../textures/cardboard_big.jpg, gloss: 0.05, pose: {y: 0.1779, z: 0.17651, yaw: 1.5708}}
+  mesh_3: {shape: mesh, mesh: ./meshes/cardboard_box_3_3.obj, color: [1, 1, 1], texture: ../../textures/cardboard_big.jpg, gloss: 0.05, pose: {y: -0.1779, z: 0.17651, yaw: -1.5708}}
+  mesh_4: {shape: mesh, mesh: ./meshes/cardboard_box_3_4.obj, color: [1, 1, 1], texture: ../../textures/cardboard_side.jpg, gloss: 0.05, pose: {x: 0.20052, z: 0.17651}}
+  mesh_5: {shape: mesh, mesh: ./meshes/cardboard_box_3_5.obj, color: [1, 1, 1], texture: ../../textures/cardboard_side.jpg, gloss: 0.05, pose: {x: -0.20052, z: 0.17651, yaw: 3.14159}}
   box_3: {shape: box, size: [0.40143, 0.04881, 0.0004], color: [0.5, 0.388, 0.258], texture: ../../textures/plastic_1.jpg, texture_size: 0.05, gloss: 0.3, collides: false, pose: {y: 0.00145, z: 0.35301}}
   box_4: {shape: box, size: [0.0006, 0.04881, 0.03835], color: [0.5, 0.388, 0.258], texture: ../../textures/plastic_1.jpg, texture_size: 0.05, gloss: 0.3, collides: false, pose: {x: 0.20092, y: 0.00145, z: 0.31466}}
   box_5: {shape: box, size: [0.0006, 0.04881, 0.03835], color: [0.5, 0.388, 0.258], texture: ../../textures/plastic_1.jpg, texture_size: 0.05, gloss: 0.3, collides: false, pose: {x: -0.20092, y: 0.00145, z: 0.31466}}
@@ -71,11 +71,11 @@ parts:
 one_of:
   shape_2:
     parts:
-      mesh_1: {mesh: meshes/cardboard_box_3_6.obj, pose: {y: -0.20597, z: 0.43707}}
-      mesh_2: {mesh: meshes/cardboard_box_3_7.obj}
-      mesh_3: {mesh: meshes/cardboard_box_3_8.obj}
-      mesh_4: {mesh: meshes/cardboard_box_3_9.obj}
-      mesh_5: {mesh: meshes/cardboard_box_3_10.obj}
+      mesh_1: {mesh: ./meshes/cardboard_box_3_6.obj, pose: {y: -0.20597, z: 0.43707}}
+      mesh_2: {mesh: ./meshes/cardboard_box_3_7.obj}
+      mesh_3: {mesh: ./meshes/cardboard_box_3_8.obj}
+      mesh_4: {mesh: ./meshes/cardboard_box_3_9.obj}
+      mesh_5: {mesh: ./meshes/cardboard_box_3_10.obj}
       box_3: {size: [0.40143, 0.04563, 0.0004], color: [0.457, 0.35, 0.229], pose: {y: 0.00369}}
       box_4: {size: [0.0006, 0.04563, 0.0585], color: [0.457, 0.35, 0.229], pose: {y: 0.00369, z: 0.29451}}
       box_5: {size: [0.0006, 0.04563, 0.0585], color: [0.457, 0.35, 0.229], pose: {y: 0.00369, z: 0.29451}}
@@ -139,11 +139,11 @@ one_of:
       box_1: {color: [0.443, 0.396, 0.324]}
       box_2: {color: [0.985, 0.989, 0.981]}
       solid_1: {color: [0.985, 0.989, 0.981]}
-      mesh_1: {mesh: meshes/cardboard_box_3_11.obj, color: [0.985, 0.989, 0.981], pose: {y: -0.18983, z: 0.4409}}
-      mesh_2: {mesh: meshes/cardboard_box_3_12.obj, color: [0.985, 0.989, 0.981]}
-      mesh_3: {mesh: meshes/cardboard_box_3_13.obj, color: [0.985, 0.989, 0.981]}
-      mesh_4: {mesh: meshes/cardboard_box_3_14.obj, color: [0.985, 0.989, 0.981]}
-      mesh_5: {mesh: meshes/cardboard_box_3_15.obj, color: [0.985, 0.989, 0.981]}
+      mesh_1: {mesh: ./meshes/cardboard_box_3_11.obj, color: [0.985, 0.989, 0.981], pose: {y: -0.18983, z: 0.4409}}
+      mesh_2: {mesh: ./meshes/cardboard_box_3_12.obj, color: [0.985, 0.989, 0.981]}
+      mesh_3: {mesh: ./meshes/cardboard_box_3_13.obj, color: [0.985, 0.989, 0.981]}
+      mesh_4: {mesh: ./meshes/cardboard_box_3_14.obj, color: [0.985, 0.989, 0.981]}
+      mesh_5: {mesh: ./meshes/cardboard_box_3_15.obj, color: [0.985, 0.989, 0.981]}
       box_3: {size: [0.40143, 0.0472, 0.0004], color: [0.501, 0.381, 0.246], pose: {y: 0.00229}}
       box_4: {size: [0.0006, 0.0472, 0.03515], color: [0.501, 0.381, 0.246], pose: {y: 0.00229, z: 0.31787}}
       box_5: {size: [0.0006, 0.0472, 0.03515], color: [0.501, 0.381, 0.246], pose: {y: 0.00229, z: 0.31787}}
@@ -206,11 +206,11 @@ one_of:
       mark_56: {shape: box, size: [0.0069, 0.0069, 0.00423], color: [0.209, 0.187, 0.153], texture: ../../textures/cardboard_plain.jpg, texture_size: 0.12, gloss: 0.03, collides: false, sensed: false, pose: {x: 0.1568, y: 0.16809, z: 0.34618}}
   shape_4:
     parts:
-      mesh_1: {mesh: meshes/cardboard_box_3_16.obj, pose: {y: 0.19697, z: 0.4396}}
-      mesh_2: {mesh: meshes/cardboard_box_3_17.obj}
-      mesh_3: {mesh: meshes/cardboard_box_3_18.obj}
-      mesh_4: {mesh: meshes/cardboard_box_3_19.obj}
-      mesh_5: {mesh: meshes/cardboard_box_3_20.obj}
+      mesh_1: {mesh: ./meshes/cardboard_box_3_16.obj, pose: {y: 0.19697, z: 0.4396}}
+      mesh_2: {mesh: ./meshes/cardboard_box_3_17.obj}
+      mesh_3: {mesh: ./meshes/cardboard_box_3_18.obj}
+      mesh_4: {mesh: ./meshes/cardboard_box_3_19.obj}
+      mesh_5: {mesh: ./meshes/cardboard_box_3_20.obj}
       box_3: {size: [0.40143, 0.04615, 0.0004], color: [0.482, 0.375, 0.235], pose: {y: 0.00207}}
       box_4: {size: [0.0006, 0.04615, 0.05466], color: [0.482, 0.375, 0.235], pose: {y: 0.00207, z: 0.29835}}
       box_5: {size: [0.0006, 0.04615, 0.05466], color: [0.482, 0.375, 0.235], pose: {y: 0.00207, z: 0.29835}}

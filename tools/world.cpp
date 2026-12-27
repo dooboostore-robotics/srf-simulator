@@ -36,9 +36,10 @@ void picture(const World& world, const LightingConfig& light, const std::string&
     x0 = std::min(x0, object->pose.x), x1 = std::max(x1, object->pose.x), y0 = std::min(y0, object->pose.y), y1 = std::max(y1, object->pose.y);
     top = std::max(top, object->z + object->height);
     if (const auto* robot = dynamic_cast<const SimulatorRobot*>(object.get())) {
-      render::RobotMesh mesh(robot->config().urdf, robot->config().packages);
+      const ObjectConfig body = robot->config().object;
+      render::RobotMesh mesh(body.urdf, body.packages);
       mesh.hide_link("end_effector_link");  // 표시용 빨간 상자
-      mesh.add_instances(robot->pose, robot->state().joints, instances);
+      mesh.add_instances(*robot, robot->state().joints, instances);
     }
   }
   if (x1 < x0) x0 = y0 = -1.0, x1 = y1 = 1.0;
@@ -98,9 +99,9 @@ int run(int argc, char** argv) {
     } else if (a.rfind("--", 0) == 0 || !world_file.empty()) throw i18n::Error("srf-simulator.world.unknown_argument", a.c_str());
     else world_file = a;
   }
-  packages = with_simulator_package(packages);
+  const Paths paths = with_simulator_package(packages);
   if (list) {
-    for (const auto& [name, folder] : packages) {
+    for (const auto& [name, folder] : paths.packages) {
       std::set<std::string> files;
       const auto objects = std::filesystem::path(folder) / "objects";
       if (std::filesystem::is_directory(objects))
@@ -110,10 +111,10 @@ int run(int argc, char** argv) {
     return 0;
   }
   if (world_file.empty()) throw i18n::Error("srf-simulator.world.give_a_world_file_srf");
-  for (const auto& [name, folder] : packages) std::printf("package %s = %s\n", name.c_str(), folder.c_str());
-  WorldConfig config = WorldConfig::load(world_file, packages);
+  for (const auto& [name, folder] : paths.packages) std::printf("package %s = %s\n", name.c_str(), folder.c_str());
+  WorldConfig config = WorldConfig::load(world_file, paths);
   if (!seed.empty()) config.seed = Seed::parse(seed);
-  if (!physics_file.empty()) for (const auto& note : config.apply(PhysicsConfig::load(physics_file, packages))) std::printf("%s\n", note.c_str());
+  if (!physics_file.empty()) for (const auto& note : config.apply(PhysicsConfig::load(physics_file, paths))) std::printf("%s\n", note.c_str());
   World world(config, robots::make_robot);
   world.step(0.002);  // 첫 걸음에 물리 모델을 만든다: 재는 시간에서 뺀다
   const auto start = std::chrono::steady_clock::now();
@@ -121,8 +122,8 @@ int run(int argc, char** argv) {
   const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
   std::fputs(i18n::text("srf-simulator.world.objects_bodies_shapes_contacts_s", world_file.c_str(), config.objects.size(), static_cast<int>(world.physics()->model()->nbody), static_cast<int>(world.physics()->model()->ngeom), static_cast<int>(world.physics()->data()->ncon), seconds, took, seconds / std::max(took, 1e-9)).c_str(), stdout);
   if (!picture_file.empty()) picture(world, config.lighting, picture_file, view, fov);
-  if (!save_file.empty()) world.config().save(save_file, packages);
-  if (!changes_file.empty()) world.config().save_changes(changes_file, packages);
+  if (!save_file.empty()) world.config().save(save_file, paths);
+  if (!changes_file.empty()) world.config().save_changes(changes_file, paths);
   return 0;
 }
 

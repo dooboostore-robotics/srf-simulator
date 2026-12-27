@@ -21,9 +21,9 @@ class Documents : public QObject {
   Q_OBJECT
 
  public:
-  explicit Documents(Packages packages) : packages_(std::move(packages)) {}
+  explicit Documents(Paths paths) : paths_(std::move(paths)) {}
 
-  [[nodiscard]] const Packages& packages() const { return packages_; }
+  [[nodiscard]] const Paths& paths() const { return paths_; }
   void set_packages(Packages packages);
 
   // 파일의 이름 (정규 경로). 처음이면 읽는다. package:// 도 받는다
@@ -95,7 +95,7 @@ class Documents : public QObject {
   [[nodiscard]] std::string text_at(const std::string& path) const;  // 연 문서면 그 글, 아니면 디스크
   [[nodiscard]] srf_engine::Json written_at(const std::string& path) const;
 
-  Packages packages_;
+  Paths paths_;
   void touched(const QString& path);
 
   mutable std::map<std::string, srf_engine::Json> effective_;  // 물려받은 것까지 읽은 것. 무엇이든 바뀌면 비운다

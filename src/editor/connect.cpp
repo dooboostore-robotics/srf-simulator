@@ -134,7 +134,7 @@ Json part_of(const collision::Fit& fit, double scale) {
 
 std::vector<Keys> cover(Documents& documents, const std::string& path, const Keys& at, const std::string& tag) {
   const Keys object = at.size() > 1 && at[at.size() - 2] != "objects" && at[at.size() - 2] != "one_of" ? Keys(at.begin(), at.end() - 2) : at;  // 모양 (one_of) 의 부품이면 그 모양에
-  const ObjectConfig top = ObjectConfig::load(path, documents.packages(), documents.texts());
+  const ObjectConfig top = ObjectConfig::load(path, documents.paths(), documents.texts());
   const ObjectConfig& config = config_at(top, object);
   const double scale = place_of(documents.effective(path), object).scale;
   std::vector<std::array<double, 3>> corners;

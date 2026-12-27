@@ -32,6 +32,11 @@ struct BodyConfig {
 struct DriveConfig {
   double wheel_radius = 0.0, wheel_separation = 0.0;  // m: 제어기가 믿는 크기
   double tire_friction = 1.0;
+  struct Rubber {
+    double elasticity = 0.0, thickness = 0.0;  // MPa · m
+    bool operator==(const Rubber&) const = default;
+  };
+  std::optional<Rubber> tire;  // 실린 무게만큼 눌린다. 없으면 딱딱하다
   MotorConfig motor;
   struct Caster {
     double radius = 0.0, friction = 0.0;
@@ -67,7 +72,7 @@ struct ArmConfig {
   std::vector<std::pair<std::string, MotorConfig>> joints;  // URDF 의 관절 이름 (밑동부터). 한계는 URDF 의 것
   double profile_speed = 0.0, profile_acceleration = 0.0;   // rad/s · rad/s²: 목표로 바로 뛰지 않고 이만큼씩 간다
   double hand_speed = 0.0;                                  // rad/s: 조종 패널로 움직일 때
-  std::string tool;                                         // 손끝의 link
+  std::string tool;                                         // 손끝의 link (legs 는 비우면 몸통)
   std::string srdf;                                         // 자기 충돌에서 뺄 쌍. 비면 자기 충돌을 안 본다
   std::optional<GripperConfig> gripper;
   bool operator==(const ArmConfig&) const = default;
@@ -89,26 +94,25 @@ struct NoiseConfig {
   bool operator==(const NoiseConfig&) const = default;
 };
 
-// 로봇으로서의 설정: 몸은 objects 의 물건이고 (자리 · urdf · link 의 물성), 여기에는 그 몸을 움직이는 법을 둔다.
-//   robots: {pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1}}
+// 로봇 하나 = 파일 하나: 몸 (urdf · 자리 · link 의 물성) 과 그 몸을 움직이는 법 (바퀴 · 모터 · 센서 · 팔 · 다리).
+//   robots: {pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation.yaml, pose: {x: 1, y: 2}}}
 struct RobotConfig {
-  std::string name;                // 앱이 묶는 이름 (pak)
-  std::string object;              // 몸: objects 의 이름 ("seat_1/robot1" 처럼 안의 것도). 저절로 찾지 않는다
+  std::string name;                // 앱이 묶는 이름이자 월드에서의 이름 (pak)
+  ObjectConfig object;             // 몸. 이름은 위의 것과 같다
   std::string left, right;         // drive: 두 바퀴의 link
   BodyConfig body;
   std::optional<DriveConfig> drive;
   std::optional<LidarConfig> lidar;
   std::optional<ImuConfig> imu;
   std::optional<ArmConfig> arm;
-  std::optional<FlyConfig> fly;    // drive · arm 과 같이 적지 않는다
+  std::optional<ArmConfig> legs;   // 다리로 서는 몸: 온몸의 관절 (팔 · 허리까지) 이 여기 있고 몸통은 고정되지 않는다. 다른 것과 같이 적지 않는다
+  std::optional<FlyConfig> fly;    // 다른 것과 같이 적지 않는다
   NoiseConfig noise;
   RobotPhysics physics;
-  std::vector<std::string> files;  // 물려받은 파일의 이름 (먼 것부터). 물성 파일이 이 이름으로 찾는다
-  std::string source;              // 그 가운데 가장 가까운 파일
 
-  // 로봇 파일 하나 (월드 없이: 코드로 놓는 로봇). path = 파일이나 package://srf_simulator/robots/<이름>_robot.yaml. urdf 를 주면 적힌 link · 관절이 그 몸에 있는지 본다
-  static RobotConfig load(const std::string& path, const Packages& packages, const std::string& urdf = {});
-  // 도는 중에 바꿀 수 있는 것 (physics) 말고는 같은가
+  // 로봇 파일 하나 (월드 없이: 코드로 놓는 로봇). path = 파일이나 package://srf_simulator/robots/<이름>.yaml. 이름은 파일의 이름
+  static RobotConfig load(const std::string& path, const Paths& paths);
+  // 도는 중에 바꿀 수 있는 것 (object · physics) 말고는 같은가
   [[nodiscard]] bool same_build(const RobotConfig& other) const;
 };
 

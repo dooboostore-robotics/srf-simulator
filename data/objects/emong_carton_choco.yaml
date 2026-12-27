@@ -3,14 +3,14 @@ body_type: dynamic
 mass: 0.01
 parts:
   box_1: {shape: box, size: [0.03174, 0.044, 0.1092], color: [0.92, 0.91, 0.88], texture: ../textures/paper.jpg, texture_size: 0.1, gloss: 0.25, collides: false, pose: {z: 0.0008}}
-  mesh_1: {shape: mesh, mesh: meshes/emong_carton/choco_mesh_1.obj, color: [1, 1, 1], texture: ../textures/choco_emong_190ml_front.jpg, gloss: 0.25, roughness: 0.36, pose: {x: 0.01927, z: 0.055, yaw: 0.01413}}
-  mesh_2: {shape: mesh, mesh: meshes/emong_carton/choco_mesh_2.obj, color: [1, 1, 1], texture: ../textures/choco_emong_190ml_front.jpg, gloss: 0.25, roughness: 0.36, pose: {x: -0.01927, z: 0.055, yaw: 3.12747}}
-  mesh_3: {shape: mesh, mesh: meshes/emong_carton/choco_mesh_3.obj, color: [1, 1, 1], texture: ../textures/choco_emong_190ml_side.jpg, gloss: 0.25, roughness: 0.36, pose: {y: 0.0254, z: 0.055, yaw: 1.5708}}
-  mesh_4: {shape: mesh, mesh: meshes/emong_carton/choco_mesh_4.obj, color: [1, 1, 1], texture: ../textures/choco_emong_190ml_side.jpg, gloss: 0.25, roughness: 0.36, pose: {y: -0.0254, z: 0.055, yaw: -1.5708}}
+  mesh_1: {shape: mesh, mesh: ./meshes/emong_carton/choco_mesh_1.obj, color: [1, 1, 1], texture: ../textures/choco_emong_190ml_front.jpg, gloss: 0.25, roughness: 0.36, pose: {x: 0.01927, z: 0.055, yaw: 0.01413}}
+  mesh_2: {shape: mesh, mesh: ./meshes/emong_carton/choco_mesh_2.obj, color: [1, 1, 1], texture: ../textures/choco_emong_190ml_front.jpg, gloss: 0.25, roughness: 0.36, pose: {x: -0.01927, z: 0.055, yaw: 3.12747}}
+  mesh_3: {shape: mesh, mesh: ./meshes/emong_carton/choco_mesh_3.obj, color: [1, 1, 1], texture: ../textures/choco_emong_190ml_side.jpg, gloss: 0.25, roughness: 0.36, pose: {y: 0.0254, z: 0.055, yaw: 1.5708}}
+  mesh_4: {shape: mesh, mesh: ./meshes/emong_carton/choco_mesh_4.obj, color: [1, 1, 1], texture: ../textures/choco_emong_190ml_side.jpg, gloss: 0.25, roughness: 0.36, pose: {y: -0.0254, z: 0.055, yaw: -1.5708}}
   box_2: {shape: box, size: [0.03854, 0.0508, 0.003], color: [0.401, 0.116, 0.095], texture: ../textures/paper.jpg, texture_size: 0.1, gloss: 0.25, collides: false, pose: {z: 0.11}}
-  mesh_5: {shape: mesh, mesh: meshes/emong_carton/choco_mesh_5.obj, color: [0.78, 0.78, 0.78], texture: ../textures/choco_emong_190ml_top.jpg, gloss: 0.15, roughness: 0.36, pose: {z: 0.1131}}
+  mesh_5: {shape: mesh, mesh: ./meshes/emong_carton/choco_mesh_5.obj, color: [0.78, 0.78, 0.78], texture: ../textures/choco_emong_190ml_top.jpg, gloss: 0.15, roughness: 0.36, pose: {z: 0.1131}}
   box_3: {shape: box, size: [0.005, 0.025, 0.0015], color: [0.381, 0.11, 0.09], texture: ../textures/paper.jpg, texture_size: 0.1, gloss: 0.25, collides: false, pose: {x: 0.01607, y: 0.00046, z: 0.113, yaw: 0.0178}}
-  mesh_6: {shape: mesh, mesh: meshes/emong_carton/choco_mesh_6.obj, color: [0.682, 0.198, 0.161], texture: ../textures/emong_190ml_bottom.jpg, gloss: 0.25, roughness: 0.36}
+  mesh_6: {shape: mesh, mesh: ./meshes/emong_carton/choco_mesh_6.obj, color: [0.682, 0.198, 0.161], texture: ../textures/emong_190ml_bottom.jpg, gloss: 0.25, roughness: 0.36}
   solid_1: {shape: box, size: [0.03774, 0.05, 0.1145], color: [0.401, 0.116, 0.095], visible: false}
   mark_1: {shape: box, size: [0.0004, 0.01718, 0.01729], color: [0.837, 0.828, 0.8], texture: ../textures/paper.jpg, texture_size: 0.1, gloss: 0.15, collides: false, sensed: false, pose: {x: 0.01627, y: -0.00852, z: 0.01395}}
   mark_2: {shape: box, size: [0.0004, 0.01723, 0.01837], color: [0.968, 0.958, 0.926], texture: ../textures/paper.jpg, texture_size: 0.1, gloss: 0.15, collides: false, sensed: false, pose: {x: -0.01627, y: -0.00303, z: 0.06545}}
@@ -32,14 +32,14 @@ one_of:
   shape_2:
     parts:
       box_1: {size: [0.03111, 0.044, 0.1092]}
-      mesh_1: {mesh: meshes/emong_carton/choco_mesh_7.obj, pose: {x: 0.01895, yaw: -0.00135}}
-      mesh_2: {mesh: meshes/emong_carton/choco_mesh_8.obj, pose: {x: -0.01895, yaw: 3.14295}}
-      mesh_3: {mesh: meshes/emong_carton/choco_mesh_9.obj}
-      mesh_4: {mesh: meshes/emong_carton/choco_mesh_9.obj}
+      mesh_1: {mesh: ./meshes/emong_carton/choco_mesh_7.obj, pose: {x: 0.01895, yaw: -0.00135}}
+      mesh_2: {mesh: ./meshes/emong_carton/choco_mesh_8.obj, pose: {x: -0.01895, yaw: 3.14295}}
+      mesh_3: {mesh: ./meshes/emong_carton/choco_mesh_9.obj}
+      mesh_4: {mesh: ./meshes/emong_carton/choco_mesh_9.obj}
       box_2: {size: [0.03791, 0.0508, 0.003], color: [0.394, 0.123, 0.086]}
-      mesh_5: {mesh: meshes/emong_carton/choco_mesh_10.obj}
+      mesh_5: {mesh: ./meshes/emong_carton/choco_mesh_10.obj}
       box_3: {color: [0.375, 0.117, 0.082], pose: {x: 0.01575, y: 0.00267, yaw: -0.00456}}
-      mesh_6: {mesh: meshes/emong_carton/choco_mesh_11.obj, color: [0.671, 0.21, 0.146]}
+      mesh_6: {mesh: ./meshes/emong_carton/choco_mesh_11.obj, color: [0.671, 0.21, 0.146]}
       solid_1: {size: [0.03711, 0.05, 0.1145], color: [0.394, 0.123, 0.086]}
       mark_1: {size: [0.0004, 0.00607, 0.00391], color: [0.903, 0.894, 0.864], pose: {x: 0.01595, y: -0.007, z: 0.00258}}
       mark_2: {size: [0.0004, 0.00571, 0.00402], color: [0.742, 0.734, 0.709], pose: {x: 0.01615, y: -0.00866, z: 0.04107}}
@@ -60,14 +60,14 @@ one_of:
   shape_3:
     parts:
       box_1: {size: [0.03055, 0.044, 0.1092]}
-      mesh_1: {mesh: meshes/emong_carton/choco_mesh_8.obj, pose: {x: 0.01868, yaw: 0.0025}}
-      mesh_2: {mesh: meshes/emong_carton/choco_mesh_8.obj, pose: {x: -0.01868, yaw: 3.1391}}
-      mesh_3: {mesh: meshes/emong_carton/choco_mesh_12.obj}
-      mesh_4: {mesh: meshes/emong_carton/choco_mesh_13.obj}
+      mesh_1: {mesh: ./meshes/emong_carton/choco_mesh_8.obj, pose: {x: 0.01868, yaw: 0.0025}}
+      mesh_2: {mesh: ./meshes/emong_carton/choco_mesh_8.obj, pose: {x: -0.01868, yaw: 3.1391}}
+      mesh_3: {mesh: ./meshes/emong_carton/choco_mesh_12.obj}
+      mesh_4: {mesh: ./meshes/emong_carton/choco_mesh_13.obj}
       box_2: {size: [0.03735, 0.0508, 0.003], color: [0.411, 0.118, 0.096]}
-      mesh_5: {mesh: meshes/emong_carton/choco_mesh_14.obj}
+      mesh_5: {mesh: ./meshes/emong_carton/choco_mesh_14.obj}
       box_3: {color: [0.39, 0.112, 0.091], pose: {x: 0.01548, y: 0.00254, yaw: -0.00091}}
-      mesh_6: {mesh: meshes/emong_carton/choco_mesh_15.obj, color: [0.698, 0.2, 0.163]}
+      mesh_6: {mesh: ./meshes/emong_carton/choco_mesh_15.obj, color: [0.698, 0.2, 0.163]}
       solid_1: {size: [0.03655, 0.05, 0.1145], color: [0.411, 0.118, 0.096]}
       mark_1: {size: [0.0004, 0.0058, 0.00354], color: [0.658, 0.651, 0.63], pose: {x: 0.01588, y: -0.01076, z: 0.01109}}
       mark_2: {size: [0.0004, 0.004, 0.00163], color: [0.658, 0.651, 0.63], pose: {x: 0.01588, y: -0.01285, z: 0.05942}}
@@ -88,14 +88,14 @@ one_of:
   shape_4:
     parts:
       box_1: {size: [0.03167, 0.044, 0.1092]}
-      mesh_1: {mesh: meshes/emong_carton/choco_mesh_8.obj, pose: {x: 0.01924, yaw: 0.00313}}
-      mesh_2: {mesh: meshes/emong_carton/choco_mesh_16.obj, pose: {x: -0.01924, yaw: 3.13847}}
-      mesh_3: {mesh: meshes/emong_carton/choco_mesh_17.obj}
-      mesh_4: {mesh: meshes/emong_carton/choco_mesh_18.obj}
+      mesh_1: {mesh: ./meshes/emong_carton/choco_mesh_8.obj, pose: {x: 0.01924, yaw: 0.00313}}
+      mesh_2: {mesh: ./meshes/emong_carton/choco_mesh_16.obj, pose: {x: -0.01924, yaw: 3.13847}}
+      mesh_3: {mesh: ./meshes/emong_carton/choco_mesh_17.obj}
+      mesh_4: {mesh: ./meshes/emong_carton/choco_mesh_18.obj}
       box_2: {size: [0.03847, 0.0508, 0.003], color: [0.391, 0.114, 0.09]}
-      mesh_5: {mesh: meshes/emong_carton/choco_mesh_19.obj}
+      mesh_5: {mesh: ./meshes/emong_carton/choco_mesh_19.obj}
       box_3: {size: [0.005, 0.048, 0.0015], color: [0.371, 0.109, 0.085], pose: {x: 0.01604, yaw: 0.00337, y: null}}
-      mesh_6: {mesh: meshes/emong_carton/choco_mesh_20.obj, color: [0.664, 0.194, 0.153]}
+      mesh_6: {mesh: ./meshes/emong_carton/choco_mesh_20.obj, color: [0.664, 0.194, 0.153]}
       solid_1: {size: [0.03767, 0.05, 0.1145], color: [0.391, 0.114, 0.09]}
       mark_1: {size: [0.0004, 0.004, 0.00225], color: [0.69, 0.682, 0.66], pose: {x: 0.01644, y: 0.0179, z: 0.03882}}
       mark_2: {size: [0.0004, 0.01858, 0.01466], color: [0.834, 0.825, 0.798], pose: {x: -0.01624, y: -0.00087, z: 0.09509}}
@@ -116,14 +116,14 @@ one_of:
   shape_5:
     parts:
       box_1: {size: [0.03045, 0.044, 0.1092]}
-      mesh_1: {mesh: meshes/emong_carton/choco_mesh_8.obj, pose: {x: 0.01862, yaw: -0.0038}}
-      mesh_2: {mesh: meshes/emong_carton/choco_mesh_8.obj, pose: {x: -0.01862, yaw: 3.14539}}
-      mesh_3: {mesh: meshes/emong_carton/choco_mesh_21.obj}
-      mesh_4: {mesh: meshes/emong_carton/choco_mesh_22.obj}
+      mesh_1: {mesh: ./meshes/emong_carton/choco_mesh_8.obj, pose: {x: 0.01862, yaw: -0.0038}}
+      mesh_2: {mesh: ./meshes/emong_carton/choco_mesh_8.obj, pose: {x: -0.01862, yaw: 3.14539}}
+      mesh_3: {mesh: ./meshes/emong_carton/choco_mesh_21.obj}
+      mesh_4: {mesh: ./meshes/emong_carton/choco_mesh_22.obj}
       box_2: {size: [0.03725, 0.0508, 0.003], color: [0.409, 0.121, 0.094]}
-      mesh_5: {mesh: meshes/emong_carton/choco_mesh_23.obj}
+      mesh_5: {mesh: ./meshes/emong_carton/choco_mesh_23.obj}
       box_3: {color: [0.389, 0.115, 0.089], pose: {x: 0.01542, y: 0.00234, yaw: 0.00615}}
-      mesh_6: {mesh: meshes/emong_carton/choco_mesh_24.obj, color: [0.695, 0.206, 0.16]}
+      mesh_6: {mesh: ./meshes/emong_carton/choco_mesh_24.obj, color: [0.695, 0.206, 0.16]}
       solid_1: {size: [0.03645, 0.05, 0.1145], color: [0.409, 0.121, 0.094]}
       mark_1: {size: [0.0004, 0.00958, 0.00699], color: [0.852, 0.843, 0.815], pose: {x: -0.01562, y: -0.00305, z: 0.09187}}
       mark_2: {size: [0.00542, 0.0004, 0.00414], color: [0.57, 0.564, 0.546], pose: {x: -0.00441, y: 0.0226, z: 0.08907}}
@@ -144,14 +144,14 @@ one_of:
   shape_6:
     parts:
       box_1: {size: [0.03204, 0.044, 0.1092]}
-      mesh_1: {mesh: meshes/emong_carton/choco_mesh_8.obj, pose: {x: 0.01942, yaw: -0.01656}}
-      mesh_2: {mesh: meshes/emong_carton/choco_mesh_8.obj, pose: {x: -0.01942, yaw: 3.15815}}
-      mesh_3: {mesh: meshes/emong_carton/choco_mesh_25.obj}
-      mesh_4: {mesh: meshes/emong_carton/choco_mesh_25.obj}
+      mesh_1: {mesh: ./meshes/emong_carton/choco_mesh_8.obj, pose: {x: 0.01942, yaw: -0.01656}}
+      mesh_2: {mesh: ./meshes/emong_carton/choco_mesh_8.obj, pose: {x: -0.01942, yaw: 3.15815}}
+      mesh_3: {mesh: ./meshes/emong_carton/choco_mesh_25.obj}
+      mesh_4: {mesh: ./meshes/emong_carton/choco_mesh_25.obj}
       box_2: {size: [0.03884, 0.0508, 0.003], color: [0.397, 0.122, 0.093]}
-      mesh_5: {mesh: meshes/emong_carton/choco_mesh_26.obj}
+      mesh_5: {mesh: ./meshes/emong_carton/choco_mesh_26.obj}
       box_3: {size: [0.0016, 0.048, 0.004], color: [0.377, 0.115, 0.088], pose: {x: 0.01622, yaw: 0.00227, y: null}}
-      mesh_6: {mesh: meshes/emong_carton/choco_mesh_27.obj, color: [0.675, 0.207, 0.158]}
+      mesh_6: {mesh: ./meshes/emong_carton/choco_mesh_27.obj, color: [0.675, 0.207, 0.158]}
       solid_1: {size: [0.03804, 0.05, 0.1145], color: [0.397, 0.122, 0.093]}
       mark_1: {size: [0.0004, 0.00778, 0.00568], color: [1, 1, 0.977], pose: {x: 0.01642, y: -0.0172, z: 0.01197}}
       mark_2: {size: [0.00468, 0.00468, 0.00538], color: [0.464, 0.459, 0.443], pose: {x: 0.00279, y: -0.02036, z: 0.10502}}
@@ -172,14 +172,14 @@ one_of:
   shape_7:
     parts:
       box_1: {size: [0.03059, 0.044, 0.1092]}
-      mesh_1: {mesh: meshes/emong_carton/choco_mesh_28.obj, pose: {x: 0.01869, yaw: 0.00895}}
-      mesh_2: {mesh: meshes/emong_carton/choco_mesh_29.obj, pose: {x: -0.01869, yaw: 3.13264}}
-      mesh_3: {mesh: meshes/emong_carton/choco_mesh_30.obj}
-      mesh_4: {mesh: meshes/emong_carton/choco_mesh_30.obj}
+      mesh_1: {mesh: ./meshes/emong_carton/choco_mesh_28.obj, pose: {x: 0.01869, yaw: 0.00895}}
+      mesh_2: {mesh: ./meshes/emong_carton/choco_mesh_29.obj, pose: {x: -0.01869, yaw: 3.13264}}
+      mesh_3: {mesh: ./meshes/emong_carton/choco_mesh_30.obj}
+      mesh_4: {mesh: ./meshes/emong_carton/choco_mesh_30.obj}
       box_2: {size: [0.03739, 0.0508, 0.003], color: [0.391, 0.119, 0.087]}
-      mesh_5: {mesh: meshes/emong_carton/choco_mesh_31.obj}
+      mesh_5: {mesh: ./meshes/emong_carton/choco_mesh_31.obj}
       box_3: {size: [0.005, 0.048, 0.0015], color: [0.371, 0.113, 0.082], pose: {x: 0.01549, yaw: -0.00912, y: null}}
-      mesh_6: {mesh: meshes/emong_carton/choco_mesh_32.obj, color: [0.665, 0.201, 0.147]}
+      mesh_6: {mesh: ./meshes/emong_carton/choco_mesh_32.obj, color: [0.665, 0.201, 0.147]}
       solid_1: {size: [0.03659, 0.05, 0.1145], color: [0.391, 0.119, 0.087]}
       mark_1: {size: [0.0004, 0.0127, 0.01208], color: [0.997, 0.986, 0.954], pose: {x: 0.01569, y: 0.00107, z: 0.02924}}
       mark_2: {size: [0.0004, 0.01427, 0.00881], color: [1, 0.992, 0.959], pose: {x: -0.01569, y: 0.00671, z: 0.04966}}
@@ -200,14 +200,14 @@ one_of:
   shape_8:
     parts:
       box_1: {size: [0.03051, 0.044, 0.1092]}
-      mesh_1: {mesh: meshes/emong_carton/choco_mesh_8.obj, pose: {x: 0.01865, yaw: -0.00557}}
-      mesh_2: {mesh: meshes/emong_carton/choco_mesh_8.obj, pose: {x: -0.01865, yaw: 3.14716}}
-      mesh_3: {mesh: meshes/emong_carton/choco_mesh_33.obj}
-      mesh_4: {mesh: meshes/emong_carton/choco_mesh_34.obj}
+      mesh_1: {mesh: ./meshes/emong_carton/choco_mesh_8.obj, pose: {x: 0.01865, yaw: -0.00557}}
+      mesh_2: {mesh: ./meshes/emong_carton/choco_mesh_8.obj, pose: {x: -0.01865, yaw: 3.14716}}
+      mesh_3: {mesh: ./meshes/emong_carton/choco_mesh_33.obj}
+      mesh_4: {mesh: ./meshes/emong_carton/choco_mesh_34.obj}
       box_2: {size: [0.03731, 0.0508, 0.003], color: [0.384, 0.122, 0.086]}
-      mesh_5: {mesh: meshes/emong_carton/choco_mesh_35.obj}
+      mesh_5: {mesh: ./meshes/emong_carton/choco_mesh_35.obj}
       box_3: {size: [0.005, 0.048, 0.0015], color: [0.365, 0.116, 0.081], pose: {x: 0.01545, yaw: -0.00524, y: null}}
-      mesh_6: {mesh: meshes/emong_carton/choco_mesh_36.obj, color: [0.653, 0.208, 0.145]}
+      mesh_6: {mesh: ./meshes/emong_carton/choco_mesh_36.obj, color: [0.653, 0.208, 0.145]}
       solid_1: {size: [0.03651, 0.05, 0.1145], color: [0.384, 0.122, 0.086]}
       mark_1: {size: [0.0004, 0.00648, 0.00518], color: [0.694, 0.686, 0.663], pose: {x: -0.01585, y: -0.0154, z: 0.04517}}
       mark_2: {size: [0.00453, 0.0044, 0.0002], color: [0.599, 0.592, 0.573], pose: {x: -0.00244, y: -0.00364, z: 0.1106, yaw: 0.18317}}

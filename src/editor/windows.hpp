@@ -67,7 +67,6 @@ class DocumentWindow : public QMainWindow {
   void duplicate(const Keys& at);
   void remove(const Keys& at);
   void rename(const Keys& at, const std::string& name);
-  [[nodiscard]] std::vector<std::string> robots_of(const std::string& object) const;  // 이 물건을 몸으로 쓰는 로봇들
   [[nodiscard]] Keys shape_at(Keys object) const;  // 지금 모양의 부품이 적힐 자리: 물건 자신, 또는 그 one_of 의 모양
   [[nodiscard]] Keys in_shape(const Keys& at) const;  // 같은 것의 지금 모양에서의 자리
   void add_shapes(const std::function<void()>& add_seed);  // 둘째 줄: 모양 (물건) · 배치 (월드) 의 탭과 seed

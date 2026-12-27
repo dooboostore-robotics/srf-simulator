@@ -17,7 +17,7 @@ struct UrdfConversion {
 [[nodiscard]] bool is_urdf(const std::string& path);
 // <folder>/<이름>/<이름>.yaml 과 그 옆의 메시 (.obj). 같은 이름이 있으면 이름_2 …. 못 읽으면 std::runtime_error, 만들다 만 폴더는 남기지 않는다
 //   무게 없는 고정 link 는 부모와 한 물건이 되고, 메시로 된 collision 은 상자 · 원기둥 · 공으로 맞춘다. 뿌리 이름이 world 면 고정 물건
-UrdfConversion import_urdf(const std::string& urdf, const std::string& folder, const Packages& packages);
+UrdfConversion import_urdf(const std::string& urdf, const std::string& folder, const Paths& paths);
 // <folder>/<이름>_description/: ROS 2 패키지 하나 (package.xml · urdf/<이름>.urdf · meshes/). 이미 있으면 덮어쓴다
 UrdfConversion export_urdf(const ObjectConfig& object, const std::string& folder);
 

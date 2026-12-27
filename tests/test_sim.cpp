@@ -32,10 +32,7 @@
 
 namespace {
 
-srf_simulator::RobotConfig library_robot(const std::string& name) { return srf_simulator::RobotConfig::load("package://srf_simulator/robots/" + name + "_robot.yaml", srf_simulator::with_simulator_package({})); }
-const std::string kWafflePi = srf_simulator::robots::robots_directory() + "/robotis/turtlebot3_description/urdf/turtlebot3_waffle_pi.urdf";
-const std::string kManipulation = srf_simulator::robots::robots_directory() + "/robotis/turtlebot3_manipulation_description/urdf/turtlebot3_manipulation.urdf";
-const std::string kDrone = srf_simulator::robots::robots_directory() + "/drone_description/urdf/drone.urdf";
+srf_simulator::RobotConfig library_robot(const std::string& name) { return srf_simulator::RobotConfig::load("package://srf_simulator/robots/" + name + ".yaml", srf_simulator::with_simulator_package({})); }
 
 class Bridge final : public srf_engine::Node {
  public:
@@ -99,7 +96,7 @@ class Recorder final : public srf_engine::Node {
 
 SRF_TEST(world_rays_and_straight_motion) {
   srf_simulator::World world(world_file("maze"));
-  auto robot_holder = std::make_unique<srf_simulator::robots::WheeledRobot>(library_robot("turtlebot3_waffle_pi"), kWafflePi);
+  auto robot_holder = std::make_unique<srf_simulator::robots::WheeledRobot>(library_robot("turtlebot3_waffle_pi"));
   // (0.28, 0)의 노란 graspable 퍽을 피해 (0, 0.5)에서 +x로 출발한다.
   auto* actual = static_cast<srf_simulator::robots::WheeledRobot*>(
       world.add(std::move(robot_holder), srf_engine::msgs::Pose2D{0.0, 0.5, 0.0}));
@@ -124,7 +121,7 @@ SRF_TEST(simulation_publishes_scan_imu_odom_and_filtered) {
   srf_engine::Context context(options);
 
   srf_simulator::World world(world_file("maze"));
-  auto robot_holder = std::make_unique<srf_simulator::robots::WheeledRobot>(library_robot("turtlebot3_waffle_pi"), kWafflePi, true, 7);
+  auto robot_holder = std::make_unique<srf_simulator::robots::WheeledRobot>(library_robot("turtlebot3_waffle_pi"), true, 7);
   auto* robot = static_cast<srf_simulator::robots::WheeledRobot*>(world.add(std::move(robot_holder)));
 
   Bridge bridge(context, *robot);
@@ -181,7 +178,7 @@ SRF_TEST(drone_hovers_flies_over_low_walls_and_stops_at_tall_ones) {
   srf_simulator::World world;
   world.add_wall({0.6, 0.0, 0.05, 1.0, 0.10});  // 낮은 턱 (10 cm): 30 cm 로 나는 드론은 넘어간다
   world.add_wall({1.6, 0.0, 0.05, 1.0, 1.00});  // 높은 벽: 막힌다
-  auto* drone = static_cast<srf_simulator::robots::FlyingRobot*>(world.add(std::make_unique<srf_simulator::robots::FlyingRobot>(library_robot("drone"), kDrone)));
+  auto* drone = static_cast<srf_simulator::robots::FlyingRobot*>(world.add(std::make_unique<srf_simulator::robots::FlyingRobot>(library_robot("drone"))));
   std::optional<srf_engine::msgs::Odometry> odom;
   drone->set_odom_callback([&](const srf_engine::msgs::Odometry& m) { odom = m; });
   for (int i = 0; i < 200; ++i) world.step(0.01);  // 2 s: 뜬다
@@ -207,7 +204,7 @@ SRF_TEST(drone_stops_at_the_solids_of_a_world_file) {
   wall(0.6, 0.0, 0.10, 0.0);  // 낮은 턱은 넘고
   wall(0.9, 1.0, 1.0, 0.0);   // 머리 위의 것은 밑으로 지나고
   wall(1.6, 0.0, 1.0, M_PI);  // 높은 벽에는 막힌다
-  auto* drone = static_cast<srf_simulator::robots::FlyingRobot*>(world.add(std::make_unique<srf_simulator::robots::FlyingRobot>(library_robot("drone"), kDrone)));
+  auto* drone = static_cast<srf_simulator::robots::FlyingRobot*>(world.add(std::make_unique<srf_simulator::robots::FlyingRobot>(library_robot("drone"))));
   for (int i = 0; i < 200; ++i) world.step(0.01);
   drone->set_command({{0.5, 0.0, 0.0}, {0.0, 0.0, 0.0}});
   for (int i = 0; i < 600; ++i) world.step(0.01);
@@ -218,7 +215,7 @@ SRF_TEST(drone_stops_at_the_solids_of_a_world_file) {
 SRF_TEST(turtlebot3_manipulation_arm_follows_targets_without_physics) {
   srf_simulator::World world;  // 물리 없는 월드: 바닥은 기구학, 팔은 명령한 곳에 그대로 (수동은 1.2 rad/s 로 따라간다)
   auto* robot = static_cast<srf_simulator::robots::ArmRobot*>(
-      world.add(std::make_unique<srf_simulator::robots::ArmRobot>(library_robot("turtlebot3_manipulation"), kManipulation), srf_engine::msgs::Pose2D{1.0, 2.0, 0.0}));
+      world.add(std::make_unique<srf_simulator::robots::ArmRobot>(library_robot("turtlebot3_manipulation")), srf_engine::msgs::Pose2D{1.0, 2.0, 0.0}));
   CHECK(robot->joint_positions().count("joint1") == 1 && robot->joint_positions().count("wheel_left_joint") == 1);
   robot->set_arm_target({0.5, 0.0, 0.0, 0.0, 0.0});
   world.step(0.1);
@@ -234,7 +231,7 @@ SRF_TEST(turtlebot3_manipulation_drives_and_moves_its_arm_in_physics) {
   srf_simulator::World world;
   world.enable_physics();  // URDF → MuJoCo 몸: 바퀴 속도 모터로 굴러가고 팔은 위치 모터로 따라간다
   auto* robot = static_cast<srf_simulator::robots::ArmRobot*>(
-      world.add(std::make_unique<srf_simulator::robots::ArmRobot>(library_robot("turtlebot3_manipulation"), kManipulation), srf_engine::msgs::Pose2D{0.0, 0.0, 0.0}));
+      world.add(std::make_unique<srf_simulator::robots::ArmRobot>(library_robot("turtlebot3_manipulation")), srf_engine::msgs::Pose2D{0.0, 0.0, 0.0}));
   robot->set_arm_target({0.5, -1.0, 0.7, 0.3, 0.0});
   for (int i = 0; i < 1000; ++i) world.step(0.002);  // 2 s: 바퀴에 내려앉고 팔이 자리에 간다
   CHECK_NEAR(0.5, robot->joint_positions().at("joint1"), 0.05);
@@ -251,7 +248,7 @@ SRF_TEST(robot_file_alone_makes_a_fixed_arm) {
   for (const std::string name : {"ur5e", "ur3e"}) {
     srf_simulator::World world;
     world.enable_physics();
-    auto* arm = static_cast<srf_simulator::robots::ArmRobot*>(world.add(std::make_unique<srf_simulator::robots::ArmRobot>(library_robot(name), srf_simulator::robots::robots_directory() + "/universal_robots/ur_description/urdf/" + name + ".urdf"), srf_engine::msgs::Pose2D{1.0, 0.0, 0.0}));
+    auto* arm = static_cast<srf_simulator::robots::ArmRobot*>(world.add(std::make_unique<srf_simulator::robots::ArmRobot>(library_robot(name)), srf_engine::msgs::Pose2D{1.0, 0.0, 0.0}));
     arm->set_manual_arm(false);
     arm->set_arm_command({0.5, -1.2, 1.0, 0.3, 0.2, 0.1});
     for (int i = 0; i < 1500; ++i) world.step(0.002);
@@ -329,7 +326,7 @@ SRF_TEST(simulation_runner_post_runs_on_step_thread) {
 SRF_TEST(simulator_uses_injected_world_and_robot) {
   srf_engine::Context context;
   srf_simulator::World world(world_file("maze"));
-  auto robot_holder = std::make_unique<srf_simulator::robots::WheeledRobot>(library_robot("turtlebot3_waffle_pi"), kWafflePi, false, 42);
+  auto robot_holder = std::make_unique<srf_simulator::robots::WheeledRobot>(library_robot("turtlebot3_waffle_pi"), false, 42);
   auto* robot = static_cast<srf_simulator::robots::WheeledRobot*>(world.add(std::move(robot_holder)));
   srf_simulator::Simulator simulator(context, world, *robot,
                                         srf_simulator::SimulatorOptions{100.0});
@@ -366,8 +363,8 @@ SRF_TEST(builtin_objects_are_closed_top_and_bottom) {
     render::render(camera, instances, render::Lighting{}, frame, options);
     return frame.depth_mm[32 * 64 + 32] / 1000.0;
   };
-  const Packages packages = with_simulator_package({});
-  const auto from_file = [&](const std::string& name) { return ObjectConfig::load(packages.at("srf_simulator") + "/objects/" + name + ".yaml", packages); };
+  const Paths paths = with_simulator_package({});
+  const auto from_file = [&](const std::string& name) { return ObjectConfig::load(paths.packages.at("srf_simulator") + "/objects/" + name + ".yaml", paths); };
   const Solid can(from_file("coca_cola_can"));
   const Solid crushed(from_file("coca_cola_can_crushed"));
   const Solid bottle(from_file("pokemon_soda_bottle")), bare(from_file("pokemon_soda_bottle_bare")), carton(from_file("emong_carton_matcha_crushed")), wall(from_file("acrylic_wall"));
@@ -437,7 +434,7 @@ SRF_TEST(turtlebot3_manipulation_torque_off_and_on) {
   srf_simulator::World world;
   world.enable_physics();
   auto* robot = static_cast<srf_simulator::robots::ArmRobot*>(
-      world.add(std::make_unique<srf_simulator::robots::ArmRobot>(library_robot("turtlebot3_manipulation"), kManipulation), srf_engine::msgs::Pose2D{0.0, 0.0, 0.0}));
+      world.add(std::make_unique<srf_simulator::robots::ArmRobot>(library_robot("turtlebot3_manipulation")), srf_engine::msgs::Pose2D{0.0, 0.0, 0.0}));
   robot->set_manual_arm(false);
   const auto run = [&](double seconds) { for (int i = 0; i < static_cast<int>(seconds * 100.0); ++i) world.step(0.01); };
   const std::vector<double> up{0.0, -0.5, 0.3, 0.2, 0.0};
@@ -469,7 +466,7 @@ SRF_TEST(turtlebot3_manipulation_torque_off_and_on) {
 SRF_TEST(a_robot_can_be_moved_and_tilted_by_hand) {
   srf_simulator::World world;
   world.enable_physics();
-  auto* robot = static_cast<srf_simulator::robots::WheeledRobot*>(world.add(std::make_unique<srf_simulator::robots::WheeledRobot>(library_robot("turtlebot3_waffle_pi"), kWafflePi)));
+  auto* robot = static_cast<srf_simulator::robots::WheeledRobot*>(world.add(std::make_unique<srf_simulator::robots::WheeledRobot>(library_robot("turtlebot3_waffle_pi"))));
   srf_engine::msgs::LaserScan scan;
   srf_engine::msgs::Imu imu;
   robot->set_scan_callback([&](const auto& m) { scan = m; });

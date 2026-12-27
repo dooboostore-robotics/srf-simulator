@@ -1,0 +1,29 @@
+# Boston Dynamics Spot (50 kg). 서고, 관절 명령을 따른다. 걷는 것은 앱이 만든다
+urdf: ./boston_dynamics/spot_description/urdf/spot.urdf
+objects:                                 # 처음 자세 (rad)
+  fl_uleg: {joint: {position: 1.04}}
+  fl_lleg: {joint: {position: -1.8}}
+  fr_uleg: {joint: {position: 1.04}}
+  fr_lleg: {joint: {position: -1.8}}
+  hl_uleg: {joint: {position: 1.04}}
+  hl_lleg: {joint: {position: -1.8}}
+  hr_uleg: {joint: {position: 1.04}}
+  hr_lleg: {joint: {position: -1.8}}
+body: {link: base_footprint, radius: 0.55, height: 0.6}
+legs:
+  joints:
+    fl_hx: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    fl_hy: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    fl_kn: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    fr_hx: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    fr_hy: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    fr_kn: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    hl_hx: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    hl_hy: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    hl_kn: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    hr_hx: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    hr_hy: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+    hr_kn: {gain: 500, speed_gain: 40, max_force: 1000, armature: 0}
+  profile_speed: 2.0                     # rad/s. 어림
+  profile_acceleration: 6.0              # rad/s². 어림
+  hand_speed: 0.5

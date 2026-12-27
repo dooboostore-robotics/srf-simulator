@@ -211,6 +211,5 @@ objects:
             objects:
               bag: {extends: package://srf_simulator/objects/jumbo_bag.yaml, pose: {z: 0.151}, joint: {type: fixed}}
 
-  robot1: {extends: package://srf_simulator/robots/turtlebot3_manipulation.yaml, pose: {x: 2.2, y: 3.9}}
 robots:
-  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1}
+  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation.yaml, pose: {x: 2.2, y: 3.9}}

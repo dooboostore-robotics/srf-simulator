@@ -32,8 +32,9 @@ std::string text_of(const std::string& path) {
 std::string folder_of(const std::string& path) { return std::filesystem::path(path).parent_path().string(); }
 
 mjsJoint* joint_of(mjsBody* body) {
-  mjsElement* e = body != nullptr ? mjs_firstChild(body, mjOBJ_JOINT, false) : nullptr;
-  return e != nullptr ? mjs_asJoint(e) : nullptr;
+  mjsJoint* last = nullptr;  // 눌리는 바퀴는 용수철 관절이 앞에 있다 (WheeledRobot::soften_wheels)
+  for (mjsElement* e = body != nullptr ? mjs_firstChild(body, mjOBJ_JOINT, false) : nullptr; e != nullptr; e = mjs_nextChild(body, e, false)) last = mjs_asJoint(e);
+  return last;
 }
 
 srf_engine::msgs::Transform transform_of(const Pose3D& p) { return {{p.x, p.y, p.z}, {p.q[1], p.q[2], p.q[3], p.q[0]}}; }

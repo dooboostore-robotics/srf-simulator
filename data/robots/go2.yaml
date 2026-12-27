@@ -1,0 +1,29 @@
+# Unitree Go2 (15 kg). 힘 한계는 제원, 게인은 어림
+urdf: ./unitree/go2_description/urdf/go2.urdf
+objects:                                 # 처음 자세 (rad)
+  FL_thigh: {joint: {position: 0.9}}
+  FL_calf: {joint: {position: -1.8}}
+  FR_thigh: {joint: {position: 0.9}}
+  FR_calf: {joint: {position: -1.8}}
+  RL_thigh: {joint: {position: 0.9}}
+  RL_calf: {joint: {position: -1.8}}
+  RR_thigh: {joint: {position: 0.9}}
+  RR_calf: {joint: {position: -1.8}}
+body: {link: base_footprint, radius: 0.35, height: 0.4}
+legs:
+  joints:
+    FL_hip_joint: {gain: 100, speed_gain: 3, max_force: 23.7, armature: 0.01}
+    FL_thigh_joint: {gain: 100, speed_gain: 3, max_force: 23.7, armature: 0.01}
+    FL_calf_joint: {gain: 100, speed_gain: 3, max_force: 45.43, armature: 0.01}
+    FR_hip_joint: {gain: 100, speed_gain: 3, max_force: 23.7, armature: 0.01}
+    FR_thigh_joint: {gain: 100, speed_gain: 3, max_force: 23.7, armature: 0.01}
+    FR_calf_joint: {gain: 100, speed_gain: 3, max_force: 45.43, armature: 0.01}
+    RL_hip_joint: {gain: 100, speed_gain: 3, max_force: 23.7, armature: 0.01}
+    RL_thigh_joint: {gain: 100, speed_gain: 3, max_force: 23.7, armature: 0.01}
+    RL_calf_joint: {gain: 100, speed_gain: 3, max_force: 45.43, armature: 0.01}
+    RR_hip_joint: {gain: 100, speed_gain: 3, max_force: 23.7, armature: 0.01}
+    RR_thigh_joint: {gain: 100, speed_gain: 3, max_force: 23.7, armature: 0.01}
+    RR_calf_joint: {gain: 100, speed_gain: 3, max_force: 45.43, armature: 0.01}
+  profile_speed: 2.0                     # rad/s. 어림
+  profile_acceleration: 6.0              # rad/s². 어림
+  hand_speed: 0.5

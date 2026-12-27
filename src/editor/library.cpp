@@ -133,15 +133,15 @@ void Library::read_groups() {
   if (!objects.files.empty()) groups_.push_back(objects);
   if (!worlds.files.empty()) groups_.push_back(worlds);
   if (!pictures.files.empty()) groups_.push_back(pictures);
-  for (const auto& [name, folder] : documents_.packages()) {
+  for (const auto& [name, folder] : documents_.paths().packages) {
     for (const auto& [sub, label, world] : {std::tuple{"objects", "srf-simulator.editor.objects", false}, std::tuple{"robots", "srf-simulator.editor.robots", false}, std::tuple{"worlds", "srf-simulator.editor.worlds", true}, std::tuple{"textures", "srf-simulator.editor.textures", false}}) {
       std::set<std::string> found;
       std::error_code error;
       for (const auto& entry : fs::directory_iterator(fs::path(folder) / sub, error))
-        if (std::string(sub) == "textures" ? is_picture(entry.path().string()) && !is_companion(entry.path().string()) : entry.path().extension() == ".yaml" && !entry.path().stem().string().ends_with("_robot")) found.insert(fs::weakly_canonical(entry.path()).string());  // *_robot.yaml = 움직이는 방식 (몸이 아니다)
+        if (std::string(sub) == "textures" ? is_picture(entry.path().string()) && !is_companion(entry.path().string()) : entry.path().extension() == ".yaml") found.insert(fs::weakly_canonical(entry.path()).string());
       if (found.empty()) continue;
       const QString title = i18n::tr(label);
-      groups_.push_back({documents_.packages().size() > 1 ? title + "  ·  " + qt(name) : title, world, {found.begin(), found.end()}});
+      groups_.push_back({documents_.paths().packages.size() > 1 ? title + "  ·  " + qt(name) : title, world, {found.begin(), found.end()}});
     }
   }
   const QSignalBlocker quiet(names_);
@@ -180,7 +180,7 @@ void Library::want_picture(QListWidgetItem* item, const std::string& path, bool 
   }();
   item->setIcon(empty);
   const QString folder = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + "/pictures", saved = folder + "/" + key + ".png";
-  pool_.start([this, path, world, key, folder, saved, packages = documents_.packages()] {
+  pool_.start([this, path, world, key, folder, saved, paths = documents_.paths()] {
     QImage image(saved);
     if (image.isNull()) {
       try {
@@ -189,7 +189,7 @@ void Library::want_picture(QListWidgetItem* item, const std::string& path, bool 
           image = reader.read().scaled(kWide * 2, kHigh * 2, Qt::KeepAspectRatio, Qt::SmoothTransformation);
           if (image.isNull()) return;
         } else {
-          image = picture_of(path, world, packages, kWide * 2, kHigh * 2);
+          image = picture_of(path, world, paths, kWide * 2, kHigh * 2);
         }
         QDir().mkpath(folder);
         image.save(saved);
@@ -246,7 +246,7 @@ void Library::forget(const std::string& path) {
 }
 
 void Library::remember(const std::string& path) {
-  for (const auto& [name, folder] : documents_.packages()) {
+  for (const auto& [name, folder] : documents_.paths().packages) {
     const auto inside = fs::path(path).lexically_relative(fs::weakly_canonical(folder));
     if (!inside.empty() && *inside.begin() != "..") return read_groups();
   }

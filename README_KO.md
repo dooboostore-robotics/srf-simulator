@@ -31,11 +31,9 @@
 using namespace srf_simulator;
 
 int main() {
-  const auto packages = with_simulator_package({});
-  World office(WorldConfig::load("package://srf_simulator/worlds/office.yaml", packages));  // 30 x 18 m, desks, chairs, doors, physics
-  auto body = std::make_unique<robots::WheeledRobot>(
-      ObjectConfig::load("package://srf_simulator/robots/turtlebot3_waffle_pi.yaml", packages),
-      RobotConfig::load("package://srf_simulator/robots/turtlebot3_waffle_pi_robot.yaml", packages), /*noisy*/ true);
+  const auto paths = with_simulator_package({});
+  World office(WorldConfig::load("package://srf_simulator/worlds/office.yaml", paths));  // 30 x 18 m, desks, chairs, doors, physics
+  auto body = std::make_unique<robots::WheeledRobot>(RobotConfig::load("package://srf_simulator/robots/turtlebot3_waffle_pi.yaml", paths), /*noisy*/ true);
   auto& robot = *body;
   office.add(std::move(body), srf_engine::msgs::Pose2D{26.0, 8.0, 0.0});
   robot.set_scan_callback([&](const srf_engine::msgs::LaserScan& scan) {
@@ -203,9 +201,9 @@ objects:
 ```cpp
 #include "srf_simulator/objects/solid/solid.hpp"
 
-const auto packages = with_simulator_package({});
+const auto paths = with_simulator_package({});
 world.enable_physics();  // 물건은 MuJoCo 몸이다
-auto desk = ObjectConfig::load("package://srf_simulator/objects/desk.yaml", packages);
+auto desk = ObjectConfig::load("package://srf_simulator/objects/desk.yaml", paths);
 desk.seed = Seed{2};  // one_of 의 둘째. 안 적으면 파일에 적힌 책상 그대로
 world.add(std::make_unique<Solid>(desk), srf_engine::msgs::Pose2D{2.0, 1.0, 0.0});
 ```
@@ -586,7 +584,7 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 
 ## 준비된 로봇
 
-로봇은 `data/robots/` 의 파일 둘이다: `<이름>.yaml` 은 몸 (URDF, link 의 무게와 마찰), `<이름>_robot.yaml` 은 그 몸을 움직이는 법 (바퀴 크기, 모터, 센서, 팔). 클래스 셋이 모두 돌린다:
+로봇은 파일 하나, `data/robots/<이름>.yaml` 이다: 모양을 정하는 URDF 를 가리키고, URDF 에 없는 것 (바퀴 크기, 모터, 센서, 팔, link 의 마찰) 을 적는다. 월드에서는 `robots` 에 놓는다 ([칸](docs/config_KO.md#로봇-robots)). 클래스 셋이 모두 돌린다:
 
 | 클래스 | 흉내 내는 것 |
 |---|---|
@@ -597,7 +595,7 @@ srf_simulator::SimulatorWindow window(world.walls(), simulator.snapshots(), node
 | 파일 | 로봇 |
 |---|---|
 | `turtlebot3_waffle_pi` | ROBOTIS TurtleBot3 Waffle Pi |
-| `turtlebot3_manipulation` | Waffle Pi + OpenMANIPULATOR-X. RealSense 없음 — 센서를 더 단 로봇은 `ArmRobot` 을 상속하고 URDF · SRDF 사본을 준다 |
+| `turtlebot3_manipulation` | Waffle Pi + OpenMANIPULATOR-X. RealSense 없음 — 센서를 더 단 로봇은 제 URDF · SRDF 사본을 가리키는 제 파일을 쓴다 |
 | `ur5e`, `ur3e` | UR 6축 팔, 도구 없음. UR3e 의 모터 게인은 어림이다 |
 | `drone` | srf 의 간단한 드론 |
 
@@ -664,3 +662,5 @@ CMake target: [구조와 동작 방식](#구조와-동작-방식)의 표.
 ## 라이선스
 
 MIT — [LICENSE](LICENSE) 참고.
+
+`data/robots/` 의 로봇 몇은 원본의 라이선스를 따른다. `data/robots/pollen_robotics/` 의 메시는 **비상업용**이다 (CC BY-NC-SA 4.0). 상업용으로 쓰려면 그 폴더를 지운다. [로봇 디스크립션](data/robots/README_KO.md)을 보라.

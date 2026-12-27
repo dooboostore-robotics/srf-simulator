@@ -15,14 +15,13 @@ namespace {
 
 using namespace srf_simulator;
 
-const Packages kPackages = with_simulator_package({});
+const Paths kPaths = with_simulator_package({});
 const std::string kObjects = "package://srf_simulator/objects/";
-const std::string kRobot = "{extends: package://srf_simulator/robots/turtlebot3_manipulation.yaml, pose: ";
-const std::string kRobots = "robots:\n  one: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot}\n";
+const std::string kRobot = "robots:\n  robot: {extends: package://srf_simulator/robots/turtlebot3_manipulation.yaml, pose: ";
 const std::string kPath = "/tmp/srf_test_movers.yaml";  // 글만 넘긴다
 
 World world_of(const std::string& yaml) {
-  return World(WorldConfig::load(kPath, kPackages, {{kPath, yaml}}), robots::make_robot);
+  return World(WorldConfig::load(kPath, kPaths, {{kPath, yaml}}), robots::make_robot);
 }
 
 bool finite(World& world) {
@@ -66,7 +65,7 @@ SRF_TEST(mover_walks_the_path_of_the_world_and_repeats_exactly) {
 }
 
 SRF_TEST(mover_stops_before_a_robot_and_goes_on) {
-  World world = world_of("objects:\n  truck: {extends: " + kObjects + "forklift.yaml, path: {speed: 1.2, stop_distance: 1.6, loop: false, points: [{x: 8, y: 0}]}}\n  robot: " + kRobot + "{x: 6.0}}\n" + kRobots);
+  World world = world_of("objects:\n  truck: {extends: " + kObjects + "forklift.yaml, path: {speed: 1.2, stop_distance: 1.6, loop: false, points: [{x: 8, y: 0}]}}\n" + kRobot + "{x: 6.0}}\n");
   for (int i = 0; i < 800; ++i) world.step(0.01);
   const auto *truck = world.find("truck"), *robot = world.find("robot");
   std::printf("  지게차가 x = %.2f 에 섰다, 로봇 x = %.3f\n", truck->pose.x, robot->pose.x);
@@ -79,7 +78,7 @@ SRF_TEST(mover_stops_before_a_robot_and_goes_on) {
 
 SRF_TEST(mover_squeezing_a_robot_against_a_wall_never_throws_it) {  // 앞을 안 보게 해도 (stop_distance 0) 으깨거나 튕기지 않는다
   World world = world_of("objects:\n  wall: {extends: " + kObjects + "wall.yaml, size: [4, 0.2, 1], pose: {x: 5, yaw: 1.5708}}\n"
-                         "  truck: {extends: " + kObjects + "forklift.yaml, path: {speed: 1.2, stop_distance: 0, loop: false, points: [{x: 4, y: 0}]}}\n  robot: " + kRobot + "{x: 4.6}}\n" + kRobots);
+                         "  truck: {extends: " + kObjects + "forklift.yaml, path: {speed: 1.2, stop_distance: 0, loop: false, points: [{x: 4, y: 0}]}}\n" + kRobot + "{x: 4.6}}\n");
   double fastest = 0.0, highest = 0.0, tilt = 0.0;
   for (int i = 0; i < 1000; ++i) {
     const auto* robot = world.find("robot");
@@ -99,7 +98,7 @@ SRF_TEST(conveyor_recycle_brings_things_back_but_not_from_a_robot) {
   const std::string line = "  line:\n    body_type: static\n    shape: box\n    size: [3.0, 0.7, 0.8]\n    objects:\n      belt:\n        body_type: dynamic\n        mass: 11\n        friction: 0.5\n        pose: {z: 0.83}\n        shape: box\n        size: [3.0, 0.6, 0.03]\n"
                            "        joint: {type: prismatic, axis: [1, 0, 0], limit: {lower: -1, upper: 1}}\n        belt: {speed: 0.35, recycle: true}\n"
                            "  crate: {body_type: dynamic, mass: 1, shape: box, size: [0.5, 0.2, 0.2], pose: {x: 0.8, z: 0.862}}\n";
-  World free = world_of("objects:\n" + line), held = world_of("objects:\n" + line + "  stand: {body_type: static, shape: box, size: [0.6, 0.6, 0.85], pose: {x: 1.92}}\n  robot: " + kRobot + "{x: 5}}\n" + kRobots);
+  World free = world_of("objects:\n" + line), held = world_of("objects:\n" + line + "  stand: {body_type: static, shape: box, size: [0.6, 0.6, 0.85], pose: {x: 1.92}}\n" + kRobot + "{x: 5}}\n");
   free.step(0.002), held.step(0.002);
   held.physics()->place(held.find("robot")->body, {1.74, 0.0, 0.852, {0.0, 0.0, 0.0, 1.0}});  // 벨트 끝의 받침 위, 앞이 상자 쪽
   held.physics()->place(held.find("crate")->body, {1.41, 0.0, 0.862, {1.0, 0.0, 0.0, 0.0}});  // 되돌리는 자리 (1.38) 를 지나 로봇에 닿아 있다

@@ -1,0 +1,84 @@
+<?xml version="1.0" ?>
+<robot name="so101">
+  <material name="color_1"><color rgba="0.1 0.1 0.1 1"/></material>
+  <material name="color_2"><color rgba="1 0.82 0.12 1"/></material>
+  <link name="base">
+    <inertial><origin xyz="0.0137179 -5.19711e-05 0.0334843" rpy="1.853292 0.001969814 1.592694"/><mass value="0.147"/><inertia ixx="0.0001361269" ixy="0" ixz="0" iyy="0.0001318073" iyz="0" izz="0.0001132328"/></inertial>
+    <visual><geometry><mesh filename="package://so101_description/meshes/base.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://so101_description/meshes/base_1.stl"/></geometry><material name="color_2"/></visual>
+  </link>
+  <link name="shoulder">
+    <inertial><origin xyz="-0.0307604 -1.7e-05 -0.0252713" rpy="0.003247862 0.01937588 0.02644214"/><mass value="0.100006"/><inertia ixx="8.378355e-05" ixy="0" ixz="0" iyy="8.103881e-05" iyz="0" izz="2.395524e-05"/></inertial>
+    <visual><geometry><mesh filename="package://so101_description/meshes/shoulder.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://so101_description/meshes/shoulder_1.stl"/></geometry><material name="color_2"/></visual>
+    <collision><origin xyz="-0.030399 0.000422 -0.0387" rpy="0 1.570796 -1.570796"/><geometry><box size="0.046 0.03 0.02"/></geometry></collision>
+    <collision><origin xyz="-0.025 0 0" rpy="0 -1.570796 1.570796"/><geometry><box size="0.076 0.05 0.04"/></geometry></collision>
+  </link>
+  <link name="upper_arm">
+    <inertial><origin xyz="-0.089847 -0.008382 0.018409" rpy="1.570435 -0.001903186 1.748615"/><mass value="0.103"/><inertia ixx="0.0001508732" ixy="0" ixz="0" iyy="0.000142487" iyz="0" izz="3.724506e-05"/></inertial>
+    <visual><geometry><mesh filename="package://so101_description/meshes/upper_arm.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://so101_description/meshes/upper_arm_1.stl"/></geometry><material name="color_2"/></visual>
+    <collision><origin xyz="-0.06 0 0.02" rpy="3.141593 0 -1.570796"/><geometry><box size="0.02 0.14 0.06"/></geometry></collision>
+    <collision><origin xyz="-0.12 -0.014 0.0182" rpy="3.141593 0 0"/><geometry><box size="0.02 0.04 0.03"/></geometry></collision>
+  </link>
+  <link name="lower_arm">
+    <inertial><origin xyz="-0.09807 0.0032438 0.018283" rpy="1.581609 -0.001482807 1.514488"/><mass value="0.104"/><inertia ixx="0.0001602617" ixy="0" ixz="0" iyy="0.0001453036" iyz="0" izz="2.831246e-05"/></inertial>
+    <visual><geometry><mesh filename="package://so101_description/meshes/lower_arm.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://so101_description/meshes/lower_arm_1.stl"/></geometry><material name="color_2"/></visual>
+    <collision><origin xyz="-0.05 0 0.0182" rpy="-3.141593 0 0"/><geometry><box size="0.14 0.02 0.06"/></geometry></collision>
+    <collision><origin xyz="-0.125 0.005 0.018" rpy="-3.141593 0 0"/><geometry><box size="0.046 0.026 0.036"/></geometry></collision>
+  </link>
+  <link name="wrist">
+    <inertial><origin xyz="-0.000103312 -0.0386143 0.0281156" rpy="0.5140968 0.003212317 0.0005418474"/><mass value="0.079"/><inertia ixx="3.682648e-05" ixy="0" ixz="0" iyy="2.744738e-05" iyz="0" izz="1.894344e-05"/></inertial>
+    <visual><geometry><mesh filename="package://so101_description/meshes/wrist.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://so101_description/meshes/wrist_1.stl"/></geometry><material name="color_2"/></visual>
+    <collision><origin xyz="0 -0.0424 0.0256" rpy="0 1.570796 4.712389"/><geometry><box size="0.058 0.03 0.036"/></geometry></collision>
+    <collision><origin xyz="0 -0.02 0.0191" rpy="0 -1.570796 4.712389"/><geometry><box size="0.054 0.02 0.06"/></geometry></collision>
+  </link>
+  <link name="gripper">
+    <inertial><origin xyz="0.000214 0.000245 -0.025187" rpy="1.059472 -0.01021192 1.595615"/><mass value="0.087"/><inertia ixx="4.337349e-05" ixy="0" ixz="0" iyy="3.772289e-05" iyz="0" izz="2.428392e-05"/></inertial>
+    <visual><geometry><mesh filename="package://so101_description/meshes/gripper.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://so101_description/meshes/gripper_1.stl"/></geometry><material name="color_2"/></visual>
+    <collision><origin xyz="0 -0.000218 0.00095" rpy="3.141593 0 0"/><geometry><box size="0.02 0.02 0.036"/></geometry></collision>
+    <collision><origin xyz="-0.0025 0 -0.022" rpy="0 0 0"/><geometry><box size="0.065 0.03 0.03"/></geometry></collision>
+    <collision><origin xyz="-0.024 0 -0.04" rpy="0 0 0"/><geometry><box size="0.02 0.03 0.01"/></geometry></collision>
+    <collision><origin xyz="-0.0081 0 -0.101" rpy="0 0 0"/><geometry><sphere radius="0.00075"/></geometry></collision>
+    <collision><origin xyz="-0.0081 0.0035 -0.0975" rpy="0 0 0"/><geometry><sphere radius="0.00075"/></geometry></collision>
+    <collision><origin xyz="-0.0081 -0.0035 -0.0975" rpy="0 0 0"/><geometry><sphere radius="0.00075"/></geometry></collision>
+    <collision><geometry><mesh filename="package://so101_description/meshes/collision/gripper.stl"/></geometry></collision>
+    <collision><origin xyz="-0.009 0 -0.103" rpy="1.57 0 0"/><geometry><cylinder radius="0.0011" length="0.004"/></geometry></collision>
+    <collision><origin xyz="-0.009 -0.001999999 -0.1029984" rpy="1.57 0 0"/><geometry><sphere radius="0.0011"/></geometry></collision>
+    <collision><origin xyz="-0.009 0.001999999 -0.1030016" rpy="1.57 0 0"/><geometry><sphere radius="0.0011"/></geometry></collision>
+    <collision><origin xyz="-0.009 0 -0.0982" rpy="0 0 0"/><geometry><box size="0.002 0.008 0.008"/></geometry></collision>
+    <collision><origin xyz="-0.0108 0 -0.0905" rpy="0 0 0"/><geometry><box size="0.002 0.01 0.012"/></geometry></collision>
+    <collision><origin xyz="-0.0125 0 -0.0727" rpy="0 0 0"/><geometry><box size="0.002 0.018 0.016"/></geometry></collision>
+    <collision><origin xyz="-0.0143 0 -0.053" rpy="0 0 0"/><geometry><box size="0.002 0.02 0.016"/></geometry></collision>
+  </link>
+  <link name="camera_mount">
+    <inertial><origin xyz="-0.0009400231 0.05117137 -0.03648129" rpy="-0.001127205 -1.08665 1.581235"/><mass value="0.013444"/><inertia ixx="5.429034e-06" ixy="0" ixz="0" iyy="4.243607e-06" iyz="0" izz="1.373056e-06"/></inertial>
+    <visual><origin xyz="-0.00101 0.05958 -0.04515" rpy="-0.5796741 -0.0003831746 0.009604124"/><geometry><box size="0.038 0.038 0.001"/></geometry><material name="color_1"/></visual>
+    <visual><origin xyz="-0.00298 0.05669 -0.04954" rpy="-0.5796741 -0.0003831746 0.009604124"/><geometry><cylinder radius="0.007" length="0.0095"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://so101_description/meshes/camera_mount.stl"/></geometry><material name="color_2"/></visual>
+    <collision><origin xyz="-0.0025 0.03 -0.03" rpy="0 0 0"/><geometry><box size="0.03 0.03 0.006"/></geometry></collision>
+    <collision><origin xyz="-0.001 0.06 -0.04" rpy="-0.55 0 0"/><geometry><box size="0.042 0.042 0.006"/></geometry></collision>
+  </link>
+  <link name="moving_jaw_so101_v1">
+    <inertial><origin xyz="-0.001575 -0.0300244 0.0192755" rpy="1.602956 -0.001113603 -0.06731557"/><mass value="0.012"/><inertia ixx="6.635824e-06" ixy="0" ixz="0" iyy="5.29092e-06" iyz="0" izz="1.865226e-06"/></inertial>
+    <visual><geometry><mesh filename="package://so101_description/meshes/moving_jaw_so101_v1.stl"/></geometry><material name="color_2"/></visual>
+    <collision><geometry><mesh filename="package://so101_description/meshes/collision/moving_jaw_so101_v1.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://so101_description/meshes/collision/moving_jaw_so101_v1_1.stl"/></geometry></collision>
+    <collision><origin xyz="0 -0.013 0.019" rpy="0 0 0"/><geometry><box size="0.02 0.02 0.03"/></geometry></collision>
+    <collision><origin xyz="-0.012 -0.078 0.0192" rpy="0 0 0"/><geometry><sphere radius="0.00075"/></geometry></collision>
+    <collision><origin xyz="-0.012 -0.0745 0.0225" rpy="0 0 0"/><geometry><sphere radius="0.00075"/></geometry></collision>
+    <collision><origin xyz="-0.012 -0.0745 0.0155" rpy="0 0 0"/><geometry><sphere radius="0.00075"/></geometry></collision>
+    <collision><origin xyz="-0.0113 -0.076 0.01875" rpy="0 0 0"/><geometry><box size="0.002 0.008 0.008"/></geometry></collision>
+    <collision><origin xyz="-0.0093 -0.067 0.01875" rpy="0 0 0"/><geometry><box size="0.002 0.01 0.012"/></geometry></collision>
+  </link>
+  <joint name="shoulder_pan" type="revolute"><origin xyz="0.0388353 0 0.0624" rpy="3.141593 0 3.141593"/><parent link="base"/><child link="shoulder"/><axis xyz="0 0 1"/><limit lower="-1.91986" upper="1.91986" effort="2.94" velocity="10"/></joint>
+  <joint name="shoulder_lift" type="revolute"><origin xyz="-0.0303992 -0.0182778 -0.0542" rpy="0 -1.570796 -1.570796"/><parent link="shoulder"/><child link="upper_arm"/><axis xyz="0 0 1"/><limit lower="-1.745329" upper="1.745329" effort="2.94" velocity="10"/></joint>
+  <joint name="elbow_flex" type="revolute"><origin xyz="-0.11257 -0.028 0" rpy="0 0 1.570796"/><parent link="upper_arm"/><child link="lower_arm"/><axis xyz="0 0 1"/><limit lower="-1.69" upper="1.69" effort="2.94" velocity="10"/></joint>
+  <joint name="wrist_flex" type="revolute"><origin xyz="-0.1349 0.0052 0" rpy="0 0 -1.570796"/><parent link="lower_arm"/><child link="wrist"/><axis xyz="0 0 1"/><limit lower="-1.658063" upper="1.658063" effort="2.94" velocity="10"/></joint>
+  <joint name="wrist_roll" type="revolute"><origin xyz="0 -0.0611 0.0181" rpy="1.570796 0.04867951 3.141593"/><parent link="wrist"/><child link="gripper"/><axis xyz="0 0 1"/><limit lower="-2.743847" upper="2.841206" effort="2.94" velocity="10"/></joint>
+  <joint name="camera_mount_mount" type="fixed"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="gripper"/><child link="camera_mount"/></joint>
+  <joint name="gripper" type="revolute"><origin xyz="0.0202 0.0188 -0.0234" rpy="1.570796 0 0"/><parent link="gripper"/><child link="moving_jaw_so101_v1"/><axis xyz="0 0 1"/><limit lower="-0.174533" upper="1.745329" effort="2.94" velocity="10"/></joint>
+</robot>

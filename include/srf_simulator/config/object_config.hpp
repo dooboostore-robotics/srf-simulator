@@ -16,10 +16,11 @@
 namespace srf_simulator {
 
 using Packages = std::map<std::string, std::string>;  // package 이름 → 폴더
+using Paths = srf_engine::yaml::Paths;  // 설정 파일의 경로를 푸는 데 쓰는 것: packages 와 base
 using Texts = std::map<std::string, std::string>;     // 경로 → 디스크 대신 읽을 글 (아직 저장하지 않은 문서)
 
 // 앱의 표 (AppConfig::packages()) 에 이 라이브러리의 data 폴더를 srf_simulator 로 더한다. 앱이 같은 이름을 적었으면 std::runtime_error
-Packages with_simulator_package(Packages packages);
+Paths with_simulator_package(Paths paths);
 
 // 자리: 밑면 가운데 (m), 방향 (rad)
 struct ObjectPose {
@@ -167,14 +168,14 @@ struct ObjectConfig {
   }
   [[nodiscard]] const std::vector<ObjectConfig>& inside(std::uint32_t number) const { return shape(number).own_objects ? shape(number).objects : objects; }  // 그 모양에 든 물건들
 
-  static ObjectConfig load(const std::string& path, const Packages& packages, const Texts& texts = {});
+  static ObjectConfig load(const std::string& path, const Paths& paths, const Texts& texts = {});
   static ObjectConfig from(const srf_engine::ConfigNode& node, const std::string& name);
   // 파일에 적힐 맵 (file: 적을 파일 — 경로가 그 기준이 되고, 파일 없는 메시는 그 옆 meshes/ 에 쓴다)
-  [[nodiscard]] srf_engine::Json to_json(const std::string& file, const Packages& packages) const;
+  [[nodiscard]] srf_engine::Json to_json(const std::string& file, const Paths& paths) const;
 
   // mesh · 그림은 그 파일 기준 상대 경로나 package:// 로 적는다. 파일이 없는 메시 (코드가 만든 것) 는 옆에 OBJ 로 쓴다
-  void save(const std::string& path, const Packages& packages) const;
-  void save_changes(const std::string& path, const std::string& base, const Packages& packages) const;  // extends: base + 다른 칸만
+  void save(const std::string& path, const Paths& paths) const;
+  void save_changes(const std::string& path, const std::string& base, const Paths& paths) const;  // extends: base + 다른 칸만
 };
 
 }  // namespace srf_simulator

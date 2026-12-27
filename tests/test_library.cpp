@@ -14,18 +14,18 @@ using namespace srf_simulator;
 
 namespace {
 
-const Packages kPackages = with_simulator_package({});
+const Paths kPaths = with_simulator_package({});
 
 std::vector<std::string> names() {
   std::vector<std::string> out;
-  for (const auto& file : std::filesystem::directory_iterator(kPackages.at("srf_simulator") + "/objects")) if (file.path().extension() == ".yaml") out.push_back(file.path().stem().string());
+  for (const auto& file : std::filesystem::directory_iterator(kPaths.packages.at("srf_simulator") + "/objects")) if (file.path().extension() == ".yaml") out.push_back(file.path().stem().string());
   std::sort(out.begin(), out.end());
   return out;
 }
 
 World place(const std::string& name, bool seeded, std::size_t seed) {
   const std::string path = "/tmp/srf_test_library.yaml";  // 글만 넘긴다
-  return World(WorldConfig::load(path, kPackages, {{path, "objects: {it: {extends: package://srf_simulator/objects/" + name + ".yaml" + (seeded ? ", seed: " + std::to_string(seed) : "") + "}}\n"}}));
+  return World(WorldConfig::load(path, kPaths, {{path, "objects: {it: {extends: package://srf_simulator/objects/" + name + ".yaml" + (seeded ? ", seed: " + std::to_string(seed) : "") + "}}\n"}}));
 }
 
 }  // namespace
@@ -36,7 +36,7 @@ SRF_TEST(library_every_shape_of_every_object) {
   std::size_t all = 0;
   for (const auto& name : files) {
     if (name == "drawer") continue;  // 부모가 있어야 놓인다
-    const auto config = ObjectConfig::load(kPackages.at("srf_simulator") + "/objects/" + name + ".yaml", kPackages);
+    const auto config = ObjectConfig::load(kPaths.packages.at("srf_simulator") + "/objects/" + name + ".yaml", kPaths);
     std::set<double> looks;
     const std::size_t count = 1 + config.one_of.size();
     for (std::size_t seed = 0; seed < count; ++seed, ++all) {

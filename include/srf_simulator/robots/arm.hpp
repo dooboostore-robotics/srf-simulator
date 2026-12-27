@@ -18,7 +18,7 @@ namespace srf_simulator::robots {
 
 class ArmCollision;
 
-// 로봇 몸에 달린 팔 (관절 여럿 + 있으면 두 손가락 그리퍼). 관절 이름 · 모터 · 빠르기 · 손가락은 ArmConfig (data/robots/<이름>_robot.yaml 의 arm), 한계는 URDF
+// 로봇 몸에 달린 팔 (관절 여럿 + 있으면 두 손가락 그리퍼). 관절 이름 · 모터 · 빠르기 · 손가락은 ArmConfig (data/robots/<이름>.yaml 의 arm), 한계는 URDF
 //   - 3D 물리: 관절마다 위치 모터 — 실기 펌웨어처럼 사다리꼴 프로파일 (최대 속도 · 가속) 로 간 목표를 준다.
 //     손가락 둘 = 위치 모터 + 힘 한도 (닫다가 물체에 닿으면 그 폭에서 멈춘다). 두 손가락이 다 닿은 물체 = 쥔 물체
 //   - 물리 없는 월드: 명령한 곳에 그대로 있다

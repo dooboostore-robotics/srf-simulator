@@ -135,7 +135,7 @@ std::string copy_urdf(const std::string& file, const fs::path& robots, const Pac
 }  // namespace
 
 std::string Documents::name(const std::string& path) const {
-  return fs::weakly_canonical(fs::absolute(srf_engine::yaml::resolve_path(path, "", packages_))).string();
+  return fs::weakly_canonical(fs::absolute(srf_engine::yaml::resolve_path(path, "", paths_))).string();
 }
 Documents::Document& Documents::find(const std::string& path) { return documents_.at(name(path)); }
 const Documents::Document& Documents::find(const std::string& path) const { return documents_.at(name(path)); }
@@ -146,7 +146,7 @@ void Documents::touched(const QString& path) {
 }
 
 void Documents::set_packages(Packages packages) {
-  packages_ = std::move(packages);
+  paths_.packages = std::move(packages);
   touched({});
 }
 
@@ -169,7 +169,7 @@ std::string Documents::create(const std::string& path, const std::string& text) 
 }
 
 bool Documents::built_in(const std::string& path) const {
-  const auto inside = fs::path(name(path)).lexically_relative(fs::weakly_canonical(packages_.at("srf_simulator")));
+  const auto inside = fs::path(name(path)).lexically_relative(fs::weakly_canonical(paths_.packages.at("srf_simulator")));
   return !inside.empty() && *inside.begin() != "..";
 }
 bool Documents::modified(const std::string& path) const {
@@ -221,7 +221,7 @@ bool Documents::inherited(const std::string& path, const Keys& at) const {
   put(root, at, 0, std::nullopt);
   Texts texts = this->texts();
   texts[name(path)] = yaml::update(text(path), root);
-  return !seen(yaml::load(name(path), packages_, {}, texts), at).is_null();
+  return !seen(yaml::load(name(path), paths_, {}, texts), at).is_null();
 }
 
 // one_of 의 모양 (월드에서는 배치) 은 그것을 든 물건 · 월드에서 다른 칸만 적은 것이다 (config.cpp 의 one_of 와 같은 셈)
@@ -289,7 +289,7 @@ Json Documents::written(const std::string& path) const { return parsed(text(path
 const Json& Documents::effective(const std::string& path) const {
   const std::string key = name(path);
   const auto found = effective_.find(key);
-  return found != effective_.end() ? found->second : effective_.emplace(key, yaml::load(key, packages_, {}, texts())).first->second;
+  return found != effective_.end() ? found->second : effective_.emplace(key, yaml::load(key, paths_, {}, texts())).first->second;
 }
 
 const Json& Documents::at(const Json& root, const Keys& keys) {
@@ -328,12 +328,12 @@ std::string Documents::gather(const std::string& from, const std::string& to, Du
     }
   };
   const Json rewritten = each_path(before, [&](const std::string& key, const std::string& value) {
-    const std::string file = name(yaml::resolve_path(value, from, packages_));
-    if (!fs::exists(file) && documents_.count(file) == 0) return srf_engine::portable_path(file, to, packages_);  // 없는 파일: 까닭은 열 때 보인다
+    const std::string file = name(yaml::resolve_path(value, from, paths_));
+    if (!fs::exists(file) && documents_.count(file) == 0) return srf_engine::portable_path(file, to, paths_);  // 없는 파일: 까닭은 열 때 보인다
     if (key == "texture") return here(copy_into(file, folder / "textures", true));
     if (key == "mesh") return here(copy_into(file, folder / "meshes" / own));
     if (key == "srdf") return here(copy_into(file, folder / "robots"));
-    if (key == "urdf") return here(copy_urdf(file, folder / "robots", packages_));
+    if (key == "urdf") return here(copy_urdf(file, folder / "robots", paths_.packages));
     return here(inherited(file, dump.world && before["extends"].is_string() && before["extends"].as_string() == value));
   });
   bring_license(fs::path(from).parent_path(), fs::path(to).parent_path());
@@ -374,10 +374,10 @@ std::string Documents::take_out(const std::string& path, const Keys& at, const s
   for (int i = 1; to.empty() || fs::exists(to) || documents_.count(to) > 0; ++i) to = name((fs::path(folder) / (at.back() + (i == 1 ? "" : "_" + std::to_string(i)) + ".yaml")).string());
   const Json before = Documents::at(written(own), at);
   Json object = Json::object(), stays = Json::object();
-  stays["extends"] = srf_engine::portable_path(to, own, packages_);
+  stays["extends"] = srf_engine::portable_path(to, own, paths_);
   for (const auto& [key, value] : before.as_object())
     (key == "pose" || key == "path" || key == "animation" ? stays : object)[key] = value;
-  object = each_path(object, [&](const std::string&, const std::string& value) { return srf_engine::portable_path(name(yaml::resolve_path(value, own, packages_)), to, packages_); });
+  object = each_path(object, [&](const std::string&, const std::string& value) { return srf_engine::portable_path(name(yaml::resolve_path(value, own, paths_)), to, paths_); });
   const std::string text = yaml::update("", object);
   write(to, text);
   documents_[to] = {text, text, {}, {}, {}};
@@ -389,7 +389,7 @@ int Documents::uses(const std::string& path, const std::string& file) const {
   int count = 0;
   const std::string from = name(path), wanted = name(file);
   (void)each_path(written(path), [&](const std::string& key, const std::string& value) {
-    if (key == "extends" && name(yaml::resolve_path(value, from, packages_)) == wanted) ++count;
+    if (key == "extends" && name(yaml::resolve_path(value, from, paths_)) == wanted) ++count;
     return value;
   });
   return count;
@@ -399,9 +399,9 @@ int Documents::retarget(const std::string& path, const std::string& from, const 
   int count = 0;
   const std::string own = name(path), old = name(from);
   const Json next = each_path(written(path), [&](const std::string& key, const std::string& value) {
-    if (key != "extends" || name(yaml::resolve_path(value, own, packages_)) != old) return value;
+    if (key != "extends" || name(yaml::resolve_path(value, own, paths_)) != old) return value;
     ++count;
-    return srf_engine::portable_path(name(to), own, packages_);
+    return srf_engine::portable_path(name(to), own, paths_);
   });
   if (count > 0) set_text(path, yaml::update(text(path), next));
   return count;

@@ -111,8 +111,8 @@ int main(int argc, char** argv) {
   auto config = srf_simulator::WorldConfig::load("package://srf_simulator/worlds/maze.yaml", srf_simulator::with_simulator_package({}));
   config.seed = srf_simulator::Seed{seed, false};
   auto world = std::make_unique<srf_simulator::World>(config);
-  const auto drive = srf_simulator::RobotConfig::load("package://srf_simulator/robots/turtlebot3_waffle_pi_robot.yaml", srf_simulator::with_simulator_package({}));
-  auto robot_holder = std::make_unique<srf_simulator::robots::WheeledRobot>(drive, SRF_SIMULATOR_URDF, noisy, seed);
+  const auto drive = srf_simulator::RobotConfig::load("package://srf_simulator/robots/turtlebot3_waffle_pi.yaml", srf_simulator::with_simulator_package({}));
+  auto robot_holder = std::make_unique<srf_simulator::robots::WheeledRobot>(drive, noisy, seed);
   auto* robot = static_cast<srf_simulator::robots::WheeledRobot*>(
       world->add(std::move(robot_holder)));
 

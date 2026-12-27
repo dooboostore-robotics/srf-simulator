@@ -1,0 +1,35 @@
+# Pollen Robotics Microduck (0.8 kg, 15 관절). 메시는 비상업용이다 (CC BY-NC-SA 4.0, pollen_robotics/microduck_description/LICENSE-MODELS.md)
+#   게인은 어림: 실기의 0.55 로는 균형을 잡는 제어 없이 서 있지 못한다
+urdf: ./pollen_robotics/microduck_description/urdf/microduck.urdf
+objects:                                 # 처음 자세 (rad)
+  hip_l: {joint: {position: -0.0873}}
+  upper_leg_left: {joint: {position: -0.4579}}
+  leg_left: {joint: {position: -0.0049}}
+  ankle_left: {joint: {position: 0.453}}
+  cable_guide: {joint: {position: 0.349}}
+  neck_pitch: {joint: {position: 0.349}}
+  hip_l_2: {joint: {position: 0.0873}}
+  upper_leg_right: {joint: {position: 0.4579}}
+  leg_right: {joint: {position: 0.0049}}
+  ankle_right: {joint: {position: -0.453}}
+body: {link: base_footprint, radius: 0.1, height: 0.25}
+legs:
+  joints:
+    left_hip_yaw: {gain: 5, speed_gain: 0.1, max_force: 0.96, armature: 0.0018}
+    left_hip_roll: {gain: 5, speed_gain: 0.1, max_force: 0.96, armature: 0.0018}
+    left_hip_pitch: {gain: 5, speed_gain: 0.1, max_force: 0.96, armature: 0.0018}
+    left_knee: {gain: 5, speed_gain: 0.1, max_force: 0.96, armature: 0.0018}
+    left_ankle: {gain: 5, speed_gain: 0.1, max_force: 0.96, armature: 0.0018}
+    neck_pitch: {gain: 5, speed_gain: 0.1, max_force: 0.96, armature: 0.0018}
+    head_pitch: {gain: 5, speed_gain: 0.1, max_force: 0.96, armature: 0.0018}
+    head_yaw: {gain: 5, speed_gain: 0.1, max_force: 0.96, armature: 0.0018}
+    head_roll: {gain: 5, speed_gain: 0.1, max_force: 0.96, armature: 0.0018}
+    mouth: {gain: 5, speed_gain: 0.1, max_force: 0.96, armature: 0.0018}
+    right_hip_yaw: {gain: 5, speed_gain: 0.1, max_force: 0.96, armature: 0.0018}
+    right_hip_roll: {gain: 5, speed_gain: 0.1, max_force: 0.96, armature: 0.0018}
+    right_hip_pitch: {gain: 5, speed_gain: 0.1, max_force: 0.96, armature: 0.0018}
+    right_knee: {gain: 5, speed_gain: 0.1, max_force: 0.96, armature: 0.0018}
+    right_ankle: {gain: 5, speed_gain: 0.1, max_force: 0.96, armature: 0.0018}
+  profile_speed: 5.0                     # rad/s. 어림
+  profile_acceleration: 30.0             # rad/s². 어림
+  hand_speed: 0.8

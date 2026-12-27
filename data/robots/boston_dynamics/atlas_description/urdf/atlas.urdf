@@ -1,0 +1,407 @@
+<?xml version="1.0" ?>
+<!-- Atlas (전기, 공장용) 을 닮은 모델. srf-simulator 가 공개된 제원표와 사진만 보고 만들었다: Boston Dynamics 의 파일이 아니고 관계도 없다.
+     제원표에 있는 값: 키 1.9 m, 90 kg, 관절 56, 팔을 든 끝 2.3 m. 나머지 (관절의 나눔과 한계, 무게 나눔, 치수) 는 어림이다. -->
+<robot name="atlas">
+  <material name="blue"><color rgba="0.46 0.59 0.81 1"/></material>
+  <material name="charcoal"><color rgba="0.27 0.275 0.30 1"/></material>
+  <material name="black"><color rgba="0.12 0.122 0.135 1"/></material>
+  <material name="light"><color rgba="1.0 0.90 0.68 1"/></material>
+  <material name="finger"><color rgba="0.38 0.385 0.40 1"/></material>
+  <material name="glass"><color rgba="0.08 0.09 0.13 1"/></material>
+  <link name="base_footprint"/>
+  <link name="pelvis">
+    <inertial><origin xyz="-0.05868 0 0.0085" rpy="0 0 0"/><mass value="7"/><inertia ixx="0.03569" ixy="0" ixz="0" iyy="0.04271" iyz="0" izz="0.05075"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/pelvis_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/pelvis_black.stl"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="-0.08 0 0.01" rpy="0 0 0"/><geometry><box size="0.18 0.2 0.16"/></geometry></collision>
+  </link>
+  <joint name="base_joint" type="fixed"><origin xyz="0 0 0.96" rpy="0 0 0"/><parent link="base_footprint"/><child link="pelvis"/></joint>
+  <link name="waist_yaw_link">
+    <inertial><origin xyz="-0.055 0 0.045" rpy="0 0 0"/><mass value="2"/><inertia ixx="0.007508" ixy="0" ixz="0" iyy="0.007508" iyz="0" izz="0.01023"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/waist_yaw_link_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+  </link>
+  <joint name="waist_yaw" type="revolute"><origin xyz="0 0 0.115" rpy="0 0 0"/><parent link="pelvis"/><child link="waist_yaw_link"/><axis xyz="0 0 1"/><limit lower="-3.1416" upper="3.1416" effort="0" velocity="0"/></joint>
+  <link name="torso">
+    <inertial><origin xyz="-0.045 0 0.17" rpy="0 0 0"/><mass value="26.44"/><inertia ixx="0.8189" ixy="0" ixz="0" iyy="0.8699" iyz="0" izz="0.4157"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/torso_blue.stl"/></geometry><material name="blue"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/torso_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/torso_black.stl"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="-0.05 0 0.12" rpy="0 0 0"/><geometry><box size="0.33 0.29 0.42"/></geometry></collision>
+    <collision><origin xyz="-0.025 0 0.4" rpy="0 0 0"/><geometry><cylinder radius="0.11" length="0.17"/></geometry></collision>
+  </link>
+  <joint name="waist_pitch" type="revolute"><origin xyz="-0.02 0 0.095" rpy="0 0 0"/><parent link="waist_yaw_link"/><child link="torso"/><axis xyz="0 1 0"/><limit lower="-0.6" upper="1.2" effort="0" velocity="0"/></joint>
+  <link name="neck">
+    <inertial><origin xyz="0 0 0.028" rpy="0 0 0"/><mass value="0.5"/><inertia ixx="0.0006977" ixy="0" ixz="0" iyy="0.0006977" iyz="0" izz="0.0005995"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/neck_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/neck_black.stl"/></geometry><material name="black"/></visual>
+  </link>
+  <joint name="neck_yaw" type="revolute"><origin xyz="-0.03 0 0.505" rpy="0 0 0"/><parent link="torso"/><child link="neck"/><axis xyz="0 0 1"/><limit lower="-3.1416" upper="3.1416" effort="0" velocity="0"/></joint>
+  <link name="head">
+    <inertial><origin xyz="-0.0105 0 0.09475" rpy="0 0 0"/><mass value="3.5"/><inertia ixx="0.02513" ixy="0" ixz="0" iyy="0.02544" iyz="0" izz="0.0226"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/head_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/head_blue.stl"/></geometry><material name="blue"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/head_light.stl"/></geometry><material name="light"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/head_black.stl"/></geometry><material name="black"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/head_glass.stl"/></geometry><material name="glass"/></visual>
+    <collision><origin xyz="-0.01 0 0.082" rpy="0 1.5708 0"/><geometry><cylinder radius="0.103" length="0.21"/></geometry></collision>
+  </link>
+  <joint name="neck_pitch" type="revolute"><origin xyz="0 0 0.045" rpy="0 0 0"/><parent link="neck"/><child link="head"/><axis xyz="0 1 0"/><limit lower="-0.7" upper="0.7" effort="0" velocity="0"/></joint>
+  <link name="left_hip_pitch_link">
+    <inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="2"/><inertia ixx="0.002485" ixy="0" ixz="0" iyy="0.004642" iyz="0" izz="0.002485"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_hip_pitch_link_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+  </link>
+  <joint name="left_hip_pitch" type="revolute"><origin xyz="0 0.05 0" rpy="0 0 0"/><parent link="pelvis"/><child link="left_hip_pitch_link"/><axis xyz="0 1 0"/><limit lower="-2.6" upper="2.6" effort="0" velocity="0"/></joint>
+  <link name="left_hip_roll_link">
+    <inertial><origin xyz="0.0005 0 -0.004" rpy="0 0 0"/><mass value="1.8"/><inertia ixx="0.004182" ixy="0" ixz="0" iyy="0.006971" iyz="0" izz="0.00671"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_hip_roll_link_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_hip_roll_link_black.stl"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.06" length="0.19"/></geometry></collision>
+  </link>
+  <joint name="left_hip_roll" type="revolute"><origin xyz="0 0.062 0" rpy="0 0 0"/><parent link="left_hip_pitch_link"/><child link="left_hip_roll_link"/><axis xyz="1 0 0"/><limit lower="-0.5" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="left_thigh">
+    <inertial><origin xyz="0 0 -0.274" rpy="0 0 0"/><mass value="7"/><inertia ixx="0.1044" ixy="0" ixz="0" iyy="0.1095" iyz="0" izz="0.0184"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_thigh_blue.stl"/></geometry><material name="blue"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_thigh_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_thigh_black.stl"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="0 0 -0.21" rpy="0 0 0"/><geometry><cylinder radius="0.06" length="0.32"/></geometry></collision>
+  </link>
+  <joint name="left_hip_yaw" type="revolute"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="left_hip_roll_link"/><child link="left_thigh"/><axis xyz="0 0 1"/><limit lower="-3.1416" upper="3.1416" effort="0" velocity="0"/></joint>
+  <link name="left_shin">
+    <inertial><origin xyz="0 0.001 -0.178" rpy="0 0 0"/><mass value="3.6"/><inertia ixx="0.06941" ixy="0" ixz="0" iyy="0.07296" iyz="0" izz="0.008859"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_shin_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_shin_blue.stl"/></geometry><material name="blue"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_shin_black.stl"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="0 0.012 0" rpy="1.5708 0 0"/><geometry><cylinder radius="0.074" length="0.08"/></geometry></collision>
+    <collision><origin xyz="0 0.026 -0.18" rpy="0 0 0"/><geometry><box size="0.14 0.05 0.32"/></geometry></collision>
+    <collision><origin xyz="0 0.004 -0.36" rpy="1.5708 0 0"/><geometry><cylinder radius="0.07" length="0.09"/></geometry></collision>
+  </link>
+  <joint name="left_knee" type="revolute"><origin xyz="0 0 -0.43" rpy="0 0 0"/><parent link="left_thigh"/><child link="left_shin"/><axis xyz="0 1 0"/><limit lower="-0.05" upper="2.6" effort="0" velocity="0"/></joint>
+  <link name="left_ankle_link">
+    <inertial><origin xyz="0 0 -0.031" rpy="0 0 0"/><mass value="0.5"/><inertia ixx="0.0008252" ixy="0" ixz="0" iyy="0.0007821" iyz="0" izz="0.0004103"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_ankle_link_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_ankle_link_black.stl"/></geometry><material name="black"/></visual>
+  </link>
+  <joint name="left_ankle_pitch" type="revolute"><origin xyz="0 0 -0.36" rpy="0 0 0"/><parent link="left_shin"/><child link="left_ankle_link"/><axis xyz="0 1 0"/><limit lower="-1.2" upper="1.2" effort="0" velocity="0"/></joint>
+  <link name="left_foot">
+    <inertial><origin xyz="-0.0075 0 -0.057" rpy="0 0 0"/><mass value="1.5"/><inertia ixx="0.002178" ixy="0" ixz="0" iyy="0.01019" iyz="0" izz="0.01049"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_foot_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_foot_black.stl"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="-0.0075 0 -0.0865" rpy="0 0 0"/><geometry><box size="0.285 0.104 0.035"/></geometry></collision>
+  </link>
+  <joint name="left_ankle_roll" type="revolute"><origin xyz="0 0 -0.066" rpy="0 0 0"/><parent link="left_ankle_link"/><child link="left_foot"/><axis xyz="1 0 0"/><limit lower="-0.6" upper="0.6" effort="0" velocity="0"/></joint>
+  <link name="right_hip_pitch_link">
+    <inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="2"/><inertia ixx="0.002485" ixy="0" ixz="0" iyy="0.004642" iyz="0" izz="0.002485"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_hip_pitch_link_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+  </link>
+  <joint name="right_hip_pitch" type="revolute"><origin xyz="0 -0.05 0" rpy="0 0 0"/><parent link="pelvis"/><child link="right_hip_pitch_link"/><axis xyz="0 1 0"/><limit lower="-2.6" upper="2.6" effort="0" velocity="0"/></joint>
+  <link name="right_hip_roll_link">
+    <inertial><origin xyz="0.0005 0 -0.004" rpy="0 0 0"/><mass value="1.8"/><inertia ixx="0.004182" ixy="0" ixz="0" iyy="0.006971" iyz="0" izz="0.00671"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_hip_roll_link_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_hip_roll_link_black.stl"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.06" length="0.19"/></geometry></collision>
+  </link>
+  <joint name="right_hip_roll" type="revolute"><origin xyz="0 -0.062 0" rpy="0 0 0"/><parent link="right_hip_pitch_link"/><child link="right_hip_roll_link"/><axis xyz="1 0 0"/><limit lower="-1.6" upper="0.5" effort="0" velocity="0"/></joint>
+  <link name="right_thigh">
+    <inertial><origin xyz="0 0 -0.274" rpy="0 0 0"/><mass value="7"/><inertia ixx="0.1044" ixy="0" ixz="0" iyy="0.1095" iyz="0" izz="0.0184"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_thigh_blue.stl"/></geometry><material name="blue"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_thigh_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_thigh_black.stl"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="0 0 -0.21" rpy="0 0 0"/><geometry><cylinder radius="0.06" length="0.32"/></geometry></collision>
+  </link>
+  <joint name="right_hip_yaw" type="revolute"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="right_hip_roll_link"/><child link="right_thigh"/><axis xyz="0 0 1"/><limit lower="-3.1416" upper="3.1416" effort="0" velocity="0"/></joint>
+  <link name="right_shin">
+    <inertial><origin xyz="0 -0.001 -0.178" rpy="0 0 0"/><mass value="3.6"/><inertia ixx="0.06941" ixy="0" ixz="0" iyy="0.07296" iyz="0" izz="0.008859"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_shin_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_shin_blue.stl"/></geometry><material name="blue"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_shin_black.stl"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="0 -0.012 0" rpy="1.5708 0 0"/><geometry><cylinder radius="0.074" length="0.08"/></geometry></collision>
+    <collision><origin xyz="0 -0.026 -0.18" rpy="0 0 0"/><geometry><box size="0.14 0.05 0.32"/></geometry></collision>
+    <collision><origin xyz="0 -0.004 -0.36" rpy="1.5708 0 0"/><geometry><cylinder radius="0.07" length="0.09"/></geometry></collision>
+  </link>
+  <joint name="right_knee" type="revolute"><origin xyz="0 0 -0.43" rpy="0 0 0"/><parent link="right_thigh"/><child link="right_shin"/><axis xyz="0 1 0"/><limit lower="-0.05" upper="2.6" effort="0" velocity="0"/></joint>
+  <link name="right_ankle_link">
+    <inertial><origin xyz="0 0 -0.031" rpy="0 0 0"/><mass value="0.5"/><inertia ixx="0.0008252" ixy="0" ixz="0" iyy="0.0007821" iyz="0" izz="0.0004103"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_ankle_link_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_ankle_link_black.stl"/></geometry><material name="black"/></visual>
+  </link>
+  <joint name="right_ankle_pitch" type="revolute"><origin xyz="0 0 -0.36" rpy="0 0 0"/><parent link="right_shin"/><child link="right_ankle_link"/><axis xyz="0 1 0"/><limit lower="-1.2" upper="1.2" effort="0" velocity="0"/></joint>
+  <link name="right_foot">
+    <inertial><origin xyz="-0.0075 0 -0.057" rpy="0 0 0"/><mass value="1.5"/><inertia ixx="0.002178" ixy="0" ixz="0" iyy="0.01019" iyz="0" izz="0.01049"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_foot_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_foot_black.stl"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="-0.0075 0 -0.0865" rpy="0 0 0"/><geometry><box size="0.285 0.104 0.035"/></geometry></collision>
+  </link>
+  <joint name="right_ankle_roll" type="revolute"><origin xyz="0 0 -0.066" rpy="0 0 0"/><parent link="right_ankle_link"/><child link="right_foot"/><axis xyz="1 0 0"/><limit lower="-0.6" upper="0.6" effort="0" velocity="0"/></joint>
+  <link name="left_shoulder_pitch_link">
+    <inertial><origin xyz="0 0.0415 0" rpy="0 0 0"/><mass value="1.8"/><inertia ixx="0.0038" ixy="0" ixz="0" iyy="0.004998" iyz="0" izz="0.0038"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_shoulder_pitch_link_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+  </link>
+  <joint name="left_shoulder_pitch" type="revolute"><origin xyz="-0.022 0.15 0.385" rpy="0 0 0"/><parent link="torso"/><child link="left_shoulder_pitch_link"/><axis xyz="0 1 0"/><limit lower="-3.1416" upper="3.1416" effort="0" velocity="0"/></joint>
+  <link name="left_shoulder_roll_link">
+    <inertial><origin xyz="0.0035 0 -0.0075" rpy="0 0 0"/><mass value="1.6"/><inertia ixx="0.003698" ixy="0" ixz="0" iyy="0.006828" iyz="0" izz="0.006395"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_shoulder_roll_link_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_shoulder_roll_link_black.stl"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.062" length="0.2"/></geometry></collision>
+  </link>
+  <joint name="left_shoulder_roll" type="revolute"><origin xyz="0 0.1 0" rpy="0 0 0"/><parent link="left_shoulder_pitch_link"/><child link="left_shoulder_roll_link"/><axis xyz="1 0 0"/><limit lower="-0.35" upper="3.1416" effort="0" velocity="0"/></joint>
+  <link name="left_upper_arm">
+    <inertial><origin xyz="0 0 -0.21143" rpy="0 0 0"/><mass value="2.3"/><inertia ixx="0.01869" ixy="0" ixz="0" iyy="0.01894" iyz="0" izz="0.005735"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_upper_arm_blue.stl"/></geometry><material name="blue"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_upper_arm_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_upper_arm_black.stl"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="0 0 -0.17" rpy="0 0 0"/><geometry><cylinder radius="0.055" length="0.24"/></geometry></collision>
+  </link>
+  <joint name="left_shoulder_yaw" type="revolute"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="left_shoulder_roll_link"/><child link="left_upper_arm"/><axis xyz="0 0 1"/><limit lower="-3.1416" upper="3.1416" effort="0" velocity="0"/></joint>
+  <link name="left_forearm">
+    <inertial><origin xyz="0 0.0031538 -0.0555" rpy="0 0 0"/><mass value="1.5"/><inertia ixx="0.00684" ixy="0" ixz="0" iyy="0.00781" iyz="0" izz="0.002511"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_forearm_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0.012 0" rpy="1.5708 0 0"/><geometry><cylinder radius="0.062" length="0.056"/></geometry></collision>
+    <collision><origin xyz="0 0.004 -0.1" rpy="0 0 0"/><geometry><cylinder radius="0.042" length="0.16"/></geometry></collision>
+  </link>
+  <joint name="left_elbow" type="revolute"><origin xyz="0 0 -0.31" rpy="0 0 0"/><parent link="left_upper_arm"/><child link="left_forearm"/><axis xyz="0 1 0"/><limit lower="-2.6" upper="2.6" effort="0" velocity="0"/></joint>
+  <link name="left_wrist_yaw_link">
+    <inertial><origin xyz="0 0 -0.0335" rpy="0 0 0"/><mass value="0.45"/><inertia ixx="0.0004086" ixy="0" ixz="0" iyy="0.0004086" iyz="0" izz="0.000378"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_wrist_yaw_link_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_wrist_yaw_link_black.stl"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="0 0 -0.03" rpy="0 0 0"/><geometry><cylinder radius="0.034" length="0.07"/></geometry></collision>
+  </link>
+  <joint name="left_wrist_yaw" type="revolute"><origin xyz="0 0 -0.178" rpy="0 0 0"/><parent link="left_forearm"/><child link="left_wrist_yaw_link"/><axis xyz="0 0 1"/><limit lower="-3.1416" upper="3.1416" effort="0" velocity="0"/></joint>
+  <link name="left_wrist_pitch_link">
+    <inertial><origin xyz="0 0 -0.00275" rpy="0 0 0"/><mass value="0.35"/><inertia ixx="0.0001135" ixy="0" ixz="0" iyy="0.0001741" iyz="0" izz="0.0001179"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_wrist_pitch_link_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_wrist_pitch_link_black.stl"/></geometry><material name="black"/></visual>
+  </link>
+  <joint name="left_wrist_pitch" type="revolute"><origin xyz="0 0 -0.058" rpy="0 0 0"/><parent link="left_wrist_yaw_link"/><child link="left_wrist_pitch_link"/><axis xyz="0 1 0"/><limit lower="-1.4" upper="1.4" effort="0" velocity="0"/></joint>
+  <link name="left_palm">
+    <inertial><origin xyz="0.0045825 0.0030544 -0.048" rpy="0 0 0"/><mass value="0.55"/><inertia ixx="0.0003701" ixy="0" ixz="0" iyy="0.0006231" iyz="0" izz="0.0003898"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_palm_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_palm_blue.stl"/></geometry><material name="blue"/></visual>
+    <collision><origin xyz="0 0 -0.05" rpy="0 0 0"/><geometry><box size="0.08 0.034 0.085"/></geometry></collision>
+  </link>
+  <joint name="left_wrist_roll" type="revolute"><origin xyz="0 0 -0.018" rpy="0 0 0"/><parent link="left_wrist_pitch_link"/><child link="left_palm"/><axis xyz="1 0 0"/><limit lower="-1.0" upper="1.0" effort="0" velocity="0"/></joint>
+  <link name="left_index_1">
+    <inertial><origin xyz="0 0 -0.01525" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="5.042e-06" ixy="0" ixz="0" iyy="5.042e-06" iyz="0" izz="1.406e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_index_1_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_index_1_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.02" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.04"/></geometry></collision>
+  </link>
+  <joint name="left_index_1_joint" type="revolute"><origin xyz="0.027 0 -0.094" rpy="0 0 0"/><parent link="left_palm"/><child link="left_index_1"/><axis xyz="-1 0 0"/><limit lower="-0.2" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="left_index_2">
+    <inertial><origin xyz="0 0 -0.01063" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="3.253e-06" ixy="0" ixz="0" iyy="3.253e-06" iyz="0" izz="1.19e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_index_2_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_index_2_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.015" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.03"/></geometry></collision>
+  </link>
+  <joint name="left_index_2_joint" type="revolute"><origin xyz="0 0 -0.04" rpy="0 0 0"/><parent link="left_index_1"/><child link="left_index_2"/><axis xyz="-1 0 0"/><limit lower="0" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="left_index_3">
+    <inertial><origin xyz="0 0 -0.009105" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="2.495e-06" ixy="0" ixz="0" iyy="2.495e-06" iyz="0" izz="9.454e-07"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_index_3_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_index_3_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.013" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.026"/></geometry></collision>
+  </link>
+  <joint name="left_index_3_joint" type="revolute"><origin xyz="0 0 -0.03" rpy="0 0 0"/><parent link="left_index_2"/><child link="left_index_3"/><axis xyz="-1 0 0"/><limit lower="0" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="left_middle_1">
+    <inertial><origin xyz="0 0 -0.01525" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="5.042e-06" ixy="0" ixz="0" iyy="5.042e-06" iyz="0" izz="1.406e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_middle_1_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_middle_1_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.02" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.04"/></geometry></collision>
+  </link>
+  <joint name="left_middle_1_joint" type="revolute"><origin xyz="0 0 -0.097" rpy="0 0 0"/><parent link="left_palm"/><child link="left_middle_1"/><axis xyz="-1 0 0"/><limit lower="-0.2" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="left_middle_2">
+    <inertial><origin xyz="0 0 -0.01063" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="3.253e-06" ixy="0" ixz="0" iyy="3.253e-06" iyz="0" izz="1.19e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_middle_2_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_middle_2_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.015" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.03"/></geometry></collision>
+  </link>
+  <joint name="left_middle_2_joint" type="revolute"><origin xyz="0 0 -0.04" rpy="0 0 0"/><parent link="left_middle_1"/><child link="left_middle_2"/><axis xyz="-1 0 0"/><limit lower="0" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="left_middle_3">
+    <inertial><origin xyz="0 0 -0.009105" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="2.495e-06" ixy="0" ixz="0" iyy="2.495e-06" iyz="0" izz="9.454e-07"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_middle_3_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_middle_3_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.013" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.026"/></geometry></collision>
+  </link>
+  <joint name="left_middle_3_joint" type="revolute"><origin xyz="0 0 -0.03" rpy="0 0 0"/><parent link="left_middle_2"/><child link="left_middle_3"/><axis xyz="-1 0 0"/><limit lower="0" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="left_ring_1">
+    <inertial><origin xyz="0 0 -0.01525" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="5.042e-06" ixy="0" ixz="0" iyy="5.042e-06" iyz="0" izz="1.406e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_ring_1_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_ring_1_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.02" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.04"/></geometry></collision>
+  </link>
+  <joint name="left_ring_1_joint" type="revolute"><origin xyz="-0.027 0 -0.094" rpy="0 0 0"/><parent link="left_palm"/><child link="left_ring_1"/><axis xyz="-1 0 0"/><limit lower="-0.2" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="left_ring_2">
+    <inertial><origin xyz="0 0 -0.01063" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="3.253e-06" ixy="0" ixz="0" iyy="3.253e-06" iyz="0" izz="1.19e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_ring_2_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_ring_2_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.015" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.03"/></geometry></collision>
+  </link>
+  <joint name="left_ring_2_joint" type="revolute"><origin xyz="0 0 -0.04" rpy="0 0 0"/><parent link="left_ring_1"/><child link="left_ring_2"/><axis xyz="-1 0 0"/><limit lower="0" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="left_ring_3">
+    <inertial><origin xyz="0 0 -0.009105" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="2.495e-06" ixy="0" ixz="0" iyy="2.495e-06" iyz="0" izz="9.454e-07"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_ring_3_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_ring_3_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.013" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.026"/></geometry></collision>
+  </link>
+  <joint name="left_ring_3_joint" type="revolute"><origin xyz="0 0 -0.03" rpy="0 0 0"/><parent link="left_ring_2"/><child link="left_ring_3"/><axis xyz="-1 0 0"/><limit lower="0" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="left_thumb_1">
+    <inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.03"/><inertia ixx="2.057e-06" ixy="0" ixz="0" iyy="2.057e-06" iyz="0" izz="2.057e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_thumb_1_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+  </link>
+  <joint name="left_thumb_1_joint" type="revolute"><origin xyz="0.05 -0.006 -0.03" rpy="0 0 0"/><parent link="left_palm"/><child link="left_thumb_1"/><axis xyz="0 0 -1"/><limit lower="-0.3" upper="1.8" effort="0" velocity="0"/></joint>
+  <link name="left_thumb_2">
+    <inertial><origin xyz="0.007666 0 -0.0098379" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="4.31e-06" ixy="0" ixz="0" iyy="6.505e-06" iyz="0" izz="3.601e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_thumb_2_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_thumb_2_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0.01116 0 -0.01413" rpy="0 2.4731 0"/><geometry><cylinder radius="0.0088" length="0.03601"/></geometry></collision>
+  </link>
+  <joint name="left_thumb_2_joint" type="revolute"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="left_thumb_1"/><child link="left_thumb_2"/><axis xyz="-0.785 0 0.62"/><limit lower="-0.3" upper="1.4" effort="0" velocity="0"/></joint>
+  <link name="left_thumb_3">
+    <inertial><origin xyz="0.0060403 0 -0.0077802" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="3.286e-06" ixy="0" ixz="0" iyy="4.884e-06" iyz="0" izz="2.789e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_thumb_3_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_thumb_3_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0.0093 0 -0.011775" rpy="0 2.4731 0"/><geometry><cylinder radius="0.0088" length="0.03001"/></geometry></collision>
+  </link>
+  <joint name="left_thumb_3_joint" type="revolute"><origin xyz="0.02232 0 -0.02826" rpy="0 0 0"/><parent link="left_thumb_2"/><child link="left_thumb_3"/><axis xyz="-0.785 0 0.62"/><limit lower="0" upper="1.4" effort="0" velocity="0"/></joint>
+  <link name="left_thumb_4">
+    <inertial><origin xyz="0.0050912 0 -0.0065802" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="2.524e-06" ixy="0" ixz="0" iyy="3.729e-06" iyz="0" izz="2.151e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_thumb_4_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/left_thumb_4_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0.00806 0 -0.010205" rpy="0 2.4731 0"/><geometry><cylinder radius="0.0088" length="0.02601"/></geometry></collision>
+  </link>
+  <joint name="left_thumb_4_joint" type="revolute"><origin xyz="0.0186 0 -0.02355" rpy="0 0 0"/><parent link="left_thumb_3"/><child link="left_thumb_4"/><axis xyz="-0.785 0 0.62"/><limit lower="0" upper="1.4" effort="0" velocity="0"/></joint>
+  <link name="right_shoulder_pitch_link">
+    <inertial><origin xyz="0 -0.0415 0" rpy="0 0 0"/><mass value="1.8"/><inertia ixx="0.0038" ixy="0" ixz="0" iyy="0.004998" iyz="0" izz="0.0038"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_shoulder_pitch_link_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+  </link>
+  <joint name="right_shoulder_pitch" type="revolute"><origin xyz="-0.022 -0.15 0.385" rpy="0 0 0"/><parent link="torso"/><child link="right_shoulder_pitch_link"/><axis xyz="0 1 0"/><limit lower="-3.1416" upper="3.1416" effort="0" velocity="0"/></joint>
+  <link name="right_shoulder_roll_link">
+    <inertial><origin xyz="0.0035 0 -0.0075" rpy="0 0 0"/><mass value="1.6"/><inertia ixx="0.003698" ixy="0" ixz="0" iyy="0.006828" iyz="0" izz="0.006395"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_shoulder_roll_link_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_shoulder_roll_link_black.stl"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.062" length="0.2"/></geometry></collision>
+  </link>
+  <joint name="right_shoulder_roll" type="revolute"><origin xyz="0 -0.1 0" rpy="0 0 0"/><parent link="right_shoulder_pitch_link"/><child link="right_shoulder_roll_link"/><axis xyz="1 0 0"/><limit lower="-3.1416" upper="0.35" effort="0" velocity="0"/></joint>
+  <link name="right_upper_arm">
+    <inertial><origin xyz="0 0 -0.21143" rpy="0 0 0"/><mass value="2.3"/><inertia ixx="0.01869" ixy="0" ixz="0" iyy="0.01894" iyz="0" izz="0.005735"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_upper_arm_blue.stl"/></geometry><material name="blue"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_upper_arm_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_upper_arm_black.stl"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="0 0 -0.17" rpy="0 0 0"/><geometry><cylinder radius="0.055" length="0.24"/></geometry></collision>
+  </link>
+  <joint name="right_shoulder_yaw" type="revolute"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="right_shoulder_roll_link"/><child link="right_upper_arm"/><axis xyz="0 0 1"/><limit lower="-3.1416" upper="3.1416" effort="0" velocity="0"/></joint>
+  <link name="right_forearm">
+    <inertial><origin xyz="0 -0.0031538 -0.0555" rpy="0 0 0"/><mass value="1.5"/><inertia ixx="0.00684" ixy="0" ixz="0" iyy="0.00781" iyz="0" izz="0.002511"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_forearm_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 -0.012 0" rpy="1.5708 0 0"/><geometry><cylinder radius="0.062" length="0.056"/></geometry></collision>
+    <collision><origin xyz="0 -0.004 -0.1" rpy="0 0 0"/><geometry><cylinder radius="0.042" length="0.16"/></geometry></collision>
+  </link>
+  <joint name="right_elbow" type="revolute"><origin xyz="0 0 -0.31" rpy="0 0 0"/><parent link="right_upper_arm"/><child link="right_forearm"/><axis xyz="0 1 0"/><limit lower="-2.6" upper="2.6" effort="0" velocity="0"/></joint>
+  <link name="right_wrist_yaw_link">
+    <inertial><origin xyz="0 0 -0.0335" rpy="0 0 0"/><mass value="0.45"/><inertia ixx="0.0004086" ixy="0" ixz="0" iyy="0.0004086" iyz="0" izz="0.000378"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_wrist_yaw_link_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_wrist_yaw_link_black.stl"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="0 0 -0.03" rpy="0 0 0"/><geometry><cylinder radius="0.034" length="0.07"/></geometry></collision>
+  </link>
+  <joint name="right_wrist_yaw" type="revolute"><origin xyz="0 0 -0.178" rpy="0 0 0"/><parent link="right_forearm"/><child link="right_wrist_yaw_link"/><axis xyz="0 0 1"/><limit lower="-3.1416" upper="3.1416" effort="0" velocity="0"/></joint>
+  <link name="right_wrist_pitch_link">
+    <inertial><origin xyz="0 0 -0.00275" rpy="0 0 0"/><mass value="0.35"/><inertia ixx="0.0001135" ixy="0" ixz="0" iyy="0.0001741" iyz="0" izz="0.0001179"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_wrist_pitch_link_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_wrist_pitch_link_black.stl"/></geometry><material name="black"/></visual>
+  </link>
+  <joint name="right_wrist_pitch" type="revolute"><origin xyz="0 0 -0.058" rpy="0 0 0"/><parent link="right_wrist_yaw_link"/><child link="right_wrist_pitch_link"/><axis xyz="0 1 0"/><limit lower="-1.4" upper="1.4" effort="0" velocity="0"/></joint>
+  <link name="right_palm">
+    <inertial><origin xyz="0.0045825 -0.0030544 -0.048" rpy="0 0 0"/><mass value="0.55"/><inertia ixx="0.0003701" ixy="0" ixz="0" iyy="0.0006231" iyz="0" izz="0.0003898"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_palm_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_palm_blue.stl"/></geometry><material name="blue"/></visual>
+    <collision><origin xyz="0 0 -0.05" rpy="0 0 0"/><geometry><box size="0.08 0.034 0.085"/></geometry></collision>
+  </link>
+  <joint name="right_wrist_roll" type="revolute"><origin xyz="0 0 -0.018" rpy="0 0 0"/><parent link="right_wrist_pitch_link"/><child link="right_palm"/><axis xyz="1 0 0"/><limit lower="-1.0" upper="1.0" effort="0" velocity="0"/></joint>
+  <link name="right_index_1">
+    <inertial><origin xyz="0 0 -0.01525" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="5.042e-06" ixy="0" ixz="0" iyy="5.042e-06" iyz="0" izz="1.406e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_index_1_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_index_1_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.02" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.04"/></geometry></collision>
+  </link>
+  <joint name="right_index_1_joint" type="revolute"><origin xyz="0.027 0 -0.094" rpy="0 0 0"/><parent link="right_palm"/><child link="right_index_1"/><axis xyz="1 0 0"/><limit lower="-0.2" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="right_index_2">
+    <inertial><origin xyz="0 0 -0.01063" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="3.253e-06" ixy="0" ixz="0" iyy="3.253e-06" iyz="0" izz="1.19e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_index_2_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_index_2_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.015" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.03"/></geometry></collision>
+  </link>
+  <joint name="right_index_2_joint" type="revolute"><origin xyz="0 0 -0.04" rpy="0 0 0"/><parent link="right_index_1"/><child link="right_index_2"/><axis xyz="1 0 0"/><limit lower="0" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="right_index_3">
+    <inertial><origin xyz="0 0 -0.009105" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="2.495e-06" ixy="0" ixz="0" iyy="2.495e-06" iyz="0" izz="9.454e-07"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_index_3_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_index_3_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.013" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.026"/></geometry></collision>
+  </link>
+  <joint name="right_index_3_joint" type="revolute"><origin xyz="0 0 -0.03" rpy="0 0 0"/><parent link="right_index_2"/><child link="right_index_3"/><axis xyz="1 0 0"/><limit lower="0" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="right_middle_1">
+    <inertial><origin xyz="0 0 -0.01525" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="5.042e-06" ixy="0" ixz="0" iyy="5.042e-06" iyz="0" izz="1.406e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_middle_1_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_middle_1_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.02" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.04"/></geometry></collision>
+  </link>
+  <joint name="right_middle_1_joint" type="revolute"><origin xyz="0 0 -0.097" rpy="0 0 0"/><parent link="right_palm"/><child link="right_middle_1"/><axis xyz="1 0 0"/><limit lower="-0.2" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="right_middle_2">
+    <inertial><origin xyz="0 0 -0.01063" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="3.253e-06" ixy="0" ixz="0" iyy="3.253e-06" iyz="0" izz="1.19e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_middle_2_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_middle_2_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.015" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.03"/></geometry></collision>
+  </link>
+  <joint name="right_middle_2_joint" type="revolute"><origin xyz="0 0 -0.04" rpy="0 0 0"/><parent link="right_middle_1"/><child link="right_middle_2"/><axis xyz="1 0 0"/><limit lower="0" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="right_middle_3">
+    <inertial><origin xyz="0 0 -0.009105" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="2.495e-06" ixy="0" ixz="0" iyy="2.495e-06" iyz="0" izz="9.454e-07"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_middle_3_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_middle_3_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.013" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.026"/></geometry></collision>
+  </link>
+  <joint name="right_middle_3_joint" type="revolute"><origin xyz="0 0 -0.03" rpy="0 0 0"/><parent link="right_middle_2"/><child link="right_middle_3"/><axis xyz="1 0 0"/><limit lower="0" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="right_ring_1">
+    <inertial><origin xyz="0 0 -0.01525" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="5.042e-06" ixy="0" ixz="0" iyy="5.042e-06" iyz="0" izz="1.406e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_ring_1_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_ring_1_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.02" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.04"/></geometry></collision>
+  </link>
+  <joint name="right_ring_1_joint" type="revolute"><origin xyz="-0.027 0 -0.094" rpy="0 0 0"/><parent link="right_palm"/><child link="right_ring_1"/><axis xyz="1 0 0"/><limit lower="-0.2" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="right_ring_2">
+    <inertial><origin xyz="0 0 -0.01063" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="3.253e-06" ixy="0" ixz="0" iyy="3.253e-06" iyz="0" izz="1.19e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_ring_2_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_ring_2_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.015" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.03"/></geometry></collision>
+  </link>
+  <joint name="right_ring_2_joint" type="revolute"><origin xyz="0 0 -0.04" rpy="0 0 0"/><parent link="right_ring_1"/><child link="right_ring_2"/><axis xyz="1 0 0"/><limit lower="0" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="right_ring_3">
+    <inertial><origin xyz="0 0 -0.009105" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="2.495e-06" ixy="0" ixz="0" iyy="2.495e-06" iyz="0" izz="9.454e-07"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_ring_3_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_ring_3_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0 0 -0.013" rpy="0 3.1416 0"/><geometry><cylinder radius="0.0088" length="0.026"/></geometry></collision>
+  </link>
+  <joint name="right_ring_3_joint" type="revolute"><origin xyz="0 0 -0.03" rpy="0 0 0"/><parent link="right_ring_2"/><child link="right_ring_3"/><axis xyz="1 0 0"/><limit lower="0" upper="1.6" effort="0" velocity="0"/></joint>
+  <link name="right_thumb_1">
+    <inertial><origin xyz="0 0 0" rpy="0 0 0"/><mass value="0.03"/><inertia ixx="2.057e-06" ixy="0" ixz="0" iyy="2.057e-06" iyz="0" izz="2.057e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_thumb_1_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+  </link>
+  <joint name="right_thumb_1_joint" type="revolute"><origin xyz="0.05 0.006 -0.03" rpy="0 0 0"/><parent link="right_palm"/><child link="right_thumb_1"/><axis xyz="0 0 1"/><limit lower="-0.3" upper="1.8" effort="0" velocity="0"/></joint>
+  <link name="right_thumb_2">
+    <inertial><origin xyz="0.007666 0 -0.0098379" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="4.31e-06" ixy="0" ixz="0" iyy="6.505e-06" iyz="0" izz="3.601e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_thumb_2_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_thumb_2_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0.01116 -0 -0.01413" rpy="0 2.4731 0"/><geometry><cylinder radius="0.0088" length="0.03601"/></geometry></collision>
+  </link>
+  <joint name="right_thumb_2_joint" type="revolute"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="right_thumb_1"/><child link="right_thumb_2"/><axis xyz="0.785 0 -0.62"/><limit lower="-0.3" upper="1.4" effort="0" velocity="0"/></joint>
+  <link name="right_thumb_3">
+    <inertial><origin xyz="0.0060403 0 -0.0077802" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="3.286e-06" ixy="0" ixz="0" iyy="4.884e-06" iyz="0" izz="2.789e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_thumb_3_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_thumb_3_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0.0093 -0 -0.011775" rpy="0 2.4731 0"/><geometry><cylinder radius="0.0088" length="0.03001"/></geometry></collision>
+  </link>
+  <joint name="right_thumb_3_joint" type="revolute"><origin xyz="0.02232 -0 -0.02826" rpy="0 0 0"/><parent link="right_thumb_2"/><child link="right_thumb_3"/><axis xyz="0.785 0 -0.62"/><limit lower="0" upper="1.4" effort="0" velocity="0"/></joint>
+  <link name="right_thumb_4">
+    <inertial><origin xyz="0.0050912 0 -0.0065802" rpy="0 0 0"/><mass value="0.025"/><inertia ixx="2.524e-06" ixy="0" ixz="0" iyy="3.729e-06" iyz="0" izz="2.151e-06"/></inertial>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_thumb_4_finger.stl"/></geometry><material name="finger"/></visual>
+    <visual><geometry><mesh filename="package://atlas_description/meshes/right_thumb_4_charcoal.stl"/></geometry><material name="charcoal"/></visual>
+    <collision><origin xyz="0.00806 0 -0.010205" rpy="0 2.4731 0"/><geometry><cylinder radius="0.0088" length="0.02601"/></geometry></collision>
+  </link>
+  <joint name="right_thumb_4_joint" type="revolute"><origin xyz="0.0186 -0 -0.02355" rpy="0 0 0"/><parent link="right_thumb_3"/><child link="right_thumb_4"/><axis xyz="0.785 0 -0.62"/><limit lower="0" upper="1.4" effort="0" velocity="0"/></joint>
+</robot>

@@ -25,12 +25,10 @@ namespace srf_simulator::robots {
 // 카메라 장착 자리 (CameraMount): 카메라 시뮬이 떠 있는 높이 (base_height) 까지 더해 찍는다
 class FlyingRobot : public SimulatorRobot, public mounts::CameraMount {
  public:
-  FlyingRobot(const RobotConfig& robot, const std::string& urdf_path, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt);
-  FlyingRobot(const ObjectConfig& body, const RobotConfig& robot, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt) : FlyingRobot(robot, body.urdf, noisy, seed) { configure(body); }
+  explicit FlyingRobot(const RobotConfig& robot, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt);
 
-  using SimulatorRobot::apply;
-  void apply(const RobotConfig& config) override;
-  [[nodiscard]] const RobotConfig& robot() const { return robot_; }
+  bool apply(const RobotConfig& config) override;
+  [[nodiscard]] const RobotConfig& robot() const { return config_; }
 
   [[nodiscard]] RobotState state() const override;
   void set_command(const srf_engine::msgs::Twist& command);
@@ -55,7 +53,6 @@ class FlyingRobot : public SimulatorRobot, public mounts::CameraMount {
   srf_engine::msgs::Twist command_;
   bool noisy_ = false;
   std::mt19937 rng_;
-  RobotConfig robot_;
   FlyConfig fly_;
   std::string urdf_name_;
   UrdfRobotVisualizer visualizer_;

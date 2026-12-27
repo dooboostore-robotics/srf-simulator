@@ -123,14 +123,14 @@ SRF_TEST(a_broken_usd_leaves_nothing_behind) {
 
 SRF_TEST(a_metallic_map_goes_out_and_comes_back) {
   Folder folder;
-  const Packages packages = with_simulator_package({});
+  const Paths paths = with_simulator_package({});
   QImage skin(8, 8, QImage::Format_RGB888), metal(8, 8, QImage::Format_RGB888);
   skin.fill(QColor(200, 90, 60)), metal.fill(Qt::white);
   for (int y = 0; y < 8; ++y) for (int x = 0; x < 4; ++x) metal.setPixelColor(x, y, Qt::black);
   CHECK(skin.save(QString::fromStdString((folder.path / "skin.png").string())) && metal.save(QString::fromStdString((folder.path / "skin_metallic.png").string())));
   WorldConfig world;
-  world.objects.push_back(ObjectConfig::load(folder.write("tin.yaml", "body_type: static\nparts:\n  a: {shape: box, size: [0.2, 0.2, 0.2], texture: skin.png}\n"), packages));
-  const auto back = ObjectConfig::load(import_usd(export_usd(world, (folder.path / "tin.usdz").string()).file, (folder.path / "mine").string()).file, packages);
+  world.objects.push_back(ObjectConfig::load(folder.write("tin.yaml", "body_type: static\nparts:\n  a: {shape: box, size: [0.2, 0.2, 0.2], texture: ./skin.png}\n"), paths));
+  const auto back = ObjectConfig::load(import_usd(export_usd(world, (folder.path / "tin.usdz").string()).file, (folder.path / "mine").string()).file, paths);
   int seen = 0;
   for (const auto& [name, part] : back.parts) {
     if (part.surface.texture.empty()) continue;
@@ -144,7 +144,7 @@ SRF_TEST(a_metallic_map_goes_out_and_comes_back) {
 
 SRF_TEST(an_object_comes_back_from_every_kind_of_usd) {
   Folder folder;
-  const Packages packages = with_simulator_package({});
+  const Paths paths = with_simulator_package({});
   const std::string file = folder.write("chest.yaml", R"(body_type: dynamic
 mass: 2.0
 friction: 0.4
@@ -162,7 +162,7 @@ objects:
     joint: {type: revolute, axis: [0, 1, 0], limit: {lower: 0.0, upper: 1.5}}
 )");
   WorldConfig config;
-  config.objects.push_back(ObjectConfig::load(file, packages));
+  config.objects.push_back(ObjectConfig::load(file, paths));
   for (const char* kind : {"usda", "usd", "usdc", "usdz"}) {
     const auto out = export_usd(config, (folder.path / kind / ("chest." + std::string(kind))).string());
     CHECK(out.notes.empty());
@@ -171,7 +171,7 @@ objects:
     CHECK(fs::exists(fs::path(out.file).parent_path() / "textures") != one);
     const auto back = import_usd(out.file, (folder.path / "back" / kind).string());
     CHECK(back.notes.empty());
-    const auto object = ObjectConfig::load(back.file, packages);
+    const auto object = ObjectConfig::load(back.file, paths);
     CHECK(object.physics.mass && near(*object.physics.mass, 2.0) && near(object.physics.friction.value_or(0), 0.4) && near(object.physics.restitution.value_or(0), 0.1));
     CHECK(object.objects.size() == 1);
     const ObjectConfig& lid = object.objects.front();
@@ -230,7 +230,7 @@ SRF_TEST(joints_of_a_usd_stay_joints) {
 
 SRF_TEST(a_urdf_goes_out_with_its_joints_and_comes_back) {
   Folder folder;
-  const Packages packages = with_simulator_package({});
+  const Paths paths = with_simulator_package({});
   // 고정된 받침 — 팔 (무거운 끝) — 미끄러지는 손. 손끝 link 는 굳게 붙어 있다
   folder.write("arm.urdf", R"(<robot name="arm">
 <link name="base"><visual><geometry><box size="0.2 0.2 0.1"/></geometry></visual><collision><geometry><box size="0.2 0.2 0.1"/></geometry></collision><inertial><mass value="5"/><inertia ixx="0.02" iyy="0.02" izz="0.03" ixy="0" ixz="0" iyz="0"/></inertial></link>
@@ -242,12 +242,12 @@ SRF_TEST(a_urdf_goes_out_with_its_joints_and_comes_back) {
 <joint name="end" type="fixed"><parent link="hand"/><child link="tip"/><origin xyz="0.05 0 0"/></joint>
 </robot>)");
   WorldConfig config;
-  config.objects.push_back(ObjectConfig::load(folder.write("arm.yaml", "body_type: static\nurdf: arm.urdf\n"), packages));
+  config.objects.push_back(ObjectConfig::load(folder.write("arm.yaml", "body_type: static\nurdf: arm.urdf\n"), paths));
   const auto out = export_usd(config, (folder.path / "arm.usdz").string());
   CHECK(out.notes.empty());
   const auto back = import_usd(out.file, (folder.path / "mine").string());
   CHECK(back.notes.empty());
-  const auto arm = ObjectConfig::load(back.file, packages);
+  const auto arm = ObjectConfig::load(back.file, paths);
   CHECK(arm.body_type == BodyType::Static && arm.objects.size() == 1);
   const ObjectConfig& upper = arm.objects.front();
   CHECK(upper.name == "upper" && near(*upper.physics.mass, 1.0) && near(*upper.joint->lower, -1.0) && near(*upper.joint->upper, 1.2) && near(upper.joint->damping, 0.3) && near(upper.joint->axis[1], 1.0) && near(upper.pose.z, 0.25));

@@ -1,7 +1,7 @@
 # 옥상 물탱크 (고정): 몸통 모양 4 가지 (seed) — 둥근 통 (받침 다리 넷) · 높은 통 (사각 받침 · 사다리) · 공 (다리 셋) · 눕힌 통 (받침 둘).
 body_type: static
 parts:
-  mesh_1: {shape: mesh, mesh: meshes/water_tank/mesh_1.obj, color: [0.191, 0.565, 0.569], texture: ../textures/plastic_1.jpg, texture_size: 0.6, gloss: 0.3}
+  mesh_1: {shape: mesh, mesh: ./meshes/water_tank/mesh_1.obj, color: [0.191, 0.565, 0.569], texture: ../textures/plastic_1.jpg, texture_size: 0.6, gloss: 0.3}
   solid_1: {shape: cylinder, radius: 0.45, height: 1.2, color: [0.2, 0.6, 0.6], visible: false}
   cylinder_1: {shape: cylinder, radius: 0.03, height: 0.144, color: [0.45, 0.45, 0.47], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: 0.24749, y: 0.24749}}
   cylinder_2: {shape: cylinder, radius: 0.03, height: 0.144, color: [0.45, 0.45, 0.47], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.5, collides: false, pose: {x: -0.24749, y: 0.24749}}
@@ -10,7 +10,7 @@ parts:
 one_of:
   shape_2:
     parts:
-      mesh_1: {mesh: meshes/water_tank/mesh_2.obj, color: [0.761, 0.781, 0.808], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.6, metallic: 1}
+      mesh_1: {mesh: ./meshes/water_tank/mesh_2.obj, color: [0.761, 0.781, 0.808], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.6, metallic: 1}
       solid_1: {radius: 0.5, color: [0.75, 0.77, 0.8]}
       cylinder_1: {height: 0.3, pose: {x: -0.35, y: -0.35}}
       cylinder_2: {height: 0.3, pose: {x: -0.35, y: 0.35}}
@@ -33,7 +33,7 @@ one_of:
       mark_7: {shape: box, size: [0.0068, 0.0068, 0.00619], color: [0.187, 0.187, 0.199], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3, collides: false, sensed: false, pose: {x: 0.51038, y: -0.03237, z: 0.93993}}
   shape_3:
     parts:
-      mesh_1: {mesh: meshes/water_tank/mesh_3.obj, color: [0.773, 0.791, 0.814], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.6, metallic: 1}
+      mesh_1: {mesh: ./meshes/water_tank/mesh_3.obj, color: [0.773, 0.791, 0.814], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.6, metallic: 1}
       solid_1: {radius: 0.5, color: [0.75, 0.77, 0.8]}
       cylinder_1: {height: 0.3, pose: {x: -0.35, y: -0.35}}
       cylinder_2: {height: 0.3, pose: {x: -0.35, y: 0.35}}
@@ -54,7 +54,7 @@ one_of:
       mark_5: {shape: box, size: [0.00515, 0.00515, 0.00712], color: [0.184, 0.184, 0.196], texture: ../textures/metal_2.jpg, texture_size: 0.3, gloss: 0.3, collides: false, sensed: false, pose: {x: 0.5302, y: 0.02115, z: 0.78471}}
   shape_4:
     parts:
-      mesh_1: {mesh: meshes/water_tank/mesh_4.obj, color: [0.772, 0.795, 0.836], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.6, metallic: 1}
+      mesh_1: {mesh: ./meshes/water_tank/mesh_4.obj, color: [0.772, 0.795, 0.836], texture: ../textures/brushed_metal.jpg, texture_size: 0.5, gloss: 0.6, metallic: 1}
       solid_1: {radius: 0.5, color: [0.75, 0.77, 0.8]}
       cylinder_1: {height: 0.3, pose: {x: -0.35, y: -0.35}}
       cylinder_2: {height: 0.3, pose: {x: -0.35, y: 0.35}}

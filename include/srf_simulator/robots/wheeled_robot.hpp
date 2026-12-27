@@ -44,25 +44,24 @@ struct Noise {
 };
 
 // 바퀴 둘로 구르는 로봇: 차동 구동 · 한 바퀴 도는 라이다 · IMU · 카메라. 어떤 로봇인지는 파일이 정한다:
-//   몸 = URDF, 바퀴 크기 · 모터 · 센서 = RobotConfig (data/robots/<이름>_robot.yaml — 예: turtlebot3_waffle_pi). drive 가 없으면 바닥에 고정된다 (팔만 있는 로봇)
+//   RobotConfig (data/robots/<이름>.yaml — 예: turtlebot3_waffle_pi): 몸은 그 안의 URDF, 바퀴 크기 · 모터 · 센서는 나머지 칸. drive 가 없으면 바닥에 고정된다 (팔만 있는 로봇)
 //   - 3D 물리 월드 (World::enable_physics): URDF 를 MuJoCo 몸으로 붙이고 바퀴 속도 모터로 굴린다 — 미끄러짐 · 부딪힘은 물리가 정한다
 //   - 물리 없는 월드: 차동 구동 기구학 (noisy 면 바퀴 미끄러짐 · 엔코더 칸 · 자이로 · 라이다 잡음)
 // srf 토픽과 무관하고 월드의 시계(tick)만 받는다. 하드웨어 시뮬 플러그인이 붙는 자리 (srf_simulator/mounts):
 //   바퀴 · IMU (DriveMount) · 라이다 (LidarMount) · 카메라 (CameraMount)
 class WheeledRobot : public SimulatorRobot, public mounts::DriveMount, public mounts::LidarMount, public mounts::CameraMount {
  public:
-  WheeledRobot(const RobotConfig& robot, std::string urdf_path, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt, const Packages& packages = {});
-  WheeledRobot(const ObjectConfig& body, const RobotConfig& robot, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt) : WheeledRobot(robot, body.urdf, noisy, seed, body.packages) { configure(body), links_changed(body.links, {}); }
+  explicit WheeledRobot(const RobotConfig& robot, bool noisy = false, std::optional<std::uint32_t> seed = std::nullopt);
   ~WheeledRobot() override;
 
-  [[nodiscard]] const RobotConfig& robot() const { return robot_; }
-  [[nodiscard]] const std::string& urdf_path() const { return urdf_path_; }
+  [[nodiscard]] const RobotConfig& robot() const { return config_; }
+  [[nodiscard]] const std::string& urdf_path() const { return config_.object.urdf; }
 
   [[nodiscard]] RobotState state() const override;
+  [[nodiscard]] std::map<std::string, Tire> tires() const override;
   void set_command(const srf_engine::msgs::Twist& command) override;
   void set_wheel_torque(bool enabled) override { later([this, enabled] { wheel_torque_.store(enabled); }); }
-  bool apply(const ObjectConfig& config) override;  // link 값까지. true = 모델을 다시 만든다 (radius · shape · pose)
-  void apply(const RobotConfig& config) override;
+  bool apply(const RobotConfig& config) override;  // link 값까지. true = 모델을 다시 만든다 (radius · shape · pose)
   [[nodiscard]] srf_engine::msgs::Twist command() const;
   void tick(double time, double dt) override;
   void sync(const Physics& physics) override;
@@ -110,6 +109,8 @@ class WheeledRobot : public SimulatorRobot, public mounts::DriveMount, public mo
  private:
   void attach_physics(Physics& physics);  // URDF → MuJoCo 몸 + 바퀴 모터
   void place_held(Physics& physics);
+  void soften_wheels();                  // 바퀴와 몸 사이에 타이어의 용수철을 넣는다 (robot_spec_)
+  void squeeze_wheels(Physics& physics, double dt);  // 눌린 만큼 구르는 반지름을 줄인다
   void sample_scan(double time);
   void sample_imu(double time, double imu_dt);
   void move_kinematic(double dt, double left_target, double right_target);
@@ -119,17 +120,15 @@ class WheeledRobot : public SimulatorRobot, public mounts::DriveMount, public mo
   [[nodiscard]] double wheel(std::size_t i) const;
 
   UrdfLinks links_;
-  RobotConfig robot_;
   srf_engine::UrdfRobot urdf_;
   UrdfRobotVisualizer visualizer_;
+  std::map<std::string, Tire> tires_;      // state_mutex_
   std::string left_joint_, right_joint_;   // drive 의 두 바퀴를 돌리는 관절
   std::array<double, 3> lidar_mount_{};    // 물리 없는 월드의 라이다 자리 (물리 월드는 URDF 의 그 link)
   std::atomic<double> now_{0.0}, command_delay_{0.0}, status_delay_{0.0}, left_ratio_{1.0}, right_ratio_{1.0}, current_ratio_{1.0};
   std::deque<std::pair<double, std::function<void()>>> commands_;  // (닿는 시각, 명령), command_mutex_
   DelayLine<std::array<double, 4>> wheel_line_;                     // state_mutex_
 
-  std::string urdf_path_;
-  Packages packages_;
   bool attached_ = false;
   std::optional<ObjectPose> held_at_;
   std::string name_prefix_;  // 물리 이름 앞머리 — 물리 몸을 붙일 때 정한다 (Physics::claim_robot_prefix)

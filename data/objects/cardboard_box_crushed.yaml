@@ -1,11 +1,11 @@
 # 찌그러진 골판지 상자. 나머지는 cardboard_box.yaml 그대로
-extends: cardboard_box.yaml
+extends: ./cardboard_box.yaml
 parts:
   box_1: {size: [0.165, 0.03, 0.199]}
-  mesh_2: {mesh: meshes/cardboard_box/crushed_mesh_38.obj}
-  mesh_3: {mesh: meshes/cardboard_box/crushed_mesh_39.obj}
-  mesh_4: {mesh: meshes/cardboard_box/crushed_mesh_40.obj}
-  mesh_5: {mesh: meshes/cardboard_box/crushed_mesh_41.obj}
+  mesh_2: {mesh: ./meshes/cardboard_box/crushed_mesh_38.obj}
+  mesh_3: {mesh: ./meshes/cardboard_box/crushed_mesh_39.obj}
+  mesh_4: {mesh: ./meshes/cardboard_box/crushed_mesh_40.obj}
+  mesh_5: {mesh: ./meshes/cardboard_box/crushed_mesh_41.obj}
   box_3: {size: [0.2062, 0.04875, 0.0004], color: [0.477, 0.367, 0.24], pose: {y: 0.00275}}
   box_4: {size: [0.0006, 0.04875, 0.05711], color: [0.477, 0.367, 0.24], pose: {y: 0.00275, z: 0.14789}}
   box_5: {size: [0.0006, 0.04875, 0.05711], color: [0.477, 0.367, 0.24], pose: {y: 0.00275, z: 0.14789}}
@@ -31,10 +31,10 @@ parts:
 one_of:
   shape_2:
     parts:
-      mesh_2: {mesh: meshes/cardboard_box/crushed_mesh_42.obj}
-      mesh_3: {mesh: meshes/cardboard_box/crushed_mesh_43.obj}
-      mesh_4: {mesh: meshes/cardboard_box/crushed_mesh_44.obj}
-      mesh_5: {mesh: meshes/cardboard_box/crushed_mesh_45.obj}
+      mesh_2: {mesh: ./meshes/cardboard_box/crushed_mesh_42.obj}
+      mesh_3: {mesh: ./meshes/cardboard_box/crushed_mesh_43.obj}
+      mesh_4: {mesh: ./meshes/cardboard_box/crushed_mesh_44.obj}
+      mesh_5: {mesh: ./meshes/cardboard_box/crushed_mesh_45.obj}
       box_3: {size: [0.2062, 0.04831, 0.0004], color: [0.477, 0.372, 0.238], pose: {y: 0.00267}}
       box_4: {size: [0.0006, 0.04831, 0.06764], color: [0.477, 0.372, 0.238], pose: {y: 0.00267, z: 0.13736}}
       box_5: {size: [0.0006, 0.04831, 0.06764], color: [0.477, 0.372, 0.238], pose: {y: 0.00267, z: 0.13736}}
@@ -62,10 +62,10 @@ one_of:
       box_7: null
   shape_3:
     parts:
-      mesh_2: {mesh: meshes/cardboard_box/crushed_mesh_46.obj}
-      mesh_3: {mesh: meshes/cardboard_box/crushed_mesh_47.obj}
-      mesh_4: {mesh: meshes/cardboard_box/crushed_mesh_48.obj}
-      mesh_5: {mesh: meshes/cardboard_box/crushed_mesh_49.obj}
+      mesh_2: {mesh: ./meshes/cardboard_box/crushed_mesh_46.obj}
+      mesh_3: {mesh: ./meshes/cardboard_box/crushed_mesh_47.obj}
+      mesh_4: {mesh: ./meshes/cardboard_box/crushed_mesh_48.obj}
+      mesh_5: {mesh: ./meshes/cardboard_box/crushed_mesh_49.obj}
       mark_1: {size: [0.02932, 0.0004, 0.026], color: [0.446, 0.399, 0.326], pose: {x: 0.04169, y: 0.0154, z: 0.05811}}
       mark_2: {size: [0.04178, 0.0004, 0.02873], color: [0.408, 0.364, 0.298], pose: {x: -0.03473, y: 0.0154, z: 0.15394}}
       mark_3: {size: [0.03902, 0.0004, 0.03059], color: [0.411, 0.367, 0.3], pose: {x: -0.00527, y: -0.0154, z: 0.00576}}
@@ -91,10 +91,10 @@ one_of:
       mark_18: null
   shape_4:
     parts:
-      mesh_2: {mesh: meshes/cardboard_box/crushed_mesh_50.obj}
-      mesh_3: {mesh: meshes/cardboard_box/crushed_mesh_51.obj}
-      mesh_4: {mesh: meshes/cardboard_box/crushed_mesh_52.obj}
-      mesh_5: {mesh: meshes/cardboard_box/crushed_mesh_53.obj}
+      mesh_2: {mesh: ./meshes/cardboard_box/crushed_mesh_50.obj}
+      mesh_3: {mesh: ./meshes/cardboard_box/crushed_mesh_51.obj}
+      mesh_4: {mesh: ./meshes/cardboard_box/crushed_mesh_52.obj}
+      mesh_5: {mesh: ./meshes/cardboard_box/crushed_mesh_53.obj}
       box_3: {size: [0.2062, 0.0457, 0.0004], color: [0.469, 0.365, 0.231], pose: {y: -0.00383}}
       box_4: {size: [0.0006, 0.0457, 0.04504], color: [0.469, 0.365, 0.231], pose: {y: -0.00383, z: 0.15996}}
       box_5: {size: [0.0006, 0.0457, 0.04504], color: [0.469, 0.365, 0.231], pose: {y: -0.00383, z: 0.15996}}
@@ -123,10 +123,10 @@ one_of:
       mark_21: null
   shape_5:
     parts:
-      mesh_2: {mesh: meshes/cardboard_box/crushed_mesh_54.obj}
-      mesh_3: {mesh: meshes/cardboard_box/crushed_mesh_55.obj}
-      mesh_4: {mesh: meshes/cardboard_box/crushed_mesh_56.obj}
-      mesh_5: {mesh: meshes/cardboard_box/crushed_mesh_57.obj}
+      mesh_2: {mesh: ./meshes/cardboard_box/crushed_mesh_54.obj}
+      mesh_3: {mesh: ./meshes/cardboard_box/crushed_mesh_55.obj}
+      mesh_4: {mesh: ./meshes/cardboard_box/crushed_mesh_56.obj}
+      mesh_5: {mesh: ./meshes/cardboard_box/crushed_mesh_57.obj}
       box_3: {size: [0.2062, 0.04739, 0.0004], color: [0.492, 0.378, 0.244], pose: {y: -0.00189}}
       box_4: {size: [0.0006, 0.04739, 0.03466], color: [0.492, 0.378, 0.244], pose: {y: -0.00189, z: 0.17034}}
       box_5: {size: [0.0006, 0.04739, 0.03466], color: [0.492, 0.378, 0.244], pose: {y: -0.00189, z: 0.17034}}
@@ -152,10 +152,10 @@ one_of:
       mark_18: null
   shape_6:
     parts:
-      mesh_3: {mesh: meshes/cardboard_box/crushed_mesh_58.obj}
-      mesh_4: {mesh: meshes/cardboard_box/crushed_mesh_59.obj}
-      mesh_5: {mesh: meshes/cardboard_box/crushed_mesh_60.obj}
-      mesh_6: {mesh: meshes/cardboard_box/crushed_mesh_61.obj}
+      mesh_3: {mesh: ./meshes/cardboard_box/crushed_mesh_58.obj}
+      mesh_4: {mesh: ./meshes/cardboard_box/crushed_mesh_59.obj}
+      mesh_5: {mesh: ./meshes/cardboard_box/crushed_mesh_60.obj}
+      mesh_6: {mesh: ./meshes/cardboard_box/crushed_mesh_61.obj}
       box_3: {size: [0.2062, 0.04538, 0.0004], color: [0.481, 0.38, 0.249], pose: {y: 0.00294}}
       box_4: {size: [0.0006, 0.04538, 0.06523], color: [0.481, 0.38, 0.249], pose: {y: 0.00294, z: 0.13977}}
       box_5: {size: [0.0006, 0.04538, 0.06523], color: [0.481, 0.38, 0.249], pose: {y: 0.00294, z: 0.13977}}
@@ -177,10 +177,10 @@ one_of:
       box_7: null
   shape_7:
     parts:
-      mesh_1: {mesh: meshes/cardboard_box/crushed_mesh_62.obj}
-      mesh_2: {mesh: meshes/cardboard_box/crushed_mesh_63.obj}
-      mesh_3: {mesh: meshes/cardboard_box/crushed_mesh_64.obj}
-      mesh_4: {mesh: meshes/cardboard_box/crushed_mesh_65.obj}
+      mesh_1: {mesh: ./meshes/cardboard_box/crushed_mesh_62.obj}
+      mesh_2: {mesh: ./meshes/cardboard_box/crushed_mesh_63.obj}
+      mesh_3: {mesh: ./meshes/cardboard_box/crushed_mesh_64.obj}
+      mesh_4: {mesh: ./meshes/cardboard_box/crushed_mesh_65.obj}
       box_4: {size: [0.2062, 0.04937, 0.0004], color: [0.47, 0.362, 0.233], pose: {y: -0.00173}}
       box_5: {size: [0.0006, 0.04937, 0.03424], color: [0.47, 0.362, 0.233], pose: {y: -0.00173, z: 0.17076}}
       box_6: {size: [0.0006, 0.04937, 0.03424], color: [0.47, 0.362, 0.233], pose: {y: -0.00173, z: 0.17076}}
@@ -204,10 +204,10 @@ one_of:
       mark_16: null
   shape_8:
     parts:
-      mesh_2: {mesh: meshes/cardboard_box/crushed_mesh_66.obj}
-      mesh_3: {mesh: meshes/cardboard_box/crushed_mesh_67.obj}
-      mesh_4: {mesh: meshes/cardboard_box/crushed_mesh_68.obj}
-      mesh_5: {mesh: meshes/cardboard_box/crushed_mesh_69.obj}
+      mesh_2: {mesh: ./meshes/cardboard_box/crushed_mesh_66.obj}
+      mesh_3: {mesh: ./meshes/cardboard_box/crushed_mesh_67.obj}
+      mesh_4: {mesh: ./meshes/cardboard_box/crushed_mesh_68.obj}
+      mesh_5: {mesh: ./meshes/cardboard_box/crushed_mesh_69.obj}
       box_3: {size: [0.02176, 0.0006, 0.00342], color: [0.35, 0.26, 0.17], roughness: 0.63, pose: {x: -0.02246, y: -0.0358, z: 0.19464}, texture: null, texture_size: null, gloss: null}
       mark_1: {size: [0.02607, 0.0004, 0.02243], color: [0.424, 0.378, 0.311], pose: {x: -0.04149, y: 0.0154, z: 0.03872}}
       mark_2: {size: [0.01637, 0.0004, 0.0083], color: [0.319, 0.284, 0.234], pose: {x: -0.02402, y: 0.0156, z: 0.01025}}

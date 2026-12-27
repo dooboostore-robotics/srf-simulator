@@ -1,5 +1,5 @@
 # 미로 기둥: 알루미늄 프로파일. 나머지는 maze_pillar_connector.yaml 그대로
-extends: maze_pillar_connector.yaml
+extends: ./maze_pillar_connector.yaml
 parts:
   box_1: {size: [0.008, 0.001, 0.305], color: [0.3, 0.31, 0.33], collides: false, pose: {y: -0.0205}, texture: null, texture_size: null, gloss: null}
   box_2: {shape: box, size: [0.04, 0.04, 0.305], color: [0.799, 0.814, 0.851], texture: ../textures/brushed_metal.jpg, texture_size: 0.1, gloss: 1.2, metallic: 1}

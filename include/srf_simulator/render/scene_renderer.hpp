@@ -17,6 +17,10 @@
 #include "srf_engine/msgs.hpp"
 #include "srf_engine/urdf.hpp"
 
+namespace srf_simulator {
+class SimulatorRobot;
+}
+
 namespace srf_simulator::render {
 
 struct Vec3 {
@@ -112,12 +116,20 @@ struct PointSet {
   bool lines = false;  // positions 를 둘씩 이은 선분 (1 픽셀, GPU 창) — 메시 이음선. CPU 렌더러는 끝점만 찍는다
 };
 
+// 바닥에 눌린 바퀴 (월드 좌표): hub 에서 down 쪽으로 reach 보다 먼 곳은 그 자리에서 납작하고, 그 둘레의 옆구리가 axis 쪽으로 부푼다
+struct Flat {
+  Vec3 hub, down, axis;
+  double reach = 0.0, bulge = 0.0;  // m, 옆으로 늘어나는 비
+  [[nodiscard]] Vec3 apply(const Vec3& point) const;
+};
+
 struct Instance {
   std::shared_ptr<const Mesh> mesh;
   Pose pose;  // world_from_mesh
   Material material;
   int id = -1;  // 물체 번호 (RenderOptions::ids면 Frame::ids에 픽셀마다 남는다, -1 = 배경·시설)
   std::shared_ptr<const PointSet> points;  // 있으면 (mesh 대신) 점으로 그린다. pose = world_from_points (맨 뒤: {mesh, pose, material} 초기화가 그대로)
+  std::optional<Flat> flat;
 };
 
 // 기본 도형 (원점 중심; 원기둥·원뿔대는 z축 방향). UV: 상자 면마다 0..1, 원기둥 옆면 u=각도·v=위→아래.
@@ -192,6 +204,7 @@ void render(const Camera& camera, const std::vector<Instance>& instances, const 
             const RenderOptions& options = {});
 
 // URDF FK: base_footprint(뿌리)를 base(2D 자세)에 두고 모든 링크의 월드 자세 (렌더·충돌이 같이 쓴다).
+[[nodiscard]] std::map<std::string, Pose> forward_kinematics(const srf_engine::UrdfRobot& robot, const Pose& base, const std::map<std::string, double>& joints);
 [[nodiscard]] std::map<std::string, Pose> forward_kinematics(const srf_engine::UrdfRobot& robot, const srf_engine::msgs::Pose2D& base,
                                                              const std::map<std::string, double>& joints);
 // URDF 안의 메시 경로(package://, file://, 상대경로) → 파일 경로.
@@ -207,6 +220,8 @@ class RobotMesh {
   // base_footprint를 base(2D 자세)에 두고 joints로 FK를 풀어 시각 메시를 out에 더한다.
   void add_instances(const srf_engine::msgs::Pose2D& base, const std::map<std::string, double>& joints,
                      std::vector<Instance>& out) const;
+  // 시뮬레이션 로봇의 지금: 높이 · 기울기 (넘어짐) · 눌린 바퀴까지
+  void add_instances(const SimulatorRobot& robot, const std::map<std::string, double>& joints, std::vector<Instance>& out) const;
   // 링크의 월드 자세 (예: camera_color_optical_frame).
   [[nodiscard]] Pose link_pose(const std::string& link, const srf_engine::msgs::Pose2D& base,
                                const std::map<std::string, double>& joints) const;
@@ -215,6 +230,7 @@ class RobotMesh {
   void hide_link(const std::string& link);
 
  private:
+  void place(const std::map<std::string, Pose>& poses, std::vector<Instance>& out, std::vector<std::string>* links = nullptr) const;
   struct Visual {
     std::string link;
     Pose offset;

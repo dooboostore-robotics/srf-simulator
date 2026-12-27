@@ -32,8 +32,8 @@ const FlyConfig& fly_of(const RobotConfig& robot) {
 }
 }  // namespace
 
-FlyingRobot::FlyingRobot(const RobotConfig& robot, const std::string& urdf_path, bool noisy, std::optional<std::uint32_t> seed)
-    : noisy_(noisy), rng_(seed ? *seed : std::random_device{}()), robot_(robot), fly_(fly_of(robot)), urdf_name_(srf_engine::parse_urdf(text_of(urdf_path)).name), visualizer_(text_of(urdf_path)),
+FlyingRobot::FlyingRobot(const RobotConfig& robot, bool noisy, std::optional<std::uint32_t> seed)
+    : SimulatorRobot(robot), noisy_(noisy), rng_(seed ? *seed : std::random_device{}()), fly_(fly_of(robot)), urdf_name_(srf_engine::parse_urdf(text_of(robot.object.urdf)).name), visualizer_(text_of(robot.object.urdf)),
       altitude_target_(std::clamp(fly_.altitude, 0.0, fly_.max_altitude)) {
   radius = robot.body.radius;
   height = robot.body.height;
@@ -41,10 +41,9 @@ FlyingRobot::FlyingRobot(const RobotConfig& robot, const std::string& urdf_path,
   if (noisy_) gyro_bias_ = std::normal_distribution<double>(0.0, robot.noise.gyro_bias)(rng_);
 }
 
-void FlyingRobot::apply(const RobotConfig& next) {
-  if (!next.same_build(robot_)) throw i18n::Error("srf-simulator.flying_robot.robots_fly_cannot_change_once", next.name.c_str());
-  SimulatorRobot::apply(next);
-  robot_ = next;
+bool FlyingRobot::apply(const RobotConfig& next) {
+  if (!next.same_build(config_)) throw i18n::Error("srf-simulator.flying_robot.robots_fly_cannot_change_once", next.name.c_str());
+  return SimulatorRobot::apply(next);
 }
 
 void FlyingRobot::set_command(const srf_engine::msgs::Twist& command) {
@@ -86,9 +85,9 @@ void FlyingRobot::tick(double time, double dt) {
   // 추정: 잰 속도 (비율 오차 + 잡음, yaw 는 자이로 치우침) 를 쌓는다 → 실제 자세에서 조금씩 흘러간다. 높이는 거리 센서로 바로 잰다
   std::normal_distribution<double> normal(0.0, 1.0);
   const bool moving = std::hypot(vx_, vy_) > 1e-4 || std::abs(wz_) > 1e-4;
-  const double mvx = noisy_ && moving ? vx_ * (1.0 + robot_.noise.speed_scale) + normal(rng_) * robot_.noise.speed_spread : vx_;
-  const double mvy = noisy_ && moving ? vy_ * (1.0 - robot_.noise.speed_scale) + normal(rng_) * robot_.noise.speed_spread : vy_;
-  const double mwz = noisy_ ? wz_ + gyro_bias_ + normal(rng_) * robot_.noise.gyro_spread : wz_;
+  const double mvx = noisy_ && moving ? vx_ * (1.0 + config_.noise.speed_scale) + normal(rng_) * config_.noise.speed_spread : vx_;
+  const double mvy = noisy_ && moving ? vy_ * (1.0 - config_.noise.speed_scale) + normal(rng_) * config_.noise.speed_spread : vy_;
+  const double mwz = noisy_ ? wz_ + gyro_bias_ + normal(rng_) * config_.noise.gyro_spread : wz_;
   const double oc = std::cos(odom_yaw_), os = std::sin(odom_yaw_);
   odom_x_ += (oc * mvx - os * mvy) * dt;
   odom_y_ += (os * mvx + oc * mvy) * dt;

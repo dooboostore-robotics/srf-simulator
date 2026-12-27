@@ -16,7 +16,7 @@ namespace srf_simulator::editor {
 using RobotMeshes = std::map<std::string, std::shared_ptr<render::RobotMesh>>;  // urdf → 메시
 
 // 물건 파일 하나를 원점에 놓은 월드. 틀리면 std::runtime_error
-WorldConfig alone(const std::string& object, const Packages& packages, const Texts& texts);
+WorldConfig alone(const std::string& object, const Paths& paths, const Texts& texts);
 render::Lighting lighting_of(const LightingConfig& light);
 // 월드 안의 물건 하나 (URDF 면 그 메시로)
 void draw_object(const WorldObject& object, const ObjectConfig& config, int id, RobotMeshes& meshes, std::vector<render::Instance>& out, std::vector<render::Instance>& overhead);
@@ -31,6 +31,6 @@ struct Box {
 };
 
 // 작은 그림 (CPU 로 그린다: 어느 스레드에서나)
-QImage picture_of(const std::string& path, bool world, const Packages& packages, int width, int height);
+QImage picture_of(const std::string& path, bool world, const Paths& paths, int width, int height);
 
 }  // namespace srf_simulator::editor

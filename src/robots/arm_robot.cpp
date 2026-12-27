@@ -11,13 +11,16 @@ namespace i18n = srf_engine::i18n;
 
 namespace {
 const ArmConfig& arm_of(const RobotConfig& robot) {
+  if (robot.legs) return *robot.legs;
   if (!robot.arm) throw i18n::Error("srf-simulator.arm_robot.robots_has_no_arm", robot.name.c_str());
   return *robot.arm;
 }
 }  // namespace
 
-ArmRobot::ArmRobot(const RobotConfig& robot, std::string urdf_path, bool noisy, std::optional<std::uint32_t> seed, const Packages& packages)
-    : WheeledRobot(robot, std::move(urdf_path), noisy, seed, packages), arm_(arm_of(robot), WheeledRobot::urdf_path(), robot.body.link, packages), encoder_offset_(arm_.joint_count(), 0.0) {}
+ArmRobot::ArmRobot(const RobotConfig& robot, bool noisy, std::optional<std::uint32_t> seed)
+    : WheeledRobot(robot, noisy, seed), arm_(arm_of(robot), robot.object.urdf, robot.body.link, robot.object.packages), encoder_offset_(arm_.joint_count(), 0.0) {
+  links_changed(robot.object.links, {});
+}
 
 void ArmRobot::tick_parts(Physics* physics, double /*time*/, double dt) { arm_.tick(physics, dt); }
 
@@ -93,10 +96,10 @@ std::array<double, 3> ArmRobot::tcp_world() const {
   return arm_.tcp_world(physics);
 }
 
-std::unique_ptr<SimulatorRobot> make_robot(const ObjectConfig& body, const RobotConfig& robot) {
-  if (robot.fly) return std::make_unique<FlyingRobot>(body, robot);
-  if (robot.arm) return std::make_unique<ArmRobot>(body, robot);
-  return std::make_unique<WheeledRobot>(body, robot);
+std::unique_ptr<SimulatorRobot> make_robot(const RobotConfig& robot) {
+  if (robot.fly) return std::make_unique<FlyingRobot>(robot);
+  if (robot.arm || robot.legs) return std::make_unique<ArmRobot>(robot);
+  return std::make_unique<WheeledRobot>(robot);
 }
 
 }  // namespace srf_simulator::robots

@@ -4,9 +4,9 @@ contact_shadow: edge
 parts:
   box_1: {shape: box, size: [2.4, 0.05, 1.6], color: [0.94, 0.914, 0.845], texture: ../textures/plaster_2.jpg, texture_size: 1.5, gloss: 0.08}
   box_2: {shape: box, size: [2.4, 0.004, 0.1], color: [0.25, 0.3, 0.5], texture: ../textures/plastic_4.jpg, texture_size: 0.4, gloss: 0.2, collides: false, pose: {y: -0.027}}
-  mesh_1: {shape: mesh, mesh: meshes/poster_partition/mesh_1.obj, color: [1, 1, 1], texture: ../textures/poster.png, gloss: 0.1, roughness: 0.63, pose: {x: 0.75, y: -0.027, z: 0.48, yaw: -1.5708}}
+  mesh_1: {shape: mesh, mesh: ./meshes/poster_partition/mesh_1.obj, color: [1, 1, 1], texture: ../textures/poster.png, gloss: 0.1, roughness: 0.63, pose: {x: 0.75, y: -0.027, z: 0.48, yaw: -1.5708}}
   box_3: {shape: box, size: [2.4, 0.004, 0.1], color: [0.25, 0.3, 0.5], texture: ../textures/plastic_4.jpg, texture_size: 0.4, gloss: 0.2, collides: false, pose: {y: 0.027}}
-  mesh_2: {shape: mesh, mesh: meshes/poster_partition/mesh_1.obj, color: [1, 1, 1], texture: ../textures/poster.png, gloss: 0.1, roughness: 0.63, pose: {x: 0.75, y: 0.027, z: 0.48, yaw: 1.5708}}
+  mesh_2: {shape: mesh, mesh: ./meshes/poster_partition/mesh_1.obj, color: [1, 1, 1], texture: ../textures/poster.png, gloss: 0.1, roughness: 0.63, pose: {x: 0.75, y: 0.027, z: 0.48, yaw: 1.5708}}
   mark_1: {shape: box, size: [0.09916, 0.0004, 0.10862], color: [0.978, 0.951, 0.879], texture: ../textures/plaster_2.jpg, texture_size: 1.5, gloss: 0.048, collides: false, sensed: false, pose: {x: -0.78717, y: 0.0254, z: 0.88048}}
   mark_2: {shape: box, size: [0.11107, 0.0004, 0.05583], color: [1, 0.981, 0.907], texture: ../textures/plaster_2.jpg, texture_size: 1.5, gloss: 0.048, collides: false, sensed: false, pose: {x: 0.70629, y: 0.0254, z: 0.39135}}
   mark_3: {shape: box, size: [0.16765, 0.0004, 0.16351], color: [0.947, 0.921, 0.852], texture: ../textures/plaster_2.jpg, texture_size: 1.5, gloss: 0.048, collides: false, sensed: false, pose: {x: -1.01173, y: 0.0254, z: 1.20847}}
@@ -40,9 +40,9 @@ one_of:
     parts:
       box_1: {color: [0.935, 0.904, 0.841]}
       box_2: {color: [0.5, 0.5, 0.5], texture: ../textures/plastic_1.jpg}
-      mesh_1: {mesh: meshes/poster_partition/mesh_2.obj}
+      mesh_1: {mesh: ./meshes/poster_partition/mesh_2.obj}
       box_3: {color: [0.5, 0.5, 0.5], texture: ../textures/plastic_1.jpg}
-      mesh_2: {mesh: meshes/poster_partition/mesh_2.obj}
+      mesh_2: {mesh: ./meshes/poster_partition/mesh_2.obj}
       mark_1: {size: [0.11726, 0.0004, 0.10401], color: [0.942, 0.91, 0.847], pose: {x: 0.70133, z: 0.47653}}
       mark_2: {size: [0.16714, 0.0004, 0.1149], color: [0.86, 0.832, 0.774], pose: {x: -0.62936, z: 1.31647}}
       mark_3: {size: [0.17931, 0.0004, 0.11448], color: [0.965, 0.933, 0.869], pose: {x: 0.50603, z: 0.42612}}
@@ -71,12 +71,12 @@ one_of:
       box_9: {shape: box, size: [0.025, 0.004, 0.24], color: [0.95, 0.8, 0.2], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.4, collides: false, pose: {x: 0.5375, y: -0.027, z: 0.36}}
       box_10: {shape: box, size: [0.025, 0.004, 0.24], color: [0.95, 0.8, 0.2], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.4, collides: false, pose: {x: 0.9625, y: -0.027, z: 0.36}}
       box_11: {shape: box, size: [2.4, 0.004, 0.1], color: [0.25, 0.3, 0.5], texture: ../textures/plastic_4.jpg, texture_size: 0.4, gloss: 0.2, collides: false, pose: {y: 0.027}}
-      mesh_3: {shape: mesh, mesh: meshes/poster_partition/mesh_1.obj, color: [1, 1, 1], texture: ../textures/poster.png, gloss: 0.1, roughness: 0.63, pose: {x: -0.75, y: 0.027, z: 0.48, yaw: 1.5708}}
+      mesh_3: {shape: mesh, mesh: ./meshes/poster_partition/mesh_1.obj, color: [1, 1, 1], texture: ../textures/poster.png, gloss: 0.1, roughness: 0.63, pose: {x: -0.75, y: 0.027, z: 0.48, yaw: 1.5708}}
       box_12: {shape: box, size: [0.45, 0.004, 0.025], color: [0.95, 0.8, 0.2], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.4, collides: false, pose: {x: -0.75, y: 0.027, z: 0.6}}
       box_13: {shape: box, size: [0.45, 0.004, 0.025], color: [0.95, 0.8, 0.2], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.4, collides: false, pose: {x: -0.75, y: 0.027, z: 0.335}}
       box_14: {shape: box, size: [0.025, 0.004, 0.24], color: [0.95, 0.8, 0.2], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.4, collides: false, pose: {x: -0.9625, y: 0.027, z: 0.36}}
       box_15: {shape: box, size: [0.025, 0.004, 0.24], color: [0.95, 0.8, 0.2], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.4, collides: false, pose: {x: -0.5375, y: 0.027, z: 0.36}}
-      mesh_4: {shape: mesh, mesh: meshes/poster_partition/mesh_1.obj, color: [1, 1, 1], texture: ../textures/poster.png, gloss: 0.1, roughness: 0.63, pose: {x: 0.75, y: 0.027, z: 0.48, yaw: 1.5708}}
+      mesh_4: {shape: mesh, mesh: ./meshes/poster_partition/mesh_1.obj, color: [1, 1, 1], texture: ../textures/poster.png, gloss: 0.1, roughness: 0.63, pose: {x: 0.75, y: 0.027, z: 0.48, yaw: 1.5708}}
       box_16: {shape: box, size: [0.45, 0.004, 0.025], color: [0.95, 0.8, 0.2], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.4, collides: false, pose: {x: 0.75, y: 0.027, z: 0.6}}
       box_17: {shape: box, size: [0.45, 0.004, 0.025], color: [0.95, 0.8, 0.2], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.4, collides: false, pose: {x: 0.75, y: 0.027, z: 0.335}}
       box_18: {shape: box, size: [0.025, 0.004, 0.24], color: [0.95, 0.8, 0.2], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.4, collides: false, pose: {x: 0.5375, y: 0.027, z: 0.36}}

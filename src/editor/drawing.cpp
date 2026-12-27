@@ -14,9 +14,9 @@ namespace srf_simulator::editor {
 using srf_engine::Json;
 namespace yaml = srf_engine::yaml;
 
-WorldConfig alone(const std::string& path, const Packages& packages, const Texts& texts) {
+WorldConfig alone(const std::string& path, const Paths& paths, const Texts& texts) {
   Texts read = texts;
-  if (yaml::load(path, packages, {}, texts).contains("joint")) {  // 다른 물건 안에 들어가는 것 (서랍): 여기서는 관절 없이 혼자 보인다
+  if (yaml::load(path, paths, {}, texts).contains("joint")) {  // 다른 물건 안에 들어가는 것 (서랍): 여기서는 관절 없이 혼자 보인다
     std::string text;
     if (const auto found = texts.find(path); found != texts.end()) {
       text = found->second;
@@ -32,7 +32,7 @@ WorldConfig alone(const std::string& path, const Packages& packages, const Texts
     read[path] = yaml::update(text, rest);
   }
   WorldConfig out;
-  out.objects.push_back(ObjectConfig::load(path, packages, read));
+  out.objects.push_back(ObjectConfig::load(path, paths, read));
   out.objects[0].name = "object";
   out.objects[0].pose = {};
   return out;
@@ -55,7 +55,9 @@ render::Lighting lighting_of(const LightingConfig& light) {
 const ObjectConfig* config_of(const WorldConfig& world, const WorldObject& object) {
   const std::string top = object.name.substr(0, object.name.find('/'));
   const auto found = std::find_if(world.objects.begin(), world.objects.end(), [&](const auto& one) { return one.name == top; });
-  return found == world.objects.end() ? nullptr : &*found;
+  if (found != world.objects.end()) return &*found;
+  const auto robot = std::find_if(world.robots.begin(), world.robots.end(), [&](const auto& one) { return one.name == top; });
+  return robot == world.robots.end() ? nullptr : &robot->object;
 }
 
 void draw_object(const WorldObject& object, const ObjectConfig& config, int id, RobotMeshes& meshes, std::vector<render::Instance>& out, std::vector<render::Instance>& overhead) {
@@ -68,8 +70,11 @@ void draw_object(const WorldObject& object, const ObjectConfig& config, int id, 
   if (!mesh) mesh = std::make_shared<render::RobotMesh>(config.urdf, config.packages), mesh->hide_link("end_effector_link");
   const std::size_t first = out.size();
   const auto* robot = dynamic_cast<const SimulatorRobot*>(&object);
-  mesh->add_instances(object.pose, robot != nullptr ? robot->state().joints : std::map<std::string, double>{}, out);
-  for (std::size_t i = first; i < out.size(); ++i) out[i].id = id, out[i].pose.t.z += config.pose.z;
+  robot != nullptr ? mesh->add_instances(*robot, robot->state().joints, out) : mesh->add_instances(object.pose, {}, out);
+  for (std::size_t i = first; i < out.size(); ++i) {
+    out[i].id = id;
+    if (robot == nullptr) out[i].pose.t.z += config.pose.z;
+  }
 }
 
 void Box::add(const render::Instance& instance) {
@@ -84,8 +89,8 @@ void Box::add(const render::Instance& instance) {
 }
 double Box::span() const { return empty() ? 0.0 : std::hypot(high.x - low.x, high.y - low.y, high.z - low.z); }
 
-QImage picture_of(const std::string& path, bool world, const Packages& packages, int width, int height) {
-  const WorldConfig config = world ? WorldConfig::load(path, packages) : alone(path, packages, {});
+QImage picture_of(const std::string& path, bool world, const Paths& paths, int width, int height) {
+  const WorldConfig config = world ? WorldConfig::load(path, paths) : alone(path, paths, {});
   const World made(config, robots::make_robot);
   RobotMeshes meshes;
   std::vector<render::Instance> instances, overhead;

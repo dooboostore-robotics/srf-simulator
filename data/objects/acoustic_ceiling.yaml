@@ -2,11 +2,11 @@
 body_type: static
 contact_shadow: none
 parts:
-  mesh_1: {shape: mesh, mesh: meshes/acoustic_ceiling/mesh_1.obj, color: [0.999, 1, 1], texture: ../textures/plaster_ceiling.jpg, overhead: true}
+  mesh_1: {shape: mesh, mesh: ./meshes/acoustic_ceiling/mesh_1.obj, color: [0.999, 1, 1], texture: ../textures/plaster_ceiling.jpg, overhead: true}
 one_of:
   shape_2:
     parts:
-      mesh_1: {mesh: meshes/acoustic_ceiling/mesh_2.obj, color: [1, 1, 1]}
+      mesh_1: {mesh: ./meshes/acoustic_ceiling/mesh_2.obj, color: [1, 1, 1]}
       box_1: {shape: box, size: [4, 0.04, 0.03], color: [0.95, 0.95, 0.94], roughness: 0.52, collides: false, overhead: true, pose: {y: 1.48, z: 2.87}}
       box_2: {shape: box, size: [4, 0.04, 0.03], color: [0.95, 0.95, 0.94], roughness: 0.52, collides: false, overhead: true, pose: {y: -1.48, z: 2.87}}
       box_3: {shape: box, size: [0.04, 3, 0.03], color: [0.95, 0.95, 0.94], roughness: 0.52, collides: false, overhead: true, pose: {x: 1.98, z: 2.87}}
@@ -32,7 +32,7 @@ one_of:
       mark_19: {shape: box, size: [0.0037, 0.0037, 0.00298], color: [0.563, 0.563, 0.557], roughness: 0.52, collides: false, sensed: false, overhead: true, pose: {x: -1.96502, y: 1.4987, z: 2.89742}}
   shape_3:
     parts:
-      mesh_1: {mesh: meshes/acoustic_ceiling/mesh_2.obj, color: [1, 1, 1]}
+      mesh_1: {mesh: ./meshes/acoustic_ceiling/mesh_2.obj, color: [1, 1, 1]}
       box_1: {shape: box, size: [4, 0.04, 0.03], color: [0.95, 0.95, 0.94], roughness: 0.52, collides: false, overhead: true, pose: {y: 1.48, z: 2.87}}
       box_2: {shape: box, size: [4, 0.04, 0.03], color: [0.95, 0.95, 0.94], roughness: 0.52, collides: false, overhead: true, pose: {y: -1.48, z: 2.87}}
       box_3: {shape: box, size: [0.04, 3, 0.03], color: [0.95, 0.95, 0.94], roughness: 0.52, collides: false, overhead: true, pose: {x: 1.98, z: 2.87}}
@@ -58,7 +58,7 @@ one_of:
       mark_19: {shape: box, size: [0.00741, 0.00741, 0.0075], color: [0.575, 0.575, 0.569], roughness: 0.52, collides: false, sensed: false, overhead: true, pose: {x: -1.9854, y: -1.49741, z: 2.8929}}
   shape_4:
     parts:
-      mesh_1: {mesh: meshes/acoustic_ceiling/mesh_2.obj, color: [0.971, 0.977, 0.971]}
+      mesh_1: {mesh: ./meshes/acoustic_ceiling/mesh_2.obj, color: [0.971, 0.977, 0.971]}
       box_1: {shape: box, size: [4, 0.04, 0.03], color: [0.95, 0.95, 0.94], roughness: 0.52, collides: false, overhead: true, pose: {y: 1.48, z: 2.87}}
       box_2: {shape: box, size: [4, 0.04, 0.03], color: [0.95, 0.95, 0.94], roughness: 0.52, collides: false, overhead: true, pose: {y: -1.48, z: 2.87}}
       box_3: {shape: box, size: [0.04, 3, 0.03], color: [0.95, 0.95, 0.94], roughness: 0.52, collides: false, overhead: true, pose: {x: 1.98, z: 2.87}}

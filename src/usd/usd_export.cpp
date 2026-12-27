@@ -106,6 +106,8 @@ class Writer {
     if (robots) world.step(world.physics()->model() != nullptr ? 0.0 : 0.001);  // URDF 의 몸은 첫 걸음에 생긴다. 무게 · 관성 · 충돌 모양은 물리가 읽은 그대로 쓴다
     if (robots) for (const auto& object : world.objects())
       for (const auto& own : config.objects) if (own.name == object->name && !own.urdf.empty()) add_urdf(*object, own, *world.physics());
+    if (robots) for (const auto& object : world.objects())
+      for (const auto& own : config.robots) if (own.name == object->name) add_urdf(*object, own.object, *world.physics());
     if (body_.empty()) throw i18n::Error("srf-simulator.usd.nothing_to_draw");
     if (whole) body_ += "def Plane \"ground\" (prepend apiSchemas = [\"PhysicsCollisionAPI\"]) {\nuniform token purpose = \"guide\"\nuniform token axis = \"Z\"\ndouble width = 200\ndouble length = 200\n}\n";
     if (whole) body_ += "def PhysicsScene \"physics\" {\nvector3f physics:gravityDirection = (0, 0, -1)\nfloat physics:gravityMagnitude = " + number(config.gravity) + "\n}\n";
@@ -210,7 +212,7 @@ class Writer {
     look_of.hide_link("end_effector_link");
     const auto urdf = srf_engine::parse_urdf(text_of(config.urdf));
     std::vector<render::Instance> instances;
-    look_of.add_instances({}, {}, instances);
+    look_of.add_instances(srf_engine::msgs::Pose2D{}, {}, instances);
     std::map<std::string, std::vector<std::pair<render::Instance, Pose>>> seen;
     std::size_t next = 0;
     for (const auto& link : urdf.links)

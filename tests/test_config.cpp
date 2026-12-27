@@ -26,8 +26,8 @@ namespace fs = std::filesystem;
 
 namespace {
 
-const Packages kPackages = with_simulator_package({});
-const std::string kWorlds = kPackages.at("srf_simulator") + "/worlds/";
+const Paths kPaths = with_simulator_package({});
+const std::string kWorlds = kPaths.packages.at("srf_simulator") + "/worlds/";
 
 using robots::make_robot;
 
@@ -45,7 +45,7 @@ struct Folder {
 bool refuses(const std::string& yaml, const std::string& words) {
   const Folder folder;
   try {
-    const World world(WorldConfig::load(folder.write("w.yaml", yaml), kPackages), make_robot);
+    const World world(WorldConfig::load(folder.write("w.yaml", yaml), kPaths), make_robot);
   } catch (const std::runtime_error& error) {
     if (std::string(error.what()).find(words) != std::string::npos) return true;
     std::cerr << "다른 말: " << error.what() << "\n";
@@ -71,21 +71,21 @@ bool same_model(const World& a, const World& b) {
 SRF_TEST(config_world_comes_back_from_its_file) {
   const Folder folder;
   for (const std::string name : {"blue-maze", "blue-maze-2"}) {
-    const WorldConfig read = WorldConfig::load(kWorlds + name + ".yaml", kPackages);
+    const WorldConfig read = WorldConfig::load(kWorlds + name + ".yaml", kPaths);
     World world(read, make_robot);
     for (int i = 0; i < 100; ++i) world.step(0.01);
     const std::string full = (folder.path / (name + "-full.yaml")).string(), changes = (folder.path / (name + "-changes.yaml")).string();
-    world.config().save(full, kPackages);
-    world.config().save_changes(changes, kPackages);
+    world.config().save(full, kPaths);
+    world.config().save_changes(changes, kPaths);
     std::ifstream saved(changes);
     CHECK_EQ("extends: package://srf_simulator/worlds/" + name + ".yaml\n", std::string(std::istreambuf_iterator<char>(saved), {}));  // 안 고쳤으면 한 줄
     for (const auto& path : {full, changes}) {
-      const WorldConfig again = WorldConfig::load(path, kPackages);
-      CHECK_EQ(again.to_json(full, kPackages).dump(), read.to_json(full, kPackages).dump());
+      const WorldConfig again = WorldConfig::load(path, kPaths);
+      CHECK_EQ(again.to_json(full, kPaths).dump(), read.to_json(full, kPaths).dump());
       World second(again, make_robot), first(read, make_robot);
       for (int i = 0; i < 100; ++i) first.step(0.01), second.step(0.01);
       CHECK(same_model(first, second));
-      CHECK(first.find("can_1")->pose.x == second.find("can_1")->pose.x && first.find("robot1")->pose.x == second.find("robot1")->pose.x);
+      CHECK(first.find("can_1")->pose.x == second.find("can_1")->pose.x && first.find("pak")->pose.x == second.find("pak")->pose.x);
     }
   }
 }
@@ -94,14 +94,14 @@ SRF_TEST(config_world_comes_back_from_its_file) {
 SRF_TEST(config_about_is_kept) {
   const Folder folder;
   const std::string base = folder.write("cup.yaml", "body_type: static\nshape: box\nsize: [1, 1, 1]\nabout: {source: my scan, license: CC0-1.0}\n");
-  const std::string child = folder.write("red_cup.yaml", "extends: cup.yaml\nabout: {source: painted}\n");
-  const ObjectConfig read = ObjectConfig::load(child, kPackages);
+  const std::string child = folder.write("red_cup.yaml", "extends: ./cup.yaml\nabout: {source: painted}\n");
+  const ObjectConfig read = ObjectConfig::load(child, kPaths);
   CHECK_EQ(std::string("painted"), read.about.source);
   CHECK_EQ(std::string("CC0-1.0"), read.about.license);
   const std::string full = (folder.path / "full.yaml").string(), changes = (folder.path / "changes.yaml").string();
-  read.save(full, kPackages);
-  read.save_changes(changes, base, kPackages);
-  CHECK(ObjectConfig::load(full, kPackages).about == read.about && ObjectConfig::load(changes, kPackages).about == read.about);
+  read.save(full, kPaths);
+  read.save_changes(changes, base, kPaths);
+  CHECK(ObjectConfig::load(full, kPaths).about == read.about && ObjectConfig::load(changes, kPaths).about == read.about);
   std::ifstream saved(changes);
   const std::string text(std::istreambuf_iterator<char>(saved), {});
   CHECK(text.find("painted") != std::string::npos && text.find("CC0") == std::string::npos);  // 다른 칸만
@@ -109,7 +109,7 @@ SRF_TEST(config_about_is_kept) {
 
 SRF_TEST(config_save_keeps_what_moved) {
   const Folder folder;
-  World world(WorldConfig::load(kWorlds + "blue-maze.yaml", kPackages), make_robot);
+  World world(WorldConfig::load(kWorlds + "blue-maze.yaml", kPaths), make_robot);
   world.step(0.01);
   WorldConfig edited = world.config();
   for (auto& object : edited.objects) if (object.name == "can_1") object.pose.x = 2.4, object.physics.friction = 0.35;
@@ -117,8 +117,8 @@ SRF_TEST(config_save_keeps_what_moved) {
   CHECK(world.apply(edited));  // 하나 치웠다
   for (int i = 0; i < 50; ++i) world.step(0.01);
   const std::string path = (folder.path / "moved.yaml").string();
-  world.config().save_changes(path, kPackages);
-  const WorldConfig again = WorldConfig::load(path, kPackages);
+  world.config().save_changes(path, kPaths);
+  const WorldConfig again = WorldConfig::load(path, kPaths);
   CHECK_EQ(again.objects.size(), edited.objects.size());
   const World second(again, make_robot);
   CHECK(second.find("inner_1") == nullptr);
@@ -128,8 +128,8 @@ SRF_TEST(config_save_keeps_what_moved) {
 
 SRF_TEST(config_physics_file_covers_and_says_so) {
   const Folder folder;
-  WorldConfig world = WorldConfig::load(kWorlds + "blue-maze-2.yaml", kPackages);
-  const auto notes = world.apply(PhysicsConfig::load(folder.write("pak.yaml", "objects:\n  coca_cola_can: {friction: 0.4, mass: 0.02}\n  can_1: {friction: 0.3}\n  nothing: {friction: 0.1}\n"), kPackages));
+  WorldConfig world = WorldConfig::load(kWorlds + "blue-maze-2.yaml", kPaths);
+  const auto notes = world.apply(PhysicsConfig::load(folder.write("pak.yaml", "objects:\n  coca_cola_can: {friction: 0.4, mass: 0.02}\n  can_1: {friction: 0.3}\n  nothing: {friction: 0.1}\n"), kPaths));
   for (const auto& object : world.objects) {
     if (object.name == "can_1") CHECK(object.physics.friction == 0.3 && object.physics.mass == 0.02);  // 가까운 이름이 이긴다
     if (object.name == "can_2") CHECK(object.physics.friction == 0.4);                                    // 찌그러진 캔도 coca_cola_can 을 물려받는다
@@ -140,7 +140,7 @@ SRF_TEST(config_physics_file_covers_and_says_so) {
 }
 
 SRF_TEST(config_dials_do_not_rebuild_the_model) {
-  World world(WorldConfig::load(kWorlds + "blue-maze.yaml", kPackages), make_robot);
+  World world(WorldConfig::load(kWorlds + "blue-maze.yaml", kPaths), make_robot);
   world.step(0.01);
   const mjModel* model = world.physics()->model();
   WorldConfig edited = world.config();
@@ -155,7 +155,7 @@ SRF_TEST(config_dials_do_not_rebuild_the_model) {
 
 // 도는 중에 모양 · body_type 을 바꾸고 더하고 뺀 월드 = 그 설정으로 새로 만든 월드
 SRF_TEST(config_rebuild_equals_a_fresh_world) {
-  World world(WorldConfig::load(kWorlds + "blue-maze.yaml", kPackages), make_robot);
+  World world(WorldConfig::load(kWorlds + "blue-maze.yaml", kPaths), make_robot);
   world.step(0.01);
   const auto change = [&](auto edit) {
     WorldConfig next = world.config();
@@ -191,25 +191,25 @@ SRF_TEST(config_rebuild_equals_a_fresh_world) {
 // 앱의 자기 패키지 (app.yaml 의 packages): 물건 파일과 그 안의 mesh · texture · urdf 를 읽고, 저장한 글에도 그 이름으로 남는다
 SRF_TEST(config_reads_and_saves_the_package_of_an_app) {
   const Folder app, elsewhere;
-  const std::string data = kPackages.at("srf_simulator");
+  const std::string data = kPaths.packages.at("srf_simulator");
   for (const char* sub : {"objects", "meshes", "textures", "urdf"}) fs::create_directories(app.path / sub);
   fs::copy_file(data + "/textures/parquet.jpg", app.path / "textures/wood.jpg");
   fs::copy_file(data + "/objects/two_drawers.urdf", app.path / "urdf/drawers.urdf");
   app.write("meshes/wedge.obj", "v 0 0 0\nv 0.2 0 0\nv 0 0.2 0\nv 0 0 0.2\nf 1 3 2\nf 1 2 4\nf 1 4 3\nf 2 3 4\n");
   app.write("objects/wedge.yaml", "body_type: static\nshape: mesh\nmesh: package://mine/meshes/wedge.obj\ntexture: ../textures/wood.jpg\n");
   app.write("objects/drawers.yaml", "urdf: package://mine/urdf/drawers.urdf\nbody_type: static\n");
-  const auto packages = with_simulator_package({{"mine", app.path.string()}});
+  const Paths paths = with_simulator_package({{{"mine", app.path.string()}}});
   const std::string file = elsewhere.write("w.yaml", "objects:\n  wedge: {extends: package://mine/objects/wedge.yaml}\n  drawers: {extends: package://mine/objects/drawers.yaml, pose: {x: 2}}\n");
-  World world(WorldConfig::load(file, packages), make_robot);
+  World world(WorldConfig::load(file, paths), make_robot);
   world.step(0.002);
   const std::string saved = (elsewhere.path / "saved.yaml").string(), whole = (elsewhere.path / "wedge.yaml").string();
-  world.config().save(saved, packages);
-  ObjectConfig::load((app.path / "objects/wedge.yaml").string(), packages).save(whole, packages);
+  world.config().save(saved, paths);
+  ObjectConfig::load((app.path / "objects/wedge.yaml").string(), paths).save(whole, paths);
   const auto text = [](const std::string& path) { std::ifstream in(path); return std::string(std::istreambuf_iterator<char>(in), {}); };
   for (const char* uri : {"package://mine/objects/wedge.yaml", "package://mine/objects/drawers.yaml"}) CHECK(text(saved).find(uri) != std::string::npos);
   for (const char* uri : {"package://mine/meshes/wedge.obj", "package://mine/textures/wood.jpg"}) CHECK(text(whole).find(uri) != std::string::npos);
   for (const auto& path : {saved, whole}) CHECK(text(path).find(app.path.string()) == std::string::npos);  // 이 PC 의 경로가 안 남는다
-  World again(WorldConfig::load(saved, packages), make_robot);
+  World again(WorldConfig::load(saved, paths), make_robot);
   again.step(0.002);
   CHECK(same_model(world, again));
 }
@@ -248,7 +248,7 @@ SRF_TEST(config_mistakes_stop_with_their_place) {
 
 SRF_TEST(config_tree_places_moves_and_saves) {
   const Folder folder;
-  World world(WorldConfig::load(kWorlds + "cabinet.yaml", kPackages));
+  World world(WorldConfig::load(kWorlds + "cabinet.yaml", kPaths));
   for (int i = 0; i < 100; ++i) world.step(0.01);
   const auto find = [&](const std::string& name) { return dynamic_cast<Solid*>(world.find(name)); };
   CHECK(find("cabinet_1/top_drawer/can") != nullptr && find("cabinet_2/top_drawer") != nullptr);
@@ -263,7 +263,7 @@ SRF_TEST(config_tree_places_moves_and_saves) {
 
   // 저장 → 읽기: 안 고친 것은 한 줄, 고친 것은 그 칸만
   const std::string path = (folder.path / "a.yaml").string();
-  world.config().save_changes(path, kPackages);
+  world.config().save_changes(path, kPaths);
   std::ifstream saved(path);
   CHECK_EQ(std::string("extends: package://srf_simulator/worlds/cabinet.yaml\n"), std::string(std::istreambuf_iterator<char>(saved), {}));
 
@@ -291,8 +291,8 @@ SRF_TEST(config_tree_places_moves_and_saves) {
   CHECK(std::hypot(can->pose.x - drawer->pose.x, can->pose.y - drawer->pose.y) < 0.15 && can->z > 0.52);
 
   const std::string moved = (folder.path / "moved.yaml").string();
-  world.config().save_changes(moved, kPackages);
-  World second(WorldConfig::load(moved, kPackages));
+  world.config().save_changes(moved, kPaths);
+  World second(WorldConfig::load(moved, kPaths));
   second.step(0.002);
   for (const auto& object : world.objects()) {
     const auto* other = second.find(object->name);
@@ -321,8 +321,8 @@ SRF_TEST(config_scale_reaches_everything_inside) {
         joint: {type: prismatic, axis: [1, 0, 0], limit: {lower: 0, upper: 0.3}, position: 0.1}
 )";
   const std::string path = folder.write("w.yaml", text);
-  const WorldConfig config = WorldConfig::load(path, kPackages);
-  const ObjectConfig plain = ObjectConfig::load("package://srf_simulator/objects/barrel.yaml", kPackages);
+  const WorldConfig config = WorldConfig::load(path, kPaths);
+  const ObjectConfig plain = ObjectConfig::load("package://srf_simulator/objects/barrel.yaml", kPaths);
   const ObjectConfig &one = config.objects[0], &rack = config.objects[1], &tray = rack.objects[0];
   CHECK_NEAR(5.0, one.pose.x, 1e-12);  // 제 자리는 그대로
   for (std::size_t i = 0; i < plain.parts.size(); ++i) {
@@ -340,35 +340,35 @@ SRF_TEST(config_scale_reaches_everything_inside) {
 
   // 저장하면 적은 길이 그대로다 (곱한 값이 아니라). 옮기면 부모의 배율로 나눈 자리가 적힌다
   World world(config);
-  world.config().save(path, kPackages);
+  world.config().save(path, kPaths);
   std::ifstream saved(path);
   const std::string kept(std::istreambuf_iterator<char>(saved), {});
   for (const char* line : {"barrel.yaml, scale: 2, pose: {x: 5", "size: [0.2, 0.2, 1.0], pose: {x: 0.3", "radius: 0.1, scale: 1.5, pose: {z: 1", "scale: 0.5\n        pose: {z: 0.4", "size: [0.3, 0.3, 0.1]\n", "limit: {lower: 0, upper: 0.3}, position: 0.1}"})
     CHECK(kept.find(line) != std::string::npos);
-  World second(WorldConfig::load(path, kPackages));
+  World second(WorldConfig::load(path, kPaths));
   world.step(0.002), second.step(0.002);
   CHECK(same_model(world, second));
   WorldConfig next = world.config();
   next.objects[1].objects[0].pose.z = 1.0;
-  next.save(path, kPackages);
-  const auto again = srf_engine::yaml::load(path, kPackages);
+  next.save(path, kPaths);
+  const auto again = srf_engine::yaml::load(path, kPaths);
   CHECK_NEAR(0.5, again["objects"]["rack"]["objects"]["tray"]["pose"]["z"].as_double(), 1e-9);
   CHECK_NEAR(2.0, again["objects"]["one"]["scale"].as_double(), 1e-12);
 
   // 도는 중에 바꾸면 모양을 다시 만든다
   next = world.config();
-  next.objects[0] = [&] { auto file = WorldConfig::load(folder.write("v.yaml", "objects: {one: {extends: package://srf_simulator/objects/barrel.yaml, scale: 3, pose: {x: 5}}}"), kPackages); return file.objects[0]; }();
+  next.objects[0] = [&] { auto file = WorldConfig::load(folder.write("v.yaml", "objects: {one: {extends: package://srf_simulator/objects/barrel.yaml, scale: 3, pose: {x: 5}}}"), kPaths); return file.objects[0]; }();
   CHECK(world.apply(next));
 
   // 제공하는 물건 모두: 배율을 걸고 저장하면 scale 말고는 배율 없이 저장한 것과 같다
-  for (const auto& entry : fs::directory_iterator(kPackages.at("srf_simulator") + "/objects")) {
+  for (const auto& entry : fs::directory_iterator(kPaths.packages.at("srf_simulator") + "/objects")) {
     if (entry.path().extension() != ".yaml") continue;
     const auto written = [&](const std::string& scale) {
-      return WorldConfig::load(folder.write("one.yaml", "objects: {a: {extends: package://srf_simulator/objects/" + entry.path().filename().string() + scale + "}}"), kPackages).objects[0].to_json(path, kPackages);
+      return WorldConfig::load(folder.write("one.yaml", "objects: {a: {extends: package://srf_simulator/objects/" + entry.path().filename().string() + scale + "}}"), kPaths).objects[0].to_json(path, kPaths);
     };
     srf_engine::Json expected = srf_engine::Json::object();
     try {
-      if (!ObjectConfig::load(entry.path().string(), kPackages).urdf.empty()) continue;
+      if (!ObjectConfig::load(entry.path().string(), kPaths).urdf.empty()) continue;
       expected = written("");
     } catch (const std::runtime_error&) {
       continue;  // 월드에 혼자 못 서는 것 (서랍)
@@ -381,19 +381,19 @@ SRF_TEST(config_scale_reaches_everything_inside) {
   }
 
   CHECK(refuses("objects: {a: {extends: package://srf_simulator/objects/barrel.yaml, scale: 0}}", "scale"));
-  CHECK(refuses("objects: {a: {extends: package://srf_simulator/robots/drone.yaml, scale: 2}}", "urdf"));
+  CHECK(refuses("robots: {a: {extends: package://srf_simulator/robots/drone.yaml, scale: 2}}", "urdf"));
 }
 
 SRF_TEST(config_save_writes_a_value_put_back) {  // 밑 파일이 덮은 값을 물건 파일의 값으로 되돌려도 값으로 적힌다 (null 이 아니라)
   const Folder folder;
   const std::string base = folder.write("base.yaml", "objects:\n  a: {extends: package://srf_simulator/objects/coca_cola_can.yaml, mass: 0.02}\n");
-  World world(WorldConfig::load(base, kPackages));
+  World world(WorldConfig::load(base, kPaths));
   WorldConfig next = world.config();
   next.objects.front().physics.mass = 0.013;
   world.apply(next);
   const std::string path = (folder.path / "back.yaml").string();
-  world.config().save_changes(path, kPackages);
-  CHECK(WorldConfig::load(path, kPackages).objects.front().physics.mass == 0.013);
+  world.config().save_changes(path, kPaths);
+  CHECK(WorldConfig::load(path, kPaths).objects.front().physics.mass == 0.013);
 }
 
 // 고정 묶음 (몸 – fixed 칸) 에 단 서랍은 그 묶음의 어느 것과도 안 부딪히고, 묶음 밖의 고정 물건과는 부딪힌다
@@ -415,7 +415,7 @@ SRF_TEST(config_fastened_objects_are_one_body) {
         pose: {z: 0.2}
         objects:
           slider: {body_type: dynamic, mass: 1, shape: box, size: [0.1, 0.08, 0.08], pose: {x: 0.05, z: -0.19}, joint: {type: prismatic, limit: {lower: 0, upper: 0.5}}}
-)"), kPackages));
+)"), kPaths));
     world.step(0.01);
     Physics& physics = *world.physics();
     const int id = physics.joint("body/shelf/slider/joint");
@@ -443,7 +443,7 @@ SRF_TEST(config_joint_rules_stop) {
 SRF_TEST(config_urdf_object_reads_links_and_covers_them) {
   const Folder folder;
   const std::string drawers = "extends: package://srf_simulator/objects/two_drawers.yaml";
-  World world(WorldConfig::load(folder.write("w.yaml", "objects:\n  a: {" + drawers + ", pose: {x: 1.0, yaw: 1.5708}, objects: {drawer_1: {mass: 2.5, joint: {position: 0.2, friction: 4.0}}}}\n"), kPackages));
+  World world(WorldConfig::load(folder.write("w.yaml", "objects:\n  a: {" + drawers + ", pose: {x: 1.0, yaw: 1.5708}, objects: {drawer_1: {mass: 2.5, joint: {position: 0.2, friction: 4.0}}}}\n"), kPaths));
   world.step(0.01);
   Physics& physics = *world.physics();
   const auto open = [&](const std::string& joint) { return physics.data()->qpos[physics.model()->jnt_qposadr[physics.joint("a/" + joint)]]; };
@@ -459,32 +459,32 @@ SRF_TEST(config_urdf_object_reads_links_and_covers_them) {
   CHECK_NEAR(0.2, pull("shelf_to_drawer_1", 3.0), 0.01);  // 덮은 마찰 4 N
   CHECK_NEAR(0.3, pull("shelf_to_drawer_2", 3.0), 0.01);  // URDF 의 1 N. frame (shelf 에 fixed) 의 상자 속에서도 안 부딪힌다
   const std::string path = (folder.path / "b.yaml").string();
-  world.config().save_changes(path, kPackages);
-  World second(WorldConfig::load(path, kPackages));
+  world.config().save_changes(path, kPaths);
+  World second(WorldConfig::load(path, kPaths));
   second.step(0.01);
   CHECK_NEAR(0.3, second.physics()->data()->qpos[second.physics()->model()->jnt_qposadr[second.physics()->joint("a/shelf_to_drawer_2")]], 2e-3);
   CHECK(refuses("objects:\n  a: {" + drawers + ", objects: {drawr_1: {mass: 1}}}\n", "drawr_1"));
-  CHECK(refuses("objects:\n  a: {" + drawers + ", objects: {drawer_1: {joint: {motor: {gain: 3}}}}}\n", "only in an object that robots points at"));
+  CHECK(refuses("objects:\n  a: {" + drawers + ", objects: {drawer_1: {joint: {motor: {gain: 3}}}}}\n", "only in a robot"));
   CHECK(refuses("objects:\n  a: {" + drawers + ", objects: {shelf: {joint: {friction: 3}}}}\n", "no moving joint"));
 }
 
-// 로봇의 URDF 를 고치지 않고 두 길 (로봇 클래스 · 그냥 물건) 로 읽어도 link · 무게 · 관절이 같다. link 에 덮은 값은 로봇에도 먹는다
+// 로봇의 URDF 를 고치지 않고 두 길 (로봇 · 그냥 물건) 로 읽어도 link · 무게 · 관절이 같다. link 에 덮은 값은 로봇에도 먹는다
 SRF_TEST(config_robot_urdf_is_an_object_too) {
   const Folder folder;
-  const std::string body = "objects:\n  robot1: {extends: package://srf_simulator/robots/turtlebot3_manipulation.yaml", robot = "robots:\n  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1}\n";
-  World plain(WorldConfig::load(folder.write("a.yaml", body + "}\n"), kPackages)), driven(WorldConfig::load(folder.write("b.yaml", body + "}\n" + robot), kPackages), make_robot);
+  const std::string robot = "robots:\n  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation.yaml";
+  World plain(WorldConfig::load(folder.write("a.yaml", "objects:\n  model: {urdf: package://srf_simulator/robots/robotis/turtlebot3_manipulation_description/urdf/turtlebot3_manipulation.urdf}\n"), kPaths));
+  World driven(WorldConfig::load(folder.write("b.yaml", robot + "}\n"), kPaths), make_robot);
   plain.step(0.01), driven.step(0.01);
   const mjModel *a = plain.physics()->model(), *b = driven.physics()->model();
   CHECK_EQ(b->nbody, a->nbody);
   CHECK_EQ(b->njnt, a->njnt);
   CHECK_EQ(0, a->nu);
   for (int i = 1; i < b->nbody; ++i) {
-    const int same = plain.physics()->body(std::string("robot1/") + mj_id2name(b, mjOBJ_BODY, i));
+    const int same = plain.physics()->body(std::string("model/") + mj_id2name(b, mjOBJ_BODY, i));
     CHECK(same >= 0);
     if (same >= 0) CHECK_NEAR(b->body_mass[i], a->body_mass[same], 1e-9);
   }
-  const std::string covered = body + ", objects: {base_link: {mass: 2.0}, wheel_left_link: {friction: 0.7, joint: {damping: 0.03}}, link3: {joint: {motor: {gain: 25, max_force: 3.5}}}}}\n" + robot;
-  World tuned(WorldConfig::load(folder.write("c.yaml", covered), kPackages), make_robot);
+  World tuned(WorldConfig::load(folder.write("c.yaml", robot + ", objects: {base_link: {mass: 2.0}, wheel_left_link: {friction: 0.7, joint: {damping: 0.03}}, link3: {joint: {motor: {gain: 25, max_force: 3.5}}}}}\n"), kPaths), make_robot);
   tuned.step(0.01);
   const Physics& p = *tuned.physics();
   const mjModel* m = p.model();
@@ -494,24 +494,51 @@ SRF_TEST(config_robot_urdf_is_an_object_too) {
   CHECK_NEAR(25.0, m->actuator_gainprm[mjNGAIN * p.actuator("joint2")], 1e-9);  // link3 을 움직이는 것은 joint2
   CHECK_NEAR(3.5, m->actuator_forcerange[2 * p.actuator("joint2") + 1], 1e-9);
 
-  WorldConfig physics = WorldConfig::load(folder.write("d.yaml", body + "}\n" + robot), kPackages);  // 트윈의 물성 파일: 월드 이름 없이 로봇 파일 이름으로
-  const auto notes = physics.apply(PhysicsConfig::load(folder.write("pak.yaml", "objects:\n  turtlebot3_manipulation: {objects: {base_link: {mass: 1.9}}}\n"), kPackages));
-  CHECK(notes.size() == 1 && notes.front().find("robot1/base_link.mass (urdf) → 1.9 (pak.yaml)") != std::string::npos);
-  CHECK(physics.objects.front().links.at("base_link").mass == 1.9);
+  WorldConfig physics = WorldConfig::load(folder.write("d.yaml", robot + "}\n"), kPaths);  // 트윈의 물성 파일: 월드 이름 없이 로봇 파일 이름으로
+  const std::string dials = folder.write("twin.yaml", "robots:\n  turtlebot3_manipulation: {objects: {base_link: {mass: 1.9}}, command_delay: 0.03}\n  other: {objects: {base_link: {mass: 1}}}\n");
+  const PhysicsConfig given = PhysicsConfig::load(dials, kPaths);
+  const auto notes = physics.apply(given);
+  const auto said = [&](const std::string& words) { return std::any_of(notes.begin(), notes.end(), [&](const auto& note) { return note.find(words) != std::string::npos; }); };
+  CHECK(said("pak/base_link.mass (urdf) → 1.9 (twin.yaml)") && said("robots.other"));
+  CHECK(physics.robots.front().object.links.at("base_link").mass == 1.9 && physics.robots.front().physics.command_delay == 0.03);
+  given.save(dials);
+  const PhysicsConfig same = PhysicsConfig::load(dials, kPaths);
+  CHECK(same.robots == given.robots && same.robot_links == given.robot_links);
 }
 
-SRF_TEST(config_robots_point_at_an_object) {
-  const std::string body = "objects:\n  robot1: {extends: package://srf_simulator/robots/turtlebot3_manipulation.yaml}\n  box: {extends: package://srf_simulator/objects/box.yaml}\nrobots:\n";
-  CHECK(refuses(body + "  pak: {drive: {left: {link: wheel_left_link}}}\n", "robots.pak.object"));
-  CHECK(refuses(body + "  pak: {object: robot2}\n", "robot1"));
-  CHECK(refuses(body + "  pak: {object: box}\n", "urdf"));
-  CHECK(refuses(body + "  pak: {object: robot1}\n", "needs drive, arm or fly"));
-  CHECK(refuses(body + "  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1}\n  pa23: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1}\n", "already the body of pak"));
-  CHECK(refuses(body + "  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1, lidar: {link: scan}}\n", "scan"));
-  CHECK(refuses(body + "  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1, arm: {joints: {joint9: {gain: 1, speed_gain: 0, max_force: 1}}}}\n", "joint9"));
-  CHECK(refuses(body + "  pak: {extends: package://srf_simulator/robots/turtlebot3_manipulation_robot.yaml, object: robot1, drive: {wheel_radius: 0}}\n", "wheel_radius"));
-  CHECK(refuses(body + "  pak: {object: robot1, drive: {left: {link: wheel_lft_link}}}\n", "wheel_lft_link"));
-  CHECK(refuses(body + "  pak: {object: robot1, pose: {x: 1}}\n", "pose"));
+SRF_TEST(config_a_robot_is_one_file_under_robots) {
+  const std::string file = "package://srf_simulator/robots/turtlebot3_manipulation.yaml", pak = "robots:\n  pak: {extends: " + file;
+  const std::string urdf = "robots:\n  pak: {urdf: package://srf_simulator/robots/robotis/turtlebot3_description/urdf/turtlebot3_waffle_pi.urdf";
+  CHECK(refuses("robots:\n  pak: {drive: {left: {link: wheel_left_link}}}\n", "robots.pak.urdf"));
+  CHECK(refuses(urdf + "}\n", "needs drive, arm, legs or fly"));
+  CHECK(refuses("objects:\n  pak: {extends: " + file + "}\n", "write pak under robots"));
+  CHECK(refuses("objects:\n  pak: {extends: package://srf_simulator/objects/box.yaml}\n" + pak + "}\n", "already has the name pak"));
+  CHECK(refuses(pak + ", object: robot1}\n", "object"));
+  CHECK(refuses(pak + ", lidar: {link: scan}}\n", "scan"));
+  CHECK(refuses(pak + ", arm: {joints: {joint9: {gain: 1, speed_gain: 0, max_force: 1}}}}\n", "joint9"));
+  CHECK(refuses(pak + ", drive: {wheel_radius: 0}}\n", "wheel_radius"));
+  CHECK(refuses(urdf + ", drive: {left: {link: wheel_lft_link}}}\n", "wheel_lft_link"));
+}
+
+// 배치 (one_of) 는 로봇의 자리만 바꾼다. 물성을 덮어도, 저장했다 다시 읽어도 그 자리다
+SRF_TEST(config_a_layout_moves_a_robot_and_nothing_else) {
+  const Folder folder;
+  const std::string base = "robots:\n  pak: {extends: package://srf_simulator/robots/turtlebot3_waffle_pi.yaml, pose: {x: 1}}\none_of:\n  far: {robots: ";
+  WorldConfig config = WorldConfig::load(folder.write("w.yaml", base + "{pak: {pose: {x: 3}}}}\n"), kPaths);
+  PhysicsConfig physics;
+  physics.robots["pak"].command_delay = 0.05;
+  (void)config.apply(physics);
+  const std::string path = (folder.path / "saved.yaml").string();
+  config.save(path, kPaths);
+  const WorldConfig again = WorldConfig::load(path, kPaths);
+  for (const WorldConfig* one : {static_cast<const WorldConfig*>(&config), &again}) {
+    CHECK_NEAR(1.0, one->robots.at(0).object.pose.x, 1e-12);
+    CHECK_NEAR(3.0, one->one_of.at(0).robots.at(0).object.pose.x, 1e-12);
+    CHECK(one->one_of.at(0).robots.at(0).physics.command_delay == 0.05);
+  }
+  CHECK(refuses(base + "{pak: null}}\n", "same in every layout"));
+  CHECK(refuses(base + "{other: {pose: {x: 1}}}}\n", "same in every layout"));
+  CHECK(refuses(base + "{pak: {status_delay: 0.1}}}\n", "status_delay"));
 }
 
 // 저장은 연 글에서 시작한다: 다른 이름으로도 주석이 가고, 덮이는 파일의 옛 주석은 새 값 옆에 안 남는다
@@ -520,27 +547,27 @@ SRF_TEST(config_saving_starts_from_the_opened_text) {
   const std::string head = "gravity: 9.81\n# 옮긴 까닭\nobjects: {box: {extends: package://srf_simulator/objects/box.yaml, pose: {x: ";
   const std::string path = folder.write("mine.yaml", head + "1, y: 0}}}   # 창가\n"), other = folder.write("other.yaml", "gravity: 1.62   # 달\n");
   const auto text = [](const std::string& file) { std::stringstream out; out << std::ifstream(file).rdbuf(); return out.str(); };
-  WorldConfig config = WorldConfig::load(path, kPackages);
+  WorldConfig config = WorldConfig::load(path, kPaths);
   config.objects.front().pose.x = 2.5;
-  config.save(other, kPackages);
+  config.save(other, kPaths);
   CHECK_EQ(head + "2.5, y: 0}}}   # 창가\n", text(other));
   CHECK_EQ(head + "1, y: 0}}}   # 창가\n", text(path));
-  config.save_changes(other, kPackages);  // 연 파일을 물려받는 새 글
-  CHECK_EQ(std::string("extends: mine.yaml\nobjects: {box: {pose: {x: 2.5}}}\n"), text(other));
-  folder.write("other.yaml", "extends: mine.yaml\n# 창가로\nobjects: {box: {pose: {x: 2}}}   # 자\n");
-  config.save_changes(other, kPackages);  // 같은 파일을 물려받던 것이면 그 글에서
-  CHECK_EQ(std::string("extends: mine.yaml\n# 창가로\nobjects: {box: {pose: {x: 2.5}}}   # 자\n"), text(other));
+  config.save_changes(other, kPaths);  // 연 파일을 물려받는 새 글
+  CHECK_EQ(std::string("extends: ./mine.yaml\nobjects: {box: {pose: {x: 2.5}}}\n"), text(other));
+  folder.write("other.yaml", "extends: ./mine.yaml\n# 창가로\nobjects: {box: {pose: {x: 2}}}   # 자\n");
+  config.save_changes(other, kPaths);  // 같은 파일을 물려받던 것이면 그 글에서
+  CHECK_EQ(std::string("extends: ./mine.yaml\n# 창가로\nobjects: {box: {pose: {x: 2.5}}}   # 자\n"), text(other));
   // 물성 파일: 읽어서 한 값을 바꿔 그 파일에
   const std::string dial = folder.write("pak.yaml", "# 잰 것\nground: {friction: 0.60}   # 비탈\nrobots:\n  pak:\n    command_delay: 0.03   # s\n");
-  PhysicsConfig physics = PhysicsConfig::load(dial, kPackages);
+  PhysicsConfig physics = PhysicsConfig::load(dial, kPaths);
   physics.save(dial);
   CHECK_EQ(std::string("# 잰 것\nground: {friction: 0.60}   # 비탈\nrobots:\n  pak:\n    command_delay: 0.03   # s\n"), text(dial));
   physics.robots["pak"].command_delay = 0.045;
   physics.save(dial);
   CHECK_EQ(std::string("# 잰 것\nground: {friction: 0.60}   # 비탈\nrobots:\n  pak:\n    command_delay: 0.045   # s\n"), text(dial));
   // 저장하지 않은 글로 읽기: 디스크는 그대로
-  CHECK_NEAR(4.0, WorldConfig::load(path, kPackages, {{path, "objects: {box: {extends: package://srf_simulator/objects/box.yaml, pose: {x: 4}}}\n"}}).objects.front().pose.x, 1e-12);
-  CHECK_NEAR(1.0, WorldConfig::load(path, kPackages).objects.front().pose.x, 1e-12);
+  CHECK_NEAR(4.0, WorldConfig::load(path, kPaths, {{path, "objects: {box: {extends: package://srf_simulator/objects/box.yaml, pose: {x: 4}}}\n"}}).objects.front().pose.x, 1e-12);
+  CHECK_NEAR(1.0, WorldConfig::load(path, kPaths).objects.front().pose.x, 1e-12);
 }
 
 // 읽은 월드를 그 파일에 그대로 저장하면 글자까지 같다 (로봇 파일의 extends 도 남는다: 물성 파일이 그 이름으로 찾는다)
@@ -549,17 +576,17 @@ SRF_TEST(config_saving_a_world_unchanged_keeps_its_text) {
   std::stringstream before, after;
   before << std::ifstream(kWorlds + "blue-maze.yaml").rdbuf();
   const std::string same = folder.write("same.yaml", before.str());
-  WorldConfig::load(same, kPackages).save(same, kPackages);
+  WorldConfig::load(same, kPaths).save(same, kPaths);
   after << std::ifstream(same).rdbuf();
   CHECK_EQ(before.str(), after.str());
-  WorldConfig config = WorldConfig::load(kWorlds + "blue-maze.yaml", kPackages);
+  WorldConfig config = WorldConfig::load(kWorlds + "blue-maze.yaml", kPaths);
   config.robots.front().physics.current_ratio = 0.9;
   const std::string path = (folder.path / "tuned.yaml").string();
-  config.save(path, kPackages);
-  WorldConfig again = WorldConfig::load(path, kPackages);
+  config.save(path, kPaths);
+  WorldConfig again = WorldConfig::load(path, kPaths);
   CHECK(again.robots.front().physics.current_ratio == 0.9 && again.robots.front().left == config.robots.front().left);
   PhysicsConfig physics;
-  physics.robots["turtlebot3_manipulation_robot"].current_ratio = 0.8;
+  physics.robots["turtlebot3_manipulation"].current_ratio = 0.8;
   (void)again.apply(physics);
   CHECK(again.robots.front().physics.current_ratio == 0.8);
 }
@@ -567,7 +594,7 @@ SRF_TEST(config_saving_a_world_unchanged_keeps_its_text) {
 // 라이브러리의 파일마다: 안 바꾸면 글자까지 같고, 숫자 하나를 바꾸면 그 줄 하나만 다르다
 SRF_TEST(config_library_files_change_one_line_at_a_time) {
   int files = 0, numbers = 0;
-  for (const auto& entry : std::filesystem::recursive_directory_iterator(kPackages.at("srf_simulator"))) {
+  for (const auto& entry : std::filesystem::recursive_directory_iterator(kPaths.packages.at("srf_simulator"))) {
     if (entry.path().extension() != ".yaml") continue;
     std::stringstream read;
     read << std::ifstream(entry.path()).rdbuf();
@@ -619,7 +646,7 @@ SRF_TEST(a_world_has_several_layouts_and_its_seed_picks_one) {
                                         "one_of:\n"
                                         "  layout_2: {objects: {a: {pose: {x: 5}}, b: null}}\n"
                                         "  layout_3: {ground: {friction: 0.2}, objects: {c: {extends: package://srf_simulator/objects/stool.yaml, pose: {x: 3}}}}\n");
-  WorldConfig config = WorldConfig::load(file, kPackages);
+  WorldConfig config = WorldConfig::load(file, kPaths);
   CHECK(config.one_of.size() == 2);
   const auto at = [&](std::optional<Seed> seed) {
     config.seed = seed;
@@ -638,16 +665,16 @@ SRF_TEST(a_world_has_several_layouts_and_its_seed_picks_one) {
   CHECK(third->apply(next) && third->find("b") == nullptr && third->find("c") == nullptr);
   // 저장하고 다시 읽어도 같다
   config.seed = Seed{1};
-  config.save((folder.path / "again.yaml").string(), kPackages);
-  const WorldConfig read = WorldConfig::load((folder.path / "again.yaml").string(), kPackages);
+  config.save((folder.path / "again.yaml").string(), kPaths);
+  const WorldConfig read = WorldConfig::load((folder.path / "again.yaml").string(), kPaths);
   CHECK(read.one_of.size() == 2 && read.one_of[0].objects.size() == 1 && read.one_of[0].objects[0].pose.x == 5.0 && read.one_of[1].objects.size() == 3);
   // 돌던 월드를 고친 것만 저장: 고른 배치 하나만 남는다
-  second->config().save_changes((folder.path / "ran.yaml").string(), kPackages);
-  const WorldConfig ran = WorldConfig::load((folder.path / "ran.yaml").string(), kPackages);
+  second->config().save_changes((folder.path / "ran.yaml").string(), kPaths);
+  const WorldConfig ran = WorldConfig::load((folder.path / "ran.yaml").string(), kPaths);
   CHECK(ran.one_of.empty() && ran.objects.size() == 1 && ran.objects[0].pose.x == 5.0);
   bool refused = false;
   try {
-    (void)WorldConfig::load(folder.write("bad.yaml", "objects: {}\none_of: {layout_2: {objects: {nope: null}}}\n"), kPackages);
+    (void)WorldConfig::load(folder.write("bad.yaml", "objects: {}\none_of: {layout_2: {objects: {nope: null}}}\n"), kPaths);
   } catch (const std::exception& error) {
     refused = std::string(error.what()).find("one_of.layout_2.objects.nope") != std::string::npos;
   }
@@ -688,7 +715,7 @@ SRF_TEST(each_key_of_a_motion_has_its_own_curve) {
       "animation: {duration: 3, timing_function: linear, fill_mode: forwards, keyframes: {from: {position: 0, timing_function: step-end}, 50%: 1, to: {position: 2}}}}}\n"
       "  box: {body_type: dynamic, mass: 1, shape: box, size: [0.1, 0.1, 0.1], pose: {x: 3}, "
       "animation: {duration: 1, keyframes: {from: {x: 0, timing_function: linear}, 50%: {x: 1, timing_function: 'cubic-bezier(0.34, 1.56, 0.64, 1)'}, to: {x: 2}}}}\n");
-  const auto config = WorldConfig::load(path, kPackages);
+  const auto config = WorldConfig::load(path, kPaths);
   const auto& blade = *config.objects[0].objects[0].animation;
   CHECK_NEAR(0.0, blade.value("", 0.0, 0.49), 1e-9);  // 그대로 있다가
   CHECK_NEAR(1.0, blade.value("", 0.0, 0.50), 1e-9);  // 한 번에
@@ -696,8 +723,8 @@ SRF_TEST(each_key_of_a_motion_has_its_own_curve) {
   const auto& box = *config.objects[1].animation;
   CHECK_NEAR(0.5, box.value("x", 0.0, 0.25), 1e-6);
   CHECK(box.value("x", 0.0, 0.85) > 2.0);  // 넘었다가 돌아온다
-  config.save((folder.path / "back.yaml").string(), kPackages);
-  const auto back = WorldConfig::load((folder.path / "back.yaml").string(), kPackages);
+  config.save((folder.path / "back.yaml").string(), kPaths);
+  const auto back = WorldConfig::load((folder.path / "back.yaml").string(), kPaths);
   CHECK(*back.objects[0].objects[0].animation == blade && *back.objects[1].animation == box);
   World world(config);  // 건너뛴 걸음이 빠르기로 들어가지 않는다
   double fastest = 0.0;
@@ -709,7 +736,7 @@ SRF_TEST(each_key_of_a_motion_has_its_own_curve) {
   CHECK(fastest < 2.0);
   std::string refused;
   try {
-    (void)WorldConfig::load(folder.write("bad.yaml", "objects: {a: {body_type: dynamic, mass: 1, shape: box, size: [1, 1, 1], animation: {keyframes: {to: {x: 1, timing_function: fast}}}}}\n"), kPackages);
+    (void)WorldConfig::load(folder.write("bad.yaml", "objects: {a: {body_type: dynamic, mass: 1, shape: box, size: [1, 1, 1], animation: {keyframes: {to: {x: 1, timing_function: fast}}}}}\n"), kPaths);
   } catch (const std::exception& error) {
     refused = error.what();
   }
@@ -729,14 +756,14 @@ SRF_TEST(each_shape_of_one_of_has_its_own_things_inside) {
       "  long: {objects: {drawer: {size: [0.8, 0.4, 0.1], joint: {limit: {upper: 0.6}}, animation: {keyframes: {to: 0.5}}}}}\n"
       "  bare: {objects: {lamp: null, drawer: {animation: null}, foot: {shape: box, size: [0.1, 0.1, 0.1], pose: {x: -1}, body_type: static}}}\n"
       "  red: {color: [1, 0, 0]}\n");
-  const std::string path = folder.write("w.yaml", "objects:\n  a: {extends: chest.yaml}\n");
+  const std::string path = folder.write("w.yaml", "objects:\n  a: {extends: ./chest.yaml}\n");
   const auto slid = [](World& world) {
     for (int i = 0; i < 600; ++i) world.step(0.002);
     return world.physics()->data()->qpos[world.physics()->model()->jnt_qposadr[world.physics()->joint("a/drawer/joint")]];
   };
   const auto check = [&](const std::string& file) {
     for (std::uint32_t seed = 0; seed < 4; ++seed) {
-      auto config = WorldConfig::load(file, kPackages);
+      auto config = WorldConfig::load(file, kPaths);
       config.objects[0].seed = Seed{seed};
       World world(config);
       const double at = slid(world);
@@ -747,11 +774,11 @@ SRF_TEST(each_shape_of_one_of_has_its_own_things_inside) {
   };
   check(path);
   // 적었다가 다시 읽어도, 물려받은 파일에서 다른 칸만 적어도 같다
-  const auto read = WorldConfig::load(path, kPackages);
-  read.save((folder.path / "back.yaml").string(), kPackages);
+  const auto read = WorldConfig::load(path, kPaths);
+  read.save((folder.path / "back.yaml").string(), kPaths);
   check((folder.path / "back.yaml").string());
-  read.objects[0].save((folder.path / "whole.yaml").string(), kPackages);
-  check(folder.write("w2.yaml", "objects:\n  a: {extends: whole.yaml}\n"));
+  read.objects[0].save((folder.path / "whole.yaml").string(), kPaths);
+  check(folder.write("w2.yaml", "objects:\n  a: {extends: ./whole.yaml}\n"));
   // 도는 월드에서 모양을 바꾸고, 돌던 것을 적는다
   auto config = read;
   config.objects[0].seed = Seed{1};
@@ -760,7 +787,7 @@ SRF_TEST(each_shape_of_one_of_has_its_own_things_inside) {
   config.objects[0].seed = Seed{2};
   (void)world.apply(config);
   CHECK(world.find("a/lamp") == nullptr && world.find("a/foot") != nullptr);
-  world.config().save((folder.path / "ran.yaml").string(), kPackages);
+  world.config().save((folder.path / "ran.yaml").string(), kPaths);
   check((folder.path / "ran.yaml").string());
   // 한 모양에서 물건 하나를 빼면 그것만 없어진다
   auto fewer = config;
@@ -770,8 +797,8 @@ SRF_TEST(each_shape_of_one_of_has_its_own_things_inside) {
   // 물려받는 쪽에서 되살리고 되돌린 것도 적힌다
   auto undone = read;
   undone.objects[0].one_of[0].own_objects = false, undone.objects[0].one_of[0].objects.clear();
-  undone.save((folder.path / "undone.yaml").string(), kPackages);
-  auto same = WorldConfig::load((folder.path / "undone.yaml").string(), kPackages);
+  undone.save((folder.path / "undone.yaml").string(), kPaths);
+  auto same = WorldConfig::load((folder.path / "undone.yaml").string(), kPaths);
   same.objects[0].seed = Seed{1};
   World again(same);
   CHECK_NEAR(0.2, slid(again), 1e-2);

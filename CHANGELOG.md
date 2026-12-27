@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Robots: Boston Dynamics Spot (with and without arm) and a look-alike of the electric Atlas, Unitree Go2, G1 and H1, Pollen Robotics Microduck (meshes not for commercial use), Franka Panda, SO-101, OpenArm, Crazyflie 2 and Skydio X2 ([list and licenses](data/robots/README.md)). `drone` has a new look, same size and collision shape.
+- `legs` in a robot file: a body that is not fixed and stands on its joints (same fields as `arm`). It takes a push or falls. Walking is up to the app.
+- `drive.tire` (`elasticity` in MPa, `thickness` in m): tires that flatten under the load they carry. The body leans to the loaded side, weight moves in turns, a flat tire rolls less far. Drawn flattened; `SimulatorRobot::tires` gives load, depth and pressure. In the editor under *Add a property › Wheels*.
 - The editor imports USD files (`.usd`, `.usda`, `.usdc`, `.usdz`): from the menu, by dropping them into the view or from the command line. The importer (`srf_simulator::usd`, `import_usd`) writes an object with its meshes, pictures, mass, friction and collision shapes. Bodies joined by hinges and sliders become objects inside the object with their `joint`. `-DSRF_SIMULATOR_USD=OFF` leaves it and its reader LightUSD out.
 - The editor exports the open world or object to USD (`.usdz`, `.usda`, `.usd`, `.usdc`) with materials, collision shapes, mass, friction and joints (`export_usd`). A URDF robot goes out with its links, inertia, joints, limits and motors.
 - `drive.motor.max_speed` of a wheeled robot: the fastest its wheel motors turn (rad/s). Left out: no limit.
@@ -18,6 +21,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Robots were drawn upright on the floor whatever the physics did: one that leaned or fell over looked as if it stood. They are drawn where their body is.
+- A position motor starts where its joint is placed. It pulled towards 0 for the first step, which threw a standing robot 9 cm up.
 - The provided TurtleBots slipped 3 – 8 % when they turned, as if their wheels stood 290 – 300 mm apart instead of 288: the flat cylinders of the URDF rub over their width. They roll on the middle of the tire now (`shape: ellipsoid` for the wheel links).
 - `WheeledRobot::hold` held a robot with such wheels up to 14 mm above the ground, depending on how far the wheels had turned.
 - Flying robots went through every wall and building of a world file; only walls added in code stopped them.
@@ -44,7 +49,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- **Breaking: objects, worlds and robots are files, not classes.** All object classes (`Desk`, `OfficeChair`, `CocaColaCan`, `Puck`, `BoxObstacle`, …), world classes (`worlds::OfficeWorld`, `MazeWorld`, …) and robot classes (`robotis::TurtleBot3WafflePi`, `robotis::TurtleBot3Manipulation`, `robotis::OpenManipulatorX`, `Drone`, `universal_robots::build_ur_arm`) are gone. Use `Solid(ObjectConfig::load("package://srf_simulator/objects/<name>.yaml", with_simulator_package({})))`, `World(WorldConfig::load("package://srf_simulator/worlds/<name>.yaml", …))` and `robots::WheeledRobot` · `ArmRobot` · `FlyingRobot` with `data/robots/<name>.yaml` and `<name>_robot.yaml`. `Solid::put`, `config()` and `apply` move and change an object; `World::find` and `World::remove` replace lists kept by the world classes.
+- **Breaking: paths without `./`.** As in srf-engine, `./x` and `../x` start at the file they are written in and a bare `x/y` at the base folder of the App. `load`, `save` and the editor take `Paths` (`AppConfig::paths()`) instead of `Packages`; `with_simulator_package` takes and returns it. The editor writes `./`.
+- **Breaking: a robot is one file.** `<name>_robot.yaml` is gone; `<name>.yaml` holds the URDF and how the robot moves. A world writes it once, under `robots` with its `pose`: no body under `objects`, no `object` field. Physics files put the values of its links under `robots.<name>.objects`. `RobotConfig` has the body in `object`, `MakeRobot` and the robot classes take one `RobotConfig`.
+- **Breaking: objects, worlds and robots are files, not classes.** All object classes (`Desk`, `OfficeChair`, `CocaColaCan`, `Puck`, `BoxObstacle`, …), world classes (`worlds::OfficeWorld`, `MazeWorld`, …) and robot classes (`robotis::TurtleBot3WafflePi`, `robotis::TurtleBot3Manipulation`, `robotis::OpenManipulatorX`, `Drone`, `universal_robots::build_ur_arm`) are gone. Use `Solid(ObjectConfig::load("package://srf_simulator/objects/<name>.yaml", with_simulator_package({})))`, `World(WorldConfig::load("package://srf_simulator/worlds/<name>.yaml", …))` and `robots::WheeledRobot` · `ArmRobot` · `FlyingRobot` with `data/robots/<name>.yaml`. `Solid::put`, `config()` and `apply` move and change an object; `World::find` and `World::remove` replace lists kept by the world classes.
 - **Breaking: `generator` in object files and `library_generators()` are gone.** Sizes that a generator took freely are the sizes in the files; write another file with `extends` for another size. `{crushed: true}`, `{brand: false}`, `{wavy: true}` … are files of their own (`*_crushed.yaml`, `plain_*.yaml`, …).
 - **Breaking: `wall_waviness` is gone** with the wall classes, and a world's seed no longer moves furniture or opens doors: it picks shapes only.
 - `one_of` holds the other shapes of an object: seed 0 is the object as written, 1 the first entry. An entry says only what differs, `null` takes a part away. Without a seed on the object and on the world every object is as written.

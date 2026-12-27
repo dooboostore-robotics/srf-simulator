@@ -1,0 +1,176 @@
+<?xml version="1.0" ?>
+<robot name="openarm">
+  <material name="color_1"><color rgba="0.09 0.09 0.09 1"/></material>
+  <material name="color_2"><color rgba="0.25 0.25 0.25 1"/></material>
+  <material name="color_5"><color rgba="0.5 0.5 0.5 1"/></material>
+  <material name="color_4"><color rgba="0.65 0.65 0.65 1"/></material>
+  <material name="color_3"><color rgba="0.87 0.91 1 1"/></material>
+  <link name="openarm_body_link0">
+    <inertial><origin xyz="-0.0162717 0 0.2433653" rpy="0 0 1.570796"/><mass value="3.734812"/><inertia ixx="0.2516022" ixy="0" ixz="0" iyy="0.2475197" iyz="0" izz="0.01401836"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_body_link0.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_body_link0_1.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_body_link0_2.stl"/></geometry><material name="color_3"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_body_link0.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_body_link0_1.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_body_link0_2.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_body_link0_3.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_body_link0_4.stl"/></geometry></collision>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_body_link0_5.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_left_base_link">
+    <inertial><origin xyz="0.002531237 0.02581855 2.706583e-05" rpy="-2.825538e-05 3.243409e-05 1.57162"/><mass value="1.143228"/><inertia ixx="0.001599352" ixy="0" ixz="0" iyy="0.001136078" iyz="0" izz="0.000750542"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_base_link.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_base_link_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_left_base_link.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_left_link1">
+    <inertial><origin xyz="0.0009003504 0.04446597 2.88441e-05" rpy="-0.0007405933 -0.0001113296 -0.02806853"/><mass value="1.141668"/><inertia ixx="0.001094586" ixy="0" ixz="0" iyy="0.0007589354" iyz="0" izz="0.0006706591"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_link1.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_link1_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_left_link1.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_left_link2">
+    <inertial><origin xyz="-0.02471849 -7.605784e-08 -0.03126431" rpy="-1.319548e-05 -0.07257672 6.529662e-06"/><mass value="0.2775093"/><inertia ixx="0.0001539677" ixy="0" ixz="0" iyy="0.0001130622" iyz="0" izz="8.19211e-05"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_link2.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_link2_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_left_link2.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_left_link3">
+    <inertial><origin xyz="-0.003008618 -0.0005148133 -0.1093682" rpy="-0.01762543 0.09169932 0.004807513"/><mass value="1.073863"/><inertia ixx="0.001295613" ixy="0" ixz="0" iyy="0.001140378" iyz="0" izz="0.0005533607"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_link3.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_link3_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_left_link3.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_left_link4">
+    <inertial><origin xyz="-0.003103262 -0.00136539 -0.05746014" rpy="0.01942881 0.005474863 0.1549266"/><mass value="0.6348535"/><inertia ixx="0.0004698937" ixy="0" ixz="0" iyy="0.0004331138" iyz="0" izz="0.0002451338"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_link4.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_link4_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_left_link4.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_left_link5">
+    <inertial><origin xyz="-0.0007371886 0.0004124065 -0.04709383" rpy="-0.007545918 -0.0006547955 1.630873"/><mass value="0.6156588"/><inertia ixx="0.0003347993" ixy="0" ixz="0" iyy="0.0002794597" iyz="0" izz="0.0001766565"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_link5.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_link5_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_left_link5.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_left_link6">
+    <inertial><origin xyz="2.274384e-05 -0.000686496 5.440005e-05" rpy="-0.03663372 0.0007661077 -0.001530238"/><mass value="0.4752028"/><inertia ixx="0.0001792761" ixy="0" ixz="0" iyy="0.0001362486" iyz="0" izz="0.0001353395"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_link6.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_link6_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_left_link6.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_left_link7">
+  </link>
+  <link name="openarm_left_ee_base_link">
+    <inertial><origin xyz="0.05938 -0.0084073 -0.0067098" rpy="-2.942362 -1.501085 -1.927651"/><mass value="0.52832"/><inertia ixx="0.000219417" ixy="0" ixz="0" iyy="0.0001661215" iyz="0" izz="0.0001557415"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_ee_base_link.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_ee_base_link_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_left_ee_base_link.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_left_ee_link1">
+    <inertial><origin xyz="-0.01249909 -0.001765928 -0.02416632" rpy="0.19972 -0.313797 -0.07955962"/><mass value="0.125979"/><inertia ixx="3.854302e-05" ixy="0" ixz="0" iyy="3.688296e-05" iyz="0" izz="1.43942e-05"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_ee_link1.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_ee_link1_1.stl"/></geometry><material name="color_5"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_ee_link1_2.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_left_ee_link1.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_left_ee_link2">
+    <inertial><origin xyz="-0.012796 0.0020183 -0.026792" rpy="-0.1904644 -0.329652 0.03776391"/><mass value="0.11372"/><inertia ixx="3.706622e-05" ixy="0" ixz="0" iyy="3.601589e-05" iyz="0" izz="1.335989e-05"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_ee_link2.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_ee_link2_1.stl"/></geometry><material name="color_5"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_left_ee_link2_2.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_left_ee_link2.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_left_tcp">
+  </link>
+  <link name="openarm_right_base_link">
+    <inertial><origin xyz="0.002531237 -0.02581855 2.706583e-05" rpy="-2.825538e-05 -3.243409e-05 1.569973"/><mass value="1.143228"/><inertia ixx="0.001599352" ixy="0" ixz="0" iyy="0.001136078" iyz="0" izz="0.000750542"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_base_link.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_base_link_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_right_base_link.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_right_link1">
+    <inertial><origin xyz="0.0009003504 -0.04446597 2.88441e-05" rpy="0.0007405933 -0.0001113296 0.02806853"/><mass value="1.141668"/><inertia ixx="0.001094586" ixy="0" ixz="0" iyy="0.0007589354" iyz="0" izz="0.0006706591"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_link1.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_link1_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_right_link1.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_right_link2">
+    <inertial><origin xyz="-0.02471849 7.605784e-08 -0.03126431" rpy="1.319548e-05 -0.07257672 -6.529662e-06"/><mass value="0.2775093"/><inertia ixx="0.0001539677" ixy="0" ixz="0" iyy="0.0001130622" iyz="0" izz="8.19211e-05"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_link2.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_link2_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_right_link2.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_right_link3">
+    <inertial><origin xyz="-0.003008618 -0.0005148133 -0.1093682" rpy="-0.01762543 0.09169932 0.004807513"/><mass value="1.073863"/><inertia ixx="0.001295613" ixy="0" ixz="0" iyy="0.001140378" iyz="0" izz="0.0005533607"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_link3.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_link3_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_right_link3.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_right_link4">
+    <inertial><origin xyz="-0.003103262 -0.00136539 -0.05746014" rpy="0.01942881 0.005474863 0.1549266"/><mass value="0.6348535"/><inertia ixx="0.0004698937" ixy="0" ixz="0" iyy="0.0004331138" iyz="0" izz="0.0002451338"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_link4.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_link4_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_right_link4.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_right_link5">
+    <inertial><origin xyz="-0.0007371886 -0.0004124065 -0.04709383" rpy="-0.007545918 0.0006547955 1.51072"/><mass value="0.6156588"/><inertia ixx="0.0003347993" ixy="0" ixz="0" iyy="0.0002794597" iyz="0" izz="0.0001766565"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_link5.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_link5_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_right_link5.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_right_link6">
+    <inertial><origin xyz="2.274384e-05 0.000686496 5.440005e-05" rpy="0.03663372 0.0007661077 0.001530238"/><mass value="0.4752028"/><inertia ixx="0.0001792761" ixy="0" ixz="0" iyy="0.0001362486" iyz="0" izz="0.0001353395"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_link6.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_link6_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_right_link6.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_right_link7">
+  </link>
+  <link name="openarm_right_ee_base_link">
+    <inertial><origin xyz="0.05938 0.0084073 -0.0067098" rpy="-0.1992303 -1.501085 1.927651"/><mass value="0.52832"/><inertia ixx="0.000219417" ixy="0" ixz="0" iyy="0.0001661215" iyz="0" izz="0.0001557415"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_ee_base_link.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_ee_base_link_1.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_right_ee_base_link.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_right_ee_link1">
+    <inertial><origin xyz="-0.01249909 0.001765928 -0.02416632" rpy="-0.19972 -0.313797 0.07955962"/><mass value="0.125979"/><inertia ixx="3.854302e-05" ixy="0" ixz="0" iyy="3.688296e-05" iyz="0" izz="1.43942e-05"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_ee_link1.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_ee_link1_1.stl"/></geometry><material name="color_5"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_ee_link1_2.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_right_ee_link1.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_right_ee_link2">
+    <inertial><origin xyz="-0.012796 -0.0020183 -0.026792" rpy="0.1904644 -0.329652 -0.03776391"/><mass value="0.11372"/><inertia ixx="3.706622e-05" ixy="0" ixz="0" iyy="3.601589e-05" iyz="0" izz="1.335989e-05"/></inertial>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_ee_link2.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_ee_link2_1.stl"/></geometry><material name="color_5"/></visual>
+    <visual><geometry><mesh filename="package://openarm_description/meshes/openarm_right_ee_link2_2.stl"/></geometry><material name="color_4"/></visual>
+    <collision><geometry><mesh filename="package://openarm_description/meshes/collision/openarm_right_ee_link2.stl"/></geometry></collision>
+  </link>
+  <link name="openarm_right_tcp">
+  </link>
+  <joint name="openarm_left_base_link_mount" type="fixed"><origin xyz="0 0.03 0.697" rpy="0 0 0"/><parent link="openarm_body_link0"/><child link="openarm_left_base_link"/></joint>
+  <joint name="openarm_left_joint1" type="revolute"><origin xyz="0 0.0625 0" rpy="0 0 0"/><parent link="openarm_left_base_link"/><child link="openarm_left_link1"/><axis xyz="0 1 0"/><limit lower="-3.4907" upper="1.3963" effort="40" velocity="10"/></joint>
+  <joint name="openarm_left_joint2" type="revolute"><origin xyz="0 0.06 0" rpy="0 0 0"/><parent link="openarm_left_link1"/><child link="openarm_left_link2"/><axis xyz="-1 0 0"/><limit lower="-0.17453" upper="3.3161" effort="40" velocity="10"/></joint>
+  <joint name="openarm_left_joint3" type="revolute"><origin xyz="0 0 -0.06625" rpy="0 0 0"/><parent link="openarm_left_link2"/><child link="openarm_left_link3"/><axis xyz="0 0 -1"/><limit lower="-1.5708" upper="1.5708" effort="27" velocity="10"/></joint>
+  <joint name="openarm_left_joint4" type="revolute"><origin xyz="0 0 -0.15375" rpy="0 0 0"/><parent link="openarm_left_link3"/><child link="openarm_left_link4"/><axis xyz="0 -1 0"/><limit lower="0" upper="2.4435" effort="27" velocity="10"/></joint>
+  <joint name="openarm_left_joint5" type="revolute"><origin xyz="0 0 -0.0955" rpy="0 0 0"/><parent link="openarm_left_link4"/><child link="openarm_left_link5"/><axis xyz="0 0 -1"/><limit lower="-1.5708" upper="1.5708" effort="7" velocity="10"/></joint>
+  <joint name="openarm_left_joint6" type="revolute"><origin xyz="0 0 -0.1205" rpy="0 0 0"/><parent link="openarm_left_link5"/><child link="openarm_left_link6"/><axis xyz="0 -1 0"/><limit lower="-0.7854" upper="0.7854" effort="7" velocity="10"/></joint>
+  <joint name="openarm_left_joint7" type="revolute"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="openarm_left_link6"/><child link="openarm_left_link7"/><axis xyz="1 0 0"/><limit lower="-1.5708" upper="1.5708" effort="7" velocity="10"/></joint>
+  <joint name="openarm_left_ee_base_link_mount" type="fixed"><origin xyz="0.0205 0 0" rpy="0 1.570796 0"/><parent link="openarm_left_link7"/><child link="openarm_left_ee_base_link"/></joint>
+  <joint name="openarm_left_finger_joint1" type="revolute"><origin xyz="0.068 -0.018 -0.02193" rpy="0 -1.570796 0"/><parent link="openarm_left_ee_base_link"/><child link="openarm_left_ee_link1"/><axis xyz="-1 0 0"/><limit lower="-0.7854" upper="0" effort="7" velocity="10"/></joint>
+  <joint name="openarm_left_finger_joint2" type="revolute"><origin xyz="0.068 0.018 -0.02193" rpy="0 -1.570796 0"/><parent link="openarm_left_ee_base_link"/><child link="openarm_left_ee_link2"/><axis xyz="1 0 0"/><limit lower="-0.7854" upper="0" effort="7" velocity="10"/></joint>
+  <joint name="openarm_left_tcp_mount" type="fixed"><origin xyz="0.138 0 -0.02193" rpy="0 0 0"/><parent link="openarm_left_ee_base_link"/><child link="openarm_left_tcp"/></joint>
+  <joint name="openarm_right_base_link_mount" type="fixed"><origin xyz="0 -0.03 0.697" rpy="0 0 0"/><parent link="openarm_body_link0"/><child link="openarm_right_base_link"/></joint>
+  <joint name="openarm_right_joint1" type="revolute"><origin xyz="0 -0.0625 0" rpy="0 0 0"/><parent link="openarm_right_base_link"/><child link="openarm_right_link1"/><axis xyz="0 -1 0"/><limit lower="-1.3963" upper="3.4907" effort="40" velocity="10"/></joint>
+  <joint name="openarm_right_joint2" type="revolute"><origin xyz="0 -0.06 0" rpy="0 0 0"/><parent link="openarm_right_link1"/><child link="openarm_right_link2"/><axis xyz="-1 0 0"/><limit lower="-0.17453" upper="3.3161" effort="40" velocity="10"/></joint>
+  <joint name="openarm_right_joint3" type="revolute"><origin xyz="0 0 -0.06625" rpy="0 0 0"/><parent link="openarm_right_link2"/><child link="openarm_right_link3"/><axis xyz="0 0 -1"/><limit lower="-1.5708" upper="1.5708" effort="27" velocity="10"/></joint>
+  <joint name="openarm_right_joint4" type="revolute"><origin xyz="0 0 -0.15375" rpy="0 0 0"/><parent link="openarm_right_link3"/><child link="openarm_right_link4"/><axis xyz="0 -1 0"/><limit lower="0" upper="2.4435" effort="27" velocity="10"/></joint>
+  <joint name="openarm_right_joint5" type="revolute"><origin xyz="0 0 -0.0955" rpy="0 0 0"/><parent link="openarm_right_link4"/><child link="openarm_right_link5"/><axis xyz="0 0 -1"/><limit lower="-1.5708" upper="1.5708" effort="7" velocity="10"/></joint>
+  <joint name="openarm_right_joint6" type="revolute"><origin xyz="0 0 -0.1205" rpy="0 0 0"/><parent link="openarm_right_link5"/><child link="openarm_right_link6"/><axis xyz="0 1 0"/><limit lower="-0.7854" upper="0.7854" effort="7" velocity="10"/></joint>
+  <joint name="openarm_right_joint7" type="revolute"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="openarm_right_link6"/><child link="openarm_right_link7"/><axis xyz="1 0 0"/><limit lower="-1.5708" upper="1.5708" effort="7" velocity="10"/></joint>
+  <joint name="openarm_right_ee_base_link_mount" type="fixed"><origin xyz="0.0205 0 0" rpy="0 1.570796 0"/><parent link="openarm_right_link7"/><child link="openarm_right_ee_base_link"/></joint>
+  <joint name="openarm_right_finger_joint1" type="revolute"><origin xyz="0.068 0.018 -0.02193" rpy="0 -1.570796 0"/><parent link="openarm_right_ee_base_link"/><child link="openarm_right_ee_link1"/><axis xyz="-1 0 0"/><limit lower="-0.7854" upper="0" effort="7" velocity="10"/></joint>
+  <joint name="openarm_right_finger_joint2" type="revolute"><origin xyz="0.068 -0.018 -0.02193" rpy="0 -1.570796 0"/><parent link="openarm_right_ee_base_link"/><child link="openarm_right_ee_link2"/><axis xyz="1 0 0"/><limit lower="-0.7854" upper="0" effort="7" velocity="10"/></joint>
+  <joint name="openarm_right_tcp_mount" type="fixed"><origin xyz="0.138 0 -0.02193" rpy="0 0 0"/><parent link="openarm_right_ee_base_link"/><child link="openarm_right_tcp"/></joint>
+</robot>

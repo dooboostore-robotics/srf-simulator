@@ -13,21 +13,21 @@ namespace {
 
 using namespace srf_simulator;
 
-const Packages kPackages = with_simulator_package({});
+const Paths kPaths = with_simulator_package({});
 const std::string kObjects = "package://srf_simulator/objects/";
 
 const std::vector<std::string> kNames{"office_chair", "forklift", "conveyor", "worker", "jumbo_bag", "pallet", "pallet_boxes", "box_stack", "bale", "steel_column", "bollard", "roller_shutter", "hopper", "baler", "wheelie_bin", "mesh_cage", "workbench", "fire_extinguisher", "sorting_basket"};  // sign 은 그림이 고르는 것이라 번호로는 안 다르다
 
 World world_of(const std::string& yaml) {
   const std::string path = "/tmp/srf_test_plant.yaml";  // 글만 넘긴다
-  return World(WorldConfig::load(path, kPackages, {{path, yaml}}));
+  return World(WorldConfig::load(path, kPaths, {{path, yaml}}));
 }
 
 }  // namespace
 
 SRF_TEST(plant_files_say_every_physical_value) {
   for (const std::string& name : kNames) {
-    const ObjectConfig config = ObjectConfig::load(kPackages.at("srf_simulator") + "/objects/" + name + ".yaml", kPackages);
+    const ObjectConfig config = ObjectConfig::load(kPaths.packages.at("srf_simulator") + "/objects/" + name + ".yaml", kPaths);
     const auto full = [](const ObjectPhysics& p, bool moves) { return p.friction && p.restitution && p.contact_time && (!moves || p.mass); };
     CHECK(full(config.physics, config.body_type == BodyType::Dynamic));
     const std::function<void(const ObjectConfig&)> each = [&](const ObjectConfig& object) {
@@ -68,7 +68,7 @@ SRF_TEST(plant_conveyor_carries_what_lies_on_it) {
   CHECK(std::abs(world.find("line/belt")->pose.x) < 0.001);  // 벨트 자리는 그대로
   const WorldConfig saved = world.config();
   for (const auto& object : saved.objects) if (object.name == "line") CHECK_EQ(0.0, object.objects.front().joint->position);  // 도는 벨트는 옮긴 것이 아니다
-  world.apply(WorldConfig::load("/tmp/srf_test_plant.yaml", kPackages, {{"/tmp/srf_test_plant.yaml", yaml(", objects: {belt: {belt: {speed: 0}}}")}}));  // 도는 중에 세운다
+  world.apply(WorldConfig::load("/tmp/srf_test_plant.yaml", kPaths, {{"/tmp/srf_test_plant.yaml", yaml(", objects: {belt: {belt: {speed: 0}}}")}}));  // 도는 중에 세운다
   for (int i = 0; i < 50; ++i) world.step(0.01);
   const double stopped = world.find("crate")->pose.x;
   for (int i = 0; i < 100; ++i) world.step(0.01);

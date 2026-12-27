@@ -162,15 +162,13 @@ World::World(const WorldConfig& whole, const MakeRobot& make_robot) : World(whol
       add_tree(object, nullptr);
       continue;
     }
-    const auto robot = std::find_if(config.robots.begin(), config.robots.end(), [&](const auto& entry) { return entry.object == object.name; });
-    if (robot == config.robots.end()) {
-      add(std::make_unique<UrdfObject>(object));
-      continue;
-    }
-    if (!make_robot) throw i18n::Error("srf-simulator.world.no_function_to_make_the", robot->name.c_str());
-    auto body = make_robot(object, *robot);
-    body->apply(*robot);
-    add(std::move(body));
+    add(std::make_unique<UrdfObject>(object));
+  }
+  for (const auto& robot : config.robots) {
+    if (!make_robot) throw i18n::Error("srf-simulator.world.no_function_to_make_the", robot.name.c_str());
+    auto made = make_robot(robot);
+    (void)made->apply(robot);
+    add(std::move(made));
   }
 }
 
@@ -221,6 +219,7 @@ bool World::apply(const WorldConfig& whole) {
   const auto is_robot = [](const WorldObject* object) { return dynamic_cast<const SimulatorRobot*>(object) != nullptr; };
   std::set<std::string> listed;
   for (const auto& object : config.objects) listed.insert(object.name);
+  for (const auto& robot : config.robots) listed.insert(robot.name);
   std::vector<std::string> gone;
   for (const auto& object : objects_) {
     if (object->name.empty() || listed.count(object->name) > 0) continue;
@@ -229,7 +228,7 @@ bool World::apply(const WorldConfig& whole) {
     gone.push_back(object->name);
   }
   const bool same_robots = config.robots.size() == robots_.size() && std::all_of(config.robots.begin(), config.robots.end(), [&](const RobotConfig& next) {
-    return std::any_of(robots_.begin(), robots_.end(), [&](const RobotConfig& now) { return now.name == next.name && now.object == next.object && now.same_build(next); });
+    return std::any_of(robots_.begin(), robots_.end(), [&](const RobotConfig& now) { return now.name == next.name && now.same_build(next); });
   });
   if (!same_robots) throw i18n::Error("srf-simulator.world.while_running_robots_cannot_be");
   seed_ = next_seed;
@@ -240,11 +239,10 @@ bool World::apply(const WorldConfig& whole) {
     if (physics_) physics_->set_gravity(gravity_);
   }
   if (!(ground_physics_ == config.ground)) set_ground_physics(config.ground);
-  for (const auto& robot : config.robots) dynamic_cast<SimulatorRobot&>(*find(robot.object)).apply(robot);
+  for (const auto& robot : config.robots) rebuild = dynamic_cast<SimulatorRobot&>(*find(robot.name)).apply(robot) || rebuild;
   robots_ = config.robots;
   for (const auto& object : config.objects) {
-    if (auto* robot = dynamic_cast<SimulatorRobot*>(find(object.name))) rebuild = robot->apply(object) || rebuild;
-    else if (auto* urdf = dynamic_cast<UrdfObject*>(find(object.name)); urdf != nullptr && !object.urdf.empty()) rebuild = urdf->apply(object) || rebuild;
+    if (auto* urdf = dynamic_cast<UrdfObject*>(find(object.name)); urdf != nullptr && !object.urdf.empty()) rebuild = urdf->apply(object) || rebuild;
     else if (!object.urdf.empty()) add(std::make_unique<UrdfObject>(object)), rebuild = true;
     else rebuild = apply_tree(object, nullptr) || rebuild;
   }
@@ -277,7 +275,7 @@ bool World::apply_tree(const ObjectConfig& config, Solid* parent) {
 
 WorldConfig World::config() const {
   WorldConfig out;
-  out.robots = robots_, out.seed = seed_;
+  out.seed = seed_;
   out.path = path_, out.gravity = gravity_, out.lighting = lighting_, out.ground = ground_physics_;
   // 안 적은 바닥 값의 실제: 물건 (0.6) 과 바닥 (ground_friction_) 가운데 큰 쪽이 걸린다
   if (path_.empty() && !out.ground.friction) out.ground.friction = std::max(0.6, ground_friction_);
@@ -321,8 +319,8 @@ WorldConfig World::config() const {
   for (const auto& object : objects_) {
     if (dynamic_cast<const God*>(object.get()) != nullptr) continue;  // 끼어든 손은 세상의 것이 아니다
     if (const auto* robot = dynamic_cast<const SimulatorRobot*>(object.get())) {
-      out.objects.push_back(robot->config());
-      out.objects.back().name = unique(robot->name.empty() ? robot->kind() : robot->name);
+      out.robots.push_back(robot->config());
+      out.robots.back().name = out.robots.back().object.name = unique(robot->name.empty() ? robot->kind() : robot->name);
     } else if (const auto* urdf = dynamic_cast<const UrdfObject*>(object.get())) {
       out.objects.push_back(urdf->config());
     } else if (const auto* solid = dynamic_cast<const Solid*>(object.get())) {
@@ -341,32 +339,33 @@ WorldConfig World::config() const {
   return out;
 }
 
-void SimulatorRobot::apply(const RobotConfig& next) {
+bool SimulatorRobot::apply(const RobotConfig& next) {
   if (next.physics != RobotPhysics{}) throw i18n::Error("srf-simulator.world.robots_knows_no_delays_or", next.name.c_str(), kind().c_str());
-}
-
-bool SimulatorRobot::apply(const ObjectConfig& next) {
-  if (!(next.links == config_.links)) throw i18n::Error("srf-simulator.world.cannot_change_link_values_while", next.name.c_str(), kind().c_str());
-  if (next.urdf != config_.urdf) throw i18n::Error("srf-simulator.world.the_urdf_of_a_robot", next.name.c_str());
-  if (!(next.pose == config_.pose)) move_to({next.pose.x, next.pose.y, next.pose.yaw}, 0.0);
-  config_ = next;
+  if (!(next.object.links == config_.object.links)) throw i18n::Error("srf-simulator.world.cannot_change_link_values_while", next.name.c_str(), kind().c_str());
+  take(next);
   return false;
 }
 
-ObjectConfig SimulatorRobot::config() const {
-  if (config_.urdf.empty()) throw i18n::Error("srf-simulator.world.not_a_robot_made_from", kind().c_str());
-  ObjectConfig out = config_;
+void SimulatorRobot::take(const RobotConfig& next) {
+  if (next.object.urdf != config_.object.urdf) throw i18n::Error("srf-simulator.world.the_urdf_of_a_robot", next.name.c_str());
+  if (const ObjectPose& at = next.object.pose; !(at == config_.object.pose)) move_to({at.x, at.y, at.yaw}, 0.0);
+  config_ = next;
+}
+
+RobotConfig SimulatorRobot::config() const {
+  if (config_.object.urdf.empty()) throw i18n::Error("srf-simulator.world.not_a_robot_made_from", kind().c_str());
+  RobotConfig whole = config_;
+  ObjectConfig& out = whole.object;
   if (std::hypot(pose.x - out.pose.x, pose.y - out.pose.y) > 1e-3 || std::abs(std::remainder(pose.theta - out.pose.yaw, 6.283185307179586)) > 1e-3) {
     const auto round = [](double value) { return std::round(value * 1e6) / 1e6 + 0.0; };
     out.pose = {round(pose.x), round(pose.y), 0.0, 0.0, 0.0, round(pose.theta)};
   }
-  return out;
+  return whole;
 }
 
-void SimulatorRobot::configure(const ObjectConfig& config) {
-  config_ = config;
+SimulatorRobot::SimulatorRobot(const RobotConfig& config) : config_(config) {
   name = config.name;
-  pose = {config.pose.x, config.pose.y, config.pose.yaw};
+  pose = {config.object.pose.x, config.object.pose.y, config.object.pose.yaw};
 }
 
 Physics& World::enable_physics(double timestep) {

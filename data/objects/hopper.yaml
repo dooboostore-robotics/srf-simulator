@@ -17,8 +17,8 @@ parts:
   solid_11: {shape: box, size: [0.024, 1.4, 0.65], color: [0.067, 0.15, 0.352], visible: false, pose: {y: -0.7, z: 1.45, pitch: 0.2985, yaw: 4.71239}}
   solid_12: {shape: box, size: [0.08, 0.08, 0.95], color: [0.067, 0.15, 0.352], visible: false, pose: {x: 0.56, y: -0.56}}
   solid_13: {shape: box, size: [1.4, 1.18, 0.02], color: [0.067, 0.15, 0.352], visible: false, pose: {x: 0.1, z: 1.04, pitch: 0.1974}}
-  mesh_1: {shape: mesh, mesh: meshes/hopper/mesh_1.obj, color: [0.067, 0.15, 0.352], texture: ../textures/metal_2.jpg, texture_size: 0.9, gloss: 0.4, contrast: 0.3}
-  mesh_2: {shape: mesh, mesh: meshes/hopper/mesh_2.obj, color: [0.4, 0.4, 0.41], texture: ../textures/metal_2.jpg, texture_size: 0.2, gloss: 0.5}
+  mesh_1: {shape: mesh, mesh: ./meshes/hopper/mesh_1.obj, color: [0.067, 0.15, 0.352], texture: ../textures/metal_2.jpg, texture_size: 0.9, gloss: 0.4, contrast: 0.3}
+  mesh_2: {shape: mesh, mesh: ./meshes/hopper/mesh_2.obj, color: [0.4, 0.4, 0.41], texture: ../textures/metal_2.jpg, texture_size: 0.2, gloss: 0.5}
   mark_1: {shape: box, size: [0.10679, 0.0006, 0.00375], color: [0.296, 0.281, 0.263], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.10202, y: -0.6045, z: 0.99212, pitch: -0.21956}}
   mark_2: {shape: box, size: [0.01051, 0.0006, 0.00797], color: [0.261, 0.284, 0.262], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.15552, y: -0.6045, z: 1.15716}}
   mark_3: {shape: box, size: [0.01755, 0.0006, 0.00862], color: [0.328, 0.303, 0.298], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.26374, y: -0.6045, z: 1.00396}}
@@ -63,8 +63,8 @@ one_of:
       solid_11: {color: [0.634, 0.43, 0.046]}
       solid_12: {color: [0.634, 0.43, 0.046]}
       solid_13: {color: [0.634, 0.43, 0.046]}
-      mesh_1: {mesh: meshes/hopper/mesh_3.obj, color: [0.634, 0.43, 0.046]}
-      mesh_2: {mesh: meshes/hopper/mesh_4.obj}
+      mesh_1: {mesh: ./meshes/hopper/mesh_3.obj, color: [0.634, 0.43, 0.046]}
+      mesh_2: {mesh: ./meshes/hopper/mesh_4.obj}
       mark_1: {size: [0.01125, 0.0006, 0.00861], color: [0.355, 0.304, 0.32], pose: {x: 0.49513, z: 0.99015, pitch: null}}
       mark_2: {size: [0.00818, 0.0006, 0.01107], color: [0.319, 0.317, 0.322], pose: {x: -0.23489, z: 1.03876}}
       mark_3: {size: [0.01674, 0.0006, 0.01734], color: [0.348, 0.35, 0.321], pose: {x: 0.4798, z: 1.12295}}
@@ -152,8 +152,8 @@ one_of:
       solid_11: {color: [0.648, 0.438, 0.062]}
       solid_12: {color: [0.648, 0.438, 0.062]}
       solid_13: {color: [0.648, 0.438, 0.062]}
-      mesh_1: {mesh: meshes/hopper/mesh_3.obj, color: [0.648, 0.438, 0.062]}
-      mesh_2: {mesh: meshes/hopper/mesh_4.obj}
+      mesh_1: {mesh: ./meshes/hopper/mesh_3.obj, color: [0.648, 0.438, 0.062]}
+      mesh_2: {mesh: ./meshes/hopper/mesh_4.obj}
       mark_1: {size: [0.04936, 0.0006, 0.00274], color: [0.285, 0.275, 0.273], pose: {x: 0.23856, z: 1.43007, pitch: 0.151}}
       mark_2: {size: [0.07412, 0.0006, 0.00271], color: [0.348, 0.338, 0.297], pose: {x: 0.48628, z: 1.00733, pitch: -0.02401}}
       mark_3: {size: [0.1003, 0.0006, 0.00304], color: [0.331, 0.3, 0.286], pose: {x: 0.04986, z: 1.16596, pitch: -0.2251}}

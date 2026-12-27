@@ -229,7 +229,7 @@ class Reader {
     std::string file = name;
     for (int i = 2; !files_.insert(file).second; ++i) file = name + "_" + std::to_string(i);
     save_obj(mesh, (folder_ / (file + ".obj")).string());
-    part["shape"] = Json("mesh"), part["mesh"] = Json(file + ".obj");
+    part["shape"] = Json("mesh"), part["mesh"] = Json("./" + file + ".obj");
     into.parts[free_name(into.parts, name)] = part;
     into.corners.insert(into.corners.end(), corners.begin(), corners.end());
   }
@@ -421,18 +421,18 @@ void write(const fs::path& path, const std::string& text) {
 
 bool is_urdf(const std::string& path) { return fs::path(path).extension() == ".urdf"; }
 
-UrdfConversion import_urdf(const std::string& urdf, const std::string& folder, const Packages& packages) {
+UrdfConversion import_urdf(const std::string& urdf, const std::string& folder, const Paths& paths) {
   const std::string wanted = plain(fs::path(urdf).stem().string());
   std::string name = wanted;
   for (int i = 2; fs::exists(fs::path(folder) / name); ++i) name = wanted + "_" + std::to_string(i);
   const fs::path to = fs::path(folder) / name;
   fs::create_directories(to);
   try {
-    Reader reader(fs::absolute(urdf).string(), to, packages);
+    Reader reader(fs::absolute(urdf).string(), to, paths.packages);
     const Json object = reader.object();
     UrdfConversion out{(to / (name + ".yaml")).string(), std::move(reader.notes)};
     srf_engine::yaml::save(object, out.file, i18n::text("srf-simulator.urdf_convert.header"));
-    (void)ObjectConfig::load(out.file, packages);  // 읽히는 것만 남긴다
+    (void)ObjectConfig::load(out.file, paths);  // 읽히는 것만 남긴다
     return out;
   } catch (...) {
     std::error_code none;

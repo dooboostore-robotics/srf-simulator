@@ -1,0 +1,27 @@
+# Franka Emika Panda + 두 손가락 (도달 0.85 m). 받침이 바닥에 고정된다
+urdf: ./franka/panda_description/urdf/panda.urdf
+objects:                                 # 처음 자세 (rad)
+  link4: {joint: {position: -1.57079}}
+  link6: {joint: {position: 1.57079}}
+  link7: {joint: {position: -0.7853}}
+  left_finger: {joint: {position: 0.04}}
+body: {link: link0, radius: 0.15, height: 1.0, friction: 0.9}
+arm:
+  joints:
+    joint1: {gain: 4500, speed_gain: 450, max_force: 87, armature: 0.1}
+    joint2: {gain: 4500, speed_gain: 450, max_force: 87, armature: 0.1}
+    joint3: {gain: 3500, speed_gain: 350, max_force: 87, armature: 0.1}
+    joint4: {gain: 3500, speed_gain: 350, max_force: 87, armature: 0.1}
+    joint5: {gain: 2000, speed_gain: 200, max_force: 12, armature: 0.1}
+    joint6: {gain: 2000, speed_gain: 200, max_force: 12, armature: 0.1}
+    joint7: {gain: 2000, speed_gain: 200, max_force: 12, armature: 0.1}
+  profile_speed: 2.0                     # rad/s
+  profile_acceleration: 7.5              # rad/s²
+  hand_speed: 0.6
+  tool: hand
+  gripper:
+    left: {link: left_finger}
+    right: {link: right_finger}
+    motor: {gain: 2000, speed_gain: 100, max_force: 70}
+    hand_speed: 0.05                     # m/s
+    pad: {size: [0.018, 0.008, 0.018], x: 0.0445, friction: 1.5, twist_friction: 0.05, contact_time: 0.005}

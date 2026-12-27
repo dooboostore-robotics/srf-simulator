@@ -8,20 +8,20 @@ friction: 0.3              # 칠한 쇠. 어림
 restitution: 0.1           # 어림
 contact_time: 0.01         # s. 어림
 parts:
-  mesh_1: {shape: mesh, mesh: meshes/forklift/mesh_7.obj, color: [0.95, 0.95, 0.9], gloss: 0.9, roughness: 0.15}
-  mesh_2: {shape: mesh, mesh: meshes/forklift/mesh_8.obj, color: [0.75, 0.06, 0.05], gloss: 0.8, roughness: 0.2}
+  mesh_1: {shape: mesh, mesh: ./meshes/forklift/mesh_7.obj, color: [0.95, 0.95, 0.9], gloss: 0.9, roughness: 0.15}
+  mesh_2: {shape: mesh, mesh: ./meshes/forklift/mesh_8.obj, color: [0.75, 0.06, 0.05], gloss: 0.8, roughness: 0.2}
   solid_1: {shape: box, size: [0.475, 0.4, 0.27], color: [0.1, 0.1, 0.11], density: 5, visible: false, pose: {x: -0.7075, z: 0.2}}
   solid_2: {shape: box, size: [0.58, 1.04, 0.6], color: [0.1, 0.1, 0.11], density: 3, visible: false, pose: {x: -0.18, z: 0.32}}
   solid_3: {shape: box, size: [0.57, 0.76, 0.3], color: [0.1, 0.1, 0.11], density: 2, visible: false, pose: {x: 0.395, z: 0.2}}
   solid_4: {shape: box, size: [0.13, 0.76, 0.6], color: [0.1, 0.1, 0.11], density: 0.5, visible: false, pose: {x: 0.615, z: 0.5}}
   solid_5: {shape: box, size: [0.45, 0.46, 0.17], color: [0.1, 0.1, 0.11], density: 0.2, visible: false, pose: {x: -0.175, z: 0.92}}
   solid_6: {shape: box, size: [0.12, 0.44, 0.57], color: [0.1, 0.1, 0.11], density: 0.2, visible: false, pose: {x: -0.44, z: 1.09}}
-  mesh_3: {shape: mesh, mesh: meshes/forklift/mesh_1.obj, color: [1, 0.55, 0.1], gloss: 0.8, roughness: 0.25, emission: 0.5, pose: {x: -0.46, y: -0.16837, z: 2.092}}
-  mesh_4: {shape: mesh, mesh: meshes/forklift/mesh_2.obj, color: [0.756, 0.433, 0.05], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.5, contrast: 0.3}
-  mesh_5: {shape: mesh, mesh: meshes/forklift/mesh_3.obj, color: [0.175, 0.192, 0.21], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.5, contrast: 0.3}
-  mesh_6: {shape: mesh, mesh: meshes/forklift/mesh_4.obj, color: [0.13, 0.13, 0.14], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.5, contrast: 0.3}
-  mesh_7: {shape: mesh, mesh: meshes/forklift/mesh_5.obj, color: [0.1, 0.1, 0.11], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.3}
-  mesh_8: {shape: mesh, mesh: meshes/forklift/mesh_6.obj, color: [0.55, 0.56, 0.58], texture: ../textures/brushed_metal.jpg, texture_size: 0.3, gloss: 0.7, metallic: 1}
+  mesh_3: {shape: mesh, mesh: ./meshes/forklift/mesh_1.obj, color: [1, 0.55, 0.1], gloss: 0.8, roughness: 0.25, emission: 0.5, pose: {x: -0.46, y: -0.16837, z: 2.092}}
+  mesh_4: {shape: mesh, mesh: ./meshes/forklift/mesh_2.obj, color: [0.756, 0.433, 0.05], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.5, contrast: 0.3}
+  mesh_5: {shape: mesh, mesh: ./meshes/forklift/mesh_3.obj, color: [0.175, 0.192, 0.21], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.5, contrast: 0.3}
+  mesh_6: {shape: mesh, mesh: ./meshes/forklift/mesh_4.obj, color: [0.13, 0.13, 0.14], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.5, contrast: 0.3}
+  mesh_7: {shape: mesh, mesh: ./meshes/forklift/mesh_5.obj, color: [0.1, 0.1, 0.11], texture: ../textures/plastic_1.jpg, texture_size: 0.4, gloss: 0.3}
+  mesh_8: {shape: mesh, mesh: ./meshes/forklift/mesh_6.obj, color: [0.55, 0.56, 0.58], texture: ../textures/brushed_metal.jpg, texture_size: 0.3, gloss: 0.7, metallic: 1}
   mark_1: {shape: box, size: [0.02251, 0.0006, 0.01026], color: [0.292, 0.302, 0.267], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.18203, y: -0.5205, z: 0.38709}}
   mark_2: {shape: box, size: [0.06748, 0.0006, 0.00276], color: [0.284, 0.246, 0.261], roughness: 0.6, collides: false, sensed: false, pose: {x: -0.16185, y: -0.5205, z: 0.37882, pitch: 0.22505}}
   mark_3: {shape: box, size: [0.02358, 0.0006, 0.01172], color: [0.327, 0.306, 0.298], roughness: 0.6, collides: false, sensed: false, pose: {x: 0.02774, y: -0.5205, z: 0.5096}}
@@ -75,11 +75,11 @@ one_of:
   shape_2:
     parts:
       mesh_3: {pose: {y: 0.05439}}
-      mesh_4: {mesh: meshes/forklift/mesh_9.obj, color: [0.603, 0.124, 0.057]}
-      mesh_5: {mesh: meshes/forklift/mesh_10.obj, color: [0.189, 0.205, 0.213]}
-      mesh_6: {mesh: meshes/forklift/mesh_11.obj}
-      mesh_7: {mesh: meshes/forklift/mesh_12.obj}
-      mesh_8: {mesh: meshes/forklift/mesh_13.obj}
+      mesh_4: {mesh: ./meshes/forklift/mesh_9.obj, color: [0.603, 0.124, 0.057]}
+      mesh_5: {mesh: ./meshes/forklift/mesh_10.obj, color: [0.189, 0.205, 0.213]}
+      mesh_6: {mesh: ./meshes/forklift/mesh_11.obj}
+      mesh_7: {mesh: ./meshes/forklift/mesh_12.obj}
+      mesh_8: {mesh: ./meshes/forklift/mesh_13.obj}
       mark_1: {size: [0.01345, 0.0006, 0.01652], color: [0.29, 0.302, 0.283], pose: {x: -0.17245, z: 0.371}}
       mark_2: {size: [0.0586, 0.0006, 0.00237], color: [0.301, 0.326, 0.308], pose: {x: -0.27231, z: 0.44045, pitch: -0.0606}}
       mark_3: {size: [0.03382, 0.0006, 0.0035], color: [0.343, 0.314, 0.298], pose: {x: -0.08457, z: 0.80103, pitch: 0.0567}}
@@ -126,11 +126,11 @@ one_of:
   shape_3:
     parts:
       mesh_3: {pose: {y: 0.24804}}
-      mesh_4: {mesh: meshes/forklift/mesh_9.obj, color: [0.099, 0.252, 0.406]}
-      mesh_5: {mesh: meshes/forklift/mesh_14.obj, color: [0.173, 0.204, 0.204]}
-      mesh_6: {mesh: meshes/forklift/mesh_15.obj}
-      mesh_7: {mesh: meshes/forklift/mesh_16.obj}
-      mesh_8: {mesh: meshes/forklift/mesh_17.obj}
+      mesh_4: {mesh: ./meshes/forklift/mesh_9.obj, color: [0.099, 0.252, 0.406]}
+      mesh_5: {mesh: ./meshes/forklift/mesh_14.obj, color: [0.173, 0.204, 0.204]}
+      mesh_6: {mesh: ./meshes/forklift/mesh_15.obj}
+      mesh_7: {mesh: ./meshes/forklift/mesh_16.obj}
+      mesh_8: {mesh: ./meshes/forklift/mesh_17.obj}
       mark_1: {size: [0.02065, 0.0006, 0.01351], color: [0.32, 0.293, 0.294], pose: {x: -0.00886, z: 0.37248}}
       mark_2: {size: [0.10786, 0.0006, 0.00308], color: [0.304, 0.29, 0.276], pose: {x: -0.31719, z: 0.43472, pitch: 0.20756}}
       mark_3: {size: [0.09236, 0.0006, 0.00244], color: [0.324, 0.322, 0.315], pose: {x: -0.31129, z: 0.50641, pitch: 0.01048}}
@@ -176,11 +176,11 @@ one_of:
   shape_4:
     parts:
       mesh_3: {pose: {y: -0.0826, z: 2.012}}
-      mesh_4: {mesh: meshes/forklift/mesh_9.obj, color: [0.157, 0.324, 0.171]}
-      mesh_5: {mesh: meshes/forklift/mesh_18.obj, color: [0.216, 0.219, 0.22]}
-      mesh_6: {mesh: meshes/forklift/mesh_19.obj}
-      mesh_7: {mesh: meshes/forklift/mesh_20.obj}
-      mesh_8: {mesh: meshes/forklift/mesh_21.obj}
+      mesh_4: {mesh: ./meshes/forklift/mesh_9.obj, color: [0.157, 0.324, 0.171]}
+      mesh_5: {mesh: ./meshes/forklift/mesh_18.obj, color: [0.216, 0.219, 0.22]}
+      mesh_6: {mesh: ./meshes/forklift/mesh_19.obj}
+      mesh_7: {mesh: ./meshes/forklift/mesh_20.obj}
+      mesh_8: {mesh: ./meshes/forklift/mesh_21.obj}
       mark_1: {size: [0.09786, 0.0006, 0.00275], color: [0.292, 0.249, 0.253], pose: {x: -0.30198, z: 0.59654, pitch: 0.03991}}
       mark_2: {size: [0.0809, 0.0006, 0.00233], color: [0.305, 0.266, 0.258], pose: {x: -0.30008, z: 0.67759, pitch: -0.24949}}
       mark_3: {size: [0.05424, 0.0006, 0.00259], color: [0.299, 0.274, 0.274], pose: {x: -0.10272, z: 0.48877, pitch: 0.00305}}
@@ -237,10 +237,10 @@ objects:
     friction: 0.3          # 닳은 쇠 ↔ 나무 팔레트. 어림
     parts:
       solid_1: {shape: box, size: [0.04, 0.9, 0.43], color: [0.1, 0.1, 0.11], visible: false, pose: {x: -0.027, z: 0.065}}
-      mesh_1: {shape: mesh, mesh: meshes/forklift/forks_mesh_22.obj, color: [0.15, 0.15, 0.16], texture: ../textures/metal_2.jpg, texture_size: 0.4, gloss: 0.4, contrast: 0.4}
-      mesh_2: {shape: mesh, mesh: meshes/forklift/forks_mesh_23.obj, color: [0.55, 0.1, 0.06], texture: ../textures/metal_2.jpg, texture_size: 0.4, gloss: 0.3, contrast: 0.4}
-      mesh_3: {shape: mesh, mesh: meshes/forklift/forks_mesh_24.obj, color: [0.1, 0.1, 0.11], texture: ../textures/metal_2.jpg, texture_size: 0.6, gloss: 0.4, contrast: 0.3}
-      mesh_4: {shape: mesh, mesh: meshes/forklift/forks_mesh_25.obj, color: [0.55, 0.56, 0.58], texture: ../textures/brushed_metal.jpg, texture_size: 0.3, gloss: 0.7, metallic: 1}
+      mesh_1: {shape: mesh, mesh: ./meshes/forklift/forks_mesh_22.obj, color: [0.15, 0.15, 0.16], texture: ../textures/metal_2.jpg, texture_size: 0.4, gloss: 0.4, contrast: 0.4}
+      mesh_2: {shape: mesh, mesh: ./meshes/forklift/forks_mesh_23.obj, color: [0.55, 0.1, 0.06], texture: ../textures/metal_2.jpg, texture_size: 0.4, gloss: 0.3, contrast: 0.4}
+      mesh_3: {shape: mesh, mesh: ./meshes/forklift/forks_mesh_24.obj, color: [0.1, 0.1, 0.11], texture: ../textures/metal_2.jpg, texture_size: 0.6, gloss: 0.4, contrast: 0.3}
+      mesh_4: {shape: mesh, mesh: ./meshes/forklift/forks_mesh_25.obj, color: [0.55, 0.56, 0.58], texture: ../textures/brushed_metal.jpg, texture_size: 0.3, gloss: 0.7, metallic: 1}
       solid_2: {shape: box, size: [1.15, 0.1, 0.035], color: [0.1, 0.1, 0.11], visible: false, pose: {x: 0.575, y: -0.29}}
       solid_3: {shape: box, size: [0.036, 0.1, 0.465], color: [0.1, 0.1, 0.11], visible: false, pose: {x: 0.018, y: -0.29, z: 0.035}}
       solid_4: {shape: box, size: [1.15, 0.1, 0.035], color: [0.1, 0.1, 0.11], visible: false, pose: {x: 0.575, y: 0.29}}
@@ -249,10 +249,10 @@ objects:
     one_of:
       shape_2:
         parts:
-          mesh_1: {mesh: meshes/forklift/forks_mesh_26.obj}
-          mesh_2: {mesh: meshes/forklift/forks_mesh_27.obj}
-          mesh_3: {mesh: meshes/forklift/forks_mesh_28.obj}
-          mesh_4: {mesh: meshes/forklift/forks_mesh_29.obj}
+          mesh_1: {mesh: ./meshes/forklift/forks_mesh_26.obj}
+          mesh_2: {mesh: ./meshes/forklift/forks_mesh_27.obj}
+          mesh_3: {mesh: ./meshes/forklift/forks_mesh_28.obj}
+          mesh_4: {mesh: ./meshes/forklift/forks_mesh_29.obj}
           solid_2: {size: [0.92, 0.1, 0.035], pose: {x: 0.46, y: -0.25}}
           solid_3: {pose: {y: -0.25}}
           solid_4: {size: [0.92, 0.1, 0.035], pose: {x: 0.46, y: 0.25}}
@@ -260,10 +260,10 @@ objects:
           solid_6: {size: [0.032, 0.9, 0.60719]}
       shape_3:
         parts:
-          mesh_1: {mesh: meshes/forklift/forks_mesh_30.obj}
-          mesh_2: {mesh: meshes/forklift/forks_mesh_31.obj}
-          mesh_3: {mesh: meshes/forklift/forks_mesh_32.obj}
-          mesh_4: {mesh: meshes/forklift/forks_mesh_33.obj}
+          mesh_1: {mesh: ./meshes/forklift/forks_mesh_30.obj}
+          mesh_2: {mesh: ./meshes/forklift/forks_mesh_31.obj}
+          mesh_3: {mesh: ./meshes/forklift/forks_mesh_32.obj}
+          mesh_4: {mesh: ./meshes/forklift/forks_mesh_33.obj}
           solid_2: {size: [1.07, 0.1, 0.035], pose: {x: 0.535, y: -0.21}}
           solid_3: {pose: {y: -0.21}}
           solid_4: {size: [1.07, 0.1, 0.035], pose: {x: 0.535, y: 0.21}}
@@ -271,10 +271,10 @@ objects:
           solid_6: {size: [0.032, 0.9, 0.54451]}
       shape_4:
         parts:
-          mesh_1: {mesh: meshes/forklift/forks_mesh_34.obj}
-          mesh_2: {mesh: meshes/forklift/forks_mesh_35.obj, color: [0.7, 0.55, 0.06]}
-          mesh_3: {mesh: meshes/forklift/forks_mesh_36.obj}
-          mesh_4: {mesh: meshes/forklift/forks_mesh_29.obj}
+          mesh_1: {mesh: ./meshes/forklift/forks_mesh_34.obj}
+          mesh_2: {mesh: ./meshes/forklift/forks_mesh_35.obj, color: [0.7, 0.55, 0.06]}
+          mesh_3: {mesh: ./meshes/forklift/forks_mesh_36.obj}
+          mesh_4: {mesh: ./meshes/forklift/forks_mesh_29.obj}
           solid_2: {pose: {y: -0.25}}
           solid_3: {pose: {y: -0.25}}
           solid_4: {pose: {y: 0.25}}
@@ -291,8 +291,8 @@ objects:
     restitution: 0.1
     contact_time: 0.01
     parts:
-      mesh_1: {shape: mesh, mesh: meshes/forklift/front_left_mesh_37.obj, color: [0.6, 0.6, 0.58], texture: ../textures/rubber.jpg, texture_size: 0.2, gloss: 0.1}
-      mesh_2: {shape: mesh, mesh: meshes/forklift/front_left_mesh_38.obj, color: [0.58, 0.58, 0.56], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.5, contrast: 0.3}
+      mesh_1: {shape: mesh, mesh: ./meshes/forklift/front_left_mesh_37.obj, color: [0.6, 0.6, 0.58], texture: ../textures/rubber.jpg, texture_size: 0.2, gloss: 0.1}
+      mesh_2: {shape: mesh, mesh: ./meshes/forklift/front_left_mesh_38.obj, color: [0.58, 0.58, 0.56], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.5, contrast: 0.3}
       solid_1: {shape: cylinder, radius: 0.228, height: 0.15, color: [0.1, 0.1, 0.11], visible: false, pose: {z: -0.075, pitch: 1.5708, yaw: 1.5708}}
     pose: {x: 0.45, y: 0.465, z: 0.228}
     joint: {type: continuous, axis: [0, 1, 0], damping: 1.0, friction: 600}   # 주차 브레이크 (N·m). 굴리려면 friction 을 5 로
@@ -305,8 +305,8 @@ objects:
     restitution: 0.1
     contact_time: 0.01
     parts:
-      mesh_1: {shape: mesh, mesh: meshes/forklift/front_left_mesh_37.obj, color: [0.6, 0.6, 0.58], texture: ../textures/rubber.jpg, texture_size: 0.2, gloss: 0.1}
-      mesh_2: {shape: mesh, mesh: meshes/forklift/front_left_mesh_38.obj, color: [0.58, 0.58, 0.56], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.5, contrast: 0.3}
+      mesh_1: {shape: mesh, mesh: ./meshes/forklift/front_left_mesh_37.obj, color: [0.6, 0.6, 0.58], texture: ../textures/rubber.jpg, texture_size: 0.2, gloss: 0.1}
+      mesh_2: {shape: mesh, mesh: ./meshes/forklift/front_left_mesh_38.obj, color: [0.58, 0.58, 0.56], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.5, contrast: 0.3}
       solid_1: {shape: cylinder, radius: 0.228, height: 0.15, color: [0.1, 0.1, 0.11], visible: false, pose: {z: -0.075, pitch: 1.5708, yaw: 1.5708}}
     pose: {x: 0.45, y: -0.465, z: 0.228, yaw: 3.14159265}
     joint: {type: continuous, axis: [0, -1, 0], damping: 1.0, friction: 600}   # 주차 브레이크 (N·m). 굴리려면 friction 을 5 로
@@ -330,8 +330,8 @@ objects:
         restitution: 0.1
         contact_time: 0.01
         parts:
-          mesh_1: {shape: mesh, mesh: meshes/forklift/steer_left.wheel_mesh_39.obj, color: [0.6, 0.6, 0.58], texture: ../textures/rubber.jpg, texture_size: 0.2, gloss: 0.1}
-          mesh_2: {shape: mesh, mesh: meshes/forklift/steer_left.wheel_mesh_40.obj, color: [0.58, 0.58, 0.56], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.5, contrast: 0.3}
+          mesh_1: {shape: mesh, mesh: ./meshes/forklift/steer_left.wheel_mesh_39.obj, color: [0.6, 0.6, 0.58], texture: ../textures/rubber.jpg, texture_size: 0.2, gloss: 0.1}
+          mesh_2: {shape: mesh, mesh: ./meshes/forklift/steer_left.wheel_mesh_40.obj, color: [0.58, 0.58, 0.56], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.5, contrast: 0.3}
           solid_1: {shape: cylinder, radius: 0.203, height: 0.136, color: [0.1, 0.1, 0.11], visible: false, pose: {z: -0.068, pitch: 1.5708, yaw: 1.5708}}
         joint: {type: continuous, axis: [0, 1, 0], damping: 1.0, friction: 5}
   steer_right:
@@ -354,8 +354,8 @@ objects:
         restitution: 0.1
         contact_time: 0.01
         parts:
-          mesh_1: {shape: mesh, mesh: meshes/forklift/steer_left.wheel_mesh_39.obj, color: [0.6, 0.6, 0.58], texture: ../textures/rubber.jpg, texture_size: 0.2, gloss: 0.1}
-          mesh_2: {shape: mesh, mesh: meshes/forklift/steer_left.wheel_mesh_40.obj, color: [0.58, 0.58, 0.56], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.5, contrast: 0.3}
+          mesh_1: {shape: mesh, mesh: ./meshes/forklift/steer_left.wheel_mesh_39.obj, color: [0.6, 0.6, 0.58], texture: ../textures/rubber.jpg, texture_size: 0.2, gloss: 0.1}
+          mesh_2: {shape: mesh, mesh: ./meshes/forklift/steer_left.wheel_mesh_40.obj, color: [0.58, 0.58, 0.56], texture: ../textures/metal_2.jpg, texture_size: 1.2, gloss: 0.5, contrast: 0.3}
           solid_1: {shape: cylinder, radius: 0.203, height: 0.136, color: [0.1, 0.1, 0.11], visible: false, pose: {z: -0.068, pitch: 1.5708, yaw: 1.5708}}
         pose: {yaw: 3.14159265}
         joint: {type: continuous, axis: [0, -1, 0], damping: 1.0, friction: 5}

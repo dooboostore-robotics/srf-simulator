@@ -29,17 +29,17 @@ namespace {
 
 namespace fs = std::filesystem;
 
-ConfigNode read(const std::string& path, const Packages& packages, const Texts& texts) {
+ConfigNode read(const std::string& path, const Paths& paths, const Texts& texts) {
   srf_engine::ConfigFileOptions options;
-  options.packages = packages;
+  options.paths = paths;
   options.texts = texts;
-  options.paths = {"mesh", "texture", "urdf", "srdf"};
+  options.path_fields = {"mesh", "texture", "urdf", "srdf"};
   options.removable = {"objects", "robots", "one_of"}, options.variants = "one_of";
   return srf_engine::load_config_file(path, options);
 }
 
 // 읽을 파일: 경로 그대로, 또는 package://<이름>/…
-std::string file_of(const std::string& path, const Packages& packages) { return srf_engine::resolve_package_uri(packages, path).value_or(path); }
+std::string file_of(const std::string& path, const Paths& paths) { return srf_engine::resolve_package_uri(paths.packages, path).value_or(path); }
 
 std::string stem(const std::string& path) { return fs::path(path).stem().string(); }
 // 저장이 시작할 글: 연 파일. 맨 위에서 물려받는 파일은 save 가 다 풀어 쓰므로 주석이 안 맞는다: 새 글로
@@ -51,12 +51,12 @@ std::string opened(const std::string& path) {
 }
 std::string file_name(const std::string& path) { return fs::path(path).filename().string(); }
 // save_changes 가 시작할 글: 이미 같은 파일을 물려받는 파일이면 그 글 (다이얼을 되풀이해 저장해도 주석이 남는다), 아니면 새 글
-std::string opened_changes(const std::string& path, const std::string& base, const Packages& packages) {
+std::string opened_changes(const std::string& path, const std::string& base, const Paths& paths) {
   if (!fs::exists(path)) return {};
   std::stringstream text;
   text << std::ifstream(path).rdbuf();
   const Json document = srf_engine::yaml::parse(text.str());
-  return document["extends"].as_string() == srf_engine::portable_path(base, path, packages) ? path : std::string();
+  return document["extends"].as_string() == srf_engine::portable_path(base, path, paths) ? path : std::string();
 }
 
 template <class T>
@@ -351,7 +351,7 @@ double tidy(double value) {  // 곱했다 나눈 값의 끝자리: 유효 숫자
   return std::round(value * unit) / unit;
 }
 
-void write_part(Json& out, const SolidPart& part, const std::string& mesh_name, const std::string& file, const Packages& packages) {
+void write_part(Json& out, const SolidPart& part, const std::string& mesh_name, const std::string& file, const Paths& paths) {
   out["shape"] = Json(std::find_if(kShapes.begin(), kShapes.end(), [&](const auto& entry) { return entry.second == part.shape; })->first);
   const auto written = [&](double length) { return part.scale == 1.0 ? length : tidy(length / part.scale); };
   switch (part.shape) {
@@ -362,14 +362,14 @@ void write_part(Json& out, const SolidPart& part, const std::string& mesh_name, 
     case SolidShape::Mesh: {
       std::string mesh = part.mesh_file;
       if (mesh.empty()) save_obj(*part.mesh, mesh = (fs::path(file).parent_path() / "meshes" / (mesh_name + ".obj")).string());
-      out["mesh"] = Json(srf_engine::portable_path(mesh, file, packages));
+      out["mesh"] = Json(srf_engine::portable_path(mesh, file, paths));
       break;
     }
   }
   put(out, "scale", part.scale, 1.0);
   const SolidPart usual;
   if (part.color != usual.color) out["color"] = list(part.color);
-  if (!part.surface.texture.empty()) out["texture"] = Json(srf_engine::portable_path(texture_path(part.surface.texture), file, packages));
+  if (!part.surface.texture.empty()) out["texture"] = Json(srf_engine::portable_path(texture_path(part.surface.texture), file, paths));
   put(out, "texture_size", part.surface.size, 1.0), put(out, "gloss", part.surface.gloss, 0.0), put(out, "opacity", part.surface.opacity, 1.0);
   put(out, "contrast", part.surface.contrast, 1.0), put(out, "roughness", part.surface.roughness), put(out, "metallic", part.surface.metallic);
   put(out, "emission", part.emission, 0.0), put(out, "collides", part.collides, part.shape != SolidShape::Mesh);
@@ -378,9 +378,9 @@ void write_part(Json& out, const SolidPart& part, const std::string& mesh_name, 
 }
 
 // extends 를 살려 적는다: 물려받은 파일이 있으면 그것과 다른 칸만
-Json inherit(const Json& now, const std::string& source, const Json& base, const std::string& file, const Packages& packages) {
+Json inherit(const Json& now, const std::string& source, const Json& base, const std::string& file, const Paths& paths) {
   Json out = Json::object();
-  out["extends"] = Json(srf_engine::portable_path(source, file, packages));
+  out["extends"] = Json(srf_engine::portable_path(source, file, paths));
   const Json changes = srf_engine::config_changes(base, now);
   for (const auto& [key, value] : changes.as_object()) out[key] = value;
   return out;
@@ -401,12 +401,12 @@ LinkConfigs merged(LinkConfigs base, const LinkConfigs& over) {
   return base;
 }
 
-Packages with_simulator_package(Packages packages) {
+Paths with_simulator_package(Paths paths) {
   const std::string data = fs::path(texture_path("x")).parent_path().parent_path().string();
-  if (const auto found = packages.find("srf_simulator"); found != packages.end())
+  if (const auto found = paths.packages.find("srf_simulator"); found != paths.packages.end())
     throw i18n::Error("srf-simulator.config.the_package_name_srf_simulator", found->second.c_str());
-  packages["srf_simulator"] = data;
-  return packages;
+  paths.packages["srf_simulator"] = data;
+  return paths;
 }
 
 // ---- 물건 ----
@@ -684,6 +684,9 @@ const std::vector<std::string> kShapeFields = [] {
   return out;
 }();
 
+// 로봇 파일에만 있는 칸: 몸을 움직이는 법
+const std::vector<std::string> kRobotFields{"body", "drive", "lidar", "imu", "arm", "legs", "fly", "noise", "current_ratio", "command_delay", "status_delay"};
+
 // 모양의 칸만 (kShapeFields)
 void read_shape(const ConfigNode& node, ObjectConfig& out) {
   if (node.has("shape")) out.parts.emplace_back("", read_part(node, false));
@@ -716,7 +719,9 @@ ObjectConfig read_object(const ConfigNode& node, const std::string& name, const 
   std::vector<std::string> known{"urdf", "body_type", "pose", "joint", "one_of", "seed", "soft", "path", "belt", "articulated", "about"};
   for (const auto& field : names(true)) known.push_back(field);
   known.insert(known.end(), kShapeFields.begin(), kShapeFields.end());
-  node.only(known);
+  std::vector<std::string> all = known;
+  if (node.has("urdf")) all.insert(all.end(), kRobotFields.begin(), kRobotFields.end());  // 로봇 파일의 몸
+  node.only(all);
 
   ObjectConfig out;
   out.name = name;
@@ -811,23 +816,23 @@ ObjectConfig read_object(const ConfigNode& node, const std::string& name, const 
 }
 }  // namespace
 
-ObjectConfig ObjectConfig::load(const std::string& name, const Packages& packages, const Texts& texts) {
-  const std::string path = file_of(name, packages);
-  ObjectConfig out = from(read(path, packages, texts), stem(path));
-  out.source = path, out.packages = packages;
+ObjectConfig ObjectConfig::load(const std::string& name, const Paths& paths, const Texts& texts) {
+  const std::string path = file_of(name, paths);
+  ObjectConfig out = from(read(path, paths, texts), stem(path));
+  out.source = path, out.packages = paths.packages;
   return out;
 }
 
 namespace {
-void write_shape(Json& out, const ObjectConfig& object, const std::string& mesh_name, const std::string& file, const Packages& packages) {
+void write_shape(Json& out, const ObjectConfig& object, const std::string& mesh_name, const std::string& file, const Paths& paths) {
   Json parts = Json::object();
   for (const auto& [name, part] : object.parts) {
     if (name.empty()) {
-      write_part(out, part, mesh_name, file, packages);
+      write_part(out, part, mesh_name, file, paths);
       continue;
     }
     Json one = Json::object();
-    write_part(one, part, mesh_name + "_" + name, file, packages);
+    write_part(one, part, mesh_name + "_" + name, file, paths);
     if (part.x != 0.0 || part.y != 0.0 || part.z0 != 0.0 || part.pitch != 0.0 || part.yaw != 0.0) one["pose"] = write_pose({part.x, part.y, part.z0, 0.0, part.pitch, part.yaw});
     parts[name] = one;
   }
@@ -845,14 +850,14 @@ void write_shape(Json& out, const ObjectConfig& object, const std::string& mesh_
   if (object.contact_shadow != ContactShadow::Footprint) out["contact_shadow"] = Json(object.contact_shadow == ContactShadow::Edge ? "edge" : "none");
 }
 
-Json list_changes(const std::vector<ObjectConfig>& base, const std::vector<ObjectConfig>& now, const std::string& file, const Packages& packages);
+Json list_changes(const std::vector<ObjectConfig>& base, const std::vector<ObjectConfig>& now, const std::string& file, const Paths& paths);
 
-Json object_values(const ObjectConfig& object, const std::string& file, const Packages& packages) {
+Json object_values(const ObjectConfig& object, const std::string& file, const Paths& paths) {
   Json out = Json::object();
   put(out["about"], "source", object.about.source, {}), put(out["about"], "license", object.about.license, {});
   if (object.about == AboutConfig{}) out = Json::object();
   if (!object.urdf.empty()) {
-    out["urdf"] = Json(srf_engine::portable_path(object.urdf, file, packages));
+    out["urdf"] = Json(srf_engine::portable_path(object.urdf, file, paths));
     if (object.body_type == BodyType::Static) out["body_type"] = Json("static");
     if (!(object.pose == ObjectPose{})) out["pose"] = write_pose(object.pose);
     if (const Json links = write_links(object.links); !links.as_object().empty()) out["objects"] = links;
@@ -863,14 +868,14 @@ Json object_values(const ObjectConfig& object, const std::string& file, const Pa
   if (object.seed) out["seed"] = write_seed(*object.seed);
   if (object.soft) out["soft"] = write_soft(*object.soft);
   Json base = Json::object();
-  write_shape(base, object, object.name, file, packages);
+  write_shape(base, object, object.name, file, paths);
   for (const auto& [key, value] : base.as_object()) out[key] = value;
   if (object.scale != 1.0) out["scale"] = object.scale;
   for (const auto& shape : object.one_of) {
     Json one = Json::object();
-    write_shape(one, shape, object.name + "_" + shape.name, file, packages);
+    write_shape(one, shape, object.name + "_" + shape.name, file, paths);
     Json changes = srf_engine::config_changes(base, one);
-    if (shape.own_objects) if (const Json objects = list_changes(object.objects, shape.objects, file, packages); !objects.as_object().empty()) changes["objects"] = objects;
+    if (shape.own_objects) if (const Json objects = list_changes(object.objects, shape.objects, file, paths); !objects.as_object().empty()) changes["objects"] = objects;
     out["one_of"][shape.name] = changes;
   }
   if (!(object.pose == ObjectPose{})) out["pose"] = write_pose(object.pose);
@@ -887,15 +892,15 @@ const ObjectConfig* named(const std::vector<ObjectConfig>& objects, const std::s
 }
 
 // 여기부터 Json ObjectConfig::to_json 까지는 as_written 을 거친 것만 받는다
-Json object_changes(const ObjectConfig& base, const ObjectConfig& now, const std::string& file, const Packages& packages);
-Json whole(const ObjectConfig& object, const std::string& file, const Packages& packages);
+Json object_changes(const ObjectConfig& base, const ObjectConfig& now, const std::string& file, const Paths& paths);
+Json whole(const ObjectConfig& object, const std::string& file, const Paths& paths);
 
 // 견주려고 펼친 것: 안의 물건들의 모든 칸
-Json spread(const std::vector<ObjectConfig>& objects, const std::string& file, const Packages& packages) {
+Json spread(const std::vector<ObjectConfig>& objects, const std::string& file, const Paths& paths) {
   Json out = Json::object();
   for (const auto& object : objects) {
-    out[object.name] = object_values(object, file, packages);
-    if (!object.objects.empty()) out[object.name]["objects"] = spread(object.objects, file, packages);
+    out[object.name] = object_values(object, file, paths);
+    if (!object.objects.empty()) out[object.name]["objects"] = spread(object.objects, file, paths);
   }
   return out;
 }
@@ -915,72 +920,72 @@ Json over_inherited(const Json& inherited, Json one, const Json& shape) {
 }
 
 // base 의 물건들을 now 로 만들려면: 바뀐 것, 더한 것, 뺀 것 (null)
-Json list_changes(const std::vector<ObjectConfig>& base, const std::vector<ObjectConfig>& now, const std::string& file, const Packages& packages) {
+Json list_changes(const std::vector<ObjectConfig>& base, const std::vector<ObjectConfig>& now, const std::string& file, const Paths& paths) {
   Json out = Json::object();
   for (const auto& object : now) {
     const ObjectConfig* before = named(base, object.name);
-    if (before == nullptr) out[object.name] = whole(object, file, packages);
-    else if (const Json changes = object_changes(*before, object, file, packages); !changes.as_object().empty()) out[object.name] = changes;
+    if (before == nullptr) out[object.name] = whole(object, file, paths);
+    else if (const Json changes = object_changes(*before, object, file, paths); !changes.as_object().empty()) out[object.name] = changes;
   }
   for (const auto& object : base) if (named(now, object.name) == nullptr) out[object.name] = Json();
   return out;
 }
 
 // 줄인 글 (extends) 끼리가 아니라 펼친 값끼리 견준다: 밑에서 덮은 값을 물건 파일의 값으로 되돌린 것도 값으로 적힌다
-Json object_changes(const ObjectConfig& base, const ObjectConfig& now, const std::string& file, const Packages& packages) {
-  Json out = Json::object(), under = object_values(base, file, packages);
+Json object_changes(const ObjectConfig& base, const ObjectConfig& now, const std::string& file, const Paths& paths) {
+  Json out = Json::object(), under = object_values(base, file, paths);
   std::vector<ObjectConfig> inside = base.objects;
   if (!now.source.empty() && now.source != base.source) {  // 다른 물건 파일로 바꿨다: 그 파일이 base 위에 덮인다
-    const ObjectConfig file_object = as_written(ObjectConfig::load(now.source, packages));
-    out["extends"] = Json(srf_engine::portable_path(now.source, file, packages));
-    under = srf_engine::yaml::merge(under, object_values(file_object, file, packages));
+    const ObjectConfig file_object = as_written(ObjectConfig::load(now.source, paths));
+    out["extends"] = Json(srf_engine::portable_path(now.source, file, paths));
+    under = srf_engine::yaml::merge(under, object_values(file_object, file, paths));
     for (const auto& object : file_object.objects) {
       std::erase_if(inside, [&](const auto& other) { return other.name == object.name; });
       inside.push_back(object);
     }
   }
-  Json values = object_values(now, file, packages);
+  Json values = object_values(now, file, paths);
   for (const auto& shape : now.one_of) {
     if (!under.contains("one_of") || !under["one_of"].contains(shape.name)) continue;
     Json whole = Json::object();
-    write_shape(whole, shape, now.name + "_" + shape.name, file, packages);
-    if (under["one_of"][shape.name].contains("objects")) whole["objects"] = spread(shape.own_objects ? shape.objects : now.objects, file, packages);
+    write_shape(whole, shape, now.name + "_" + shape.name, file, paths);
+    if (under["one_of"][shape.name].contains("objects")) whole["objects"] = spread(shape.own_objects ? shape.objects : now.objects, file, paths);
     values["one_of"][shape.name] = over_inherited(under["one_of"][shape.name], values["one_of"][shape.name], whole);
   }
   const Json changes = srf_engine::config_changes(under, values);
   for (const auto& [key, value] : changes.as_object()) out[key] = value;
-  if (const Json children = list_changes(inside, now.objects, file, packages); !children.as_object().empty()) out["objects"] = children;
+  if (const Json children = list_changes(inside, now.objects, file, paths); !children.as_object().empty()) out["objects"] = children;
   return out;
 }
 
-Json whole(const ObjectConfig& object, const std::string& file, const Packages& packages) {
+Json whole(const ObjectConfig& object, const std::string& file, const Paths& paths) {
   Json out = Json::object();
   if (object.source.empty()) {
-    out = object_values(object, file, packages);
-    if (!object.objects.empty()) out["objects"] = list_changes({}, object.objects, file, packages);
+    out = object_values(object, file, paths);
+    if (!object.objects.empty()) out["objects"] = list_changes({}, object.objects, file, paths);
     return out;
   }
-  out["extends"] = Json(srf_engine::portable_path(object.source, file, packages));
-  const Json changes = object_changes(as_written(ObjectConfig::load(object.source, packages)), object, file, packages);
+  out["extends"] = Json(srf_engine::portable_path(object.source, file, paths));
+  const Json changes = object_changes(as_written(ObjectConfig::load(object.source, paths)), object, file, paths);
   for (const auto& [key, value] : changes.as_object()) out[key] = value;
   return out;
 }
 }  // namespace
 
-Json ObjectConfig::to_json(const std::string& file, const Packages& packages) const { return whole(as_written(*this), file, packages); }
+Json ObjectConfig::to_json(const std::string& file, const Paths& paths) const { return whole(as_written(*this), file, paths); }
 
-void ObjectConfig::save(const std::string& path, const Packages& packages) const {
+void ObjectConfig::save(const std::string& path, const Paths& paths) const {
   const ObjectConfig object = as_written(*this);
-  Json out = object_values(object, path, packages);
-  if (!objects.empty()) out["objects"] = list_changes({}, object.objects, path, packages);
+  Json out = object_values(object, path, paths);
+  if (!objects.empty()) out["objects"] = list_changes({}, object.objects, path, paths);
   srf_engine::yaml::save_update(out, path, "");
 }
 
-void ObjectConfig::save_changes(const std::string& path, const std::string& base, const Packages& packages) const {
+void ObjectConfig::save_changes(const std::string& path, const std::string& base, const Paths& paths) const {
   refuse_overwrite(path, base);
   ObjectConfig now = *this;
   now.source = base;
-  srf_engine::yaml::save_update(now.to_json(path, packages), path, opened_changes(path, base, packages));
+  srf_engine::yaml::save_update(now.to_json(path, paths), path, opened_changes(path, base, paths));
 }
 
 // ---- 물성 ----
@@ -997,12 +1002,13 @@ Json physics_values(const PhysicsConfig& config) {
   for (const auto& [name, links] : config.links) if (!links.empty()) objects[name]["objects"] = write_links(links);
   if (!objects.as_object().empty()) out["objects"] = objects;
   for (const auto& [name, physics] : config.robots) if (physics != RobotPhysics{}) write_robot_physics(out["robots"][name], physics);
+  for (const auto& [name, links] : config.robot_links) if (!links.empty()) out["robots"][name]["objects"] = write_links(links);
   return out;
 }
 }  // namespace
 
-PhysicsConfig PhysicsConfig::load(const std::string& path, const Packages& packages, const Texts& texts) {
-  const ConfigNode root = read(path, packages, texts);
+PhysicsConfig PhysicsConfig::load(const std::string& path, const Paths& paths, const Texts& texts) {
+  const ConfigNode root = read(path, paths, texts);
   root.only({"ground", "objects", "robots"});
   PhysicsConfig out;
   out.path = path;
@@ -1016,9 +1022,10 @@ PhysicsConfig PhysicsConfig::load(const std::string& path, const Packages& packa
     if (node.has("objects")) out.links[name] = read_links(node.map("objects"), "");
   }
   for (const auto& [name, node] : root.map("robots").maps()) {
-    node.only({"drive", "current_ratio", "command_delay", "status_delay"}), node.map("drive").only({"left", "right"});
+    node.only({"objects", "drive", "current_ratio", "command_delay", "status_delay"}), node.map("drive").only({"left", "right"});
     for (const char* side : {"left", "right"}) node.map("drive").map(side).only({"speed_ratio"});
-    out.robots[name] = read_robot_physics(node);
+    if (const RobotPhysics physics = read_robot_physics(node); physics != RobotPhysics{}) out.robots[name] = physics;
+    if (node.has("objects")) out.robot_links[name] = read_links(node.map("objects"), "");
   }
   return out;
 }
@@ -1028,9 +1035,9 @@ void PhysicsConfig::save(const std::string& file, const std::string& header) con
   else srf_engine::yaml::save(physics_values(*this), file, header);  // 머리글을 주면 그 파일은 도구의 것이다: 통째로 새로
 }
 
-void PhysicsConfig::save_changes(const std::string& file, const std::string& base, const Packages& packages) const {
+void PhysicsConfig::save_changes(const std::string& file, const std::string& base, const Paths& paths) const {
   refuse_overwrite(file, base);
-  srf_engine::yaml::save_update(inherit(physics_values(*this), base, physics_values(load(base, packages)), file, packages), file, opened_changes(file, base, packages));
+  srf_engine::yaml::save_update(inherit(physics_values(*this), base, physics_values(load(base, paths)), file, paths), file, opened_changes(file, base, paths));
 }
 
 // ---- 월드 ----
@@ -1045,12 +1052,6 @@ const std::vector<std::pair<std::string, std::optional<std::array<double, 3>> Li
 }  // namespace
 
 namespace {
-const ObjectConfig* find_object(const std::vector<ObjectConfig>& objects, const std::string& path) {
-  const auto slash = path.find('/');
-  const ObjectConfig* found = named(objects, path.substr(0, slash));
-  return slash == std::string::npos || found == nullptr ? found : find_object(found->objects, path.substr(slash + 1));
-}
-
 // 숫자 칸의 표: 이름 → 자리, 0 도 되나, 안 적어도 되나 (0 이거나 처음 값)
 template <class T>
 struct Entry {
@@ -1063,6 +1064,7 @@ using Entries = std::vector<Entry<T>>;
 const Entries<BodyConfig> kBody{{"radius", &BodyConfig::radius}, {"height", &BodyConfig::height}, {"friction", &BodyConfig::friction, Entry<BodyConfig>::Optional},
                                 {"joint_damping", &BodyConfig::joint_damping, Entry<BodyConfig>::Optional}, {"joint_armature", &BodyConfig::joint_armature, Entry<BodyConfig>::Optional}};
 const Entries<DriveConfig> kDrive{{"wheel_radius", &DriveConfig::wheel_radius}, {"wheel_separation", &DriveConfig::wheel_separation}, {"tire_friction", &DriveConfig::tire_friction, Entry<DriveConfig>::Optional}};
+const Entries<DriveConfig::Rubber> kRubber{{"elasticity", &DriveConfig::Rubber::elasticity}, {"thickness", &DriveConfig::Rubber::thickness}};
 const Entries<DriveConfig::Caster> kCaster{{"radius", &DriveConfig::Caster::radius}, {"friction", &DriveConfig::Caster::friction, Entry<DriveConfig::Caster>::Zero}};
 const Entries<MotorConfig> kWheelMotor{{"gain", &MotorConfig::gain}, {"max_force", &MotorConfig::max_force}, {"max_speed", &MotorConfig::max_speed, Entry<MotorConfig>::Optional}};
 const Entries<MotorConfig> kMotor{{"gain", &MotorConfig::gain}, {"speed_gain", &MotorConfig::speed_gain, Entry<MotorConfig>::Zero}, {"max_force", &MotorConfig::max_force}};
@@ -1105,19 +1107,21 @@ void write_entries(Json& out, const Entries<T>& entries, const T& value) {
     if (entry.kind == Entry<T>::Positive || entry.kind == Entry<T>::Zero || value.*entry.field != usual.*entry.field) out[entry.name] = value.*entry.field;
 }
 
-RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
-  node.only({"object", "body", "drive", "lidar", "imu", "arm", "fly", "noise", "current_ratio", "command_delay", "status_delay"});
+RobotConfig read_robot(const ConfigNode& node, const std::string& name, const Paths& paths) {
+  if (!node.has("urdf")) node.fail("urdf", "srf-simulator.config.is_missing_for_a_provided");
+  RobotConfig out;
+  out.name = name;
+  out.object = ObjectConfig::from(node, name), out.object.packages = paths.packages;
+  const std::string& urdf = out.object.urdf;
   std::set<std::string> links, joints;
-  if (!urdf.empty()) {
-    std::ifstream stream(urdf);
-    std::stringstream text;
-    text << stream.rdbuf();
-    const auto robot = srf_engine::parse_urdf(text.str());
-    for (const auto& link : robot.links) links.insert(link.name);
-    for (const auto& joint : robot.joints) if (joint.movable()) joints.insert(joint.name);
-  }
+  std::ifstream stream(urdf);
+  std::stringstream text;
+  text << stream.rdbuf();
+  const auto description = srf_engine::parse_urdf(text.str());
+  for (const auto& link : description.links) links.insert(link.name);
+  for (const auto& joint : description.joints) if (joint.movable()) joints.insert(joint.name);
   const auto known = [](const ConfigNode& at, const char* key, const std::string& name, const std::set<std::string>& all, const char* format) {
-    if (all.empty() || all.count(name) > 0) return;
+    if (all.count(name) > 0) return;
     std::string list;
     for (const auto& one : all) list += " " + one;
     at.fail(key, format, name.c_str(), list.c_str());
@@ -1128,9 +1132,6 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
     known(at, key, *name, links, "srf-simulator.config.the_urdf_has_no_such_link_known");
     return *name;
   };
-  RobotConfig out;
-  for (const auto& file : node.inherited()) out.files.push_back(stem(file)), out.source = file;
-  out.object = node.text("object").value_or("");
   if (node.has("body")) {
     const ConfigNode body = node.map("body");
     body.only(names_of(kBody, {"link", "center_of_mass"}));
@@ -1141,18 +1142,22 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
   }
   if (node.has("drive")) {
     const ConfigNode drive = node.map("drive");
-    drive.only(names_of(kDrive, {"left", "right", "motor", "casters"}));
+    drive.only(names_of(kDrive, {"left", "right", "motor", "tire", "casters"}));
     for (const auto& [side, to] : {std::pair{"left", &out.left}, std::pair{"right", &out.right}}) {
       const ConfigNode wheel = drive.map(side);
       wheel.only({"link", "speed_ratio"});
       *to = link_of(wheel, "link");
       Json link = Json::object();
       link[*to]["joint"] = Json::object();
-      if (!urdf.empty()) (void)read_links(ConfigNode(link, Json(), node.file() + ": drive." + side), urdf);  // 관절로 움직이는 link 인가
+      (void)read_links(ConfigNode(link, Json(), node.file() + ": drive." + side), urdf);  // 관절로 움직이는 link 인가
     }
     if (out.left == out.right) drive.fail("right", "srf-simulator.config.both_wheels_are_the_same", out.left.c_str());
     out.drive.emplace();
     read_entries(drive, kDrive, *out.drive);
+    if (drive.has("tire")) {
+      drive.map("tire").only(names_of(kRubber));
+      read_entries(drive.map("tire"), kRubber, out.drive->tire.emplace());
+    }
     drive.map("motor").only(names_of(kWheelMotor));
     read_entries(drive.map("motor"), kWheelMotor, out.drive->motor);
     for (const auto& [name, caster] : drive.map("casters").maps()) {
@@ -1175,26 +1180,27 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
     out.imu->link = link_of(imu, "link");
     read_entries(imu, kImu, *out.imu);
   }
-  if (node.has("arm")) {
-    const ConfigNode arm = node.map("arm");
+  const auto read_arm = [&](const char* key, std::optional<ArmConfig>& to) {
+    if (!node.has(key)) return;
+    const ConfigNode arm = node.map(key);
     arm.only(names_of(kArm, {"joints", "tool", "srdf", "gripper"}));
-    out.arm.emplace();
-    read_entries(arm, kArm, *out.arm);
-    out.arm->tool = link_of(arm, "tool");
-    out.arm->srdf = arm.text("srdf").value_or("");
-    if (!out.arm->srdf.empty() && !fs::exists(out.arm->srdf)) arm.fail("srdf", "srf-simulator.config.no_such_file", out.arm->srdf.c_str());
+    to.emplace();
+    read_entries(arm, kArm, *to);
+    to->tool = &to == &out.legs && !arm.has("tool") ? out.body.link : link_of(arm, "tool");
+    to->srdf = arm.text("srdf").value_or("");
+    if (!to->srdf.empty() && !fs::exists(to->srdf)) arm.fail("srdf", "srf-simulator.config.no_such_file", to->srdf.c_str());
     for (const auto& [name, joint] : arm.map("joints").maps()) {
       known(arm, "joints", name, joints, "srf-simulator.config.the_urdf_has_no_such_joint_known");
       joint.only(names_of(kMotor, {"armature"}));
-      auto& motor = out.arm->joints.emplace_back(name, MotorConfig{}).second;
+      auto& motor = to->joints.emplace_back(name, MotorConfig{}).second;
       read_entries(joint, kMotor, motor);
       motor.armature = joint.number("armature");
     }
-    if (out.arm->joints.empty()) arm.fail("joints", "srf-simulator.config.takes_at_least_one_joint");
+    if (to->joints.empty()) arm.fail("joints", "srf-simulator.config.takes_at_least_one_joint");
     if (arm.has("gripper")) {
       const ConfigNode gripper = arm.map("gripper"), pad = gripper.map("pad");
       gripper.only(names_of(kGripper, {"left", "right", "motor", "pad"}));
-      auto& hand = out.arm->gripper.emplace();
+      auto& hand = to->gripper.emplace();
       for (const auto& [side, to] : {std::pair{"left", &hand.left}, std::pair{"right", &hand.right}}) gripper.map(side).only({"link"}), *to = link_of(gripper.map(side), "link");
       read_entries(gripper, kGripper, hand);
       gripper.map("motor").only(names_of(kMotor));
@@ -1205,9 +1211,11 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
       hand.pad_size = three(*size);
       read_entries(pad, kPad, hand);
     }
-  }
+  };
+  read_arm("arm", out.arm), read_arm("legs", out.legs);
+  if (out.legs && (out.drive || out.arm)) node.fail("legs", "srf-simulator.config.cannot_stand_next_to_drive");
   if (node.has("fly")) {
-    if (out.drive || out.arm) node.fail("fly", "srf-simulator.config.cannot_stand_next_to_drive");
+    if (out.drive || out.arm || out.legs) node.fail("fly", "srf-simulator.config.cannot_stand_next_to_drive");
     const ConfigNode fly = node.map("fly");
     fly.only(names_of(kFly));
     out.fly.emplace();
@@ -1216,25 +1224,12 @@ RobotConfig read_robot_values(const ConfigNode& node, const std::string& urdf) {
   node.map("noise").only(names_of(kNoise));
   read_entries(node.map("noise"), kNoise, out.noise);
   out.physics = read_robot_physics(node);
+  if (!out.drive && !out.arm && !out.legs && !out.fly) node.fail("", "srf-simulator.config.needs_drive_arm_or_fly");
   return out;
 }
 
-RobotConfig read_robot(const ConfigNode& node, const std::string& name, const std::vector<ObjectConfig>& objects) {
-  std::string names;
-  for (const auto& object : objects) if (!object.urdf.empty()) names += " " + object.name;
-  if (!node.has("object")) node.fail("object", "srf-simulator.config.takes_the_name_of_the", names.c_str());
-  const std::string object = *node.text("object");
-  const ObjectConfig* body = find_object(objects, object);
-  if (body == nullptr || body->urdf.empty()) node.fail("object", body == nullptr ? "srf-simulator.config.objects_has_no_such_name" : "srf-simulator.config.not_an_object_with_a", object.c_str(), names.c_str());
-  RobotConfig out = read_robot_values(node, body->urdf);
-  if (!out.drive && !out.arm && !out.fly) node.fail("", "srf-simulator.config.needs_drive_arm_or_fly");
-  out.name = name;
-  return out;
-}
-
-Json robot_values(const RobotConfig& robot) {
-  Json out = Json::object();
-  if (!robot.object.empty()) out["object"] = Json(robot.object);
+Json robot_values(const RobotConfig& robot, const std::string& file, const Paths& paths) {
+  Json out = object_values(robot.object, file, paths);
   if (robot.body != BodyConfig{}) {
     Json& body = out["body"];
     write_entries(body, kBody, robot.body);
@@ -1246,17 +1241,20 @@ Json robot_values(const RobotConfig& robot) {
     drive["left"]["link"] = Json(robot.left), drive["right"]["link"] = Json(robot.right);
     write_entries(drive, kDrive, *robot.drive);
     write_entries(drive["motor"], kWheelMotor, robot.drive->motor);
+    if (robot.drive->tire) write_entries(drive["tire"], kRubber, *robot.drive->tire);
     for (const auto& [name, caster] : robot.drive->casters) write_entries(drive["casters"][name], kCaster, caster);
   }
   if (robot.lidar) out["lidar"]["link"] = Json(robot.lidar->link), write_entries(out["lidar"], kLidar, *robot.lidar);
   if (robot.imu) out["imu"]["link"] = Json(robot.imu->link), write_entries(out["imu"], kImu, *robot.imu);
-  if (robot.arm) {
-    Json& arm = out["arm"];
-    for (const auto& [name, motor] : robot.arm->joints) write_entries(arm["joints"][name], kMotor, motor), put(arm["joints"][name], "armature", motor.armature);
-    write_entries(arm, kArm, *robot.arm);
-    arm["tool"] = Json(robot.arm->tool);
-    if (!robot.arm->srdf.empty()) arm["srdf"] = Json(robot.arm->srdf);
-    if (const auto& hand = robot.arm->gripper) {
+  for (const auto& [key, group] : {std::pair{"arm", &robot.arm}, std::pair{"legs", &robot.legs}}) {
+    if (!*group) continue;
+    const ArmConfig& from = **group;
+    Json& arm = out[key];
+    for (const auto& [name, motor] : from.joints) write_entries(arm["joints"][name], kMotor, motor), put(arm["joints"][name], "armature", motor.armature);
+    write_entries(arm, kArm, from);
+    arm["tool"] = Json(from.tool);
+    if (!from.srdf.empty()) arm["srdf"] = Json(srf_engine::portable_path(from.srdf, file, paths));
+    if (const auto& hand = from.gripper) {
       Json& gripper = arm["gripper"];
       gripper["left"]["link"] = Json(hand->left), gripper["right"]["link"] = Json(hand->right);
       write_entries(gripper, kGripper, *hand), write_entries(gripper["motor"], kMotor, hand->motor);
@@ -1270,16 +1268,15 @@ Json robot_values(const RobotConfig& robot) {
 }
 }  // namespace
 
-RobotConfig RobotConfig::load(const std::string& name, const Packages& packages, const std::string& urdf) {
-  const std::string path = file_of(name, packages);
-  RobotConfig out = read_robot_values(read(path, packages, {}), urdf);
-  out.name = stem(path);
-  out.files.push_back(out.name), out.source = path;
+RobotConfig RobotConfig::load(const std::string& name, const Paths& paths) {
+  const std::string path = file_of(name, paths);
+  RobotConfig out = read_robot(read(path, paths, {}), stem(path), paths);
+  out.object.files.push_back(out.name), out.object.source = path;
   return out;
 }
 
 bool RobotConfig::same_build(const RobotConfig& other) const {
-  return left == other.left && right == other.right && body == other.body && drive == other.drive && lidar == other.lidar && imu == other.imu && arm == other.arm && fly == other.fly && noise == other.noise;
+  return left == other.left && right == other.right && body == other.body && drive == other.drive && lidar == other.lidar && imu == other.imu && arm == other.arm && legs == other.legs && fly == other.fly && noise == other.noise;
 }
 
 const std::vector<std::string>& WorldConfig::fields() {
@@ -1289,7 +1286,7 @@ const std::vector<std::string>& WorldConfig::fields() {
 
 namespace {
 // 바닥 · 조명 · 물건 · 로봇. changed: 다른 배치가 적은 칸만 (거기 없는 물건은 base 의 것 그대로다)
-void read_scene(const ConfigNode& root, const Packages& packages, WorldConfig& out, const WorldConfig* base = nullptr, const ConfigNode& changed = {}) {
+void read_scene(const ConfigNode& root, const Paths& paths, WorldConfig& out, const WorldConfig* base = nullptr, const ConfigNode& changed = {}) {
   const ConfigNode ground = root.map("ground"), lighting = root.map("lighting"), touched = changed.map("objects");
   ground.only(names(false));
   out.ground = read_surface(ground, "ground");
@@ -1298,33 +1295,39 @@ void read_scene(const ConfigNode& root, const Packages& packages, WorldConfig& o
   for (const auto& [name, field] : kLightColors)
     if (const auto value = lighting.numbers(name, 3)) out.lighting.*field = three(*value);
   for (const auto& [name, node] : root.map("objects").maps()) {
+    for (const auto& field : kRobotFields) if (node.has(field)) node.fail(field, "srf-simulator.config.a_robot_goes_under_robots", name.c_str());
     if (const ObjectConfig* same = base != nullptr && !touched.has(name) ? named(base->objects, name) : nullptr) out.objects.push_back(*same);
-    else out.objects.push_back(ObjectConfig::from(node, name)), out.objects.back().packages = packages;
+    else out.objects.push_back(ObjectConfig::from(node, name)), out.objects.back().packages = paths.packages;
   }
-  std::map<std::string, std::string> bodies;
   for (const auto& [name, node] : root.map("robots").maps()) {
-    out.robots.push_back(read_robot(node, name, out.objects));
-    if (const auto [other, added] = bodies.emplace(out.robots.back().object, name); !added) node.fail("object", "srf-simulator.config.is_already_the_body_of", out.robots.back().object.c_str(), other->second.c_str());
+    if (named(out.objects, name) != nullptr) node.fail("", "srf-simulator.config.an_object_has_this_name", name.c_str());
+    out.robots.push_back(read_robot(node, name, paths));
   }
 }
 }  // namespace
 
-WorldConfig WorldConfig::load(const std::string& name, const Packages& packages, const Texts& texts) {
-  const std::string path = file_of(name, packages);
-  const ConfigNode root = read(path, packages, texts);
+WorldConfig WorldConfig::load(const std::string& name, const Paths& paths, const Texts& texts) {
+  const std::string path = file_of(name, paths);
+  const ConfigNode root = read(path, paths, texts);
   root.only(fields());
   WorldConfig out;
   out.path = path;
   out.gravity = root.number("gravity").value_or(out.gravity);
   if (out.gravity < 0.0 || out.gravity > 100.0) root.fail("gravity", "srf-simulator.config.takes_0_to_100_m");
   out.seed = read_seed(root);
-  read_scene(root, packages, out);
+  read_scene(root, paths, out);
   std::vector<WorldConfig> others;
   for (const auto& [choice_name, choice] : root.map("one_of").maps()) {
-    choice.only({"objects", "ground", "lighting"});
+    choice.only({"objects", "ground", "lighting", "robots"});
+    const ConfigNode moved = choice.map("robots");  // 로봇은 모든 배치에 있다: 자리만 다르다
+    const Json given = moved.value();
+    for (const auto& [robot, value] : given.as_object()) {
+      if (value.is_null() || !root.map("robots").has(robot)) moved.fail(robot, "srf-simulator.config.robots_are_the_same_in");
+      moved.map(robot).only({"pose"});
+    }
     WorldConfig other;
     other.path = path, other.gravity = out.gravity, other.seed = out.seed, other.name = choice_name;
-    read_scene(choice.over(root), packages, other, &out, choice);
+    read_scene(choice.over(root), paths, other, &out, choice);
     others.push_back(std::move(other));
   }
   out.one_of = std::move(others);
@@ -1349,27 +1352,28 @@ std::vector<std::string> WorldConfig::apply(const PhysicsConfig& physics) {
     }
   };
   cover(ground, physics.ground, kSurface, "ground", nullptr);
-  std::set<std::string> used;
+  std::set<std::string> used, used_robots;
+  // link 마다의 값
+  const auto cover_links = [&](ObjectConfig& object, const std::string& full, const std::vector<std::string>& keys, const std::map<std::string, LinkConfigs>& given, std::set<std::string>& seen) {
+    LinkConfigs over;
+    for (const auto& key : keys) if (const auto found = given.find(key); found != given.end()) over = merged(over, found->second), seen.insert(key);
+    for (const auto& [link, value] : over) {
+      for (const auto& entry : kLink) {
+        const std::optional<double> now = object.links.count(link) > 0 ? object.links.at(link).*entry.field : std::nullopt;
+        if (!(value.*entry.field) || now == value.*entry.field) continue;
+        notes.push_back(i18n::tr("srf-simulator.config.changed") + full + "/" + link + dotted(entry.path) + " " + (now ? Json(*now).dump() : std::string("(urdf)")) + " → " + Json(*(value.*entry.field)).dump() + (from.empty() ? "" : " (" + from + ")"));
+      }
+    }
+    object.links = merged(object.links, over);
+    Json check = Json::object();
+    check["objects"] = write_links(object.links);
+    (void)read_links(ConfigNode(check["objects"], Json(), from + ": " + full), object.urdf);  // 물성 파일의 link 이름이 이 urdf 에 있는가
+  };
   const std::function<void(ObjectConfig&, const std::string&)> visit = [&](ObjectConfig& object, const std::string& above) {
     const std::string full = above + object.name;
     std::vector<std::string> keys = object.files;  // 먼 파일부터, 물건 이름이 마지막 (가까운 것이 이긴다)
     keys.push_back(full);
-    if (!object.urdf.empty()) {  // link 마다의 값
-      LinkConfigs over;
-      for (const auto& key : keys) if (const auto found = physics.links.find(key); found != physics.links.end()) over = merged(over, found->second), used.insert(key);
-      for (const auto& [link, value] : over) {
-        for (const auto& entry : kLink) {
-          const std::optional<double> now = object.links.count(link) > 0 ? object.links.at(link).*entry.field : std::nullopt;
-          if (!(value.*entry.field) || now == value.*entry.field) continue;
-          notes.push_back(i18n::tr("srf-simulator.config.changed") + full + "/" + link + dotted(entry.path) + " " + (now ? Json(*now).dump() : std::string("(urdf)")) + " → " + Json(*(value.*entry.field)).dump() + (from.empty() ? "" : " (" + from + ")"));
-        }
-      }
-      object.links = merged(object.links, over);
-      Json check = Json::object();
-      check["objects"] = write_links(object.links);
-      (void)read_links(ConfigNode(check["objects"], Json(), from + ": " + full), object.urdf);  // 물성 파일의 link 이름이 이 urdf 에 있는가
-      return;
-    }
+    if (!object.urdf.empty()) return cover_links(object, full, keys, physics.links, used);
     ObjectPhysics over;
     for (const auto& key : keys)
       if (const auto found = physics.objects.find(key); found != physics.objects.end()) over = merged(over, found->second), used.insert(key);
@@ -1386,10 +1390,10 @@ std::vector<std::string> WorldConfig::apply(const PhysicsConfig& physics) {
     for (auto& object : other.objects) visit(object, "");
   }
   notes = said;
-  std::set<std::string> used_robots;
   for (auto& robot : robots) {
-    std::vector<std::string> keys = robot.files;
+    std::vector<std::string> keys = robot.object.files;
     keys.push_back(robot.name);
+    cover_links(robot.object, robot.name, keys, physics.robot_links, used_robots);
     for (const auto& key : keys) {
       const auto found = physics.robots.find(key);
       if (found == physics.robots.end()) continue;
@@ -1402,8 +1406,15 @@ std::vector<std::string> WorldConfig::apply(const PhysicsConfig& physics) {
       }
     }
   }
-  for (auto& other : one_of) other.robots = robots;  // 로봇은 모든 배치가 같다
-  for (const auto& [name, values] : physics.robots)
+  for (auto& other : one_of)  // 로봇은 모든 배치가 같다. 자리만 제 것
+    for (std::size_t i = 0; i < robots.size() && i < other.robots.size(); ++i) {
+      const ObjectPose stays = other.robots[i].object.pose;
+      other.robots[i] = robots[i], other.robots[i].object.pose = stays;
+    }
+  std::set<std::string> given_robots;
+  for (const auto& [name, values] : physics.robots) given_robots.insert(name);
+  for (const auto& [name, values] : physics.robot_links) given_robots.insert(name);
+  for (const auto& name : given_robots)
     if (used_robots.count(name) == 0) notes.push_back(i18n::text("srf-simulator.config.not_used_no_robot_of", from.c_str(), name.c_str()));
   std::set<std::string> given;
   for (const auto& [name, values] : physics.objects) given.insert(name);
@@ -1414,7 +1425,7 @@ std::vector<std::string> WorldConfig::apply(const PhysicsConfig& physics) {
 }
 
 namespace {
-Json world_values(const WorldConfig& world) {
+Json world_values(const WorldConfig& world, const std::string& file, const Paths& paths) {
   Json out = Json::object(), light = Json::object();
   out["gravity"] = world.gravity;
   if (world.seed) out["seed"] = write_seed(*world.seed);
@@ -1422,46 +1433,45 @@ Json world_values(const WorldConfig& world) {
   for (const auto& [name, field] : kBrightness) put(light, name, world.lighting.*field);
   for (const auto& [name, field] : kLightColors) if (world.lighting.*field) light[name] = list(*(world.lighting.*field));
   if (!light.as_object().empty()) out["lighting"] = light;
-  for (const auto& robot : world.robots) out["robots"][robot.name] = robot_values(robot);
+  for (const auto& robot : world.robots) out["robots"][robot.name] = robot_values(robot, file, paths);
   return out;
 }
 // 다른 배치마다 이 월드에서 다른 칸
-Json layouts_of(const WorldConfig& world, const std::string& file, const Packages& packages) {
+Json layouts_of(const WorldConfig& world, const std::string& file, const Paths& paths) {
   Json out = Json::object();
   for (const auto& other : world.one_of) {
-    Json one = srf_engine::config_changes(world_values(world), world_values(other));
-    if (const Json changes = list_changes(as_written(world.objects), as_written(other.objects), file, packages); !changes.as_object().empty()) one["objects"] = changes;
+    Json one = srf_engine::config_changes(world_values(world, file, paths), world_values(other, file, paths));
+    if (const Json changes = list_changes(as_written(world.objects), as_written(other.objects), file, paths); !changes.as_object().empty()) one["objects"] = changes;
     out[other.name] = one;
   }
   return out;
 }
 }  // namespace
 
-Json WorldConfig::to_json(const std::string& file, const Packages& packages) const {
-  Json out = world_values(*this);
+Json WorldConfig::to_json(const std::string& file, const Paths& paths) const {
+  Json out = world_values(*this, file, paths);
   for (const auto& robot : robots) {
-    if (robot.source.empty()) continue;
+    if (robot.object.source.empty()) continue;
     // 물려받은 로봇 파일을 남긴다: 물성 파일이 그 이름으로 찾는다
-    const ConfigNode from = read(robot.source, packages, {});
-    const RobotConfig base = read_robot_values(from, {});
+    const RobotConfig base = RobotConfig::load(robot.object.source, paths);
     Json one = Json::object();
-    one["extends"] = Json(srf_engine::portable_path(robot.source, file, packages));
-    out["robots"][robot.name] = srf_engine::yaml::merge(one, srf_engine::config_changes(robot_values(base), robot_values(robot)));
+    one["extends"] = Json(srf_engine::portable_path(robot.object.source, file, paths));
+    out["robots"][robot.name] = srf_engine::yaml::merge(one, srf_engine::config_changes(robot_values(base, file, paths), robot_values(robot, file, paths)));
   }
-  if (!objects.empty()) out["objects"] = list_changes({}, as_written(objects), file, packages);
-  if (!one_of.empty()) out["one_of"] = layouts_of(*this, file, packages);
+  if (!objects.empty()) out["objects"] = list_changes({}, as_written(objects), file, paths);
+  if (!one_of.empty()) out["one_of"] = layouts_of(*this, file, paths);
   return out;
 }
 
-void WorldConfig::save(const std::string& file, const Packages& packages) const { srf_engine::yaml::save_update(to_json(file, packages), file, opened(path)); }
+void WorldConfig::save(const std::string& file, const Paths& paths) const { srf_engine::yaml::save_update(to_json(file, paths), file, opened(path)); }
 
-void WorldConfig::save_changes(const std::string& file, const Packages& packages) const {
+void WorldConfig::save_changes(const std::string& file, const Paths& paths) const {
   refuse_overwrite(file, path);
-  const WorldConfig base = load(path, packages);
-  Json out = inherit(world_values(*this), path, world_values(base), file, packages);
-  if (const Json changes = list_changes(as_written(base.objects), as_written(objects), file, packages); !changes.as_object().empty()) out["objects"] = changes;
-  if (const Json changes = srf_engine::config_changes(layouts_of(base, file, packages), layouts_of(*this, file, packages)); !changes.as_object().empty()) out["one_of"] = changes;  // 돌던 월드에는 고른 배치만 있다: 나머지는 null
-  srf_engine::yaml::save_update(out, file, opened_changes(file, path, packages));
+  const WorldConfig base = load(path, paths);
+  Json out = inherit(world_values(*this, file, paths), path, world_values(base, file, paths), file, paths);
+  if (const Json changes = list_changes(as_written(base.objects), as_written(objects), file, paths); !changes.as_object().empty()) out["objects"] = changes;
+  if (const Json changes = srf_engine::config_changes(layouts_of(base, file, paths), layouts_of(*this, file, paths)); !changes.as_object().empty()) out["one_of"] = changes;  // 돌던 월드에는 고른 배치만 있다: 나머지는 null
+  srf_engine::yaml::save_update(out, file, opened_changes(file, path, paths));
 }
 
 }  // namespace srf_simulator

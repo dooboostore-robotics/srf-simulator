@@ -70,30 +70,31 @@ void add_velocity_motor(mjSpec* spec, const char* name, const char* joint, doubl
 
 }  // namespace
 
-WheeledRobot::WheeledRobot(const RobotConfig& robot, std::string urdf_path, bool noisy, std::optional<std::uint32_t> seed, const Packages& packages)
-    : robot_(robot), urdf_(srf_engine::parse_urdf(text_of(urdf_path))), visualizer_(text_of(urdf_path)), urdf_path_(std::move(urdf_path)), packages_(packages), noisy_(noisy), rng_(seed ? *seed : std::random_device{}()) {
-  radius = robot_.body.radius;
-  height = robot_.body.height;
+WheeledRobot::WheeledRobot(const RobotConfig& robot, bool noisy, std::optional<std::uint32_t> seed)
+    : SimulatorRobot(robot), urdf_(srf_engine::parse_urdf(text_of(robot.object.urdf))), visualizer_(text_of(robot.object.urdf)), noisy_(noisy), rng_(seed ? *seed : std::random_device{}()) {
+  radius = config_.body.radius;
+  height = config_.body.height;
   movable = false;
-  const auto joints = joints_of_links(urdf_path_);
-  for (const auto& [link, joint] : {std::pair{&robot_.left, &left_joint_}, std::pair{&robot_.right, &right_joint_}}) {
-    if (!robot_.drive) continue;
-    if (joints.count(*link) == 0) throw i18n::Error("srf-simulator.wheeled_robot.robots_drive_the_link_is", robot_.name.c_str(), link->c_str());
+  const auto joints = joints_of_links(config_.object.urdf);
+  for (const auto& [link, joint] : {std::pair{&config_.left, &left_joint_}, std::pair{&config_.right, &right_joint_}}) {
+    if (!config_.drive) continue;
+    if (joints.count(*link) == 0) throw i18n::Error("srf-simulator.wheeled_robot.robots_drive_the_link_is", config_.name.c_str(), link->c_str());
     *joint = joints.at(*link);
   }
-  if (robot_.lidar) {  // 관절이 0 일 때 라이다의 자리
+  if (config_.lidar) {  // 관절이 0 일 때 라이다의 자리
     srf_engine::msgs::Transform at;
-    for (std::string link = robot_.lidar->link; link != urdf_.root;) {
+    for (std::string link = config_.lidar->link; link != urdf_.root;) {
       const auto up = std::find_if(urdf_.joints.begin(), urdf_.joints.end(), [&](const auto& joint) { return joint.child == link; });
-      if (up == urdf_.joints.end()) throw i18n::Error("srf-simulator.wheeled_robot.robots_lidar_the_urdf_has", robot_.name.c_str(), link.c_str());
+      if (up == urdf_.joints.end()) throw i18n::Error("srf-simulator.wheeled_robot.robots_lidar_the_urdf_has", config_.name.c_str(), link.c_str());
       at = srf_engine::math::compose({{up->xyz[0], up->xyz[1], up->xyz[2]}, srf_engine::math::from_rpy(up->rpy[0], up->rpy[1], up->rpy[2])}, at);
       link = up->parent;
     }
     lidar_mount_ = {at.translation.x, at.translation.y, at.translation.z};
   }
-  const NoiseConfig& noise = robot_.noise;
+  const NoiseConfig& noise = config_.noise;
   left_slip_ = {noise.wheel_spread, 0.0, noise.left_wheel_scale}, right_slip_ = {noise.wheel_spread, 0.0, noise.right_wheel_scale};
   gyro_ = {noise.gyro_spread, noise.gyro_bias, 0.0}, accel_ = {noise.accel_spread, noise.accel_bias, 0.0}, lidar_range_ = {noise.lidar_spread, 0.0, 0.0};
+  if (!robot.arm && !robot.legs) links_changed(robot.object.links, {});  // 팔이 있으면 ArmRobot 이 부른다
 }
 
 WheeledRobot::~WheeledRobot() {
@@ -105,35 +106,35 @@ void WheeledRobot::attach_physics(Physics& physics) {
   attached_ = true;
   name_prefix_ = physics.claim_robot_prefix();  // 물리 이름 앞머리 — 이 월드의 첫 로봇은 "" (이름 그대로)
   std::string error;
-  robot_spec_ = read_urdf(urdf_path_, error, packages_);
+  robot_spec_ = read_urdf(config_.object.urdf, error, config_.object.packages);
   if (robot_spec_ == nullptr) {
-    std::fputs(i18n::text("srf-simulator.wheeled_robot.robot_mujoco_cannot_read_the", urdf_path_.c_str(), error.c_str()).c_str(), stderr);
+    std::fputs(i18n::text("srf-simulator.wheeled_robot.robot_mujoco_cannot_read_the", config_.object.urdf.c_str(), error.c_str()).c_str(), stderr);
     return;
   }
   mjsBody* base = mjs_findBody(robot_spec_, urdf_.root.c_str());
   if (base == nullptr) {
-    std::fputs(i18n::text("srf-simulator.wheeled_robot.robot_the_urdf_has_no", urdf_path_.c_str()).c_str(), stderr);
+    std::fputs(i18n::text("srf-simulator.wheeled_robot.robot_the_urdf_has_no", config_.object.urdf.c_str()).c_str(), stderr);
     return;
   }
   // 자유 관절에는 이름을 붙인다 — 다시 컴파일할 때 상태를 관절 이름으로 옮긴다 (이름이 없으면 원점으로 돌아가 겹쳐 튄다)
-  if (robot_.drive) mjs_setString(mjs_addFreeJoint(base)->name, (urdf_.root + "_free").c_str());
-  if (mjsBody* trunk = mjs_findBody(robot_spec_, robot_.body.link.c_str()); trunk != nullptr && robot_.body.center_of_mass) std::copy_n(robot_.body.center_of_mass->begin(), 3, trunk->ipos);
+  if (config_.drive || config_.legs) mjs_setString(mjs_addFreeJoint(base)->name, (urdf_.root + "_free").c_str());
+  if (mjsBody* trunk = mjs_findBody(robot_spec_, config_.body.link.c_str()); trunk != nullptr && config_.body.center_of_mass) std::copy_n(config_.body.center_of_mass->begin(), 3, trunk->ipos);
   for (mjsElement* e = mjs_firstElement(robot_spec_, mjOBJ_GEOM); e != nullptr; e = mjs_nextElement(robot_spec_, e)) {
     mjsGeom* g = mjs_asGeom(e);
     g->contype = kRobotContype;
     g->conaffinity = kRobotConaffinity;
     g->group = kRobotGroup;
     g->condim = 3;
-    g->friction[0] = robot_.body.friction;
+    g->friction[0] = config_.body.friction;
   }
   const auto first_geom = [&](const char* link) -> mjsGeom* {
     mjsBody* b = mjs_findBody(robot_spec_, link);
     return b ? mjs_asGeom(mjs_firstChild(b, mjOBJ_GEOM, false)) : nullptr;
   };
-  if (robot_.drive) {
-    for (const auto& wheel : {robot_.left, robot_.right})
-      if (mjsGeom* g = first_geom(wheel.c_str())) g->friction[0] = robot_.drive->tire_friction;
-    for (const auto& [link, caster] : robot_.drive->casters) {
+  if (config_.drive) {
+    for (const auto& wheel : {config_.left, config_.right})
+      if (mjsGeom* g = first_geom(wheel.c_str())) g->friction[0] = config_.drive->tire_friction;
+    for (const auto& [link, caster] : config_.drive->casters) {
       if (mjsGeom* g = first_geom(link.c_str())) {
         g->type = mjGEOM_SPHERE;
         g->size[0] = caster.radius;
@@ -145,11 +146,12 @@ void WheeledRobot::attach_physics(Physics& physics) {
   for (mjsElement* e = mjs_firstElement(robot_spec_, mjOBJ_JOINT); e != nullptr; e = mjs_nextElement(robot_spec_, e)) {
     mjsJoint* j = mjs_asJoint(e);
     if (j->type == mjJNT_FREE) continue;
-    j->armature = robot_.body.joint_armature;  // 감속기를 거친 모터 회전자 관성
-    j->damping = robot_.body.joint_damping;
+    j->armature = config_.body.joint_armature;  // 감속기를 거친 모터 회전자 관성
+    j->damping = config_.body.joint_damping;
     // URDF effort="1" 을 MuJoCo 는 관절 토크 한도로 읽는다 (1 N·m 이면 팔이 제 무게도 못 든다). 한도는 모터 (실물 값) 에만 둔다
     j->actfrclimited = mjLIMITED_FALSE;
   }
+  if (config_.drive && config_.drive->tire) soften_wheels();
   prepare_body(robot_spec_);
 
   mjsFrame* frame = mjs_addFrame(physics.world_body(), nullptr);
@@ -164,14 +166,85 @@ void WheeledRobot::attach_physics(Physics& physics) {
   }
   body = name_prefix_ + urdf_.root;  // 이 로봇의 뿌리 몸 (WorldObject::sync 가 자세를 읽는다)
   mjSpec* spec = physics.spec();
-  if (robot_.drive)
+  if (config_.drive)
     for (const auto& [motor, joint] : {std::pair{"wheel_left", &left_joint_}, std::pair{"wheel_right", &right_joint_}})
-      add_velocity_motor(spec, (name_prefix_ + motor).c_str(), (name_prefix_ + *joint).c_str(), robot_.drive->motor.gain, robot_.drive->motor.max_force);
+      add_velocity_motor(spec, (name_prefix_ + motor).c_str(), (name_prefix_ + *joint).c_str(), config_.drive->motor.gain, config_.drive->motor.max_force);
   add_motors(spec);
   links_.attach(spec, attached, name_prefix_, robot_spec_->compiler.degree != 0);
-  links_.apply(physics, config_.links);
+  links_.apply(physics, config_.object.links);
   body_attached(physics);
   physics.changed();
+}
+
+// 타이어: 딱딱한 바퀴에 두른 고무 띠 (탄성 E, 두께 t, 너비 w). 깊이 δ 로 눌리면 닿은 길이는 2 √(2 r δ) 이고, 그 안의 고무가 저마다 눌린 만큼 민다:
+//   무게 = E w / t · 4/3 · √(2 r) · δ^1.5  (깊을수록 단단하다)
+// 구르는 반지름은 δ 의 1/3 만큼만 준다 (유효 반지름 ≈ r − δ/3: 닿는 면의 고무가 접혀 들어간다). 그래서 δ 의 2/3 는 바퀴 축과 몸 사이의 용수철이, 1/3 은 부딪히는 모양의 반지름이 맡는다
+namespace {
+constexpr double kHubShare = 2.0 / 3.0;
+double tire_load(const DriveConfig& drive, const Tire& tire, double deflection) {
+  return drive.tire->elasticity * 1e6 * tire.width / drive.tire->thickness * 4.0 / 3.0 * std::sqrt(2.0 * tire.radius) * std::pow(deflection, 1.5);
+}
+// 물리의 용수철은 곧은 것뿐이다: 걸음마다 지금 깊이에서 무게의 곡선에 닿는 직선으로 바꾼다 (δ^1.5 의 접선: 기울기 1.5 배, 0 이 되는 자리는 지금의 1/3).
+// 무게 ÷ 깊이로 하면 한 걸음 늦은 값이 떨림을 키운다. 뜬 바퀴는 기울기가 0 이 되지 않게
+struct Hub { double stiffness, rest; };
+Hub hub_spring(const DriveConfig& drive, const Tire& tire) {
+  const double at = std::max(tire.deflection, 1e-3 * tire.radius);
+  return {1.5 * tire_load(drive, tire, at) / (kHubShare * at), kHubShare * at / 3.0};
+}
+double hub_damping(double stiffness) { return stiffness * 0.005; }                          // 고무의 감쇠. 어림: 5 ms 쯤 늦게 따라온다
+double hub_armature(double stiffness, double step) { return 4.0 * stiffness * step * step; }  // 이보다 가벼우면 이 걸음에서 떤다 (재 본 것: 1 배면 몇 초를 떤다). 무게에는 안 든다
+}  // namespace
+
+void WheeledRobot::soften_wheels() {
+  for (const auto& link : {config_.left, config_.right}) {
+    mjsBody* wheel = mjs_findBody(robot_spec_, link.c_str());
+    mjsJoint* turning = mjs_asJoint(mjs_firstChild(wheel, mjOBJ_JOINT, false));
+    mjsGeom* round = mjs_asGeom(mjs_firstChild(wheel, mjOBJ_GEOM, false));
+    if (round == nullptr || round->type != mjGEOM_CYLINDER) throw i18n::Error("srf-simulator.wheeled_robot.a_tire_needs_a_cylinder", config_.name.c_str(), link.c_str());
+    mjs_setString(round->name, (link + "_tire").c_str());
+    Tire& tire = tires_[link];
+    tire = {}, tire.radius = round->size[0], tire.width = 2.0 * round->size[1], tire.deflection = 0.02 * tire.radius;
+    std::copy_n(turning->axis, 3, tire.axis.begin());
+    const auto [stiffness, rest] = hub_spring(*config_.drive, tire);
+    // 관절은 앞의 것부터 듣는다: 눌림 (몸의 위아래) 이 먼저고 그 다음에 돈다. 그래서 도는 관절을 뒤에 다시 붙인다
+    const mjsJoint was = *turning;
+    const std::string name = mjs_getString(turning->name);
+    mjs_delete(turning->element);
+    mjsJoint* press = mjs_addJoint(wheel, nullptr);
+    mjs_setString(press->name, (link + "_press").c_str());
+    press->type = mjJNT_SLIDE;
+    const mjtNum up[3] = {0.0, 0.0, 1.0};
+    mjtNum back[4];
+    mju_negQuat(back, wheel->quat), mju_rotVecQuat(press->axis, up, back);
+    press->stiffness = stiffness, press->springref = rest, press->damping = hub_damping(stiffness), press->armature = hub_armature(stiffness, world->physics()->spec()->option.timestep);
+    press->limited = mjLIMITED_TRUE, press->range[0] = -tire.radius, press->range[1] = kHubShare * std::min(config_.drive->tire->thickness, 0.5 * tire.radius);  // 고무가 다 눌리면 딱딱한 바퀴가 닿는다
+    mjsJoint* again = mjs_addJoint(wheel, nullptr);
+    const mjsJoint fresh = *again;
+    *again = was;
+    again->element = fresh.element, again->name = fresh.name, again->userdata = fresh.userdata, again->info = fresh.info;
+    mjs_setString(again->name, name.c_str());
+  }
+}
+
+void WheeledRobot::squeeze_wheels(Physics& physics, double dt) {
+  for (auto& [link, tire] : tires()) {
+    const double press = std::max(0.0, physics.spring(name_prefix_ + link + "_press").value_or(0.0));
+    Tire now = tire;
+    now.deflection = press / kHubShare;
+    now.load = tire_load(*config_.drive, now, now.deflection);
+    now.pressure = now.deflection > 0.0 ? now.load / (now.width * 2.0 * std::sqrt(2.0 * now.radius * now.deflection)) : 0.0;
+    const auto [stiffness, rest] = hub_spring(*config_.drive, now);
+    physics.set_spring(name_prefix_ + link + "_press", stiffness, rest, hub_damping(stiffness), hub_armature(stiffness, physics.spec()->option.timestep));
+    now.shrunk += (now.deflection - press - now.shrunk) * std::min(1.0, dt / 0.05);  // 천천히: 바로 따라가면 몸을 흔든다
+    physics.shrink_geom(name_prefix_ + link + "_tire", now.shrunk);
+    std::lock_guard<std::mutex> lock(state_mutex_);
+    tires_.at(link) = now;
+  }
+}
+
+std::map<std::string, Tire> WheeledRobot::tires() const {
+  std::lock_guard<std::mutex> lock(state_mutex_);
+  return tires_;
 }
 
 // 물리 한 step 뒤: 몸 자세 · 바퀴 엔코더 · 몸의 실제 속도 (IMU)
@@ -219,24 +292,20 @@ void WheeledRobot::later(std::function<void()> command) {
   command();
 }
 
-bool WheeledRobot::apply(const ObjectConfig& next) {
+bool WheeledRobot::apply(const RobotConfig& next) {
+  if (!next.same_build(config_)) throw i18n::Error("srf-simulator.wheeled_robot.robots_drive_arm_and_sensors", next.name.c_str());
+  if (next.physics.current_ratio && !config_.arm && !config_.legs) throw i18n::Error("srf-simulator.wheeled_robot.robots_current_ratio_has_no", next.name.c_str(), kind().c_str());
   bool rebuild = false;
-  if (next.urdf == config_.urdf && !(next.links == config_.links)) {
-    if (attached_) links_.check(next.links);
-    links_changed(next.links, config_.links);
-    if (attached_) rebuild = links_.apply(*world->physics(), next.links);
-    config_.links = next.links;
+  const LinkConfigs &links = next.object.links, before = config_.object.links;
+  if (next.object.urdf == config_.object.urdf && !(links == before)) {
+    if (attached_) links_.check(links);
+    links_changed(links, before);
+    if (attached_) rebuild = links_.apply(*world->physics(), links);
   }
-  SimulatorRobot::apply(next);
-  return rebuild;
-}
-
-void WheeledRobot::apply(const RobotConfig& next) {
-  if (!next.same_build(robot_)) throw i18n::Error("srf-simulator.wheeled_robot.robots_drive_arm_and_sensors", next.name.c_str());
-  if (next.physics.current_ratio && !robot_.arm) throw i18n::Error("srf-simulator.wheeled_robot.robots_current_ratio_has_no", next.name.c_str(), kind().c_str());
-  robot_ = next;
+  take(next);
   left_ratio_ = next.physics.left_speed_ratio.value_or(1.0), right_ratio_ = next.physics.right_speed_ratio.value_or(1.0), current_ratio_ = next.physics.current_ratio.value_or(1.0);
   command_delay_ = next.physics.command_delay.value_or(0.0), status_delay_ = next.physics.status_delay.value_or(0.0);
+  return rebuild;
 }
 
 void WheeledRobot::links_changed(const LinkConfigs& now, const LinkConfigs& /*before*/) {
@@ -282,8 +351,8 @@ void WheeledRobot::tick(double time, double dt) {
     std::lock_guard<std::mutex> lock(command_mutex_);
     command = command_;
   }
-  const auto [left_wanted, right_wanted] = robot_.drive ? wheel_speeds(command, robot_.drive->wheel_radius, robot_.drive->wheel_separation) : std::pair{0.0, 0.0};  // 제어기가 믿는 크기로 푼다
-  const double most = robot_.drive && robot_.drive->motor.max_speed > 0.0 ? robot_.drive->motor.max_speed : INFINITY;
+  const auto [left_wanted, right_wanted] = config_.drive ? wheel_speeds(command, config_.drive->wheel_radius, config_.drive->wheel_separation) : std::pair{0.0, 0.0};  // 제어기가 믿는 크기로 푼다
+  const double most = config_.drive && config_.drive->motor.max_speed > 0.0 ? config_.drive->motor.max_speed : INFINITY;
   const double left_target = std::clamp(left_wanted * left_ratio_, -most, most), right_target = std::clamp(right_wanted * right_ratio_, -most, most);
 
   Physics* physics = world != nullptr ? world->physics() : nullptr;
@@ -292,24 +361,25 @@ void WheeledRobot::tick(double time, double dt) {
     if (!attached_) attach_physics(*physics);
     if (physics->model() != nullptr) {
       if (held_at_) place_held(*physics);
+      squeeze_wheels(*physics, dt);
       for (const auto& [motor, target] : {std::pair{"wheel_left", left_target}, std::pair{"wheel_right", right_target}}) {
         physics->enable_actuator(name_prefix_ + motor, wheel_torque_.load());
         if (const int id = physics->actuator(name_prefix_ + motor); id >= 0) physics->data()->ctrl[id] = target;
       }
     }
-  } else if (robot_.drive) {
+  } else if (config_.drive) {
     move_kinematic(dt, wheel_torque_.load() ? left_target : 0.0, wheel_torque_.load() ? right_target : 0.0);
   }
   tick_parts(physics, time, dt);
 
   imu_accum_ += dt;
-  if (robot_.imu && imu_accum_ + 1e-12 >= robot_.imu->period) {
+  if (config_.imu && imu_accum_ + 1e-12 >= config_.imu->period) {
     const double imu_dt = imu_accum_;
     imu_accum_ = 0.0;
     sample_imu(time, imu_dt);
   }
   scan_accum_ += dt;
-  if (robot_.lidar && scan_accum_ + 1e-12 >= robot_.lidar->period) {
+  if (config_.lidar && scan_accum_ + 1e-12 >= config_.lidar->period) {
     scan_accum_ = 0.0;
     sample_scan(time);
   }
@@ -324,8 +394,8 @@ void WheeledRobot::move_kinematic(double dt, double left_target, double right_ta
     right_velocity_ = right_target;
     left_angle_ += left_velocity_ * dt;
     right_angle_ += right_velocity_ * dt;
-    left_position_ = noisy_ ? quantize(left_angle_, static_cast<int>(robot_.noise.encoder_ticks)) : left_angle_;
-    right_position_ = noisy_ ? quantize(right_angle_, static_cast<int>(robot_.noise.encoder_ticks)) : right_angle_;
+    left_position_ = noisy_ ? quantize(left_angle_, static_cast<int>(config_.noise.encoder_ticks)) : left_angle_;
+    right_position_ = noisy_ ? quantize(right_angle_, static_cast<int>(config_.noise.encoder_ticks)) : right_angle_;
   }
 
   // 정지 중에는 바퀴 슬립 잡음을 넣지 않는다. 실제 바퀴도 구동하지 않으면
@@ -336,8 +406,8 @@ void WheeledRobot::move_kinematic(double dt, double left_target, double right_ta
   const double contact_right =
       noisy_ && std::abs(right_velocity_) > 1e-6 ? right_slip_.apply(right_velocity_, rng_)
                                                  : right_velocity_;
-  const double linear = robot_.drive->wheel_radius * (contact_left + contact_right) / 2.0;
-  const double angular = robot_.drive->wheel_radius * (contact_right - contact_left) / robot_.drive->wheel_separation;
+  const double linear = config_.drive->wheel_radius * (contact_left + contact_right) / 2.0;
+  const double angular = config_.drive->wheel_radius * (contact_right - contact_left) / config_.drive->wheel_separation;
   apply_motion(dt, linear, angular);
 }
 
@@ -401,7 +471,7 @@ srf_engine::msgs::Pose2D WheeledRobot::scan_pose() const {
 
 std::map<std::string, double> WheeledRobot::joint_positions() const {
   std::lock_guard<std::mutex> lock(state_mutex_);
-  if (!robot_.drive) return {};
+  if (!config_.drive) return {};
   return {{left_joint_, left_position_}, {right_joint_, right_position_}};
 }
 
@@ -428,7 +498,7 @@ void WheeledRobot::set_imu_callback(std::function<void(const srf_engine::msgs::I
 }
 
 void WheeledRobot::sample_scan(double time) {
-  const LidarConfig& lidar = *robot_.lidar;
+  const LidarConfig& lidar = *config_.lidar;
   const int beams = static_cast<int>(lidar.beams);
   const double inc = kTwoPi / beams;
   double sensor_x = scan_pose().x, sensor_y = scan_pose().y;
@@ -467,7 +537,7 @@ void WheeledRobot::sample_scan(double time) {
       range = std::numeric_limits<float>::infinity();
     } else if (noisy_) {
       std::uniform_real_distribution<double> uniform(0.0, 1.0);
-      if (uniform(rng_) < robot_.noise.lidar_dropout) {
+      if (uniform(rng_) < config_.noise.lidar_dropout) {
         range = std::numeric_limits<float>::infinity();
       } else {
         range = static_cast<float>(lidar_range_.apply(distance, rng_));
@@ -495,7 +565,7 @@ void WheeledRobot::sample_imu(double time, double imu_dt) {
   double measured_angular = true_angular;
   if (noisy_) {
     std::normal_distribution<double> walk(0.0, 1.0);
-    bias_walk_ += walk(rng_) * robot_.noise.gyro_walk * std::sqrt(imu_dt);
+    bias_walk_ += walk(rng_) * config_.noise.gyro_walk * std::sqrt(imu_dt);
     measured_angular = gyro_.apply(true_angular, rng_) + bias_walk_;
   }
   const auto body_now = attached_ ? srf_engine::msgs::Quaternion{orientation[1], orientation[2], orientation[3], orientation[0]} : srf_engine::math::from_yaw(pose.theta);
@@ -515,7 +585,7 @@ void WheeledRobot::sample_imu(double time, double imu_dt) {
 
   srf_engine::msgs::Imu imu;
   imu.header.stamp = time;
-  imu.header.frame_id = robot_.imu->link;
+  imu.header.frame_id = config_.imu->link;
   imu.orientation = srf_engine::math::multiply(srf_engine::math::from_yaw(yaw_error_), body_now);
   imu.angular_velocity = {turned.x * rate, turned.y * rate, measured_angular};
   imu.linear_acceleration = {up.x + measured_forward_accel, up.y + measured_lateral_accel, noisy_ ? accel_.apply(up.z, rng_) : up.z};

@@ -46,11 +46,21 @@ layout(location = 2) in vec2 a_uv;
 uniform mat4 u_model;   // 메시 → 광학 (+z 앞, +y 아래)
 uniform mat3 u_normal;  // 회전만
 uniform mat4 u_proj;
+uniform int u_flat;     // 눌린 바퀴 (Flat::apply 와 같은 식, 광학 좌표)
+uniform vec3 u_hub;
+uniform vec3 u_down;
+uniform vec3 u_axis;
+uniform vec2 u_reach;   // 닿는 거리, 부푸는 비
 out vec3 v_p;
 out vec3 v_n;
 out vec2 v_uv;
 void main() {
   vec4 p = u_model * vec4(a_pos, 1.0);
+  if (u_flat != 0) {
+    vec3 from = p.xyz - u_hub;
+    float deep = dot(from, u_down), near = clamp(deep / u_reach.x * 2.0 - 1.0, 0.0, 1.0);
+    p.xyz += u_axis * dot(from, u_axis) * u_reach.y * near * near - u_down * max(0.0, deep - u_reach.x);
+  }
   v_p = p.xyz;
   v_n = u_normal * a_nrm;
   v_uv = a_uv;
@@ -314,6 +324,13 @@ class GpuRenderer {
                              float(m.r[0][2]), float(m.r[1][2]), float(m.r[2][2])};
     glUniformMatrix4fv(loc("u_model"), 1, GL_FALSE, model);
     glUniformMatrix3fv(loc("u_normal"), 1, GL_FALSE, normal);
+    glUniform1i(loc("u_flat"), instance->flat ? 1 : 0);
+    if (const auto& flat = instance->flat) {
+      const Pose optical_from_world = m * instance->pose.inverse();
+      const auto set = [&](const char* name, const Vec3& v) { glUniform3f(loc(name), float(v.x), float(v.y), float(v.z)); };
+      set("u_hub", optical_from_world.apply(flat->hub)), set("u_down", optical_from_world.rotate(flat->down)), set("u_axis", optical_from_world.rotate(flat->axis));
+      glUniform2f(loc("u_reach"), float(flat->reach), float(flat->bulge));
+    }
     const Material& mat = instance->material;
     glUniform3f(loc("u_color"), mat.color[0], mat.color[1], mat.color[2]);
     glUniform1f(loc("u_opacity"), mat.opacity);

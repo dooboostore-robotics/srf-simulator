@@ -505,15 +505,15 @@ void Inspector::set(const Keys& at, const Json& value) {
 
 std::string Inspector::pick_file(const std::string& field, const std::string& now) {
   namespace fs = std::filesystem;
-  const fs::path data = documents_.packages().at("srf_simulator");
+  const fs::path data = documents_.paths().packages.at("srf_simulator");
   std::string start = (field == "texture" ? data / "textures" : field == "mesh" ? data / "objects" / "meshes" : data / "robots").string();
   if (!now.empty()) {
-    const auto old = yaml::resolve_path(now, path_, documents_.packages());
+    const auto old = yaml::resolve_path(now, path_, documents_.paths());
     if (fs::exists(old)) start = old;
   }
   const QString filter = field == "texture" ? "*.png *.jpg *.jpeg" : field == "mesh" ? "*.obj *.stl" : "*.urdf";
   const QString file = QFileDialog::getOpenFileName(this, i18n::tr(label_of(field)), qt(start), filter);
-  return file.isEmpty() ? std::string() : srf_engine::portable_path(file.toStdString(), path_, documents_.packages());
+  return file.isEmpty() ? std::string() : srf_engine::portable_path(file.toStdString(), path_, documents_.paths());
 }
 
 void Inspector::set_shape(const std::string& shape) {

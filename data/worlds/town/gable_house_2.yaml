@@ -15,9 +15,9 @@ parts:
   box_11: {shape: box, size: [0.024, 0.4, 0.36], color: [0.45, 0.593, 0.715], texture: ../../textures/plastic_4.jpg, texture_size: 0.5, gloss: 0.8, roughness: 0.05, collides: false, pose: {x: -1.104, z: 0.58}}
   box_12: {shape: box, size: [0.024, 0.4, 0.36], color: [0.453, 0.614, 0.742], texture: ../../textures/plastic_4.jpg, texture_size: 0.5, gloss: 0.8, roughness: 0.05, collides: false, pose: {x: 1.104, z: 0.58}}
   box_13: {shape: box, size: [0.24, 0.024, 0.3], color: [0.42, 0.26, 0.16], texture: ../../textures/wood_2.jpg, texture_size: 0.5, gloss: 0.2, collides: false, pose: {x: 0.495, y: -0.805}}
-  mesh_1: {shape: mesh, mesh: meshes/gable_house_2_1.obj, color: [0.739, 0.744, 0.774], texture: ../../textures/roof_tile.png, texture_size: 0.3, gloss: 0.1}
-  mesh_2: {shape: mesh, mesh: meshes/gable_house_2_2.obj, color: [0.85, 0.75, 0.7], texture: ../../textures/roof_tile.png, texture_size: 0.3, gloss: 0.1}
-  mesh_3: {shape: mesh, mesh: meshes/gable_house_2_3.obj, color: [1, 0.857, 0.684], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.08}
+  mesh_1: {shape: mesh, mesh: ./meshes/gable_house_2_1.obj, color: [0.739, 0.744, 0.774], texture: ../../textures/roof_tile.png, texture_size: 0.3, gloss: 0.1}
+  mesh_2: {shape: mesh, mesh: ./meshes/gable_house_2_2.obj, color: [0.85, 0.75, 0.7], texture: ../../textures/roof_tile.png, texture_size: 0.3, gloss: 0.1}
+  mesh_3: {shape: mesh, mesh: ./meshes/gable_house_2_3.obj, color: [1, 0.857, 0.684], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.08}
   mark_1: {shape: box, size: [0.0004, 0.17179, 0.1729], color: [0.91, 0.779, 0.622], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: 1.1004, y: -0.45393, z: 0.14695}}
   mark_2: {shape: box, size: [0.0004, 0.14843, 0.14896], color: [0.918, 0.786, 0.628], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: 1.1004, y: 0.50892, z: 0.23}}
   mark_3: {shape: box, size: [0.0004, 0.06051, 0.05285], color: [0.982, 0.841, 0.671], texture: ../../textures/plaster_3.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: -1.1004, y: 0.48572, z: 0.00855}}
@@ -72,7 +72,7 @@ one_of:
       box_11: {color: [0.459, 0.609, 0.723]}
       box_12: {color: [0.464, 0.627, 0.746]}
       box_13: {pose: {x: -0.495}}
-      mesh_1: {mesh: meshes/gable_house_2_4.obj, color: [0.986, 0.98, 0.98]}
+      mesh_1: {mesh: ./meshes/gable_house_2_4.obj, color: [0.986, 0.98, 0.98]}
       mark_1: {size: [0.0004, 0.06071, 0.03911], color: [0.955, 0.93, 0.911], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {y: -0.28409, z: 0.01962}}
       mark_2: {size: [0.0004, 0.09148, 0.05382], color: [0.871, 0.848, 0.831], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {y: 0.30602, z: 0.38055}}
       mark_3: {size: [0.0004, 0.03408, 0.0276], color: [0.689, 0.671, 0.657], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: 1.1006, y: -0.2272, z: 0.34954}}
@@ -133,7 +133,7 @@ one_of:
       box_16: {shape: box, size: [0.4, 0.16, 0.02], color: [0.85, 0.85, 0.8], texture: ../../textures/plastic_1.jpg, texture_size: 0.2, gloss: 0.4, collides: false, pose: {x: -0.495, y: -0.85, z: 0.36}}
       cylinder_1: {shape: cylinder, radius: 0.015, height: 0.36, color: [0.85, 0.85, 0.8], roughness: 0.52, collides: false, pose: {x: -0.685, y: -0.9}}
       cylinder_2: {shape: cylinder, radius: 0.015, height: 0.36, color: [0.85, 0.85, 0.8], roughness: 0.52, collides: false, pose: {x: -0.305, y: -0.9}}
-      mesh_1: {mesh: meshes/gable_house_2_4.obj, color: [0.915, 0.818, 0.772]}
+      mesh_1: {mesh: ./meshes/gable_house_2_4.obj, color: [0.915, 0.818, 0.772]}
       mark_1: {size: [0.0004, 0.08658, 0.0523], color: [0.969, 0.943, 0.916], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {y: -0.13909, z: 0.30164}}
       mark_2: {size: [0.0004, 0.04748, 0.02932], color: [0.631, 0.614, 0.596], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: 1.1006, y: 0.48381, z: 0.10242}}
       mark_3: {size: [0.0004, 0.03686, 0.04175], color: [0.631, 0.614, 0.596], texture: ../../textures/brick.png, texture_size: 0.6, gloss: 0.03, pose: {x: 1.1006, y: 0.66815, z: 0.56231}}
@@ -191,7 +191,7 @@ one_of:
       box_14: {shape: box, size: [0.05, 0.016, 0.36], color: [0.2, 0.35, 0.25], texture: ../../textures/plastic_2.jpg, texture_size: 0.3, gloss: 0.2, collides: false, pose: {x: -0.265, y: -0.808, z: 0.54}}
       box_15: {shape: box, size: [0.24, 0.024, 0.3], color: [0.42, 0.26, 0.16], texture: ../../textures/wood_2.jpg, texture_size: 0.5, gloss: 0.2, collides: false, pose: {x: 0.495, y: -0.805}}
       box_16: {shape: box, size: [0.2, 0.2, 0.9], color: [0.7, 0.4, 0.32], texture: ../../textures/brick.png, texture_size: 0.4, gloss: 0.05, collides: false, pose: {x: -0.55, y: 0.36, z: 1.2}}
-      mesh_1: {mesh: meshes/gable_house_2_4.obj, color: [0.766, 0.763, 0.79]}
+      mesh_1: {mesh: ./meshes/gable_house_2_4.obj, color: [0.766, 0.763, 0.79]}
       mark_1: {size: [0.0004, 0.0669, 0.03916], color: [0.96, 0.819, 0.661], texture: ../../textures/plaster_1.jpg, pose: {y: 0.29121, z: 1.04502}}
       mark_2: {size: [0.0004, 0.06992, 0.04285], color: [0.71, 0.606, 0.489], texture: ../../textures/plaster_1.jpg, pose: {x: 1.1006, y: 0.32778, z: 1.12771}}
       mark_3: {size: [0.0004, 0.17113, 0.11324], color: [0.927, 0.791, 0.638], texture: ../../textures/plaster_1.jpg, pose: {y: 0.55214, z: 0.28556}}

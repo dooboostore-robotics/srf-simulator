@@ -2,12 +2,12 @@
 body_type: dynamic
 mass: 40
 parts:
-  mesh_1: {shape: mesh, mesh: meshes/bookshelf_2_1.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {y: -0.29, z: 0.95}}
+  mesh_1: {shape: mesh, mesh: ./meshes/bookshelf_2_1.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {y: -0.29, z: 0.95}}
   solid_1: {shape: box, size: [1.192, 0.02, 1.9], color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, visible: false, pose: {y: -0.29}}
-  mesh_2: {shape: mesh, mesh: meshes/bookshelf_2_1.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {y: 0.29, z: 0.95}}
+  mesh_2: {shape: mesh, mesh: ./meshes/bookshelf_2_1.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {y: 0.29, z: 0.95}}
   solid_2: {shape: box, size: [1.192, 0.02, 1.9], color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, visible: false, pose: {y: 0.29}}
   box_1: {shape: box, size: [0.01, 0.6, 1.9], color: [0.7, 0.52, 0.35], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {x: -0.595}}
-  mesh_3: {shape: mesh, mesh: meshes/bookshelf_2_2.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 0.01}}
+  mesh_3: {shape: mesh, mesh: ./meshes/bookshelf_2_2.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 0.01}}
   solid_3: {shape: box, size: [1.192, 0.56, 0.02], color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, visible: false}
   box_2: {shape: box, size: [0.43928, 0.04289, 0.24835], color: [0.144, 0.415, 0.222], collides: false, visible: false, pose: {x: 0.15072, y: -0.25356, z: 0.02}}
   box_3: {shape: box, size: [0.49441, 0.0432, 0.21616], color: [0.838, 0.703, 0.339], collides: false, visible: false, pose: {x: 0.09559, y: -0.20851, z: 0.02}}
@@ -20,7 +20,7 @@ parts:
   box_10: {shape: box, size: [0.556, 0.03393, 0.29314], color: [0.229, 0.202, 0.251], collides: false, visible: false, pose: {x: 0.034, y: 0.04506, z: 0.02}}
   box_11: {shape: box, size: [0.46558, 0.0413, 0.23336], color: [0.123, 0.284, 0.523], collides: false, visible: false, pose: {x: 0.12442, y: 0.08468, z: 0.02}}
   box_12: {shape: box, size: [0.45037, 0.04256, 0.19726], color: [0.604, 0.114, 0.101], collides: false, visible: false, pose: {x: 0.13963, y: 0.12861, z: 0.02}}
-  mesh_4: {shape: mesh, mesh: meshes/bookshelf_2_2.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 0.63667}}
+  mesh_4: {shape: mesh, mesh: ./meshes/bookshelf_2_2.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 0.63667}}
   solid_4: {shape: box, size: [1.192, 0.56, 0.02], color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, visible: false, pose: {z: 0.62667}}
   box_13: {shape: box, size: [0.51251, 0.04116, 0.17779], color: [0.123, 0.293, 0.524], collides: false, visible: false, pose: {x: 0.07749, y: -0.25442, z: 0.64667}}
   box_14: {shape: box, size: [0.46497, 0.0177, 0.26423], color: [0.859, 0.849, 0.791], collides: false, visible: false, pose: {x: 0.12503, y: -0.22299, z: 0.64667}}
@@ -37,7 +37,7 @@ parts:
   box_25: {shape: box, size: [0.56548, 0.04059, 0.29045], color: [0.126, 0.287, 0.522], collides: false, visible: false, pose: {x: 0.02452, y: 0.11978, z: 0.64667}}
   box_26: {shape: box, size: [0.50574, 0.02259, 0.19478], color: [0.873, 0.853, 0.803], collides: false, visible: false, pose: {x: 0.08426, y: 0.15337, z: 0.64667}}
   box_27: {shape: box, size: [0.4231, 0.02196, 0.26572], color: [0.887, 0.87, 0.808], collides: false, visible: false, pose: {x: 0.1669, y: 0.17764, z: 0.64667}}
-  mesh_5: {shape: mesh, mesh: meshes/bookshelf_2_2.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.26333}}
+  mesh_5: {shape: mesh, mesh: ./meshes/bookshelf_2_2.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.26333}}
   solid_5: {shape: box, size: [1.192, 0.56, 0.02], color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, visible: false, pose: {z: 1.25333}}
   box_28: {shape: box, size: [0.53108, 0.0345, 0.2367], color: [0.118, 0.277, 0.523], collides: false, visible: false, pose: {x: 0.05892, y: -0.25775, z: 1.27333}}
   box_29: {shape: box, size: [0.45802, 0.03985, 0.29886], color: [0.765, 0.352, 0.123], collides: false, visible: false, pose: {x: 0.13198, y: -0.21858, z: 1.27333}}
@@ -53,17 +53,17 @@ parts:
   box_39: {shape: box, size: [0.4832, 0.02302, 0.19817], color: [0.124, 0.274, 0.514], collides: false, visible: false, pose: {x: 0.1068, y: 0.08712, z: 1.27333}}
   box_40: {shape: box, size: [0.42295, 0.0412, 0.27715], color: [0.866, 0.731, 0.351], collides: false, visible: false, pose: {x: 0.16705, y: 0.12124, z: 1.27333}}
   box_41: {shape: box, size: [0.46691, 0.02474, 0.1976], color: [0.935, 0.907, 0.849], collides: false, visible: false, pose: {x: 0.12309, y: 0.15621, z: 1.27333}}
-  mesh_6: {shape: mesh, mesh: meshes/bookshelf_2_2.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.89}}
+  mesh_6: {shape: mesh, mesh: ./meshes/bookshelf_2_2.obj, color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.89}}
   solid_6: {shape: box, size: [1.192, 0.56, 0.02], color: [0.847, 0.634, 0.437], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, visible: false, pose: {z: 1.88}}
-  mesh_7: {shape: mesh, mesh: meshes/bookshelf_2_3.obj, color: [0.62, 0.12, 0.1], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
-  mesh_8: {shape: mesh, mesh: meshes/bookshelf_2_4.obj, color: [0.12, 0.28, 0.52], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
-  mesh_9: {shape: mesh, mesh: meshes/bookshelf_2_5.obj, color: [0.15, 0.42, 0.22], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
-  mesh_10: {shape: mesh, mesh: meshes/bookshelf_2_6.obj, color: [0.85, 0.72, 0.35], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
-  mesh_11: {shape: mesh, mesh: meshes/bookshelf_2_7.obj, color: [0.22, 0.2, 0.25], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
-  mesh_12: {shape: mesh, mesh: meshes/bookshelf_2_8.obj, color: [0.75, 0.35, 0.12], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
-  mesh_13: {shape: mesh, mesh: meshes/bookshelf_2_9.obj, color: [0.9, 0.88, 0.82], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
-  mesh_14: {shape: mesh, mesh: meshes/bookshelf_2_10.obj, color: [0.93, 0.9, 0.82], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.05}
-  mesh_15: {shape: mesh, mesh: meshes/bookshelf_2_11.obj, color: [0.93, 0.88, 0.72], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.2}
+  mesh_7: {shape: mesh, mesh: ./meshes/bookshelf_2_3.obj, color: [0.62, 0.12, 0.1], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+  mesh_8: {shape: mesh, mesh: ./meshes/bookshelf_2_4.obj, color: [0.12, 0.28, 0.52], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+  mesh_9: {shape: mesh, mesh: ./meshes/bookshelf_2_5.obj, color: [0.15, 0.42, 0.22], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+  mesh_10: {shape: mesh, mesh: ./meshes/bookshelf_2_6.obj, color: [0.85, 0.72, 0.35], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+  mesh_11: {shape: mesh, mesh: ./meshes/bookshelf_2_7.obj, color: [0.22, 0.2, 0.25], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+  mesh_12: {shape: mesh, mesh: ./meshes/bookshelf_2_8.obj, color: [0.75, 0.35, 0.12], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+  mesh_13: {shape: mesh, mesh: ./meshes/bookshelf_2_9.obj, color: [0.9, 0.88, 0.82], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+  mesh_14: {shape: mesh, mesh: ./meshes/bookshelf_2_10.obj, color: [0.93, 0.9, 0.82], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.05}
+  mesh_15: {shape: mesh, mesh: ./meshes/bookshelf_2_11.obj, color: [0.93, 0.88, 0.72], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.2}
   mark_1: {shape: box, size: [0.0004, 0.07158, 0.07204], color: [0.637, 0.473, 0.318], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.5896, y: -0.16795, z: 0.26154}}
   mark_2: {shape: box, size: [0.0004, 0.06185, 0.06207], color: [0.643, 0.477, 0.321], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.5896, y: 0.18868, z: 0.4022}}
   mark_3: {shape: box, size: [0.0004, 0.06949, 0.05537], color: [0.752, 0.559, 0.376], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.18, collides: false, sensed: false, pose: {x: -0.5896, y: -0.26321, z: 1.33105}}
@@ -93,12 +93,12 @@ parts:
 one_of:
   shape_2:
     parts:
-      mesh_1: {mesh: meshes/bookshelf_2_12.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg}
+      mesh_1: {mesh: ./meshes/bookshelf_2_12.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg}
       solid_1: {color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg}
-      mesh_2: {mesh: meshes/bookshelf_2_12.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg}
+      mesh_2: {mesh: ./meshes/bookshelf_2_12.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg}
       solid_2: {color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg}
       box_1: {texture: ../../textures/wood_4.jpg}
-      mesh_3: {mesh: meshes/bookshelf_2_13.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg}
+      mesh_3: {mesh: ./meshes/bookshelf_2_13.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg}
       solid_3: {color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg}
       box_2: {size: [0.43812, 0.02253, 0.29412], color: [0.823, 0.697, 0.342], pose: {x: 0.15188, y: -0.26374}}
       box_3: {size: [0.49715, 0.02622, 0.28391], color: [0.148, 0.406, 0.217], pose: {x: 0.09285, y: -0.23736}}
@@ -115,7 +115,7 @@ one_of:
       box_14: {size: [0.45851, 0.03791, 0.18978], color: [0.773, 0.357, 0.13], pose: {x: 0.13149, y: 0.11809, z: 0.02}}
       box_15: {size: [0.55185, 0.03506, 0.26752], color: [0.873, 0.736, 0.364], pose: {x: 0.03815, y: 0.15658, z: 0.02}}
       box_16: {size: [0.49803, 0.0233, 0.17247], color: [0.638, 0.116, 0.098], pose: {x: 0.09197, y: 0.18776, z: 0.02}}
-      mesh_4: {mesh: meshes/bookshelf_2_13.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, pose: {z: 0.48}}
+      mesh_4: {mesh: ./meshes/bookshelf_2_13.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, pose: {z: 0.48}}
       solid_4: {color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, pose: {z: 0.47}}
       box_17: {size: [0.53131, 0.02017, 0.28804], color: [0.222, 0.199, 0.249], pose: {x: 0.05869, y: -0.26492, z: 0.49}}
       box_18: {size: [0.44436, 0.03853, 0.27851], color: [0.872, 0.739, 0.359], pose: {x: 0.14564, y: -0.23357, z: 0.49}}
@@ -131,7 +131,7 @@ one_of:
       box_28: {size: [0.45969, 0.04345, 0.24308], color: [0.739, 0.354, 0.118], pose: {x: 0.13031, y: 0.10141, z: 0.49}}
       box_29: {size: [0.5522, 0.02662, 0.18205], color: [0.939, 0.912, 0.846], pose: {x: 0.0378, y: 0.13845, z: 0.49}}
       box_30: {size: [0.4294, 0.04363, 0.29413], color: [0.161, 0.435, 0.237], pose: {x: 0.1606, y: 0.17557, z: 0.49}}
-      mesh_5: {mesh: meshes/bookshelf_2_13.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, pose: {z: 0.95}}
+      mesh_5: {mesh: ./meshes/bookshelf_2_13.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, pose: {z: 0.95}}
       solid_5: {color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, pose: {z: 0.94}}
       box_31: {size: [0.47133, 0.03617, 0.1923], color: [0.708, 0.34, 0.117], pose: {x: 0.11867, y: -0.25691, z: 0.96}}
       box_32: {size: [0.433, 0.02071, 0.28212], color: [0.643, 0.127, 0.109], pose: {x: 0.157, y: -0.22647, z: 0.96}}
@@ -149,7 +149,7 @@ one_of:
       box_44: {shape: box, size: [0.46925, 0.03508, 0.19759], color: [0.122, 0.285, 0.525], collides: false, visible: false, pose: {x: 0.12075, y: 0.14048, z: 0.96}}
       box_45: {shape: box, size: [0.5584, 0.03359, 0.18773], color: [0.644, 0.129, 0.107], collides: false, visible: false, pose: {x: 0.0316, y: 0.17681, z: 0.96}}
       box_46: {shape: box, size: [0.51569, 0.029, 0.23148], color: [0.818, 0.693, 0.329], collides: false, visible: false, pose: {x: 0.07431, y: 0.21011, z: 0.96}}
-      mesh_6: {mesh: meshes/bookshelf_2_13.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, pose: {z: 1.42}}
+      mesh_6: {mesh: ./meshes/bookshelf_2_13.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, pose: {z: 1.42}}
       solid_6: {color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, pose: {z: 1.41}}
       box_47: {shape: box, size: [0.42465, 0.02162, 0.22351], color: [0.88, 0.854, 0.798], collides: false, visible: false, pose: {x: 0.16535, y: -0.26419, z: 1.43}}
       box_48: {shape: box, size: [0.42454, 0.03993, 0.25149], color: [0.216, 0.193, 0.246], collides: false, visible: false, pose: {x: 0.16546, y: -0.23141, z: 1.43}}
@@ -164,17 +164,17 @@ one_of:
       box_57: {shape: box, size: [0.4663, 0.03095, 0.20034], color: [0.89, 0.869, 0.807], collides: false, visible: false, pose: {x: 0.1237, y: 0.10766, z: 1.43}}
       box_58: {shape: box, size: [0.45666, 0.02248, 0.19116], color: [0.226, 0.205, 0.254], collides: false, visible: false, pose: {x: 0.13334, y: 0.13638, z: 1.43}}
       box_59: {shape: box, size: [0.55531, 0.02826, 0.20666], color: [0.216, 0.206, 0.256], collides: false, visible: false, pose: {x: 0.03469, y: 0.16374, z: 1.43}}
-      mesh_7: {mesh: meshes/bookshelf_2_13.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.89}}
+      mesh_7: {mesh: ./meshes/bookshelf_2_13.obj, color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.89}}
       solid_7: {shape: box, size: [1.192, 0.56, 0.02], color: [0.823, 0.618, 0.426], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, visible: false, pose: {z: 1.88}}
-      mesh_8: {mesh: meshes/bookshelf_2_14.obj, color: [0.62, 0.12, 0.1]}
-      mesh_9: {mesh: meshes/bookshelf_2_15.obj, color: [0.12, 0.28, 0.52]}
-      mesh_10: {mesh: meshes/bookshelf_2_16.obj, color: [0.15, 0.42, 0.22]}
-      mesh_11: {mesh: meshes/bookshelf_2_17.obj, color: [0.85, 0.72, 0.35]}
-      mesh_12: {mesh: meshes/bookshelf_2_18.obj, color: [0.22, 0.2, 0.25]}
-      mesh_13: {mesh: meshes/bookshelf_2_19.obj, color: [0.75, 0.35, 0.12]}
-      mesh_14: {mesh: meshes/bookshelf_2_20.obj, color: [0.9, 0.88, 0.82], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
-      mesh_15: {mesh: meshes/bookshelf_2_21.obj, color: [0.93, 0.9, 0.82], gloss: 0.05}
-      mesh_16: {shape: mesh, mesh: meshes/bookshelf_2_22.obj, color: [0.93, 0.88, 0.72], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.2}
+      mesh_8: {mesh: ./meshes/bookshelf_2_14.obj, color: [0.62, 0.12, 0.1]}
+      mesh_9: {mesh: ./meshes/bookshelf_2_15.obj, color: [0.12, 0.28, 0.52]}
+      mesh_10: {mesh: ./meshes/bookshelf_2_16.obj, color: [0.15, 0.42, 0.22]}
+      mesh_11: {mesh: ./meshes/bookshelf_2_17.obj, color: [0.85, 0.72, 0.35]}
+      mesh_12: {mesh: ./meshes/bookshelf_2_18.obj, color: [0.22, 0.2, 0.25]}
+      mesh_13: {mesh: ./meshes/bookshelf_2_19.obj, color: [0.75, 0.35, 0.12]}
+      mesh_14: {mesh: ./meshes/bookshelf_2_20.obj, color: [0.9, 0.88, 0.82], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+      mesh_15: {mesh: ./meshes/bookshelf_2_21.obj, color: [0.93, 0.9, 0.82], gloss: 0.05}
+      mesh_16: {shape: mesh, mesh: ./meshes/bookshelf_2_22.obj, color: [0.93, 0.88, 0.72], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.2}
       mark_1: {size: [0.0004, 0.0253, 0.0163], color: [0.687, 0.511, 0.344], texture: ../../textures/wood_4.jpg, pose: {y: -0.10607, z: 0.03184}}
       mark_2: {size: [0.0004, 0.03812, 0.02243], color: [0.627, 0.466, 0.314], texture: ../../textures/wood_4.jpg, pose: {y: 0.11399, z: 0.62338}}
       mark_3: {size: [0.0004, 0.03244, 0.02099], color: [0.705, 0.524, 0.352], texture: ../../textures/wood_4.jpg, pose: {y: -0.26599, z: 0.35819}}
@@ -203,12 +203,12 @@ one_of:
       mark_26: null
   shape_3:
     parts:
-      mesh_1: {mesh: meshes/bookshelf_2_23.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg}
+      mesh_1: {mesh: ./meshes/bookshelf_2_23.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg}
       solid_1: {color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg}
-      mesh_2: {mesh: meshes/bookshelf_2_23.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg}
+      mesh_2: {mesh: ./meshes/bookshelf_2_23.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg}
       solid_2: {color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg}
       box_1: {texture: ../../textures/wood_4.jpg}
-      mesh_3: {mesh: meshes/bookshelf_2_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg}
+      mesh_3: {mesh: ./meshes/bookshelf_2_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg}
       solid_3: {color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg}
       box_2: {size: [0.46497, 0.02965, 0.28309], color: [0.754, 0.357, 0.125], pose: {x: 0.12503, y: -0.26017}}
       box_3: {size: [0.54443, 0.03971, 0.25136], color: [0.119, 0.296, 0.549], pose: {x: 0.04557, y: -0.22349}}
@@ -223,8 +223,8 @@ one_of:
       box_12: {size: [0.43285, 0.04485, 0.24496], color: [0.867, 0.737, 0.354], pose: {x: 0.15715, y: 0.12557}}
       box_13: {size: [0.42276, 0.024, 0.1967], color: [0.63, 0.123, 0.096], pose: {x: 0.16724, y: 0.16199, z: 0.02}}
       box_14: {size: [0.52507, 0.02161, 0.26248], color: [0.723, 0.344, 0.117], pose: {x: 0.06493, y: 0.18679, z: 0.02}}
-      mesh_4: {mesh: meshes/bookshelf_2_25.obj, color: [0.6, 0.72, 0.8], texture: ../../textures/plastic.jpg, texture_size: 0.2, gloss: 0.5, pose: {x: 0.24, y: 0.13277, z: 0.02}}
-      mesh_5: {mesh: meshes/bookshelf_2_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, pose: {z: 0.386}}
+      mesh_4: {mesh: ./meshes/bookshelf_2_25.obj, color: [0.6, 0.72, 0.8], texture: ../../textures/plastic.jpg, texture_size: 0.2, gloss: 0.5, pose: {x: 0.24, y: 0.13277, z: 0.02}}
+      mesh_5: {mesh: ./meshes/bookshelf_2_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, pose: {z: 0.386}}
       solid_4: {color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, pose: {z: 0.376}}
       box_15: {size: [0.49774, 0.027, 0.17894], color: [0.224, 0.204, 0.248], pose: {x: 0.09226, y: -0.2615, z: 0.396}}
       box_16: {size: [0.48132, 0.02378, 0.22657], color: [0.117, 0.274, 0.504], pose: {x: 0.10868, y: -0.23411, z: 0.396}}
@@ -240,8 +240,8 @@ one_of:
       box_26: {size: [0.43713, 0.03173, 0.27934], color: [0.926, 0.897, 0.844], pose: {x: 0.15287, y: 0.09633, z: 0.396}}
       box_27: {size: [0.45738, 0.04546, 0.22568], color: [0.609, 0.12, 0.096], pose: {x: 0.13262, y: 0.13693, z: 0.396}}
       box_28: {size: [0.56348, 0.0263, 0.23708], color: [0.118, 0.262, 0.494], pose: {x: 0.02652, y: 0.17481, z: 0.396}}
-      mesh_6: {mesh: meshes/bookshelf_2_25.obj, color: [0.6, 0.72, 0.8], texture: ../../textures/plastic.jpg, texture_size: 0.2, gloss: 0.5, pose: {x: 0.24, y: 0.12878, z: 0.396}}
-      mesh_7: {mesh: meshes/bookshelf_2_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 0.762}}
+      mesh_6: {mesh: ./meshes/bookshelf_2_25.obj, color: [0.6, 0.72, 0.8], texture: ../../textures/plastic.jpg, texture_size: 0.2, gloss: 0.5, pose: {x: 0.24, y: 0.12878, z: 0.396}}
+      mesh_7: {mesh: ./meshes/bookshelf_2_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 0.762}}
       solid_5: {color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, pose: {z: 0.752}}
       box_29: {size: [0.51755, 0.03709, 0.25414], color: [0.873, 0.739, 0.358], pose: {x: 0.07245, y: -0.25645, z: 0.772}}
       box_30: {size: [0.54545, 0.03423, 0.17628], color: [0.129, 0.288, 0.537], pose: {x: 0.04455, y: -0.21879, z: 0.772}}
@@ -256,7 +256,7 @@ one_of:
       box_39: {size: [0.46938, 0.03766, 0.18935], color: [0.616, 0.121, 0.106], pose: {x: 0.12062, y: 0.08069, z: 0.772}}
       box_40: {size: [0.50203, 0.03505, 0.26888], color: [0.914, 0.886, 0.825], pose: {x: 0.08797, y: 0.11904, z: 0.772}}
       box_41: {size: [0.53243, 0.02994, 0.21357], color: [0.225, 0.205, 0.256], pose: {x: 0.05757, y: 0.15353, z: 0.772}}
-      mesh_8: {mesh: meshes/bookshelf_2_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.138}}
+      mesh_8: {mesh: ./meshes/bookshelf_2_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.138}}
       solid_6: {color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, pose: {z: 1.128}}
       box_42: {shape: box, size: [0.4747, 0.04219, 0.2449], color: [0.616, 0.126, 0.106], collides: false, visible: false, pose: {x: 0.1153, y: -0.25391, z: 1.148}}
       box_43: {shape: box, size: [0.50485, 0.03785, 0.20334], color: [0.599, 0.11, 0.102], collides: false, visible: false, pose: {x: 0.08515, y: -0.21189, z: 1.148}}
@@ -271,8 +271,8 @@ one_of:
       box_52: {shape: box, size: [0.55972, 0.04504, 0.29328], color: [0.144, 0.4, 0.212], collides: false, visible: false, pose: {x: 0.03028, y: 0.07042, z: 1.148}}
       box_53: {shape: box, size: [0.53189, 0.01605, 0.25856], color: [0.64, 0.126, 0.103], collides: false, visible: false, pose: {x: 0.05811, y: 0.10296, z: 1.148}}
       box_54: {shape: box, size: [0.54541, 0.03076, 0.25484], color: [0.617, 0.119, 0.098], collides: false, visible: false, pose: {x: 0.04459, y: 0.12837, z: 1.148}}
-      mesh_9: {mesh: meshes/bookshelf_2_25.obj, color: [0.6, 0.72, 0.8], texture: ../../textures/plastic.jpg, texture_size: 0.2, gloss: 0.5, pose: {x: 0.24, y: 0.08722, z: 1.148}}
-      mesh_10: {mesh: meshes/bookshelf_2_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.514}}
+      mesh_9: {mesh: ./meshes/bookshelf_2_25.obj, color: [0.6, 0.72, 0.8], texture: ../../textures/plastic.jpg, texture_size: 0.2, gloss: 0.5, pose: {x: 0.24, y: 0.08722, z: 1.148}}
+      mesh_10: {mesh: ./meshes/bookshelf_2_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.514}}
       solid_7: {shape: box, size: [1.192, 0.56, 0.02], color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, visible: false, pose: {z: 1.504}}
       box_55: {shape: box, size: [0.53857, 0.03776, 0.26029], color: [0.221, 0.203, 0.244], collides: false, visible: false, pose: {x: 0.05143, y: -0.25612, z: 1.524}}
       box_56: {shape: box, size: [0.55426, 0.02509, 0.20324], color: [0.153, 0.412, 0.211], collides: false, visible: false, pose: {x: 0.03574, y: -0.2227, z: 1.524}}
@@ -287,17 +287,17 @@ one_of:
       box_65: {shape: box, size: [0.57, 0.02239, 0.26062], color: [0.151, 0.415, 0.212], collides: false, visible: false, pose: {x: 0.02, y: 0.05767, z: 1.524}}
       box_66: {shape: box, size: [0.51877, 0.01819, 0.23521], color: [0.121, 0.272, 0.508], collides: false, visible: false, pose: {x: 0.07123, y: 0.07996, z: 1.524}}
       box_67: {shape: box, size: [0.52179, 0.04414, 0.29105], color: [0.223, 0.203, 0.259], collides: false, visible: false, pose: {x: 0.06821, y: 0.11313, z: 1.524}}
-      mesh_11: {mesh: meshes/bookshelf_2_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.89}}
+      mesh_11: {mesh: ./meshes/bookshelf_2_24.obj, color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.89}}
       solid_8: {shape: box, size: [1.192, 0.56, 0.02], color: [0.808, 0.615, 0.411], texture: ../../textures/wood_4.jpg, texture_size: 0.8, gloss: 0.3, visible: false, pose: {z: 1.88}}
-      mesh_12: {mesh: meshes/bookshelf_2_26.obj, color: [0.62, 0.12, 0.1]}
-      mesh_13: {mesh: meshes/bookshelf_2_27.obj, color: [0.12, 0.28, 0.52]}
-      mesh_14: {mesh: meshes/bookshelf_2_28.obj, color: [0.15, 0.42, 0.22], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
-      mesh_15: {mesh: meshes/bookshelf_2_29.obj, color: [0.85, 0.72, 0.35], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
-      mesh_16: {shape: mesh, mesh: meshes/bookshelf_2_30.obj, color: [0.22, 0.2, 0.25], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
-      mesh_17: {shape: mesh, mesh: meshes/bookshelf_2_31.obj, color: [0.75, 0.35, 0.12], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
-      mesh_18: {shape: mesh, mesh: meshes/bookshelf_2_32.obj, color: [0.9, 0.88, 0.82], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
-      mesh_19: {shape: mesh, mesh: meshes/bookshelf_2_33.obj, color: [0.93, 0.9, 0.82], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.05}
-      mesh_20: {shape: mesh, mesh: meshes/bookshelf_2_34.obj, color: [0.93, 0.88, 0.72], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.2}
+      mesh_12: {mesh: ./meshes/bookshelf_2_26.obj, color: [0.62, 0.12, 0.1]}
+      mesh_13: {mesh: ./meshes/bookshelf_2_27.obj, color: [0.12, 0.28, 0.52]}
+      mesh_14: {mesh: ./meshes/bookshelf_2_28.obj, color: [0.15, 0.42, 0.22], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+      mesh_15: {mesh: ./meshes/bookshelf_2_29.obj, color: [0.85, 0.72, 0.35], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+      mesh_16: {shape: mesh, mesh: ./meshes/bookshelf_2_30.obj, color: [0.22, 0.2, 0.25], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+      mesh_17: {shape: mesh, mesh: ./meshes/bookshelf_2_31.obj, color: [0.75, 0.35, 0.12], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+      mesh_18: {shape: mesh, mesh: ./meshes/bookshelf_2_32.obj, color: [0.9, 0.88, 0.82], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+      mesh_19: {shape: mesh, mesh: ./meshes/bookshelf_2_33.obj, color: [0.93, 0.9, 0.82], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.05}
+      mesh_20: {shape: mesh, mesh: ./meshes/bookshelf_2_34.obj, color: [0.93, 0.88, 0.72], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.2}
       mark_1: {size: [0.0004, 0.03608, 0.02179], color: [0.7, 0.52, 0.35], texture: ../../textures/wood_4.jpg, pose: {y: -0.05183, z: 0.49363}}
       mark_2: {size: [0.0004, 0.05415, 0.04562], color: [0.752, 0.558, 0.376], texture: ../../textures/wood_4.jpg, pose: {y: 0.02883, z: 1.32792}}
       mark_3: {size: [0.0004, 0.03424, 0.03935], color: [0.653, 0.485, 0.326], texture: ../../textures/wood_4.jpg, pose: {y: -0.13136, z: 1.58287}}
@@ -326,11 +326,11 @@ one_of:
       mark_26: null
   shape_4:
     parts:
-      mesh_1: {mesh: meshes/bookshelf_2_35.obj, color: [0.841, 0.63, 0.434]}
+      mesh_1: {mesh: ./meshes/bookshelf_2_35.obj, color: [0.841, 0.63, 0.434]}
       solid_1: {color: [0.841, 0.63, 0.434]}
-      mesh_2: {mesh: meshes/bookshelf_2_35.obj, color: [0.841, 0.63, 0.434]}
+      mesh_2: {mesh: ./meshes/bookshelf_2_35.obj, color: [0.841, 0.63, 0.434]}
       solid_2: {color: [0.841, 0.63, 0.434]}
-      mesh_3: {mesh: meshes/bookshelf_2_36.obj, color: [0.841, 0.63, 0.434]}
+      mesh_3: {mesh: ./meshes/bookshelf_2_36.obj, color: [0.841, 0.63, 0.434]}
       solid_3: {color: [0.841, 0.63, 0.434]}
       box_1: {size: [0.56582, 0.03028, 0.26452], color: [0.155, 0.414, 0.214], collides: false, visible: false, pose: {x: 0.02418, y: -0.25986, z: 0.02}, texture: null, texture_size: null, gloss: null}
       box_2: {size: [0.45362, 0.03862, 0.23206], color: [0.882, 0.851, 0.797], pose: {x: 0.13638, y: -0.22341}}
@@ -347,7 +347,7 @@ one_of:
       box_13: {size: [0.51354, 0.03182, 0.23116], color: [0.116, 0.287, 0.538], pose: {x: 0.07646, y: 0.14606, z: 0.02}}
       box_14: {size: [0.529, 0.02888, 0.20791], color: [0.61, 0.119, 0.091], pose: {x: 0.061, y: 0.17841, z: 0.02}}
       box_15: {size: [0.56842, 0.01651, 0.24973], color: [0.753, 0.349, 0.12], pose: {x: 0.02158, y: 0.20311, z: 0.02}}
-      mesh_4: {mesh: meshes/bookshelf_2_36.obj, color: [0.841, 0.63, 0.434]}
+      mesh_4: {mesh: ./meshes/bookshelf_2_36.obj, color: [0.841, 0.63, 0.434]}
       solid_4: {color: [0.841, 0.63, 0.434]}
       box_16: {size: [0.45809, 0.044, 0.25853], color: [0.149, 0.408, 0.205], pose: {x: 0.13191, y: -0.253}}
       box_17: {size: [0.51258, 0.02621, 0.23871], color: [0.626, 0.118, 0.094], pose: {x: 0.07742, y: -0.2159}}
@@ -363,8 +363,8 @@ one_of:
       box_27: {size: [0.42516, 0.04307, 0.27778], color: [0.649, 0.124, 0.108], pose: {x: 0.16484, y: 0.12456}}
       box_28: {size: [0.46963, 0.01657, 0.1926], color: [0.872, 0.848, 0.788], pose: {x: 0.12037, y: 0.15638, z: 0.64667}}
       box_29: {size: [0.46727, 0.03596, 0.2648], color: [0.73, 0.34, 0.117], pose: {x: 0.12273, y: 0.18465, z: 0.64667}}
-      mesh_5: {mesh: meshes/bookshelf_2_37.obj, color: [0.6, 0.72, 0.8], texture: ../../textures/plastic.jpg, texture_size: 0.2, gloss: 0.5, pose: {x: 0.24, y: 0.13323, z: 0.64667}}
-      mesh_6: {mesh: meshes/bookshelf_2_36.obj, color: [0.841, 0.63, 0.434], pose: {z: 1.26333}}
+      mesh_5: {mesh: ./meshes/bookshelf_2_37.obj, color: [0.6, 0.72, 0.8], texture: ../../textures/plastic.jpg, texture_size: 0.2, gloss: 0.5, pose: {x: 0.24, y: 0.13323, z: 0.64667}}
+      mesh_6: {mesh: ./meshes/bookshelf_2_36.obj, color: [0.841, 0.63, 0.434], pose: {z: 1.26333}}
       solid_5: {color: [0.841, 0.63, 0.434]}
       box_30: {size: [0.46826, 0.02613, 0.19962], color: [0.938, 0.911, 0.848], pose: {x: 0.12174, y: -0.26193}}
       box_31: {size: [0.56227, 0.03896, 0.2234], color: [0.887, 0.857, 0.8], pose: {x: 0.02773, y: -0.22739}}
@@ -381,17 +381,17 @@ one_of:
       box_42: {shape: box, size: [0.48218, 0.01948, 0.28456], color: [0.751, 0.353, 0.121], collides: false, visible: false, pose: {x: 0.10782, y: 0.10091, z: 1.27333}}
       box_43: {shape: box, size: [0.43297, 0.03452, 0.27623], color: [0.897, 0.752, 0.363], collides: false, visible: false, pose: {x: 0.15703, y: 0.12991, z: 1.27333}}
       box_44: {shape: box, size: [0.5176, 0.02029, 0.29298], color: [0.596, 0.114, 0.093], collides: false, visible: false, pose: {x: 0.0724, y: 0.15932, z: 1.27333}}
-      mesh_7: {mesh: meshes/bookshelf_2_36.obj, color: [0.841, 0.63, 0.434], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.89}}
+      mesh_7: {mesh: ./meshes/bookshelf_2_36.obj, color: [0.841, 0.63, 0.434], texture: ../../textures/wood_2.jpg, texture_size: 0.8, gloss: 0.3, pose: {z: 1.89}}
       solid_6: {color: [0.841, 0.63, 0.434]}
-      mesh_8: {mesh: meshes/bookshelf_2_38.obj, color: [0.62, 0.12, 0.1]}
-      mesh_9: {mesh: meshes/bookshelf_2_39.obj, color: [0.12, 0.28, 0.52]}
-      mesh_10: {mesh: meshes/bookshelf_2_40.obj, color: [0.15, 0.42, 0.22]}
-      mesh_11: {mesh: meshes/bookshelf_2_41.obj, color: [0.85, 0.72, 0.35]}
-      mesh_12: {mesh: meshes/bookshelf_2_42.obj, color: [0.22, 0.2, 0.25]}
-      mesh_13: {mesh: meshes/bookshelf_2_43.obj, color: [0.75, 0.35, 0.12]}
-      mesh_14: {mesh: meshes/bookshelf_2_44.obj, color: [0.9, 0.88, 0.82], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
-      mesh_15: {mesh: meshes/bookshelf_2_45.obj, color: [0.93, 0.9, 0.82], gloss: 0.05}
-      mesh_16: {shape: mesh, mesh: meshes/bookshelf_2_46.obj, color: [0.93, 0.88, 0.72], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.2}
+      mesh_8: {mesh: ./meshes/bookshelf_2_38.obj, color: [0.62, 0.12, 0.1]}
+      mesh_9: {mesh: ./meshes/bookshelf_2_39.obj, color: [0.12, 0.28, 0.52]}
+      mesh_10: {mesh: ./meshes/bookshelf_2_40.obj, color: [0.15, 0.42, 0.22]}
+      mesh_11: {mesh: ./meshes/bookshelf_2_41.obj, color: [0.85, 0.72, 0.35]}
+      mesh_12: {mesh: ./meshes/bookshelf_2_42.obj, color: [0.22, 0.2, 0.25]}
+      mesh_13: {mesh: ./meshes/bookshelf_2_43.obj, color: [0.75, 0.35, 0.12]}
+      mesh_14: {mesh: ./meshes/bookshelf_2_44.obj, color: [0.9, 0.88, 0.82], texture: ../../textures/fabric_light.jpg, texture_size: 0.15, gloss: 0.15}
+      mesh_15: {mesh: ./meshes/bookshelf_2_45.obj, color: [0.93, 0.9, 0.82], gloss: 0.05}
+      mesh_16: {shape: mesh, mesh: ./meshes/bookshelf_2_46.obj, color: [0.93, 0.88, 0.72], texture: ../../textures/paper.jpg, texture_size: 0.2, gloss: 0.2}
       mark_1: null
       mark_2: null
       mark_3: null

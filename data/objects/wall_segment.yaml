@@ -9,12 +9,12 @@ parts:
   box_2: {shape: box, size: [3, 0.12, 2.6], color: [0.864, 0.85, 0.813], texture: ../textures/plaster_1.jpg, texture_size: 2, gloss: 0.08}
   mark_5: {shape: box, size: [3, 0.004, 0.92], color: [0.622, 0.464, 0.304], texture: ../textures/wood_3.jpg, texture_size: 1.2, gloss: 0.3, collides: false, sensed: false, pose: {y: -0.062, z: 0.08}}
   mark_6: {shape: box, size: [3, 0.008, 0.03], color: [0.7, 0.55, 0.4], texture: ../textures/wood_4.jpg, texture_size: 1.2, gloss: 0.3, collides: false, sensed: false, pose: {y: -0.064, z: 0.98}}
-  mesh_1: {shape: mesh, mesh: meshes/wall_segment/mesh_1.obj, color: [1, 1, 1], texture: ../textures/plaster_2.jpg, texture_size: 0.6, gloss: 0.05, pose: {x: -0.99739, y: -0.0608, z: 0.27959}}
-  mesh_2: {shape: mesh, mesh: meshes/wall_segment/mesh_2.obj, color: [1, 1, 1], texture: ../textures/plaster_2.jpg, texture_size: 0.6, gloss: 0.05, pose: {x: -0.01018, y: -0.0608, z: 0.2575}}
+  mesh_1: {shape: mesh, mesh: ./meshes/wall_segment/mesh_1.obj, color: [1, 1, 1], texture: ../textures/plaster_2.jpg, texture_size: 0.6, gloss: 0.05, pose: {x: -0.99739, y: -0.0608, z: 0.27959}}
+  mesh_2: {shape: mesh, mesh: ./meshes/wall_segment/mesh_2.obj, color: [1, 1, 1], texture: ../textures/plaster_2.jpg, texture_size: 0.6, gloss: 0.05, pose: {x: -0.01018, y: -0.0608, z: 0.2575}}
   box_3: {shape: box, size: [0.40797, 0.0008, 0.00639], color: [0.55, 0.53, 0.5], collides: false, pose: {x: -0.27621, y: -0.0608, z: 0.76657}}
   mark_7: {shape: box, size: [3, 0.004, 0.92], color: [0.597, 0.448, 0.303], texture: ../textures/wood_4.jpg, texture_size: 1.2, gloss: 0.3, collides: false, sensed: false, pose: {y: 0.062, z: 0.08}}
   mark_8: {shape: box, size: [3, 0.008, 0.03], color: [0.7, 0.55, 0.4], texture: ../textures/wood_3.jpg, texture_size: 1.2, gloss: 0.3, collides: false, sensed: false, pose: {y: 0.064, z: 0.98}}
-  mesh_3: {shape: mesh, mesh: meshes/wall_segment/mesh_3.obj, color: [1, 1, 1], texture: ../textures/plaster_4.jpg, texture_size: 0.6, gloss: 0.05, pose: {x: 0.14817, y: 0.0608, z: 0.84599}}
+  mesh_3: {shape: mesh, mesh: ./meshes/wall_segment/mesh_3.obj, color: [1, 1, 1], texture: ../textures/plaster_4.jpg, texture_size: 0.6, gloss: 0.05, pose: {x: 0.14817, y: 0.0608, z: 0.84599}}
   box_4: {shape: box, size: [0.42564, 0.0008, 0.00665], color: [0.55, 0.53, 0.5], collides: false, pose: {x: -0.11035, y: 0.0608, z: 0.75528}}
   mark_9: {shape: box, size: [0.0004, 0.08405, 0.08144], color: [0.91, 0.895, 0.857], texture: ../textures/plaster_1.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: -1.5004, y: -0.00731, z: 0.13136}}
   mark_10: {shape: box, size: [0.11107, 0.0004, 0.05583], color: [0.928, 0.913, 0.874], texture: ../textures/plaster_1.jpg, texture_size: 2, gloss: 0.048, collides: false, sensed: false, pose: {x: 0.89143, y: 0.0604, z: 0.64479}}
@@ -58,12 +58,12 @@ one_of:
       box_2: {color: [0.851, 0.84, 0.804]}
       mark_5: {color: [0.612, 0.458, 0.303], texture: ../textures/wood_4.jpg}
       mark_6: {texture: ../textures/wood_1.jpg}
-      mesh_1: {mesh: meshes/wall_segment/mesh_4.obj, texture: ../textures/plaster_3.jpg, pose: {x: -0.95808, z: 0.88314}}
-      mesh_2: {mesh: meshes/wall_segment/mesh_5.obj, texture: ../textures/plaster_3.jpg, pose: {x: 0.03727, z: 0.18639}}
+      mesh_1: {mesh: ./meshes/wall_segment/mesh_4.obj, texture: ../textures/plaster_3.jpg, pose: {x: -0.95808, z: 0.88314}}
+      mesh_2: {mesh: ./meshes/wall_segment/mesh_5.obj, texture: ../textures/plaster_3.jpg, pose: {x: 0.03727, z: 0.18639}}
       mark_7: {color: [0.589, 0.441, 0.293], texture: ../textures/wood_2.jpg}
       mark_8: {texture: ../textures/wood_1.jpg}
-      mesh_3: {mesh: meshes/wall_segment/mesh_6.obj, pose: {x: 0.43241, z: 0.29832}}
-      mesh_4: {shape: mesh, mesh: meshes/wall_segment/mesh_7.obj, color: [1, 1, 1], texture: ../textures/plaster_2.jpg, texture_size: 0.6, gloss: 0.05, pose: {x: 0.23056, y: 0.0608, z: 0.95673}}
+      mesh_3: {mesh: ./meshes/wall_segment/mesh_6.obj, pose: {x: 0.43241, z: 0.29832}}
+      mesh_4: {shape: mesh, mesh: ./meshes/wall_segment/mesh_7.obj, color: [1, 1, 1], texture: ../textures/plaster_2.jpg, texture_size: 0.6, gloss: 0.05, pose: {x: 0.23056, y: 0.0608, z: 0.95673}}
       mark_9: {size: [0.0004, 0.06071, 0.03911], color: [0.836, 0.824, 0.789], pose: {x: 1.5004, y: -0.01094, z: 0.04329}}
       mark_10: {size: [0.0004, 0.096, 0.0571], color: [0.775, 0.764, 0.732], pose: {x: -1.5004, y: 0.00005, z: 0.91841}}
       mark_11: {size: [0.0004, 0.04757, 0.03488], color: [0.661, 0.651, 0.624], pose: {x: -1.5006, y: 0.01239, z: 1.30868}}
@@ -108,8 +108,8 @@ one_of:
       mark_6: {texture: ../textures/wood_3.jpg}
       mark_7: {color: [0.606, 0.45, 0.301], texture: ../textures/wood_2.jpg}
       mark_8: {texture: ../textures/wood_2.jpg}
-      mesh_1: {mesh: meshes/wall_segment/mesh_8.obj, texture: ../textures/plaster_4.jpg, pose: {x: -0.06119, y: 0.0608, z: 1.18809}}
-      mesh_2: {mesh: meshes/wall_segment/mesh_9.obj, pose: {x: 0.94937, y: 0.0608, z: 0.77732}}
+      mesh_1: {mesh: ./meshes/wall_segment/mesh_8.obj, texture: ../textures/plaster_4.jpg, pose: {x: -0.06119, y: 0.0608, z: 1.18809}}
+      mesh_2: {mesh: ./meshes/wall_segment/mesh_9.obj, pose: {x: 0.94937, y: 0.0608, z: 0.77732}}
       box_3: {size: [0.54387, 0.0008, 0.00941], pose: {x: 0.45272, y: 0.0608, z: 0.80538}}
       box_4: {size: [0.60342, 0.0008, 0.00445], pose: {x: -0.83256, z: 0.73945}}
       mark_9: {size: [0.11726, 0.0004, 0.10401], color: [0.85, 0.842, 0.798], pose: {x: 0.88567, y: 0.0604, z: 0.79507}}
@@ -155,8 +155,8 @@ one_of:
       mark_6: {texture: ../textures/wood_2.jpg}
       mark_7: {color: [0.591, 0.447, 0.295], texture: ../textures/wood_2.jpg}
       mark_8: {texture: ../textures/wood_1.jpg}
-      mesh_1: {mesh: meshes/wall_segment/mesh_10.obj, texture: ../textures/plaster_3.jpg, pose: {x: 0.27857, y: 0.0608, z: 0.37258}}
-      mesh_2: {mesh: meshes/wall_segment/mesh_11.obj, pose: {x: 1.25942, y: 0.0608, z: 0.44755}}
+      mesh_1: {mesh: ./meshes/wall_segment/mesh_10.obj, texture: ../textures/plaster_3.jpg, pose: {x: 0.27857, y: 0.0608, z: 0.37258}}
+      mesh_2: {mesh: ./meshes/wall_segment/mesh_11.obj, pose: {x: 1.25942, y: 0.0608, z: 0.44755}}
       mark_9: {size: [0.0004, 0.02985, 0.02254], color: [0.645, 0.635, 0.608], pose: {x: 1.5006, y: 0.03934, z: 0.91623}}
       mark_10: {size: [0.12146, 0.0004, 0.07903], color: [0.843, 0.83, 0.794], pose: {x: 1.43445, z: 1.24021}}
       mark_11: {size: [0.09129, 0.0004, 0.05254], color: [0.889, 0.875, 0.838], pose: {x: -0.44075, z: 0.29065}}

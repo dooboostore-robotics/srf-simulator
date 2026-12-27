@@ -402,7 +402,7 @@ QString file_of(const QMimeData* mime) {
 bool Stage::preview(const QString& path) {
   coming_.clear();
   try {
-    const WorldConfig config = alone(documents_.open(path.toStdString()), documents_.packages(), documents_.texts());
+    const WorldConfig config = alone(documents_.open(path.toStdString()), documents_.paths(), documents_.texts());
     const World world(config);
     std::vector<render::Instance> overhead;
     for (const auto& object : world.objects()) draw_object(*object, config.objects[0], -1, robots_, coming_, overhead);
@@ -559,14 +559,14 @@ bool Stage::reload() {
   try {
     WorldConfig next;
     if (kind_ == Kind::World) {
-      const WorldConfig whole = WorldConfig::load(path_, documents_.packages(), documents_.texts());
+      const WorldConfig whole = WorldConfig::load(path_, documents_.paths(), documents_.texts());
       auto seed = whole.seed;
       if (seed && !seed->number) seed->number = drawn_ ? *drawn_ : *(drawn_ = std::random_device{}());
       next = whole.layout(seed ? *seed->number : 0U);
       next.seed = seed, next.one_of.clear();
       layout_ = next.name.empty() ? Keys{} : Keys{"one_of", next.name};
     } else {
-      next = alone(path_, documents_.packages(), documents_.texts());
+      next = alone(path_, documents_.paths(), documents_.texts());
       shapes_ = 1 + static_cast<int>(next.objects[0].one_of.size());
       shape_ = shapes_ > 1 ? shape_ % static_cast<std::uint32_t>(shapes_) : 0;
       if (shapes_ > 1) next.objects[0].seed = Seed{shape_, false};
@@ -598,10 +598,10 @@ void Stage::draw() {
     ids_.push_back(0);
     const Keys names = names_of(object->name);
     if (names.empty()) continue;
-    const ObjectConfig* config = child_of(config_.objects, names[0]);
+    const ObjectConfig* config = config_of(config_, *object);
     if (config == nullptr) continue;
     Keys at;
-    if (kind_ == Kind::World) at = layout_, at.insert(at.end(), {"objects", names[0]});
+    if (kind_ == Kind::World) at = layout_, at.insert(at.end(), {child_of(config_.objects, names[0]) != nullptr ? "objects" : "robots", names[0]});
     ObjectPose placed = config->pose;
     if (kind_ == Kind::World || !config->urdf.empty()) {  // 월드에서는 놓은 물건 통째로
       ids_.back() = kind_ == Kind::World ? target(at, placed, transform_of({})) : -1;

@@ -1,5 +1,5 @@
 # 상표 없는 캔: 우리 그림 셋
-extends: coca_cola_can.yaml
+extends: ./coca_cola_can.yaml
 parts:
   body: {texture: ../textures/plain_can_1.jpg}
 one_of:

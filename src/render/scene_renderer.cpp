@@ -1,5 +1,7 @@
 #include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/render/scene_renderer.hpp"
+#include "srf_simulator/robot.hpp"
+#include "srf_engine/math.hpp"
 #include "srf_simulator/mesh/mesh.hpp"
 #include "srf_simulator/robots/robot_descriptions.hpp"
 #include "srf_simulator/roughness.hpp"
@@ -732,7 +734,8 @@ void render(const Camera& base_camera, const std::vector<Instance>& instances, c
     for (std::size_t t = 0; t < mesh->positions.size(); ++t) {
       Vec3 p[3];
       for (int k = 0; k < 3; ++k) {
-        p[k] = optical_from_mesh.apply(to_d(mesh->positions[t][static_cast<std::size_t>(k)]));
+        const Vec3 at = to_d(mesh->positions[t][static_cast<std::size_t>(k)]);
+        p[k] = instance.flat ? optical_from_world.apply(instance.flat->apply(instance.pose.apply(at))) : optical_from_mesh.apply(at);
       }
       if (p[0].z < camera.near && p[1].z < camera.near && p[2].z < camera.near) {
         continue;
@@ -929,10 +932,14 @@ RobotMesh::RobotMesh(const std::string& urdf_text, const std::string& urdf_dir, 
 
 std::string resolve_mesh_path(const std::string& urdf_dir, const std::string& filename, const std::map<std::string, std::string>& packages) { return robots::resolve_package_path(urdf_dir, filename, packages); }
 
-std::map<std::string, Pose> forward_kinematics(const srf_engine::UrdfRobot& robot, const srf_engine::msgs::Pose2D& base,
+std::map<std::string, Pose> forward_kinematics(const srf_engine::UrdfRobot& robot, const srf_engine::msgs::Pose2D& base, const std::map<std::string, double>& joints) {
+  return forward_kinematics(robot, Pose::translation(base.x, base.y, 0.0) * Pose::yaw(base.theta), joints);
+}
+
+std::map<std::string, Pose> forward_kinematics(const srf_engine::UrdfRobot& robot, const Pose& base,
                                                const std::map<std::string, double>& joints) {
   std::map<std::string, Pose> poses;
-  poses[robot.root] = Pose::translation(base.x, base.y, 0.0) * Pose::yaw(base.theta);
+  poses[robot.root] = base;
   bool progressed = true;
   while (progressed) {
     progressed = false;
@@ -957,7 +964,33 @@ std::map<std::string, Pose> forward_kinematics(const srf_engine::UrdfRobot& robo
 
 void RobotMesh::add_instances(const srf_engine::msgs::Pose2D& base, const std::map<std::string, double>& joints,
                               std::vector<Instance>& out) const {
-  const auto poses = forward_kinematics(robot_, base, joints);
+  place(forward_kinematics(robot_, base, joints), out);
+}
+
+void RobotMesh::add_instances(const SimulatorRobot& robot, const std::map<std::string, double>& joints, std::vector<Instance>& out) const {
+  // 물리가 없으면 orientation 은 처음 그대로다: 기울기만 거기서, 방향은 pose 에서
+  const auto& q = robot.orientation;
+  const auto rpy = srf_engine::math::to_rpy({q[1], q[2], q[3], q[0]});
+  const auto poses = forward_kinematics(robot_, Pose::rpy({robot.pose.x, robot.pose.y, robot.z}, {rpy.roll, rpy.pitch, robot.pose.theta}), joints);
+  const std::size_t first = out.size();
+  std::vector<std::string> links;
+  place(poses, out, &links);
+  for (const auto& [link, tire] : robot.tires()) {
+    if (tire.deflection <= 0.0) continue;
+    const Pose& wheel = poses.at(link);
+    const Flat flat{wheel.t, poses.at(robot_.root).rotate({0.0, 0.0, -1.0}), wheel.rotate({tire.axis[0], tire.axis[1], tire.axis[2]}), tire.radius - tire.deflection, 2.0 * tire.deflection / tire.radius};
+    for (std::size_t i = 0; i < links.size(); ++i) if (links[i] == link) out[first + i].flat = flat;
+  }
+}
+
+Vec3 Flat::apply(const Vec3& point) const {
+  const Vec3 from{point.x - hub.x, point.y - hub.y, point.z - hub.z};
+  const double deep = from.x * down.x + from.y * down.y + from.z * down.z, side = from.x * axis.x + from.y * axis.y + from.z * axis.z;
+  const double near = std::clamp(deep / reach * 2.0 - 1.0, 0.0, 1.0), out = side * bulge * near * near, back = std::max(0.0, deep - reach);  // 아래 반의 아래쪽부터 부푼다
+  return {point.x + axis.x * out - down.x * back, point.y + axis.y * out - down.y * back, point.z + axis.z * out - down.z * back};
+}
+
+void RobotMesh::place(const std::map<std::string, Pose>& poses, std::vector<Instance>& out, std::vector<std::string>* links) const {
   for (const auto& visual : visuals_) {
     if (std::find(hidden_.begin(), hidden_.end(), visual.link) != hidden_.end()) {
       continue;
@@ -965,6 +998,7 @@ void RobotMesh::add_instances(const srf_engine::msgs::Pose2D& base, const std::m
     const auto found = poses.find(visual.link);
     if (found != poses.end()) {
       out.push_back({visual.mesh, found->second * visual.offset, visual.material});
+      if (links != nullptr) links->push_back(visual.link);
     }
   }
 }

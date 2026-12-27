@@ -52,8 +52,8 @@ int main(int argc, char** argv) {
   i18n::set_language(i18n::choose_language());
   std::string name, out = "gallery.png";
   int seeds = 4, size = 480;
-  const Packages packages = with_simulator_package({});
-  const std::string folder = packages.at("srf_simulator") + "/objects/";
+  const Paths paths = with_simulator_package({});
+  const std::string folder = paths.packages.at("srf_simulator") + "/objects/";
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
     if (a == "--list") {
@@ -75,7 +75,7 @@ int main(int argc, char** argv) {
   QImage sheet(size * seeds, size * 3 / 4, QImage::Format_RGB888);
   for (int s = 0; s < seeds; ++s) try {
     WorldConfig config;
-    config.objects = {ObjectConfig::load(file, packages)};
+    config.objects = {ObjectConfig::load(file, paths)};
     config.seed = Seed{static_cast<std::uint32_t>(s)};
     if (!config.objects[0].one_of.empty()) config.objects[0].seed = config.seed;
     World world(config);

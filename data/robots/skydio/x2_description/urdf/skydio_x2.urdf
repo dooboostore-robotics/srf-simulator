@@ -1,0 +1,28 @@
+<?xml version="1.0" ?>
+<robot name="skydio_x2">
+  <material name="color_1"><color rgba="0 0 0 1"/></material>
+  <material name="color_2"><color rgba="0.25 0.25 0.12 1"/></material>
+  <material name="color_3"><color rgba="0.37 0.37 0.37 1"/></material>
+  <material name="color_4"><color rgba="0.5 0.5 0.62 1"/></material>
+  <material name="color_5"><color rgba="0.75 0.75 0.75 1"/></material>
+  <material name="color_6"><color rgba="1 1 1 1"/></material>
+  <link name="base_link"/>
+  <link name="body">
+    <inertial><origin xyz="0 0 0.05396226" rpy="-1.570796 -1.483734 3.141593"/><mass value="1.325"/><inertia ixx="0.06071129" ixy="0" ixz="0" iyy="0.0364684" iyz="0" izz="0.0254117"/></inertial>
+    <visual><geometry><mesh filename="package://x2_description/meshes/body.stl"/></geometry><material name="color_1"/></visual>
+    <visual><geometry><mesh filename="package://x2_description/meshes/body_1.stl"/></geometry><material name="color_2"/></visual>
+    <visual><geometry><mesh filename="package://x2_description/meshes/body_2.stl"/></geometry><material name="color_3"/></visual>
+    <visual><geometry><mesh filename="package://x2_description/meshes/body_3.stl"/></geometry><material name="color_4"/></visual>
+    <visual><geometry><mesh filename="package://x2_description/meshes/body_4.stl"/></geometry><material name="color_5"/></visual>
+    <visual><geometry><mesh filename="package://x2_description/meshes/body_5.stl"/></geometry><material name="color_6"/></visual>
+    <collision><origin xyz="0.04 0 0.02" rpy="0 0 0"/><geometry><box size="0.12 0.054 0.04"/></geometry></collision>
+    <collision><origin xyz="0.04 0 0.06" rpy="0 0 0"/><geometry><box size="0.12 0.054 0.04"/></geometry></collision>
+    <collision><origin xyz="-0.07 0 0.065" rpy="0 0 0"/><geometry><box size="0.1 0.054 0.04"/></geometry></collision>
+    <collision><origin xyz="-0.137 0.008 0.065" rpy="0 0 1.570796"/><geometry><box size="0.046 0.034 0.02"/></geometry></collision>
+    <collision><origin xyz="-0.14 -0.18 0.05" rpy="0 0 0"/><geometry><cylinder radius="0.13" length="0.02"/></geometry></collision>
+    <collision><origin xyz="-0.14 0.18 0.05" rpy="0 0 0"/><geometry><cylinder radius="0.13" length="0.02"/></geometry></collision>
+    <collision><origin xyz="0.14 0.18 0.08" rpy="0 0 0"/><geometry><cylinder radius="0.13" length="0.02"/></geometry></collision>
+    <collision><origin xyz="0.14 -0.18 0.08" rpy="0 0 0"/><geometry><cylinder radius="0.13" length="0.02"/></geometry></collision>
+  </link>
+  <joint name="base_link_joint" type="fixed"><origin xyz="0 0 0"/><parent link="base_link"/><child link="body"/></joint>
+</robot>
