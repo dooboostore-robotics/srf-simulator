@@ -216,11 +216,12 @@ bool Solid::apply(const ObjectConfig& next) {
   if (next.body_type == BodyType::Dynamic && !next.physics.mass) throw i18n::Error("srf-simulator.solid.dynamic_needs_mass", next.name.c_str());
   const ObjectConfig before = config_ ? *config_ : config();
   const auto fixed_part = [](std::optional<JointConfig> joint) {  // 도는 모델에 바로 쓸 수 있는 칸은 뺀다
-    if (joint) joint->damping = joint->friction = joint->position = joint->stiffness = 0.0, joint->walk.reset(), joint->idle.reset();
+    if (joint) joint->damping = joint->friction = joint->position = joint->stiffness = 0.0, joint->walk.reset();
     return joint;
   };
   const bool moved = !(next.pose == before.pose);
   if (moved) on_path_.reset();
+  if (next.animation != before.animation) animated_since_.reset(), animated_.reset(), round_ = 0.0;
   if (next.path != before.path) on_path_.reset(), next_point_ = 0, waited_ = 0.0, arrived_ = false;
   const ObjectConfig &shape = next.shape(seed), &now_shape = before.shape(seed);
   const bool frozen = next.joint && before.joint && joint_ == nullptr && next.joint->position != before.joint->position;  // 굳힌 관절의 자리는 모양이다
@@ -260,7 +261,7 @@ ObjectConfig Solid::config() const {
   out.physics = merged(out.physics, object_physics_);
   if (jointed()) {  // 자리는 부모에 박혀 있고, 간 만큼만 바뀐다
     const int id = joint_ != nullptr ? world->physics()->joint(name + "/joint") : -1;
-    if (id < 0 || out.joint->stiffness > 0.0 || out.joint->walk || out.joint->idle) return out;  // 용수철이나 정해진 움직임이 돌려놓는다
+    if (id < 0 || out.joint->stiffness > 0.0 || out.joint->walk || out.animation) return out;  // 용수철이나 정해진 움직임이 돌려놓는다
     double q = world->physics()->data()->qpos[world->physics()->model()->jnt_qposadr[id]];
     if (out.joint->lower) q = std::clamp(q, *out.joint->lower, *out.joint->upper);  // 끝은 무르다: 밀면 조금 넘어간다
     if (std::abs(q - out.joint->position) > 1e-3) out.joint->position = std::round(q * 1e6) / 1e6 + 0.0;
@@ -274,6 +275,7 @@ ObjectConfig Solid::config() const {
     out.pose = {round(at.x), round(at.y), round(at.z), round(at.roll), round(at.pitch), round(at.yaw)};
     return out;
   }
+  if (out.animation) return out;  // 놓인 자리에서 정해진 대로 움직이는 중이다
   ObjectPose now{pose.x, pose.y, is_static ? base_z_ : z, 0.0, 0.0, pose.theta};
   if (!is_static) {
     const auto rpy = srf_engine::math::to_rpy({orientation[1], orientation[2], orientation[3], orientation[0]});
@@ -572,7 +574,8 @@ void Solid::tick(double time, double dt) {
   if (!attached_) attach(*world->physics());
   else if (config_ && config_->path) follow_path(*config_->path, dt);
   if (config_ && config_->belt) run_belt(*config_->belt, time, dt);
-  if (config_ && config_->joint && (config_->joint->walk || config_->joint->idle)) swing(*config_->joint, time, dt);
+  if (config_ && config_->joint && (config_->joint->walk || config_->animation)) swing(*config_->joint, time, dt);
+  else if (config_ && config_->animation) animate(time, dt);
 }
 
 void Solid::sync(const Physics& physics) {

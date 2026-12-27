@@ -1,4 +1,5 @@
 #include "srf_engine/util/i18n.hpp"
+#include "srf_simulator/scene/god_control.hpp"
 #include "srf_simulator/scene/scene_view.hpp"
 
 #include <QKeyEvent>
@@ -92,7 +93,7 @@ void SceneView::paintEvent(QPaintEvent* event) {
   }
   {
     std::lock_guard<std::mutex> lock(scene_.mutex);
-    if (scene_.look) target_ = scene_.look->at, distance_ = scene_.look->distance, follow_ = false, scene_.look.reset();
+    if (scene_.look) target_ = scene_.look->at, distance_ = scene_.look->distance, yaw_ = scene_.look->yaw.value_or(yaw_), pitch_ = scene_.look->pitch.value_or(pitch_), follow_ = false, scene_.look.reset();
     instances_ = scene_.instances;
     lighting_ = scene_.lighting;
     const double eye_z = target_.z + distance_ * std::sin(pitch_);
@@ -379,6 +380,9 @@ SceneWindow::SceneWindow(SharedScene& scene, SnapshotStore& snapshots, srf_engin
   stack_ = new QStackedWidget(splitter);
   teleop_topic_ = teleop_topic;
   canvas_ = make_scene_view(scene, snapshots, node, std::move(teleop_topic), stack_);
+  god_ = new GodControl(*canvas_, scene);
+  toolbar->addSeparator();
+  toolbar->addAction(god_->action());
   stack_->addWidget(canvas_);
   if (camera_view_ != nullptr) {
     stack_->addWidget(camera_view_);
@@ -403,6 +407,7 @@ SceneWindow::~SceneWindow() {
 
 void SceneWindow::set_simulation(SimHost* host) {
   simulation_ = host;
+  god_->run(host != nullptr ? &host->runner() : nullptr);
   teleop_nodes_.clear();
   if (host == nullptr) return;
   const auto robots = host->robots();

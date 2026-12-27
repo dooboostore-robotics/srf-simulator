@@ -160,6 +160,7 @@ class SceneEditor {
 
   // 손잡이를 덧그린다: 물체에 가리지 않고, 멀어도 같은 크기
   void paint(QPainter& painter, const SharedScene& scene, const render::Camera& camera) const {
+    if (scene.edits.overlay) scene.edits.overlay(painter, camera);
     if (!scene.edits.handles) return;
     const auto handles = scene.edits.handles();
     if (!handles) return;

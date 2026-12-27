@@ -23,6 +23,7 @@
 #include <filesystem>
 #include <set>
 
+#include "connect.hpp"
 #include "srf_engine/util/i18n.hpp"
 #include "srf_engine/util/yaml.hpp"
 
@@ -217,14 +218,16 @@ void Inspector::build(const Json& node) {
     for (const auto& field : fields) put(field.name);
     for (const auto& [key, _] : node.as_object()) put(key);
   };
-  for (const auto& [name, keys] : groups()) each(&keys, i18n::tr(name));
-  each(nullptr, i18n::tr("srf-simulator.editor.group_rest"));
-  for (const auto& [key, value] : node.as_object()) {  // 맵인 칸 (관절 · 조명 · 길 …) 은 제 묶음으로
-    if (!value.is_object() || key == "pose" || names_things(key)) continue;
+  const auto map = [&](const std::string& key, const Json& value) {  // 맵인 칸 (관절 · 조명 · 길 …) 은 제 묶음으로
+    if (!value.is_object() || key == "pose" || names_things(key) || !done.insert(key).second) return;
     Keys at = at_;
     at.push_back(key);
     add_rows(section(*label_of(key) != '\0' ? QString(i18n::tr(label_of(key))) : qt(key)), value, at);
-  }
+  };
+  map("joint", node["joint"]);  // 어떻게 붙었나가 먼저다
+  for (const auto& [name, keys] : groups()) each(&keys, i18n::tr(name));
+  each(nullptr, i18n::tr("srf-simulator.editor.group_rest"));
+  for (const auto& [key, value] : node.as_object()) map(key, value);
 
   add_ = new QToolButton;
   add_->setText(i18n::tr("srf-simulator.editor.add_field"));
@@ -295,16 +298,32 @@ void Inspector::add_row(QFormLayout* form, const Keys& at, const Json& value) {
   auto* line = new QHBoxLayout;
   line->setSpacing(2);
   Row row{at, {}, label, new QToolButton};
+  // 관절의 각은 도로 보인다 (파일은 rad)
+  double unit = 1.0;
+  if (const auto joint = std::find(above.begin(), above.end(), "joint"); joint != above.end() && (name == "lower" || name == "upper" || name == "position")) {
+    const bool slides = Documents::at(documents_.effective(path_), Keys(above.begin(), joint + 1))["type"].as_string() == "prismatic";
+    if (!slides) unit = M_PI / 180.0;
+    label->setText(label->text() + (slides ? " (m)" : " (°)"));
+  }
+
+  if (const auto animation = std::find(above.begin(), above.end(), "animation"); animation != above.end() && std::find(animation, above.end(), "keyframes") != above.end()) {
+    const std::string joint = Documents::at(documents_.effective(path_), Keys(above.begin(), animation))["joint"]["type"].as_string();
+    const bool slides = above.back() == "keyframes" ? joint == "prismatic" : name == "x" || name == "y" || name == "z";
+    if (!slides) unit = M_PI / 180.0;
+    label->setText(qt(above.back() == "keyframes" ? name : above.back() + " " + name) + (slides ? " (m)" : " (°)"));
+  }
 
   if (const auto choices = choices_of(name, above); !choices.empty()) {
     auto* box = new QComboBox;
     box->setFocusPolicy(Qt::StrongFocus);
+    box->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon), box->setMinimumContentsLength(6);  // 긴 이름이 창을 밀지 않게
     for (const auto& choice : choices) {
       box->addItem(i18n::tr(choice_label(choice)), qt(choice));
     }
     connect(box, &QComboBox::activated, this, [this, box, at, name] {
       const std::string choice = box->currentData().toString().toStdString();
       if (name == "shape") change([&] { set_shape(choice); });
+      else if (name == "type" && at.size() > 2 && at[at.size() - 2] == "joint") change([&] { set_joint(documents_, path_, Keys(at.begin(), at.end() - 2), joint_type(choice)); });
       else set(at, Json(choice));
     });
     row.show = [box](const Json& now) { box->setCurrentIndex(box->findData(qt(now.as_string()))); };
@@ -342,8 +361,8 @@ void Inspector::add_row(QFormLayout* form, const Keys& at, const Json& value) {
     const std::size_t count = value.is_number() ? 1 : value.as_array().size();
     std::vector<Number*> boxes;
     for (std::size_t i = 0; i < count; ++i) {
-      auto* number = new Number([this, at, i, count](double now) {
-        if (!Documents::at(documents_.effective(path_), at).is_array()) return set(at, Json(now));  // 안 적은 scale 도
+      auto* number = new Number([this, at, i, count, unit](double now) {
+        if (!Documents::at(documents_.effective(path_), at).is_array()) return set(at, Json(unit == 1.0 ? now : std::round(now * unit * 1e6) / 1e6));  // 안 적은 scale 도
         Json list = Json::array();
         const auto& old = Documents::at(documents_.effective(path_), at).as_array();
         for (std::size_t k = 0; k < old.size(); ++k) list.push(k == i ? Json(now) : old[k]);
@@ -357,7 +376,8 @@ void Inspector::add_row(QFormLayout* form, const Keys& at, const Json& value) {
       const QSignalBlocker quiet(boxes[0]);  // 0 이던 칸이 0.001 이 되는 것은 사람이 고친 것이 아니다
       boxes[0]->setMinimum(0.001);
     }
-    row.show = [boxes](const Json& now) {
+    row.show = [boxes, unit](const Json& now) {
+      if (unit != 1.0) return boxes[0]->show_value(std::round(now.as_double() / unit * 1e3) / 1e3);
       if (now.is_null()) return boxes[0]->show_value(1.0);  // 안 적은 scale
       for (std::size_t i = 0; i < boxes.size(); ++i) boxes[i]->show_value(now.is_number() ? now.as_double() : i < now.as_array().size() ? now.as_array()[i].as_double() : 0.0);
     };
@@ -474,6 +494,11 @@ void Inspector::fill_add_menu() {
           if (file.empty()) return;
           value = Json(file);
         }
+        if (std::string(field.name) == "animation") {
+          const std::string joint = Documents::at(documents_.effective(path_), at)["joint"]["type"].as_string();
+          return change([&] { set_animation(documents_, path_, at, joint == "continuous" ? Motion::Spin : joint.empty() || joint == "fixed" ? Motion::Lift : Motion::Swing); });
+        }
+        if (std::string(field.name) == "joint") return change([&] { set_joint(documents_, path_, at, JointType::Fixed); });
         change([&] { documents_.set(path_, here, value); });
       });
     }

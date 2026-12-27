@@ -41,7 +41,6 @@ Physics::Physics(double timestep) : timestep_(timestep) {
 
 Physics::~Physics() {
   if (data_ != nullptr) mj_deleteData(data_);
-  if (model_ != nullptr) mj_deleteModel(model_);
   if (spec_ != nullptr) mj_deleteSpec(spec_);
 }
 
@@ -124,7 +123,7 @@ void Physics::set_object_physics(mjsGeom* geom, const ObjectPhysics& object, boo
   entry.own_friction = own_friction, entry.pads = pads;
   // 적은 값은 안 적은 상대를 이기고, 둘 다 적었으면 큰 값이다 (MuJoCo 의 priority). 큰 값 쓰기만으로는 미끄러운 물건을 못 적는다: 안 적은 책상의 값이 더 크다
   geom->friction[0] = own_friction ? *object.friction : entry.friction, geom->priority = own_friction ? 1 : entry.priority;
-  if (const int id = dirty_ || model_ == nullptr ? -1 : mj_name2id(model_, mjOBJ_GEOM, name.c_str()); id >= 0)
+  if (const int id = dirty_ || model_ == nullptr ? -1 : mj_name2id(model_.get(), mjOBJ_GEOM, name.c_str()); id >= 0)
     model_->geom_friction[3 * id] = geom->friction[0], model_->geom_priority[id] = geom->priority;
   sync_pairs();
 }
@@ -143,7 +142,7 @@ void Physics::set_surface_physics(mjsGeom* geom, const SurfacePhysics& surface) 
   std::string name = mjs_getString(geom->name);
   if (name.empty()) name = "surface_geom_" + std::to_string(geoms_named_++), mjs_setString(geom->name, name.c_str()), changed();
   if (dirty_ || model_ == nullptr) return;
-  const int id = mj_name2id(model_, mjOBJ_GEOM, name.c_str());
+  const int id = mj_name2id(model_.get(), mjOBJ_GEOM, name.c_str());
   model_->geom_condim[id] = geom->condim, model_->geom_priority[id] = geom->priority;
   for (int i = 0; i < 3; ++i) model_->geom_friction[3 * id + i] = geom->friction[i];
   for (int i = 0; i < mjNREF; ++i) model_->geom_solref[mjNREF * id + i] = geom->solref[i];
@@ -159,8 +158,8 @@ void Physics::scale_body_mass(const std::string& name, double ratio) {
   const int id = this->body(name);
   model_->body_mass[id] *= ratio;
   for (int i = 0; i < 3; ++i) model_->body_inertia[3 * id + i] *= ratio;
-  mjData* scratch = mj_makeData(model_);  // mj_setConst 는 상태를 처음 자리로 되돌린다: 도는 data_ 를 주지 않는다
-  mj_setConst(model_, scratch);
+  mjData* scratch = mj_makeData(model_.get());  // mj_setConst 는 상태를 처음 자리로 되돌린다: 도는 data_ 를 주지 않는다
+  mj_setConst(model_.get(), scratch);
   mj_deleteData(scratch);
 }
 
@@ -255,7 +254,7 @@ void Physics::sync_pairs() {
     const std::string name = kPrefix + std::to_string(i);
     const mjsPair& from = wanted[i].values;
     mjsPair* to = pairs.at(name);
-    const int id = live ? mj_name2id(model_, mjOBJ_PAIR, name.c_str()) : -1;
+    const int id = live ? mj_name2id(model_.get(), mjOBJ_PAIR, name.c_str()) : -1;
     to->condim = from.condim;
     if (id >= 0) model_->pair_dim[id] = from.condim;
     for (int k = 0; k < 5; ++k) {
@@ -284,7 +283,7 @@ bool Physics::compile(std::string& error) {
     data->time = data_->time;
     for (int j = 0; j < model->njnt; ++j) {
       const char* name = mj_id2name(model, mjOBJ_JOINT, j);
-      const int old = name != nullptr ? mj_name2id(model_, mjOBJ_JOINT, name) : -1;
+      const int old = name != nullptr ? mj_name2id(model_.get(), mjOBJ_JOINT, name) : -1;
       if (old < 0 || model_->jnt_type[old] != model->jnt_type[j]) continue;
       const int nq = model->jnt_type[j] == mjJNT_FREE ? 7 : model->jnt_type[j] == mjJNT_BALL ? 4 : 1;
       const int nv = model->jnt_type[j] == mjJNT_FREE ? 6 : model->jnt_type[j] == mjJNT_BALL ? 3 : 1;
@@ -293,14 +292,13 @@ bool Physics::compile(std::string& error) {
     }
     for (int a = 0; a < model->nu; ++a) {
       const char* name = mj_id2name(model, mjOBJ_ACTUATOR, a);
-      if (const int old = name != nullptr ? mj_name2id(model_, mjOBJ_ACTUATOR, name) : -1; old >= 0) data->ctrl[a] = data_->ctrl[old];
+      if (const int old = name != nullptr ? mj_name2id(model_.get(), mjOBJ_ACTUATOR, name) : -1; old >= 0) data->ctrl[a] = data_->ctrl[old];
     }
     mj_deleteData(data_);
-    mj_deleteModel(model_);
   }
-  model_ = model;
+  model_.reset(model, mj_deleteModel);
   data_ = data;
-  mj_forward(model_, data_);
+  mj_forward(model_.get(), data_);
   dirty_ = false;
   return true;
 }
@@ -358,15 +356,15 @@ void Physics::step(double dt) {
   if (model_ == nullptr) return;
   carry_ += dt;
   while (carry_ >= timestep_ * 0.5) {
-    model_->nflex > 0 ? step_with_flex(model_, data_) : mj_step(model_, data_);
+    model_->nflex > 0 ? step_with_flex(model_.get(), data_) : mj_step(model_.get(), data_);
     carry_ -= timestep_;
   }
 }
 
-int Physics::body(const std::string& name) const { return model_ ? mj_name2id(model_, mjOBJ_BODY, name.c_str()) : -1; }
-int Physics::joint(const std::string& name) const { return model_ ? mj_name2id(model_, mjOBJ_JOINT, name.c_str()) : -1; }
+int Physics::body(const std::string& name) const { return model_ ? mj_name2id(model_.get(), mjOBJ_BODY, name.c_str()) : -1; }
+int Physics::joint(const std::string& name) const { return model_ ? mj_name2id(model_.get(), mjOBJ_JOINT, name.c_str()) : -1; }
 int Physics::actuator(const std::string& name) const {
-  return model_ ? mj_name2id(model_, mjOBJ_ACTUATOR, name.c_str()) : -1;
+  return model_ ? mj_name2id(model_.get(), mjOBJ_ACTUATOR, name.c_str()) : -1;
 }
 
 Pose3D Physics::body_pose(int id) const {
@@ -391,7 +389,7 @@ void Physics::place(const std::string& name, const Pose3D& pose) {
   for (int k = 0; k < 4; ++k) q[3 + k] = pose.q[static_cast<std::size_t>(k)];
   mjtNum* v = data_->qvel + model_->jnt_dofadr[joint_id];
   for (int k = 0; k < 6; ++k) v[k] = 0.0;
-  mj_forward(model_, data_);
+  mj_forward(model_.get(), data_);
 }
 
 void Physics::set_geom_pose(const std::string& name, const std::array<double, 3>& pos, const std::array<double, 4>& quat) {
@@ -401,7 +399,7 @@ void Physics::set_geom_pose(const std::string& name, const std::array<double, 3>
     for (int k = 0; k < 4; ++k) geom->quat[k] = quat[static_cast<std::size_t>(k)];
   }
   if (model_ == nullptr) return;
-  const int id = mj_name2id(model_, mjOBJ_GEOM, name.c_str());
+  const int id = mj_name2id(model_.get(), mjOBJ_GEOM, name.c_str());
   if (id < 0) return;
   if (model_->geom_type[id] == mjGEOM_MESH) {  // 컴파일된 메시 형상의 자리는 메시 무게 중심 기준이라 다르다 → 다시 컴파일한다
     changed();
@@ -409,7 +407,7 @@ void Physics::set_geom_pose(const std::string& name, const std::array<double, 3>
   }
   for (int k = 0; k < 3; ++k) model_->geom_pos[3 * id + k] = pos[static_cast<std::size_t>(k)];
   for (int k = 0; k < 4; ++k) model_->geom_quat[4 * id + k] = quat[static_cast<std::size_t>(k)];
-  mj_forward(model_, data_);
+  mj_forward(model_.get(), data_);
 }
 
 void Physics::enable_actuator(const std::string& name, bool enabled) {
@@ -425,7 +423,7 @@ double Physics::ray(const std::array<double, 3>& from, const std::array<double, 
                     const std::array<unsigned char, 6>& groups) const {
   if (model_ == nullptr) return std::numeric_limits<double>::infinity();
   int geom = -1;
-  const mjtNum distance = mj_ray(model_, data_, from.data(), dir.data(), groups.data(), 1, -1, &geom);
+  const mjtNum distance = mj_ray(model_.get(), data_, from.data(), dir.data(), groups.data(), 1, -1, &geom);
   return distance < 0.0 ? std::numeric_limits<double>::infinity() : distance;
 }
 
@@ -433,10 +431,10 @@ double Physics::ray(const std::array<double, 3>& from, const std::array<double, 
 
 namespace srf_simulator {
 
-RaySnapshot::RaySnapshot(const Physics& physics) : model_(physics.model()) {
+RaySnapshot::RaySnapshot(const Physics& physics) : model_(physics.model_) {
   if (model_ == nullptr) return;
-  data_ = mj_makeData(model_);
-  mj_copyData(data_, model_, physics.data());
+  data_ = mj_makeData(model_.get());
+  mj_copyData(data_, model_.get(), physics.data());
 }
 
 RaySnapshot::~RaySnapshot() {
@@ -446,7 +444,7 @@ RaySnapshot::~RaySnapshot() {
 double RaySnapshot::ray(const std::array<double, 3>& from, const std::array<double, 3>& dir, const std::array<unsigned char, 6>& groups) const {
   if (model_ == nullptr || data_ == nullptr) return std::numeric_limits<double>::infinity();
   int geom = -1;
-  const mjtNum distance = mj_ray(model_, data_, from.data(), dir.data(), groups.data(), 1, -1, &geom);
+  const mjtNum distance = mj_ray(model_.get(), data_, from.data(), dir.data(), groups.data(), 1, -1, &geom);
   return distance < 0.0 ? std::numeric_limits<double>::infinity() : distance;
 }
 
@@ -456,7 +454,7 @@ void RaySnapshot::rays(const std::array<double, 3>& from, const std::vector<doub
   if (model_ == nullptr || data_ == nullptr || n == 0) return;
   std::vector<int> geoms(static_cast<std::size_t>(n));
   std::vector<mjtNum> distances(static_cast<std::size_t>(n));
-  mj_multiRay(model_, data_, from.data(), dirs.data(), groups.data(), 1, -1, geoms.data(), distances.data(), n, cutoff);
+  mj_multiRay(model_.get(), data_, from.data(), dirs.data(), groups.data(), 1, -1, geoms.data(), distances.data(), n, cutoff);
   for (int i = 0; i < n; ++i)
     if (distances[static_cast<std::size_t>(i)] >= 0.0) out[static_cast<std::size_t>(i)] = distances[static_cast<std::size_t>(i)];
 }

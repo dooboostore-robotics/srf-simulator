@@ -28,6 +28,7 @@ class Outline : public QWidget {
   void selected(const srf_simulator::editor::Keys& at);
   void activated(const srf_simulator::editor::Keys& at);
   void renamed(const srf_simulator::editor::Keys& at, const QString& name);
+  void dropped(const srf_simulator::editor::Keys& from, const srf_simulator::editor::Keys& into);  // 끌어서 다른 물건 안으로
   void menu_wanted(const srf_simulator::editor::Keys& at, const QPoint& global);
 
  private:
@@ -37,7 +38,7 @@ class Outline : public QWidget {
   Documents& documents_;
   Whole whole_;
   std::string path_;
-  std::optional<std::vector<Keys>> shown_;  // 지금 보이는 줄들: 같으면 다시 만들지 않는다
+  std::optional<std::vector<std::pair<Keys, std::string>>> shown_;  // 지금 보이는 줄들과 그 종류: 같으면 다시 만들지 않는다
   Keys selected_;
   QTreeWidget* tree_;
   QLineEdit* find_;

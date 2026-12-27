@@ -130,7 +130,9 @@ class Solid : public srf_simulator::WorldObject {
 
   // mover.cpp
   void follow_path(const PathConfig& path, double dt);
-  void swing(const JointConfig& joint, double time, double dt);  // joint 의 walk · idle
+  void swing(const JointConfig& joint, double time, double dt);  // joint 의 walk · animation
+  void animate(double time, double dt);
+  std::optional<AnimationConfig::Moment> moment(double time);  // animation 의 지금
   void run_belt(const BeltConfig& belt, double time, double dt);
   void send_back(double speed, double time);
   [[nodiscard]] std::shared_ptr<const Mesh> belt_now(const SolidPart& part) const;  // 그림이 지금만큼 밀린 벨트
@@ -148,6 +150,10 @@ class Solid : public srf_simulator::WorldObject {
   std::size_t next_point_ = 0;
   double waited_ = 0.0, travelled_ = 0.0;
   bool arrived_ = false;
+  std::optional<double> animated_since_;                         // 움직이기 시작한 시각
+  std::optional<srf_engine::msgs::Transform> animated_;          // 지난 걸음의 자리
+  double round_ = 0.0;                                           // 지난 걸음의 바퀴
+  std::array<double, 6> rate_{};                                 // 지난 걸음의 빠르기
   const Solid* waits_for_ = nullptr;  // 지금 이것이 앞에 있어 서 있다
 
   Solid* parent_ = nullptr;

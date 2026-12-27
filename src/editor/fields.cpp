@@ -55,6 +55,7 @@ const std::vector<Field> kObject = [] {
                              Field{"articulated", tr_later("srf-simulator.field.articulated"), "false"},
                              Field{"joint", tr_later("srf-simulator.field.joint"), "{type: fixed}"},
                              Field{"soft", tr_later("srf-simulator.field.soft"), "{stiffness: 700, core: 0.85, yield: 0.008}"},
+                             Field{"animation", tr_later("srf-simulator.field.animation"), "{duration: 2, iteration_count: infinite, direction: alternate, timing_function: ease-in-out, keyframes: {from: {z: 0}, to: {z: 0.3}}}"},
                              Field{"path", tr_later("srf-simulator.field.path"), "{speed: 1, points: [{x: 1, y: 0}, {x: 0, y: 0}]}"},
                              Field{"belt", tr_later("srf-simulator.field.belt"), "{speed: 0.35}"},
                              Field{"about", tr_later("srf-simulator.field.about"), "{source: \"\", license: \"\"}"}})
@@ -81,7 +82,8 @@ const std::vector<Field> kJoint{{"type", tr_later("srf-simulator.field.type"), "
                                 {"position", tr_later("srf-simulator.field.position"), "0"},
                                 {"damping", tr_later("srf-simulator.field.damping"), "0"},
                                 {"friction", tr_later("srf-simulator.field.friction"), "0"},
-                                {"stiffness", tr_later("srf-simulator.field.stiffness"), "0"}};
+                                {"stiffness", tr_later("srf-simulator.field.stiffness"), "0"},
+                                {"walk", tr_later("srf-simulator.field.walk"), "{distance: 1.4, positions: [-0.4, 0.4]}"}};
 const std::vector<Field> kSoft{{"stiffness", tr_later("srf-simulator.field.stiffness"), "700"},
                                {"core", tr_later("srf-simulator.field.core"), "0.85"},
                                {"yield", tr_later("srf-simulator.field.yield"), "0.008"},
@@ -92,6 +94,14 @@ const std::vector<Field> kPath{{"points", tr_later("srf-simulator.field.points")
                                {"stop_distance", tr_later("srf-simulator.field.stop_distance"), "0.7"},
                                {"loop", tr_later("srf-simulator.field.loop"), "false"},
                                {"on", tr_later("srf-simulator.field.on"), "false"}};
+const std::vector<Field> kAnimation{{"duration", tr_later("srf-simulator.field.duration"), "1"},
+                                    {"delay", tr_later("srf-simulator.field.delay"), "0"},
+                                    {"iteration_count", tr_later("srf-simulator.field.iteration_count"), "infinite"},
+                                    {"direction", tr_later("srf-simulator.field.direction"), "alternate"},
+                                    {"timing_function", tr_later("srf-simulator.field.timing_function"), "ease-in-out"},
+                                    {"fill_mode", tr_later("srf-simulator.field.fill_mode"), "both"},
+                                    {"play_state", tr_later("srf-simulator.field.play_state"), "running"},
+                                    {"keyframes", tr_later("srf-simulator.field.keyframes"), "{}"}};
 const std::vector<Field> kLight{{"position", tr_later("srf-simulator.field.position_3d"), "[0, 0, 1]"},
                                 {"color", tr_later("srf-simulator.field.color"), "[1, 0.95, 0.88]"},
                                 {"intensity", tr_later("srf-simulator.field.intensity"), "1"},
@@ -113,13 +123,14 @@ const std::vector<Field>& fields_of(const Keys& at, Whole whole) {
   if (last == "joint") return kJoint;
   if (last == "soft") return kSoft;
   if (last == "path") return kPath;
+  if (last == "animation") return kAnimation;
   if (last == "ground") return kSurface;
   if (last == "lighting") return kLighting;
   return kNone;
 }
 
 const char* label_of(const std::string& name) {
-  for (const auto* list : {&kPose, &kObject, &kWorld, &kLighting, &kJoint, &kSoft, &kPath, &kLight})
+  for (const auto* list : {&kPose, &kObject, &kWorld, &kLighting, &kJoint, &kSoft, &kPath, &kAnimation, &kLight})
     for (const auto& field : *list) if (name == field.name) return field.label;
   if (name == "lower") return tr_later("srf-simulator.field.lower");
   if (name == "upper") return tr_later("srf-simulator.field.upper");
@@ -133,6 +144,12 @@ std::vector<std::string> choices_of(const std::string& name, const Keys& at) {
   if (name == "shape") return {"box", "cylinder", "sphere", "capsule", "mesh"};
   if (name == "contact_shadow") return {"footprint", "edge", "none"};
   if (name == "type" && !at.empty() && at.back() == "joint") return {"fixed", "revolute", "continuous", "prismatic"};
+  if (!at.empty() && at.back() == "animation") {
+    if (name == "direction") return {"normal", "reverse", "alternate", "alternate-reverse"};
+    if (name == "fill_mode") return {"none", "forwards", "backwards", "both"};
+    if (name == "play_state") return {"running", "paused"};
+    if (name == "timing_function") return {"linear", "ease", "ease-in", "ease-out", "ease-in-out"};
+  }
   return {};
 }
 
@@ -152,6 +169,21 @@ const char* choice_label(const std::string& choice) {
   if (choice == "fixed") return tr_later("srf-simulator.choice.fixed");
   if (choice == "revolute") return tr_later("srf-simulator.choice.revolute");
   if (choice == "continuous") return tr_later("srf-simulator.choice.continuous");
+  if (choice == "normal") return tr_later("srf-simulator.choice.normal");
+  if (choice == "reverse") return tr_later("srf-simulator.choice.reverse");
+  if (choice == "alternate") return tr_later("srf-simulator.choice.alternate");
+  if (choice == "alternate-reverse") return tr_later("srf-simulator.choice.alternate-reverse");
+  if (choice == "forwards") return tr_later("srf-simulator.choice.forwards");
+  if (choice == "backwards") return tr_later("srf-simulator.choice.backwards");
+  if (choice == "both") return tr_later("srf-simulator.choice.both");
+  if (choice == "running") return tr_later("srf-simulator.choice.running");
+  if (choice == "paused") return tr_later("srf-simulator.choice.paused");
+  if (choice == "linear") return tr_later("srf-simulator.choice.linear");
+  if (choice == "ease") return tr_later("srf-simulator.choice.ease");
+  if (choice == "ease-in") return tr_later("srf-simulator.choice.ease-in");
+  if (choice == "ease-out") return tr_later("srf-simulator.choice.ease-out");
+  if (choice == "ease-in-out") return tr_later("srf-simulator.choice.ease-in-out");
+  if (choice == "infinite") return tr_later("srf-simulator.choice.infinite");
   if (choice == "prismatic") return tr_later("srf-simulator.choice.prismatic");
   return "";
 }

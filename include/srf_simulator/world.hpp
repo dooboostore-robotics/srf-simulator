@@ -143,6 +143,8 @@ class World {
   void truncate_walls(std::size_t count) { if (walls_.size() > count) walls_.resize(count); }  // 앞에서 count 개만 남긴다 (움직이는 장애물을 다시 놓을 때)
   WorldObject* add(std::unique_ptr<WorldObject> object, std::optional<srf_engine::msgs::Pose2D> pose = std::nullopt);
 
+  WorldObject* add(const ObjectConfig& config);  // 설정의 물건 하나를 안의 것까지 (로봇은 아니다). 3D 물리를 켠 월드에서
+
   void step(double dt);
   // step 끝 (물체 sync 뒤) 에 부른다 — 월드가 물리 결과로 자기 상태를 고칠 때 (접촉 집계 등)
   virtual void after_step() {}

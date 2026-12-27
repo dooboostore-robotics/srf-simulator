@@ -1,0 +1,8 @@
+# 거친 판 (사포처럼): 위에 있는 것이 안 미끄러진다. 얇아서 바퀴가 넘어 올라간다
+body_type: static
+friction: 2.0
+shape: box
+size: [0.8, 0.8, 0.003]
+color: [0.42, 0.33, 0.26]
+roughness: 1.0
+contact_shadow: none

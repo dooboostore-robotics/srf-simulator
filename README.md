@@ -496,18 +496,49 @@ A `seed` in the world changes what the objects look like, not where they stand o
 
 ![The editor: what is in the world on the left, the 3D view in the middle, the properties of the chosen object on the right, the files with pictures below](docs/images/editor.png)
 
-- **Menu**: open a world, open an object, new world, new object, save, save as, export USD, package folders, quit.
+- **Menu**: open a world, open an object, new world, new object, save, save as, import URDF or USD, export USD, package folders, quit.
 - **Files** (below): the objects, robots and worlds of every package, with pictures. Drag one into the view to place it: on the floor or on top of what is under the cursor. A robot gets its `robots` entry too and always stands on the floor. Double-click an object to change it in a window of its own, a world to open it here. A file opened from the menu is kept under *My objects* or *My worlds*. An orange ● marks changes that are not saved; the open world shows them already.
 - **Textures**: the file list shows the textures that come with the program and *My textures*, as pictures. Add your own (png, jpg) by dropping them on the list or with *Add textures* in the menu. The list only remembers where a picture is and copies nothing: *Save as* copies it into the `textures/` of that world. Drop one on a shape, or choose a shape and double-click the texture. One picture covers `texture_size` (1 m if not given). `_normal`, `_rough` and `_metallic` pictures next to it come along.
+- **Import URDF** (Ctrl+I, or drop the file into the view): every link becomes an object and every joint a joint of ours, so shapes, collision and axes can be changed. Joint type, axis, limits, damping, friction and mass are the same afterwards. Links without mass on a fixed joint join their parent; collision meshes become boxes, cylinders and balls that fit; `mimic`, planar joints and `.dae` meshes do not come along. A message says what changed. To use a URDF as it is, name it in the `urdf` field instead.
+- **Export URDF** (Ctrl+Shift+E, in the window of an object): writes `<name>_description/`, a ROS 2 package with `urdf/<name>.urdf` and its meshes. URDF has no place for textures (a shape gets the average colour), springs, softness, motion and the starting position of a joint; a message says what stayed out.
 - **Import USD** (Ctrl+I, or drop the file into the view, or give it on the command line): pick a `.usd`, `.usda`, `.usdc` or `.usdz`, for example one of NVIDIA's [SimReady assets](https://huggingface.co/datasets/nvidia/simready-assets) (download the whole folder of the asset and pick the file in `simready_usd/`). It becomes an object of ours in `Documents/srf-simulator/objects/<name>/`, a `.yaml` with its meshes and pictures, and the original is no longer needed. Shape, material, mass, friction and rebound come along. The collision shape is made for you: one box, cylinder or ball if it fits, else boxes, and a bin stays hollow. What could not be brought is said in a message. Bodies held by joints become objects inside the object, each with its own weight, place and `joint` (hinge or slider, with limits, damping, spring and how far it is open now). Joints we do not have (ball, distance, free) and rings of joints do not come along; collision shapes written as box, cylinder, capsule or ball are taken as they are. Animations and materials other than UsdPreviewSurface do not come along. Keep to the license of the model: a `LICENSE.txt` next to it is copied, SimReady asks for attribution (CC BY 4.0).
 - **Export USD** (Ctrl+E, in the main window and in the window of an object): writes the open world or object as `.usdz` (one file, pictures inside), `.usda`, `.usd` or `.usdc` (a folder with `textures/`). Shapes, materials, collision shapes, mass, friction, rebound and joints go in, in metres with z up, with colours painted into the pictures so that every program shows them. A URDF robot goes in with its links, weights, inertia, collision shapes, joints, limits and motors, as an articulation. Scripted motion, softness, the light of lamps and the other shapes of `one_of` stay out; a message says which.
 - **3D view**: click to choose, then drag the arrows (move along x, y, z) the rings (turn about x, y, z) or the white square (size). Things that can move and robots can also be dragged by their body at once; walls and floors only after a click, so that looking around does not move them. Drag empty space to look around, right drag to shift, wheel to zoom, right click for a menu. *Snap* works in steps of 5 cm, 15° and 0.1 of size.
+- **Collision shapes** (C): shown as green see-through shapes. Choose one and drag the square on a face to change its size. *Add part > Collision shape* adds one; *Make collision shapes* in the right-click menu fits them to what is seen. `solid_…` parts collide and are not seen.
+- **Joints and bones** (window of an object, B): a bone runs from a joint to the middle of what it moves. The *Joint* menu makes the chosen thing turn, turn without end, slide or stay fixed; a part is taken off and joined. On the chosen joint drag the yellow knob (position), the white ones (limits) or the purple one (the axis, any direction; it catches on x, y, z, and with *Snap* on every 45°). Drag a thing onto another in the tree to put it inside, *Joint only* (O) moves the joint and leaves the shape, *Try the joints* (P) moves them all.
+- **G, R, S**: move, turn, resize with the mouse; then X, Y or Z for one axis, a number for an exact value, Enter or click to finish, Esc to stop. 1, 3, 7, 0 look from the front, the side, the top, a corner.
+- **Animation** (the **Motion** button, or right click): back and forth, turn on and on, up and down. The words are those of CSS: how many times, direction, speed curve, before and after, paused. The timeline below the view plays it (▶), shows any moment (drag), and adds (double-click), moves (drag a ◆) and removes (right-click) keys.
+- **Goes along a path** (right click, in a world): drag the points on the floor, press the small ring between two to add one, right-click a point to rest there, come backwards or remove it.
 - **Tree** (left): everything in the world or object. Double-click opens the file an object comes from.
 - **Properties** (right): a bright name is written in this file, a dim one comes from `extends`; ↺ goes back to the inherited value. Drag the letter or arrow before a number to change it. The YAML text is in the second tab. A wrong value is explained in red and the last good picture stays.
+- **Double-click** an object to edit its file. One that is written in the world itself has none: the editor offers to make it.
 - **Play** (▶, Ctrl+P) runs the physics of the world. W A S D drive the chosen robot (the first one if none is chosen); drag a movable thing to push it. Space pauses, the speed goes from 0.25 to 10 times. Stop puts everything back where the file says: nothing of the run is saved.
 - **Keys**: Ctrl+Z / Ctrl+Shift+Z undo and redo, Ctrl+D duplicate, Delete remove, F2 rename, F see the chosen one, Shift+F see all (Cmd on a Mac).
 - **Saving**: overwrite or save under another name. Files that come with the library are saved under another name only.
 - **Save as makes a folder of its own**: `my_room.yaml` becomes `my_room/my_room.yaml` with everything it uses next to it, also what comes with the simulator: `objects/`, `meshes/`, `textures/`, `robots/` (URDF and its meshes) and the license files. Nothing in it points outside, so the folder can be moved, zipped or given away. Plain *Save* writes only the open file: things placed from the list after that still point to where they come from, until the next *Save as*.
+
+### GOD mode: step into the running world
+
+In the simulator window and in the editor, the **GOD mode** button (G; in the editor it starts Play first) puts a hand where the pointer is. People do things to a robot's world that it did not ask for; this is how to do them.
+
+| Tool (1 – 7) | Left button | |
+|---|---|---|
+| Hand | click: slap · hold: press · hold and drag: rub, roll | the number beside the hand is the measured force |
+| Hammer | the same, three times the blow | |
+| Wind | hold: blow | pushes what it reaches, not what stands behind |
+| Drop | click: drops the chosen thing | from the list or any object file |
+| Earthquake | hold: shakes the ground | |
+| Water | hold: pours | |
+| Rain | hold: rains around the pointer | |
+
+The right button picks up with every tool: move it, turn the wheel to raise it, let go while moving to throw it. Doors and drawers are pulled by the place you hold; robots too. Dragging where nothing can move (floor, walls) turns the view (left) or shifts it (right) as usual; wind, quake, water and rain use the left button on the floor too, so turn with Alt+drag there. Esc leaves.
+
+- **Strength** is in newtons (1 – 1000, the slider, or the wheel while pressing). A slap is that force for 0.1 s, picking up takes ten times that force, wind is the force on 0.1 m² close by, an earthquake shakes with 0.1 m/s² for each newton.
+- It is physics, not editing: the hand is a 1 kg body, so soft things give way under it and heavy things stay. Cameras and lidars of the robots see it.
+- **Slippery and rough floors**: drop `slippery_plate`, `rough_plate` or `water_puddle`. They are 2 – 3 mm thin objects with their own friction, so a wheel rolls onto them.
+- **Water and rain are small balls** (160 at most, each for 2 s), not a fluid: they push light things and the sensors see them, but they do not fill a cup, make waves or wet the floor (drop a puddle for that).
+- The hand is larger when you look from far. While the simulation is paused the hand stands still too.
+- It needs a world with 3D physics. `WorldConfig` never contains the hand; things that were dropped are ordinary objects. In code: add `God` (`god.hpp`) to the world and write its `GodLink`.
 
 ### Building a robot
 
@@ -612,6 +643,7 @@ They are a service, a starting point: the simulator does not claim they match an
 - `tests/test_sim.cpp` (core, robots), `test_lidar_3d.cpp`, `test_phone_imu.cpp`, `test_surface_maps.cpp`, `test_config.cpp`, `test_library.cpp` (every file under `data/`), `test_seed.cpp`
 - `tools/` — `object_gallery.cpp` (target `srf_simulator_object_gallery`: pictures of the provided objects), `world.cpp` (target `srf_simulator_world`: runs a world file without a window)
 - `src/main.cpp`, `src/editor/` — the editor (target `srf_simulator_editor`): `documents` (open files, undo, save), `stage` + `drawing` (the 3D view, the pictures), `library` (the files), `outline` (the tree), `inspector` + `fields` (the properties), `windows`
+- `src/robots/urdf_convert.cpp` — URDF to an object and back (`import_urdf`, `export_urdf`)
 - `src/usd/` — USD in and out (target `srf_simulator::usd`): `usd_import` (`import_usd(file, folder)`: reads it and writes the object), `collision_fit` (the collision shapes), `usd_export` (`export_usd(world, file)`)
 
 ## Layout

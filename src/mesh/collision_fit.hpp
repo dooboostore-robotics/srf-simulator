@@ -3,7 +3,7 @@
 #include <array>
 #include <vector>
 
-namespace srf_simulator::usd_import {
+namespace srf_simulator::collision {
 
 struct Fit {
   enum class Kind { Box, Cylinder, Sphere } kind = Kind::Box;
@@ -16,4 +16,4 @@ struct Solid {
 };
 Solid fit_collision(const std::vector<std::array<double, 3>>& corners);  // 삼각형 셋씩
 
-}  // namespace srf_simulator::usd_import
+}  // namespace srf_simulator::collision

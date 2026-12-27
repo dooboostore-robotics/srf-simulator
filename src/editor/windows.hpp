@@ -17,12 +17,14 @@ class QLabel;
 class QMenu;
 class QPlainTextEdit;
 class QToolBar;
+class QToolButton;
 
 namespace srf_simulator::editor {
 
 class Inspector;
 class Library;
 class Outline;
+class Timeline;
 
 void dress(QApplication& application);  // 어두운 편집기 색
 
@@ -45,9 +47,14 @@ class DocumentWindow : public QMainWindow {
   void show_document(const std::string& path);
   void show_title();
   void node_menu(QMenu& menu, const Keys& at);
-  void add_export();  // File 메뉴의 "USD 내보내기"
+  void animation_menu(QMenu& menu, const Keys& at);
+  QToolButton* motion_button();  // 도구 막대의 "움직임": 고른 것에 넣기 · 고치기 · 지우기
+  void joint_menu(QMenu& menu, const Keys& at);  // 어떻게 붙었나 (물건 창의 안의 물건 · 부품)
+  void add_export();  // File 메뉴의 "내보내기"
+  void exported(const std::string& file, const std::vector<std::string>& notes);
   void guarded(const std::function<void()>& what);
   void paint(const std::string& picture, Keys at);  // 그 모양에 그림을 입힌다
+  void take_out(const Keys& at);  // 월드에 바로 적힌 물건: 물어보고 제 파일로 떼어 연다
   void edit_source(const Keys& at);  // 물려받는 파일을 연다
   void duplicate(const Keys& at);
   void remove(const Keys& at);
@@ -62,6 +69,7 @@ class DocumentWindow : public QMainWindow {
   Keys chosen_;
   Stage* stage_;
   Outline* outline_;
+  Timeline* timeline_;
   Inspector* inspector_;
   QPlainTextEdit* text_;
   QLabel* problem_;

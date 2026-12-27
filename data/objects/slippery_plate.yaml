@@ -1,0 +1,9 @@
+# 미끄러운 판 (얼음처럼): 위에 있는 것이 미끄러진다. 얇아서 바퀴가 넘어 올라간다
+body_type: static
+friction: 0.05
+shape: box
+size: [0.8, 0.8, 0.003]
+color: [0.72, 0.86, 0.95]
+gloss: 1.2
+opacity: 0.85
+contact_shadow: none

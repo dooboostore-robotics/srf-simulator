@@ -86,7 +86,9 @@ endif()
 # 물리/월드 + 런타임: Qt 없이도 빌드된다. 구체 로봇/월드는 assets 라이브러리에 둔다.
 add_library(srf_simulator_core STATIC
   src/world.cpp
+  src/god.cpp
   src/mesh/mesh.cpp
+  src/mesh/collision_fit.cpp src/mesh/collision_fit.hpp
   src/runner.cpp
   src/snapshot.cpp
   src/simulator.cpp
@@ -94,6 +96,7 @@ add_library(srf_simulator_core STATIC
   src/object_physics.cpp
   src/mesh/mesh_io.cpp
   src/config/config.cpp
+  src/config/animation.cpp
   src/config/seed.cpp
   src/objects/solid/mover.cpp
   src/objects/solid/soft_shell.cpp
@@ -176,7 +179,7 @@ if(Qt6_FOUND)
     set(CMAKE_AUTOMOC OFF)
     FetchContent_MakeAvailable(lightusd)
     set(CMAKE_AUTOMOC ON)
-    add_library(srf_simulator_usd STATIC src/usd/usd_import.cpp src/usd/usd_export.cpp src/usd/collision_fit.cpp src/usd/collision_fit.hpp
+    add_library(srf_simulator_usd STATIC src/usd/usd_import.cpp src/usd/usd_export.cpp
       include/srf_simulator/usd/usd_import.hpp include/srf_simulator/usd/usd_export.hpp)
     add_library(srf_simulator::usd ALIAS srf_simulator_usd)
     target_link_libraries(srf_simulator_usd PUBLIC srf_simulator_core PRIVATE srf_simulator_robots srf_simulator_render Qt6::Gui lightusd_next)
@@ -190,7 +193,8 @@ if(Qt6_FOUND)
   add_library(srf_simulator_robots STATIC
     src/robots/arm_collision.cpp
     src/robots/arm.cpp
-    src/robots/arm_robot.cpp)
+    src/robots/arm_robot.cpp
+    src/robots/urdf_convert.cpp)
   add_library(srf_simulator::robots ALIAS srf_simulator_robots)
   target_link_libraries(srf_simulator_robots PUBLIC srf_simulator_assets srf_simulator_render)
   target_compile_features(srf_simulator_robots PUBLIC cxx_std_20)
@@ -223,6 +227,8 @@ if(Qt6_FOUND)
     add_library(srf_simulator_scene STATIC
       src/scene/scene_view.cpp
       src/scene/gpu_scene_view.cpp
+      src/scene/god_control.cpp
+      include/srf_simulator/scene/god_control.hpp
       include/srf_simulator/scene/scene_view.hpp
       include/srf_simulator/scene/gpu_scene_view.hpp
       include/srf_simulator/scene/shared_scene.hpp
@@ -237,12 +243,15 @@ if(Qt6_FOUND)
     add_executable(srf_simulator_editor
       src/main.cpp
       src/editor/documents.cpp src/editor/documents.hpp
+      src/editor/connect.cpp src/editor/connect.hpp
       src/editor/fields.cpp
       src/editor/drawing.cpp
+      src/editor/bones.cpp src/editor/bones.hpp
       src/editor/inspector.cpp src/editor/inspector.hpp
       src/editor/library.cpp src/editor/library.hpp
       src/editor/outline.cpp src/editor/outline.hpp
       src/editor/stage.cpp src/editor/stage.hpp
+      src/editor/timeline.cpp src/editor/timeline.hpp
       src/editor/windows.cpp src/editor/windows.hpp)
     target_link_libraries(srf_simulator_editor PRIVATE srf_simulator_scene srf_simulator_robots $<TARGET_NAME_IF_EXISTS:srf_simulator_usd>)
     target_compile_options(srf_simulator_editor PRIVATE -Wall -Wextra -Wpedantic)
@@ -326,6 +335,7 @@ if((SRF_SIMULATOR_BUILD_TESTS OR SRF_BUILD_TESTS) AND TARGET srf_simulator::rend
     ${_srf_simulator_test_sources}
     ${SRF_ENGINE_SOURCE_DIR}/tests/test_main.cpp
     src/editor/documents.cpp src/editor/documents.hpp  # 편집기의 문서 (창 없이)
+    src/editor/connect.cpp src/editor/connect.hpp
   )
   target_include_directories(srf_simulator_tests PRIVATE ${SRF_ENGINE_SOURCE_DIR}/tests)
   target_link_libraries(srf_simulator_tests PRIVATE srf_simulator::assets srf_simulator::render srf_simulator::robots srf_localization::srf_localization $<TARGET_NAME_IF_EXISTS:srf_simulator_usd>)

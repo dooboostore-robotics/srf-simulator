@@ -35,8 +35,9 @@ objects:
 | `seed` | which shape: 0 = the object as written, 1, 2, … = the entries of `one_of`. Only with `one_of` |
 | `soft` | the object gives way when a robot presses it, see below. Only on `dynamic` without `joint`; without it the object is hard |
 | `objects` | objects inside this one, named `parent/child` |
-| `joint` | how this object is attached to its parent: `type` (`fixed`, `revolute`, `continuous`, `prismatic`), `axis`, `limit`, `damping`, `friction`, `position`, `stiffness` (a spring back to `position`: a door that closes by itself), `walk` and `idle` (see [`path`](#objects-that-move-by-themselves-path)) |
+| `joint` | how this object is attached to its parent: `type` (`fixed`, `revolute`, `continuous`, `prismatic`), `axis`, `limit`, `damping`, `friction`, `position`, `stiffness` (a spring back to `position`: a door that closes by itself), `walk` (see [`path`](#objects-that-move-by-themselves-path)) |
 | `articulated` | `false` sets every joint inside this object stiff where it stands: one body, quicker to simulate. For worlds with many chairs |
+| `animation` | moves by itself through keyframes, with the words of CSS, see [below](#animation). On an object with a joint that moves, or a `dynamic` object directly in the world; not with `path`, `belt` or `soft` |
 | `path` | the object goes along `points`, see below. Only on a `dynamic` object directly in the world, not with `soft` |
 | `belt` | the top of this object flows along +x and carries what lies on it by friction: `speed` (m/s, negative = backwards), `recycle`. For an object joined to its parent by a `prismatic` joint along x |
 | `about` | `source`, `license`: where an imported model comes from. Kept in the file, not used |
@@ -79,6 +80,30 @@ Leave a field out to keep the value of the code.
 | 0.6 | 0.54 – 0.55 | 0.62 | 0.60 | 0.58 |
 | 0.8 | 0.77 – 0.78 | 0.82 | 0.81 | 0.78 – 0.79 |
 
+## Animation
+
+```yaml
+fan:                                       # an object with a joint: a keyframe is one number, rad or m
+  joint: {type: continuous, axis: [0, 0, 1]}
+  animation: {duration: 1, iteration_count: infinite, timing_function: linear, keyframes: {from: 0, to: 6.2832}}
+lift:                                      # directly in the world: how far from its pose
+  animation: {duration: 4, iteration_count: 3, direction: alternate, fill_mode: both, keyframes: {from: {z: 0}, 60%: {z: 0.5}, to: {z: 0.5, yaw: 1.57}}}
+```
+
+Fields, values and defaults mean what they mean in CSS `animation-…`; `_` stands for the `-` in the names of the fields.
+
+| Field | Values (default first) |
+|---|---|
+| `keyframes` | `from`, `to`, `40%`. Of a jointed object one number each, else `x`, `y`, `z` (m), `roll`, `pitch`, `yaw` (rad). What `from` or `to` leaves out is where the object stands in the file |
+| `duration`, `delay` | seconds, 1 and 0. A negative `delay` starts in the middle |
+| `iteration_count` | 1, any number from 0 (also 2.5), `infinite` |
+| `direction` | `normal`, `reverse`, `alternate`, `alternate-reverse` |
+| `timing_function` | `ease`, `linear`, `ease-in`, `ease-out`, `ease-in-out`, `cubic-bezier(x1, y1, x2, y2)`; between each two keyframes |
+| `fill_mode` | `none`, `forwards`, `backwards`, `both` |
+| `play_state` | `running`, `paused` |
+
+The place is prescribed, not driven by forces: it pushes and carries others and nothing holds it back. Where `fill_mode` holds nothing, before the delay is over and after the last round, physics takes over: the joint is loose, the object falls. The one-line form of CSS (`animation: 3s ease-in …`) is not read.
+
 ## Objects that move by themselves (`path`)
 
 ```yaml
@@ -95,7 +120,7 @@ truck:
 | `stop_distance` | m. It waits while a robot or another object with a `path` is this close in front of it. When two wait for each other, the one written first in the world goes |
 | `on` | `false`: it stands still |
 
-A file in `objects/` can carry the speeds and a world file the points. The movement is prescribed, not driven by forces: it pushes what is in its way and nothing pushes it back, but it stops when something is squeezed more than 1 cm between it and something else. It depends on simulated time only, so a run repeats exactly. Joints inside it can follow: `walk: {distance: 1.44, positions: […]}` runs through the positions once every 1.44 m covered, `idle: {time: 4, positions: […]}` once every 4 s while it stands; another `seed` starts `idle` at another moment. This is how `worker.yaml` moves its legs and arms and `forklift.yaml` rolls its wheels; feet do not carry the worker.
+A file in `objects/` can carry the speeds and a world file the points. The movement is prescribed, not driven by forces: it pushes what is in its way and nothing pushes it back, but it stops when something is squeezed more than 1 cm between it and something else. It depends on simulated time only, so a run repeats exactly. Joints inside it can follow: `walk: {distance: 1.44, positions: […]}` runs through the positions once every 1.44 m covered; while it stands, the object's [`animation`](#animation) moves the joint instead, if it has one. This is how `worker.yaml` moves its legs and arms and `forklift.yaml` rolls its wheels; feet do not carry the worker.
 
 `conveyor.yaml` carries things with its `belt`. `objects: {belt: {belt: {recycle: true}}}` puts what reaches the end back at the start in one step (nothing a robot touches or touched in the last 0.5 s).
 

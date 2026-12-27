@@ -1,4 +1,4 @@
-// 정해진 대로 움직이는 물건 (config 의 path · belt · joint.walk · joint.idle): 걸음마다 자리와 빠르기를 관절에 써 넣는다. 시뮬레이션 시각으로만 가므로 되풀이하면 같다
+// 정해진 대로 움직이는 물건 (config 의 animation · path · belt · joint.walk): 걸음마다 자리와 빠르기를 관절에 써 넣는다. 시뮬레이션 시각으로만 가므로 되풀이하면 같다
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -44,11 +44,11 @@ bool Solid::stiff() const {
 }
 
 // 한 바퀴를 positions 로 나눠 부드럽게 (Catmull-Rom). turns = 돈 바퀴 수
-static double along(const CycleConfig& cycle, double turns) {
-  const auto& p = cycle.positions;
+double CycleConfig::at(double turns) const {
+  const auto& p = positions;
   const std::size_t n = p.size();
-  const double at = (turns - std::floor(turns)) * static_cast<double>(n), t = at - std::floor(at);
-  const std::size_t i = static_cast<std::size_t>(at) % n;
+  const double way = (turns - std::floor(turns)) * static_cast<double>(n), t = way - std::floor(way);
+  const std::size_t i = static_cast<std::size_t>(way) % n;
   const double a = p[(i + n - 1) % n], b = p[i], c = p[(i + 1) % n], d = p[(i + 2) % n];
   return b + 0.5 * t * (c - a + t * (2.0 * a - 5.0 * b + 4.0 * c - d + t * (3.0 * (b - c) + d - a)));
 }
@@ -60,11 +60,41 @@ void Solid::swing(const JointConfig& joint, double time, double dt) {
   const Solid* root = this;
   while (root->parent_ != nullptr) root = root->parent_;
   stride_ = std::clamp(stride_ + (root->travelled_ > walked_ ? 3.0 : -3.0) * dt, 0.0, 1.0), walked_ = root->travelled_;
-  const double walk = joint.walk ? along(*joint.walk, walked_ / joint.walk->length) : joint.position;
-  const double idle = joint.idle ? along(*joint.idle, time / joint.idle->length + 0.618 * (seed % 1000U)) : joint.position;
-  const double angle = stride_ * walk + (1.0 - stride_) * idle, before = std::exchange(swing_, angle).value_or(angle);
+  const double walk = joint.walk ? joint.walk->at(walked_ / joint.walk->length) : joint.position;
+  const auto now = moment(time);
+  if (!now && !joint.walk) return swing_.reset();  // 물리에 맡긴다
+  const double rest = now ? config_->animation->value("", joint.position, now->progress) : joint.position;
+  const double angle = stride_ * walk + (1.0 - stride_) * rest, before = std::exchange(swing_, angle).value_or(angle);
+  const bool jumped = now && std::exchange(round_, now->round) != now->round;  // 새 바퀴의 처음으로 건너뛴 것은 빠르기가 아니다
+  if (!jumped) rate_[0] = (angle - before) / dt;
   physics->data()->qpos[physics->model()->jnt_qposadr[id]] = angle;
-  physics->data()->qvel[physics->model()->jnt_dofadr[id]] = (angle - before) / dt;
+  physics->data()->qvel[physics->model()->jnt_dofadr[id]] = rate_[0];
+}
+
+std::optional<AnimationConfig::Moment> Solid::moment(double time) {
+  if (!config_->animation) return std::nullopt;
+  if (!animated_since_) animated_since_ = time;
+  return config_->animation->moment(time - *animated_since_);
+}
+
+// 놓인 자리에서 keyframes 만큼 옮긴 곳 (관절이 없는 물건)
+void Solid::animate(double time, double dt) {
+  Physics* physics = world != nullptr ? world->physics() : nullptr;
+  const int id = physics != nullptr && physics->model() != nullptr ? physics->body(body) : -1;
+  if (id < 0 || dt <= 0.0 || physics->model()->body_jntnum[id] != 1) return;
+  const auto now = moment(time);
+  if (!now) return animated_.reset();  // 물리에 맡긴다
+  const mjModel& m = *physics->model();
+  const auto at = srf_engine::math::compose(transform_of(config_->pose), offset_of(*config_->animation, now->progress));
+  const auto before = std::exchange(animated_, at).value_or(at);
+  if (std::exchange(round_, now->round) == now->round) {
+    const auto turn = srf_engine::math::compose(srf_engine::math::inverse(before), at).rotation;  // 몸 기준
+    const double k = (turn.w < 0.0 ? -2.0 : 2.0) / dt;
+    rate_ = {(at.translation.x - before.translation.x) / dt, (at.translation.y - before.translation.y) / dt, (at.translation.z - before.translation.z) / dt, k * turn.x, k * turn.y, k * turn.z};
+  }
+  const std::array<double, 7> place{at.translation.x, at.translation.y, at.translation.z, at.rotation.w, at.rotation.x, at.rotation.y, at.rotation.z};
+  std::copy(place.begin(), place.end(), physics->data()->qpos + m.jnt_qposadr[m.body_jntadr[id]]);
+  std::copy(rate_.begin(), rate_.end(), physics->data()->qvel + m.jnt_dofadr[m.body_jntadr[id]]);
 }
 
 namespace {

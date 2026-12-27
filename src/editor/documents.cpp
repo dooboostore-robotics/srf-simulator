@@ -333,6 +333,23 @@ std::string Documents::save_as(const std::string& path, const std::string& targe
   return to;
 }
 
+std::string Documents::take_out(const std::string& path, const Keys& at, const std::string& folder) {
+  const std::string own = name(path);
+  std::string to;
+  for (int i = 1; to.empty() || fs::exists(to) || documents_.count(to) > 0; ++i) to = name((fs::path(folder) / (at.back() + (i == 1 ? "" : "_" + std::to_string(i)) + ".yaml")).string());
+  const Json before = Documents::at(written(own), at);
+  Json object = Json::object(), stays = Json::object();
+  stays["extends"] = srf_engine::portable_path(to, own, packages_);
+  for (const auto& [key, value] : before.as_object())
+    (key == "pose" || key == "path" || key == "animation" ? stays : object)[key] = value;
+  object = each_path(object, [&](const std::string&, const std::string& value) { return srf_engine::portable_path(name(yaml::resolve_path(value, own, packages_)), to, packages_); });
+  const std::string text = yaml::update("", object);
+  write(to, text);
+  documents_[to] = {text, text, {}, {}, {}};
+  set(own, at, stays);
+  return to;
+}
+
 int Documents::uses(const std::string& path, const std::string& file) const {
   int count = 0;
   const std::string from = name(path), wanted = name(file);

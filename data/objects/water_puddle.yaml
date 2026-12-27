@@ -1,0 +1,8 @@
+# 물웅덩이: 젖어서 미끄러운 자리
+body_type: static
+friction: 0.15
+contact_shadow: none
+parts:
+  middle: {shape: cylinder, radius: 0.35, height: 0.002, color: [0.45, 0.62, 0.75], gloss: 1.6, opacity: 0.45}
+  side_1: {shape: cylinder, radius: 0.2, height: 0.0018, color: [0.45, 0.62, 0.75], gloss: 1.6, opacity: 0.45, pose: {x: 0.3, y: 0.12}}
+  side_2: {shape: cylinder, radius: 0.16, height: 0.0016, color: [0.45, 0.62, 0.75], gloss: 1.6, opacity: 0.45, pose: {x: -0.28, y: -0.17}}

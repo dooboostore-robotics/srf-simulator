@@ -12,7 +12,7 @@
 #include <optional>
 #include <set>
 
-#include "collision_fit.hpp"
+#include "../mesh/collision_fit.hpp"
 #include "next/eval/attribute-eval.hh"
 #include "next/eval/xform-eval.hh"
 #include "next/layer/asset-anchor.hh"
@@ -300,8 +300,8 @@ class Reader {
     for (const auto& one : body.colliders) if (Json made; !body.mesh_collider && simple(one, back, made)) solids.push_back(made);
     const bool moves = !path.empty(), weighed = body.mass > 0.0;
     const bool exact = !body.mesh_collider && solids.size() == body.colliders.size() && (!solids.empty() || (!moves && colliders_));  // 파일이 적은 그대로
-    usd_import::Solid fit;
-    if ((!exact || (moves && !weighed)) && !body.corners.empty()) fit = usd_import::fit_collision(body.corners);
+    collision::Solid fit;
+    if ((!exact || (moves && !weighed)) && !body.corners.empty()) fit = collision::fit_collision(body.corners);
     out["body_type"] = moves ? "dynamic" : "static";
     if (moves) {
       out["mass"] = rounded(std::max(1e-4, weighed ? body.mass : (body.density > 0.0 ? body.density : 1000.0) * fit.volume));  // USD 의 규칙: 안 적은 것은 물
@@ -335,8 +335,8 @@ class Reader {
       for (std::size_t k = 0; k < 3; ++k) at[12 + k] = one.center[k];
       const auto axis = static_cast<std::size_t>(one.axis);
       Collider as{"Sphere", at, one.size[2] / 2, 0.0, axis};
-      if (one.kind == usd_import::Fit::Kind::Box) for (std::size_t k = 0; k < 3; ++k) as.shape = "Cube", as.at[k * 5] = one.size[k];
-      if (one.kind == usd_import::Fit::Kind::Cylinder) as.shape = "Cylinder", as.radius = one.size[(axis + 1) % 3] / 2, as.height = one.size[axis];
+      if (one.kind == collision::Fit::Kind::Box) for (std::size_t k = 0; k < 3; ++k) as.shape = "Cube", as.at[k * 5] = one.size[k];
+      if (one.kind == collision::Fit::Kind::Cylinder) as.shape = "Cylinder", as.radius = one.size[(axis + 1) % 3] / 2, as.height = one.size[axis];
       if (Json made; simple(as, kStill, made)) solids.push_back(made);
     }
     if (moves && solids.empty()) {  // 그릴 것도 부딪힐 것도 없는 몸: 무게만 있다

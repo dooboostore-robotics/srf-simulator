@@ -136,8 +136,8 @@ SRF_TEST(articulated_false_is_one_stiff_body_and_as_quick) {
   CHECK(took[0] < 0.5 * took[1]);
 }
 
-// 걷는 사람: 팔다리 관절이 간 거리 (walk) 로 흔들리고, 서면 idle 로 돌아간다. 문: 용수철 (stiffness) 이 position 으로 되돌린다
-SRF_TEST(joints_walk_idle_and_spring_back) {
+// 걷는 사람: 팔다리 관절이 간 거리 (walk) 로 흔들리고, 서면 제자리로 돌아간다. 문: 용수철 (stiffness) 이 position 으로 되돌린다
+SRF_TEST(joints_walk_and_spring_back) {
   World world = world_of("objects:\n  one: {extends: " + kObjects + "worker.yaml, path: {points: [{x: 0, y: 0}, {x: 3, y: 0}], speed: 1.0}}\n"
                          "  door: {body_type: static, shape: box, size: [0.1, 0.1, 2], pose: {y: 5}, objects: {leaf: {body_type: dynamic, mass: 20, shape: box, size: [0.04, 0.9, 1.9], pose: {y: 0.55, z: 0.05}, joint: {type: revolute, axis: [0, 0, 1], limit: {lower: -2, upper: 2}, damping: 6, stiffness: 8, position: 0.4}}}}\n");
   std::string leg;
@@ -158,4 +158,47 @@ SRF_TEST(joints_walk_idle_and_spring_back) {
   std::printf("  %s: %.2f – %.2f rad, 문 %.2f rad\n", leg.c_str(), low, high, world.physics()->data()->qpos[hinge]);
   CHECK(high - low > 0.3);
   CHECK_NEAR(0.4, world.physics()->data()->qpos[hinge], 0.05);
+}
+
+// animation: 뜻은 CSS 와 같다
+SRF_TEST(an_animation_counts_its_rounds_like_css) {
+  AnimationConfig a;
+  a.keyframes = {{0.0, {{"", 0.0}}}, {1.0, {{"", 1.0}}}};
+  a.timing_function = "linear", a.duration = 2.0, a.iteration_count = 1.5, a.direction = AnimationConfig::Direction::Alternate;
+  const auto at = [&](double time) { const auto now = a.moment(time); return now ? a.value("", 0.0, now->progress) : -1.0; };
+  CHECK_NEAR(0.5, at(1.0), 1e-6), CHECK_NEAR(0.75, at(2.5), 1e-6), CHECK_NEAR(-1.0, at(3.5), 1e-9);  // 다 돌면 놓는다
+  a.fill_mode = AnimationConfig::FillMode::Both, a.delay = 1.0;
+  CHECK_NEAR(0.0, at(0.5), 1e-6), CHECK_NEAR(0.5, at(9.0), 1e-6);
+  a.iteration_count = 2.0, a.direction = AnimationConfig::Direction::Normal;
+  CHECK_NEAR(1.0, at(9.0), 1e-6);  // 정수 바퀴의 끝 = to
+  a.direction = AnimationConfig::Direction::Reverse;
+  CHECK_NEAR(1.0, at(1.0), 1e-6), CHECK_NEAR(0.0, at(9.0), 1e-6);
+  a.running = false;
+  CHECK_NEAR(1.0, at(50.0), 1e-6);
+  a.timing_function = "ease";
+  CHECK_NEAR(0.8024, a.value("", 0.0, 0.5), 1e-3);
+}
+
+SRF_TEST(animations_move_joints_and_whole_objects) {
+  World world = world_of("objects:\n"
+                         "  fan: {body_type: static, shape: box, size: [0.1, 0.1, 1], objects: {blade: {body_type: dynamic, mass: 1, shape: box, size: [0.6, 0.05, 0.02], pose: {z: 1.2}, joint: {type: continuous, axis: [0, 0, 1]}, animation: {duration: 1, iteration_count: infinite, timing_function: linear, keyframes: {from: 0, to: 6.283185}}}}}\n"
+                         "  lift: {body_type: dynamic, mass: 5, shape: box, size: [0.5, 0.5, 0.1], pose: {x: 3}, animation: {duration: 2, fill_mode: forwards, keyframes: {50%: {z: 0.2}, to: {z: 0.6, yaw: 1.0}}}}\n"
+                         "  rider: {body_type: dynamic, mass: 1, shape: box, size: [0.1, 0.1, 0.1], pose: {x: 3, z: 0.1}}\n"
+                         "  dropped: {body_type: dynamic, mass: 1, shape: box, size: [0.1, 0.1, 0.1], pose: {x: 6}, animation: {duration: 1, keyframes: {to: {z: 1}}}}\n");
+  const auto z = [&](const char* name) { return world.find(name)->z; };
+  world.step(0.01);
+  const auto* m = world.physics()->model();
+  const int dof = m->jnt_dofadr[m->body_jntadr[world.physics()->body(dynamic_cast<const Solid*>(world.find("fan/blade"))->body)]];
+  double fastest = 0.0, slowest = 100.0, highest = 0.0;
+  for (int i = 0; i < 300; ++i) {
+    world.step(0.01);
+    if (i > 5) fastest = std::max(fastest, world.physics()->data()->qvel[dof]), slowest = std::min(slowest, world.physics()->data()->qvel[dof]);
+    highest = std::max(highest, z("dropped"));
+  }
+  CHECK_NEAR(6.283, fastest, 0.1), CHECK_NEAR(6.283, slowest, 0.1);  // 한 바퀴가 끝나 처음으로 가도 빠르기는 그대로다
+  CHECK_NEAR(0.6, z("lift"), 0.01), CHECK_NEAR(1.0, world.find("lift")->pose.theta, 0.01);
+  CHECK_NEAR(0.7, z("rider"), 0.02);                          // 얹힌 것이 따라 올라간다
+  CHECK(highest > 0.9), CHECK_NEAR(0.0, z("dropped"), 0.02);  // fill_mode: none = 다 돌면 떨어진다
+  const auto saved = world.config().objects;
+  for (const auto& one : saved) if (one.name == "lift") CHECK_NEAR(0.0, one.pose.z, 1e-9), CHECK(one.animation && one.animation->keyframes.size() == 2);
 }

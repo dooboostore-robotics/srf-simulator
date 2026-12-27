@@ -11,6 +11,7 @@
 #include <set>
 #include <stdexcept>
 
+#include "srf_simulator/god.hpp"
 #include "srf_simulator/objects/solid/solid.hpp"
 #include "srf_simulator/objects/urdf/urdf_object.hpp"
 #include "srf_simulator/robot.hpp"
@@ -172,6 +173,10 @@ World::World(const WorldConfig& config, const MakeRobot& make_robot) : World(con
   }
 }
 
+WorldObject* World::add(const ObjectConfig& config) {
+  return config.urdf.empty() ? static_cast<WorldObject*>(add_tree(config, nullptr)) : add(std::make_unique<UrdfObject>(config));
+}
+
 std::uint32_t World::number(const ObjectConfig& config, const std::string& full, const Solid* parent) const {
   // 한 물건의 조각들 (의자의 받침과 앉는 판: 부모의 파일에 바로 적은 것) 은 같은 번호로 크기 · 색을 맞춘다. 제 파일이 있는 것 (팔레트 위의 상자) 은 저마다 다르다
   if (!config.seed && config.source.empty() && parent != nullptr && !parent->config().one_of.empty()) return parent->seed;
@@ -305,6 +310,7 @@ WorldConfig World::config() const {
     return object;
   };
   for (const auto& object : objects_) {
+    if (dynamic_cast<const God*>(object.get()) != nullptr) continue;  // 끼어든 손은 세상의 것이 아니다
     if (const auto* robot = dynamic_cast<const SimulatorRobot*>(object.get())) {
       out.objects.push_back(robot->config());
       out.objects.back().name = unique(robot->name.empty() ? robot->kind() : robot->name);
@@ -431,9 +437,7 @@ void World::step(double dt) {
     return;
   }
   time_ += dt;
-  for (auto& object : objects_) {
-    object->tick(time_, dt);
-  }
+  for (std::size_t i = 0; i < objects_.size(); ++i) objects_[i]->tick(time_, dt);  // tick 이 물건을 더할 수 있다 (GOD 모드의 떨어뜨리기)
   if (physics_) {
     physics_->step(dt);
     for (auto& object : objects_) object->sync(*physics_);

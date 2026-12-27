@@ -4,7 +4,7 @@
 #include <cmath>
 #include <cstdint>
 
-namespace srf_simulator::usd_import {
+namespace srf_simulator::collision {
 namespace {
 using Cell = std::array<int, 3>;
 
@@ -133,4 +133,4 @@ Solid fit_collision(const std::vector<std::array<double, 3>>& corners) {
   return out;
 }
 
-}  // namespace srf_simulator::usd_import
+}  // namespace srf_simulator::collision

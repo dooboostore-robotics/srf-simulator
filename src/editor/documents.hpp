@@ -57,6 +57,8 @@ class Documents : public QObject {
   std::string save_as(const std::string& path, const std::string& target);
   // 문서 안의 extends 가운데 from 을 물려받는 것을 to 로. 바뀐 개수
   int retarget(const std::string& path, const std::string& from, const std::string& to);
+  // 월드에 바로 적힌 물건 (extends 없음) 을 folder 의 제 파일 <이름>.yaml 로 떼고, 월드는 그것을 물려받게 한다. 자리 · 길 · 움직임은 월드에 남는다. 새 파일을 돌려준다
+  std::string take_out(const std::string& path, const Keys& at, const std::string& folder);
   [[nodiscard]] int uses(const std::string& path, const std::string& file) const;
 
  signals:

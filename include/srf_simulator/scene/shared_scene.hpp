@@ -12,6 +12,8 @@
 #include "srf_simulator/render/scene_renderer.hpp"
 #include "srf_simulator/snapshot.hpp"
 
+class QPainter;
+
 namespace srf_simulator {
 
 // 화면에서 고칠 때 부르는 콜백 (GUI 스레드). 비어 있는 것은 그 편집을 하지 않는다. id = 렌더 인스턴스의 id (≥ 1)
@@ -36,6 +38,7 @@ struct SceneEdits {
   std::function<std::optional<Handles>()> handles;
   std::function<void(int id, int axis, double by)> turn;          // 고리: axes 의 순번과 잡은 때부터 돌린 각 (rad)
   std::function<void(int id, double by)> resize;                  // 크기 손잡이: 잡은 때의 몇 배
+  std::function<void(QPainter&, const render::Camera&)> overlay;  // 화면 위에 더 그린다 (편집기의 뼈 · 관절)
   std::function<render::Vec3(int id)> place;                      // 물체의 자리: move · lift 의 값이 여기서 끈 만큼이 된다 (select 를 주면 이것도)
 };
 
@@ -49,6 +52,7 @@ struct SharedScene {
   struct Look {
     render::Vec3 at;
     double distance = 2.6;
+    std::optional<double> yaw = std::nullopt, pitch = std::nullopt;  // 보는 방향 (rad). 비면 지금 그대로
   };
   std::function<render::Camera()> camera;  // 화면의 지금 카메라 (화면이 채운다. GUI 스레드): 화소 ↔ 자리 (scene_pick.hpp)
   std::optional<Look> look;    // 화면이 다음에 그릴 때 여기를 본다 (한 번. mutex 로 지킨다)

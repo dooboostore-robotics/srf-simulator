@@ -35,8 +35,9 @@ objects:
 | `seed` | 어느 모양인가: 0 = 적힌 그대로, 1, 2, … = `one_of` 의 차례. `one_of` 가 있을 때만 |
 | `soft` | 로봇이 누르면 눌린다 (아래). `joint` 없는 `dynamic` 에만. 안 적으면 단단하다 |
 | `objects` | 안의 물건들. 이름은 `부모/자식` |
-| `joint` | 부모에 어떻게 붙나: `type` (`fixed`, `revolute`, `continuous`, `prismatic`), `axis`, `limit`, `damping`, `friction`, `position`, `stiffness` (`position` 으로 되돌리는 용수철: 저절로 닫히는 문), `walk` 와 `idle` ([`path`](#스스로-움직이는-물건-path) 참고) |
+| `joint` | 부모에 어떻게 붙나: `type` (`fixed`, `revolute`, `continuous`, `prismatic`), `axis`, `limit`, `damping`, `friction`, `position`, `stiffness` (`position` 으로 되돌리는 용수철: 저절로 닫히는 문), `walk` ([`path`](#스스로-움직이는-물건-path) 참고) |
 | `articulated` | `false` 면 이 물건 안의 관절을 모두 그 자리에 굳힌다: 몸 하나가 되어 계산이 빠르다. 의자가 많은 월드에서 쓴다 |
+| `animation` | 키프레임을 따라 스스로 움직인다. 말은 CSS 와 같다 ([아래](#애니메이션-animation)). 움직이는 관절로 붙은 물건이나 세상 바로 아래의 `dynamic` 에만, `path` · `belt` · `soft` 와는 같이 못 적는다 |
 | `path` | `points` 를 따라 스스로 간다 (아래). 세상 바로 아래의 `dynamic` 에만, `soft` 와는 같이 못 적는다 |
 | `belt` | 윗면이 +x 로 흐르며 위에 놓인 것을 마찰로 나른다: `speed` (m/s, 음수 = 거꾸로), `recycle`. 부모에 x 방향 `prismatic` 관절로 단 물건에 적는다 |
 | `about` | `source`, `license`: 가져온 모델의 출처와 라이선스. 적어 두기만 하고 쓰지 않는다 |
@@ -79,6 +80,30 @@ objects:
 | 0.6 | 0.54 – 0.55 | 0.62 | 0.60 | 0.58 |
 | 0.8 | 0.77 – 0.78 | 0.82 | 0.81 | 0.78 – 0.79 |
 
+## 애니메이션 (`animation`)
+
+```yaml
+fan:                                       # 관절로 붙은 물건: 키프레임은 숫자 하나 (rad · m)
+  joint: {type: continuous, axis: [0, 0, 1]}
+  animation: {duration: 1, iteration_count: infinite, timing_function: linear, keyframes: {from: 0, to: 6.2832}}
+lift:                                      # 세상 바로 아래의 물건: pose 에서 얼마나 옮기나
+  animation: {duration: 4, iteration_count: 3, direction: alternate, fill_mode: both, keyframes: {from: {z: 0}, 60%: {z: 0.5}, to: {z: 0.5, yaw: 1.57}}}
+```
+
+칸 · 값 · 안 적었을 때의 값은 CSS 의 `animation-…` 과 뜻이 같다. 칸 이름의 `-` 는 `_` 로 적는다.
+
+| 칸 | 값 (맨 앞이 안 적었을 때) |
+|---|---|
+| `keyframes` | `from`, `to`, `40%`. 관절로 붙은 물건은 숫자 하나씩, 아니면 `x`, `y`, `z` (m), `roll`, `pitch`, `yaw` (rad). `from` · `to` 에서 안 적은 것은 파일에 적힌 자리다 |
+| `duration`, `delay` | 초. 1 과 0. 음수 `delay` 는 도중에서 시작한다 |
+| `iteration_count` | 1, 0 부터의 숫자 (2.5 도 된다), `infinite` |
+| `direction` | `normal`, `reverse`, `alternate`, `alternate-reverse` |
+| `timing_function` | `ease`, `linear`, `ease-in`, `ease-out`, `ease-in-out`, `cubic-bezier(x1, y1, x2, y2)`. 키프레임 둘 사이마다 |
+| `fill_mode` | `none`, `forwards`, `backwards`, `both` |
+| `play_state` | `running`, `paused` |
+
+힘으로 가는 것이 아니라 정해진 대로 간다: 남을 밀고 싣지만 저는 막히지 않는다. `fill_mode` 가 붙잡지 않는 동안 (기다리는 동안과 다 돈 뒤) 은 물리에 맡긴다: 관절은 풀리고 물건은 떨어진다. CSS 의 한 줄 적기 (`animation: 3s ease-in …`) 는 읽지 않는다.
+
 ## 스스로 움직이는 물건 (`path`)
 
 ```yaml
@@ -95,7 +120,7 @@ truck:
 | `stop_distance` | m. 로봇이나 `path` 가 있는 다른 물건이 앞에 이만큼 가까우면 기다린다. 서로 기다리면 월드에 먼저 적힌 것이 간다 |
 | `on` | `false` 면 서 있다 |
 
-빠르기는 `objects/` 의 파일에, 점은 월드 파일에 적을 수 있다. 힘으로 가는 것이 아니라 정해진 대로 간다: 앞의 것을 밀고 저는 밀리지 않는다. 다만 무엇이 다른 것과의 사이에 1 cm 넘게 끼이면 선다. 시뮬레이션 시각으로만 가므로 다시 돌리면 똑같다. 안의 관절이 따라 움직일 수 있다: `walk: {distance: 1.44, positions: […]}` 은 1.44 m 갈 때마다 자리들을 한 바퀴 돌고, `idle: {time: 4, positions: […]}` 은 서 있는 동안 4 초마다 한 바퀴 돈다 (`seed` 가 다르면 다른 때에 시작한다). `worker.yaml` 이 팔다리를 젓고 `forklift.yaml` 이 바퀴를 굴리는 것이 이것이다. 작업자의 발이 몸을 받치는 것은 아니다.
+빠르기는 `objects/` 의 파일에, 점은 월드 파일에 적을 수 있다. 힘으로 가는 것이 아니라 정해진 대로 간다: 앞의 것을 밀고 저는 밀리지 않는다. 다만 무엇이 다른 것과의 사이에 1 cm 넘게 끼이면 선다. 시뮬레이션 시각으로만 가므로 다시 돌리면 똑같다. 안의 관절이 따라 움직일 수 있다: `walk: {distance: 1.44, positions: […]}` 은 1.44 m 갈 때마다 자리들을 한 바퀴 돈다. 서 있는 동안은 그 물건에 [`animation`](#애니메이션-animation) 이 있으면 그것이 관절을 움직인다. `worker.yaml` 이 팔다리를 젓고 `forklift.yaml` 이 바퀴를 굴리는 것이 이것이다. 작업자의 발이 몸을 받치는 것은 아니다.
 
 `conveyor.yaml` 은 `belt` 로 나른다. `objects: {belt: {belt: {recycle: true}}}` 를 적으면 끝까지 간 것을 한 걸음에 처음 자리로 되돌린다 (로봇이 닿아 있거나 0.5 초 안에 닿았던 것은 두고).
 

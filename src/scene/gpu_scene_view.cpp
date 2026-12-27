@@ -499,7 +499,7 @@ void GpuSceneView::paintGL() {
   }
   {
     std::lock_guard<std::mutex> lock(scene_.mutex);
-    if (scene_.look) target_ = scene_.look->at, distance_ = scene_.look->distance, follow_ = false, scene_.look.reset();
+    if (scene_.look) target_ = scene_.look->at, distance_ = scene_.look->distance, yaw_ = scene_.look->yaw.value_or(yaw_), pitch_ = scene_.look->pitch.value_or(pitch_), follow_ = false, scene_.look.reset();
     instances_ = scene_.instances;
     lighting_ = scene_.lighting;
     const double eye_z = target_.z + distance_ * std::sin(pitch_);
@@ -594,7 +594,7 @@ void GpuSceneView::paintGL() {
         return d2(a) > d2(b);
       });
       glEnable(GL_BLEND);
-      glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+      glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);  // 창의 불투명도는 1 그대로
       glDepthMask(GL_FALSE);
       for (const auto* instance : see_through) draw_instance(*instance);
       glDepthMask(GL_TRUE);

@@ -98,8 +98,8 @@ objects:
   item_13: {extends: package://srf_simulator/objects/plain_bottle.yaml, pose: {x: 16.14, y: 12.05, z: 0.9, pitch: 1.570796, yaw: 1.96}}
   item_14: {extends: package://srf_simulator/objects/plain_carton_crushed.yaml, pose: {x: 16.76, y: 11.96, z: 0.862, yaw: -1.90}}
   sorter_1: {extends: package://srf_simulator/objects/worker_sort.yaml, pose: {x: 10.0, y: 11.1, yaw: 1.570796}}
-  sorter_2: {extends: package://srf_simulator/objects/worker_sort.yaml, pose: {x: 12.5, y: 11.1, yaw: 1.570796}}
-  sorter_3: {extends: package://srf_simulator/objects/worker_sort.yaml, pose: {x: 15.0, y: 11.1, yaw: 1.570796}}
+  sorter_2: {extends: package://srf_simulator/objects/worker_sort.yaml, objects: {left_arm: {animation: {delay: -2.4}}, right_arm: {animation: {delay: -1.75}}}, pose: {x: 12.5, y: 11.1, yaw: 1.570796}}
+  sorter_3: {extends: package://srf_simulator/objects/worker_sort.yaml, objects: {left_arm: {animation: {delay: -3.6}}, right_arm: {animation: {delay: -2.95}}}, pose: {x: 15.0, y: 11.1, yaw: 1.570796}}
   cart_1: {extends: package://srf_simulator/objects/wheelie_bin_small_plastic.yaml, body_type: static, pose: {x: 9.0, y: 12.95}, mass: null}
   cart_2: {extends: package://srf_simulator/objects/wheelie_bin_small_can.yaml, body_type: static, pose: {x: 10.5, y: 12.95}, mass: null}
   cart_3: {extends: package://srf_simulator/objects/wheelie_bin_small_glass.yaml, body_type: static, pose: {x: 12.0, y: 12.95}, mass: null}

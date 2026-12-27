@@ -1,5 +1,7 @@
 // 설정 넷 (물건 · 물성 · 로봇 · 월드) 의 읽기 · 쓰기. 파일 합치기 · 경로 · 검사는 srf_engine::load_config_file 한 곳이 한다
 #include <algorithm>
+#include <cstdio>
+#include <limits>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -413,7 +415,7 @@ namespace {
 const std::vector<std::pair<std::string, JointType>> kJoints{{"fixed", JointType::Fixed}, {"revolute", JointType::Revolute}, {"continuous", JointType::Continuous}, {"prismatic", JointType::Prismatic}};
 
 std::optional<JointConfig> read_joint(const ConfigNode& node) {
-  node.only({"type", "axis", "limit", "damping", "friction", "position", "stiffness", "walk", "idle"});
+  node.only({"type", "axis", "limit", "damping", "friction", "position", "stiffness", "walk"});
   const std::string type = node.text("type").value_or("");
   if (type == "floating") return std::nullopt;  // 안 적은 것과 같다: 자리만 부모 기준이고 안 붙었다
   const auto found = std::find_if(kJoints.begin(), kJoints.end(), [&](const auto& entry) { return entry.first == type; });
@@ -421,7 +423,7 @@ std::optional<JointConfig> read_joint(const ConfigNode& node) {
   JointConfig out;
   out.type = found->second;
   if (out.type == JointType::Fixed) {
-    for (const char* key : {"axis", "limit", "damping", "friction", "position", "stiffness", "walk", "idle"}) if (node.has(key)) node.fail(key, "srf-simulator.config.fixed_does_not_use_this");
+    for (const char* key : {"axis", "limit", "damping", "friction", "position", "stiffness", "walk"}) if (node.has(key)) node.fail(key, "srf-simulator.config.fixed_does_not_use_this");
     return out;
   }
   if (const auto axis = node.numbers("axis", 3)) out.axis = three(*axis);
@@ -453,7 +455,7 @@ std::optional<JointConfig> read_joint(const ConfigNode& node) {
     if (value.positions.empty() || value.positions.size() != positions.as_array().size()) one.fail("positions", "srf-simulator.config.takes_a_list_of_numbers");
     return value;
   };
-  out.walk = cycle("walk", "distance"), out.idle = cycle("idle", "time");
+  out.walk = cycle("walk", "distance");
   return out;
 }
 
@@ -471,7 +473,77 @@ Json write_joint(const JointConfig& joint) {
     one[length] = value->length, one["positions"] = positions;
     out[key] = one;
   };
-  cycle("walk", "distance", joint.walk), cycle("idle", "time", joint.idle);
+  cycle("walk", "distance", joint.walk);
+  return out;
+}
+
+template <class T>
+using Names = std::vector<std::pair<std::string, T>>;
+const Names<AnimationConfig::Direction> kDirections{{"normal", AnimationConfig::Direction::Normal}, {"reverse", AnimationConfig::Direction::Reverse}, {"alternate", AnimationConfig::Direction::Alternate}, {"alternate-reverse", AnimationConfig::Direction::AlternateReverse}};
+const Names<AnimationConfig::FillMode> kFills{{"none", AnimationConfig::FillMode::None}, {"forwards", AnimationConfig::FillMode::Forwards}, {"backwards", AnimationConfig::FillMode::Backwards}, {"both", AnimationConfig::FillMode::Both}};
+const Names<bool> kPlays{{"running", true}, {"paused", false}};
+
+AnimationConfig read_animation(const ConfigNode& node, bool jointed) {
+  node.only({"keyframes", "duration", "delay", "iteration_count", "direction", "fill_mode", "play_state", "timing_function"});
+  AnimationConfig out;
+  const auto pick = [&](const char* key, const auto& names, auto& value) {
+    const auto text = node.text(key);
+    if (!text) return;
+    const auto found = std::find_if(names.begin(), names.end(), [&](const auto& one) { return one.first == *text; });
+    if (found == names.end()) {
+      std::string all;
+      for (const auto& one : names) all += (all.empty() ? "" : " · ") + one.first;
+      node.fail(key, "srf-simulator.config.takes_one_of", all.c_str());
+    }
+    value = found->second;
+  };
+  pick("direction", kDirections, out.direction), pick("fill_mode", kFills, out.fill_mode), pick("play_state", kPlays, out.running);
+  out.duration = node.number("duration").value_or(out.duration), out.delay = node.number("delay").value_or(0.0);
+  if (!(out.duration > 0.0)) node.fail("duration", "srf-simulator.config.must_be_above_0");
+  if (node.value()["iteration_count"].is_string() && node.value()["iteration_count"].as_string() == "infinite") out.iteration_count = std::numeric_limits<double>::infinity();
+  else out.iteration_count = node.number("iteration_count").value_or(1.0);
+  if (!(out.iteration_count >= 0.0)) node.fail("iteration_count", "srf-simulator.config.takes_a_number_from_0_4");
+  out.timing_function = node.text("timing_function").value_or(out.timing_function);
+  if (!AnimationConfig::curve(out.timing_function)) node.fail("timing_function", "srf-simulator.config.takes_one_of", "linear · ease · ease-in · ease-out · ease-in-out · cubic-bezier(x1, y1, x2, y2)");
+  const Json& keys = node.value()["keyframes"];
+  for (const auto& [name, value] : keys.as_object()) {
+    if (value.is_null()) continue;
+    AnimationConfig::Keyframe key;
+    char sign = 0, more = 0;
+    if (name == "to") key.at = 1.0;
+    else if (name != "from" && (std::sscanf(name.c_str(), "%lf%c%c", &key.at, &sign, &more) != 2 || sign != '%' || !((key.at /= 100.0) >= 0.0 && key.at <= 1.0))) node.fail("keyframes", "srf-simulator.config.keyframes_take", name.c_str());
+    if (jointed && value.is_number()) key.values[""] = value.as_double();
+    if (!jointed)
+      for (const auto& [track, number] : value.as_object()) {
+        if (number.is_null()) continue;
+        static const std::set<std::string> kTracks{"x", "y", "z", "roll", "pitch", "yaw"};
+        if (kTracks.count(track) == 0 || !number.is_number()) node.fail("keyframes", "srf-simulator.config.a_keyframe_takes", name.c_str());
+        key.values[track] = number.as_double();
+      }
+    if (key.values.empty()) node.fail("keyframes", "srf-simulator.config.a_keyframe_takes", name.c_str());
+    out.keyframes.push_back(std::move(key));
+  }
+  if (out.keyframes.empty()) node.fail("keyframes", "srf-simulator.config.needs_a_keyframe");
+  std::stable_sort(out.keyframes.begin(), out.keyframes.end(), [](const auto& a, const auto& b) { return a.at < b.at; });
+  return out;
+}
+
+Json write_animation(const AnimationConfig& animation) {
+  const AnimationConfig usual;
+  const auto name_of = [](const auto& names, const auto& value) { return Json(std::find_if(names.begin(), names.end(), [&](const auto& one) { return one.second == value; })->first); };
+  Json out = Json::object();
+  for (const auto& key : animation.keyframes) {
+    Json& to = out["keyframes"][key.at == 0.0 ? std::string("from") : key.at == 1.0 ? std::string("to") : Json(key.at * 100.0).dump() + "%"];
+    for (const auto& [track, value] : key.values) (track.empty() ? to : to[track]) = Json(value);
+  }
+  out["duration"] = animation.duration;
+  put(out, "delay", animation.delay, 0.0);
+  if (std::isinf(animation.iteration_count)) out["iteration_count"] = Json("infinite");
+  else put(out, "iteration_count", animation.iteration_count, usual.iteration_count);
+  if (animation.direction != usual.direction) out["direction"] = name_of(kDirections, animation.direction);
+  if (animation.fill_mode != usual.fill_mode) out["fill_mode"] = name_of(kFills, animation.fill_mode);
+  if (!animation.running) out["play_state"] = Json("paused");
+  if (animation.timing_function != usual.timing_function) out["timing_function"] = Json(animation.timing_function);
   return out;
 }
 
@@ -560,7 +632,8 @@ void stretch(ObjectConfig& object, double k) {
     if (child.joint && child.joint->type == JointType::Prismatic) {
       if (child.joint->lower) by(*child.joint->lower), by(*child.joint->upper);
       by(child.joint->position);
-      for (auto* cycle : {&child.joint->walk, &child.joint->idle}) if (*cycle) for (auto& at : (*cycle)->positions) by(at);
+      if (child.joint->walk) for (auto& at : child.joint->walk->positions) by(at);
+      if (child.animation) for (auto& key : child.animation->keyframes) for (auto& [_, value] : key.values) by(value);
     }
     if (child.joint && child.joint->walk) by(child.joint->walk->length);  // 걸음 폭
     stretch(child, k);
@@ -626,7 +699,7 @@ void read_shape(const ConfigNode& node, ObjectConfig& out) {
 
 ObjectConfig read_object(const ConfigNode& node, const std::string& name, const ObjectConfig* parent) {
   if (node.has("sensor")) node.fail("sensor", "srf-simulator.config.this_field_is_not_supported");
-  std::vector<std::string> known{"urdf", "body_type", "pose", "joint", "objects", "one_of", "seed", "soft", "path", "belt", "articulated", "about"};
+  std::vector<std::string> known{"urdf", "body_type", "pose", "joint", "objects", "one_of", "seed", "soft", "animation", "path", "belt", "articulated", "about"};
   for (const auto& field : names(true)) known.push_back(field);
   known.insert(known.end(), kShapeFields.begin(), kShapeFields.end());
   node.only(known);
@@ -693,6 +766,11 @@ ObjectConfig read_object(const ConfigNode& node, const std::string& name, const 
     out.soft = read_soft(node.map("soft"));
   }
   out.articulated = node.flag("articulated").value_or(true);
+  if (node.has("animation")) {
+    const bool jointed = out.joint && out.joint->type != JointType::Fixed;
+    if (node.has("path") || node.has("belt") || out.soft || (!jointed && (out.body_type == BodyType::Static || parent != nullptr))) node.fail("animation", "srf-simulator.config.only_a_joint_or_a_dynamic");
+    out.animation = read_animation(node.map("animation"), jointed);
+  }
   if (node.has("path")) {
     if (out.body_type == BodyType::Static || parent != nullptr || out.soft) node.fail("path", "srf-simulator.config.only_for_a_dynamic_object_2");
     out.path = read_path(node.map("path"));
@@ -769,6 +847,7 @@ Json object_values(const ObjectConfig& object, const std::string& file, const Pa
   if (!(object.pose == ObjectPose{})) out["pose"] = write_pose(object.pose);
   if (object.joint) out["joint"] = write_joint(*object.joint);
   if (!object.articulated) out["articulated"] = false;
+  if (object.animation) out["animation"] = write_animation(*object.animation);
   if (object.path) out["path"] = write_path(*object.path);
   if (object.belt) out["belt"]["speed"] = object.belt->speed, out["belt"]["recycle"] = object.belt->recycle;
   return out;

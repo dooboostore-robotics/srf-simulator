@@ -36,6 +36,7 @@ enum class JointType { Fixed, Revolute, Continuous, Prismatic };
 struct CycleConfig {
   double length = 1.0;
   std::vector<double> positions;  // rad · m
+  [[nodiscard]] double at(double turns) const;  // turns = 돈 바퀴 수
   bool operator==(const CycleConfig&) const = default;
 };
 struct JointConfig {
@@ -45,10 +46,37 @@ struct JointConfig {
   double damping = 0.0, friction = 0.0;  // N·m·s/rad · N·m (Prismatic 은 N·s/m · N)
   double position = 0.0;                 // 처음 값: 0 = pose 그대로, 열어 둔 서랍 = 0.2
   double stiffness = 0.0;                // N·m/rad · N/m: position 으로 되돌리는 용수철 (저절로 닫히는 문)
-  // 정해진 대로 움직인다 (걷는 사람의 다리): 걸음마다 각과 빠르기를 써 넣는다. 가고 있으면 walk, 서면 0.3 초쯤에 걸쳐 idle 로
+  // 정해진 대로 움직인다 (걷는 사람의 다리): 걸음마다 각과 빠르기를 써 넣는다. 서면 0.3 초쯤에 걸쳐 물건의 animation (없으면 position) 으로
   std::optional<CycleConfig> walk;       // length = 맨 위 물건이 path 를 따라 간 거리 (m)
-  std::optional<CycleConfig> idle;       // length = 시간 (s). seed 마다 다른 데서 시작한다
   bool operator==(const JointConfig&) const = default;
+};
+
+// 시간에 따라 정해진 대로 움직인다. 말과 뜻은 CSS 의 animation 과 같다. 힘으로 가는 것이 아니라 자리와 빠르기를 써 넣는다: 밀리지 않고 남을 민다
+//   값이 정해지지 않은 동안 (fill_mode 가 안 채우는 앞 · 뒤) 은 물리에 맡긴다: 관절은 풀리고, 물건은 떨어진다
+struct AnimationConfig {
+  enum class Direction { Normal, Reverse, Alternate, AlternateReverse };
+  enum class FillMode { None, Forwards, Backwards, Both };
+  struct Keyframe {
+    double at = 0.0;                       // 0 = from, 1 = to
+    std::map<std::string, double> values;  // 관절로 붙은 물건: "" = 관절의 값 (rad · m). 아니면 pose 에서 옮긴 x · y · z (m) · roll · pitch · yaw (rad)
+    bool operator==(const Keyframe&) const = default;
+  };
+  std::vector<Keyframe> keyframes;  // at 의 차례
+  double duration = 1.0, delay = 0.0;  // s. 음수 delay = 도중에서 시작
+  double iteration_count = 1.0;        // infinite = 무한대
+  Direction direction = Direction::Normal;
+  FillMode fill_mode = FillMode::None;
+  bool running = true;  // play_state
+  std::string timing_function = "ease";
+  bool operator==(const AnimationConfig&) const = default;
+
+  struct Moment {
+    double progress;  // keyframes 의 어디 (0 – 1)
+    double round;     // 몇 바퀴째
+  };
+  [[nodiscard]] std::optional<Moment> moment(double time) const;  // 없음 = 물리에 맡긴다
+  [[nodiscard]] double value(const std::string& track, double base, double progress) const;
+  static std::optional<std::array<double, 4>> curve(const std::string& timing_function);  // 모르는 이름 = 없음
 };
 
 // 길을 따라 움직이는 물건 (걷는 사람 · 지게차): 걸음마다 길 위의 자리와 빠르기를 몸에 써 넣는다. 스스로 힘을 내는 것이 아니라 정해진 대로 가고, 밀리지 않으며, 남은 민다
@@ -80,6 +108,7 @@ struct BeltConfig {
 srf_engine::msgs::Transform transform_of(const ObjectPose& at);
 ObjectPose pose_of(const srf_engine::msgs::Transform& t);
 srf_engine::msgs::Transform motion(const JointConfig& joint);
+srf_engine::msgs::Transform offset_of(const AnimationConfig& animation, double progress);  // 관절 없는 물건이 pose 에서 간 만큼
 
 // URDF 의 link 하나에 덮는 값. 비운 칸은 URDF (또는 로봇 클래스) 의 값
 struct LinkConfig {
@@ -116,6 +145,7 @@ struct ObjectConfig {
   std::vector<Light> lights;
   ContactShadow contact_shadow = ContactShadow::Footprint;
   bool articulated = true;           // false = 나와 안의 물건들의 관절을 놓인 각 그대로 굳힌다 (걸음이 싸진다: 의자를 많이 놓을 때)
+  std::optional<AnimationConfig> animation;  // 움직이는 관절로 붙은 물건, 또는 월드에 바로 놓은 Dynamic
   std::optional<PathConfig> path;    // 있으면 길을 따라 움직인다
   std::optional<BeltConfig> belt;    // 있으면 윗면이 흐른다
   std::optional<JointConfig> joint;  // 없음 = 부모에 안 붙었다 (자리만 부모 기준, body_type 대로 간다)

@@ -34,6 +34,8 @@ class Node;
 
 namespace srf_simulator {
 
+class GodControl;
+
 class SceneView final : public QWidget {
  public:
   SceneView(SharedScene& scene, SnapshotStore& snapshots, srf_engine::Node& node,
@@ -137,6 +139,7 @@ class SceneWindow final : public QMainWindow, public SimWindowHost {
   QLabel* speed_label_ = nullptr;
   QLabel* stats_label_ = nullptr;
   SnapshotStore* snapshots_ = nullptr;
+  GodControl* god_ = nullptr;
   QElapsedTimer stats_clock_;
   double stats_time_ = 0.0;
 };

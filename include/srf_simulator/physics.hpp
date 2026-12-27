@@ -2,6 +2,7 @@
 
 #include <array>
 #include <map>
+#include <memory>
 #include <set>
 #include <string>
 #include <vector>
@@ -68,7 +69,8 @@ class Physics {
 
   void step(double dt);  // timestep 단위로 나눠 dt 만큼 진행
 
-  [[nodiscard]] const mjModel* model() const { return model_; }
+  [[nodiscard]] const mjModel* model() const { return model_.get(); }
+  [[nodiscard]] mjModel* model() { return model_.get(); }  // 도는 모델의 값만 바꾼다 (다시 컴파일하면 spec 의 값으로 돌아간다)
   [[nodiscard]] mjData* data() { return data_; }
   [[nodiscard]] const mjData* data() const { return data_; }
 
@@ -87,6 +89,7 @@ class Physics {
                            const std::array<unsigned char, 6>& groups) const;
 
  private:
+  friend class RaySnapshot;
   void sync_pairs();  // 물성 → geom pair
 
   struct ObjectValues {
@@ -106,7 +109,7 @@ class Physics {
   int robots_attached_ = 0;
   int meshes_added_ = 0;
   mjSpec* spec_ = nullptr;
-  mjModel* model_ = nullptr;
+  std::shared_ptr<mjModel> model_;  // 다시 컴파일해도 광선 사본이 보던 모델은 남는다
   mjData* data_ = nullptr;
   double timestep_;
   double carry_ = 0.0;  // dt 가 timestep 으로 나눠떨어지지 않은 나머지
@@ -114,7 +117,7 @@ class Physics {
 };
 
 // 광선 사본: 지금 자세 (mjData) 를 따로 복사해 들고 있다. 라이다처럼 시뮬레이션 스레드 밖에서 광선을 쏠 때 쓴다 (걸음과 겹치지 않는다).
-//   모델 (형상 · 몸) 은 Physics 가 가진 것을 가리킨다 — 물체를 더하면 모델이 다시 컴파일되니 그 뒤에 새로 만든다. 광선 규칙은 Physics::ray 와 같다.
+//   모델 (형상 · 몸) 은 Physics 와 나눠 갖는다 — 물체를 더하면 모델이 다시 컴파일되니 그 뒤의 것을 보려면 새로 만든다. 광선 규칙은 Physics::ray 와 같다.
 class RaySnapshot {
  public:
   explicit RaySnapshot(const Physics& physics);
@@ -128,7 +131,7 @@ class RaySnapshot {
   void rays(const std::array<double, 3>& from, const std::vector<double>& dirs, const std::array<unsigned char, 6>& groups, double cutoff, std::vector<double>& out);
 
  private:
-  const mjModel* model_ = nullptr;
+  std::shared_ptr<const mjModel> model_;
   mjData* data_ = nullptr;
 };
 
