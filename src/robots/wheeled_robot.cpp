@@ -105,6 +105,7 @@ WheeledRobot::~WheeledRobot() {
 void WheeledRobot::attach_physics(Physics& physics) {
   attached_ = true;
   name_prefix_ = physics.claim_robot_prefix();  // 물리 이름 앞머리 — 이 월드의 첫 로봇은 "" (이름 그대로)
+  if (name_prefix_.empty() && urdf_.root == "world") name_prefix_ = "robot/";  // 바닥에 고정된 로봇의 뿌리는 흔히 world 인데 (ROS), 물리 세상의 몸 이름도 world 다
   std::string error;
   robot_spec_ = read_urdf(config_.object.urdf, error, config_.object.packages);
   if (robot_spec_ == nullptr) {

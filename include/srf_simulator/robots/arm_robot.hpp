@@ -29,6 +29,7 @@ class ArmRobot : public WheeledRobot, public mounts::ArmMount {
   [[nodiscard]] Arm& arm() { return arm_; }
   [[nodiscard]] const Arm& arm() const { return arm_; }
   // ArmMount: 관절 + 그리퍼 (모자라면 0)
+  [[nodiscard]] std::vector<std::string> arm_joints() const override { return arm_.names(); }
   void set_arm_command(const std::vector<double>& target) override;
   void set_arm_torque(bool enabled) override { later([this, enabled] { arm_.set_torque(enabled); }); }
   [[nodiscard]] mounts::ArmState arm_state() const override;  // 모터가 읽는 값: 엔코더 영점 · 전류 비율 · 늦음까지 (참값은 joint_positions)

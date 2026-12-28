@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `ArmMount::arm_joints()`: the names of the arm joints, in the order of `arm_state()`. A plugin finds its joints by name.
+- A robot whose URDF starts at a link named `world` (a robot fixed to the floor in ROS) can be loaded.
 - Robots: Boston Dynamics Spot (with and without arm) and a look-alike of the electric Atlas, Unitree Go2, G1 and H1, Pollen Robotics Microduck (meshes not for commercial use), Franka Panda, SO-101, OpenArm, Crazyflie 2 and Skydio X2 ([list and licenses](data/robots/README.md)). `drone` has a new look, same size and collision shape.
 - `legs` in a robot file: a body that is not fixed and stands on its joints (same fields as `arm`). It takes a push or falls. Walking is up to the app.
 - `drive.tire` (`elasticity` in MPa, `thickness` in m): tires that flatten under the load they carry. The body leans to the loaded side, weight moves in turns, a flat tire rolls less far. Drawn flattened; `SimulatorRobot::tires` gives load, depth and pressure. In the editor under *Add a property › Wheels*.
