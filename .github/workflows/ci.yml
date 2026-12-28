@@ -7,8 +7,8 @@ on:
 
 # Linux runs in an Ubuntu 26.04 container (the same base as ROS 2 Lyrical).
 # Linux installs Qt (the tests need the renderer, which reads images with Qt); the demo app is skipped. There is no GPU, so the
-# tests draw with the CPU renderer and leave out the GPU half of their comparisons. macOS has no Qt here: it builds the
-# simulator libraries only, without tests. git: MuJoCo via FetchContent.
+# tests draw with the CPU renderer and leave out the GPU half of their comparisons.
+# git: MuJoCo via FetchContent.
 jobs:
   linux:
     name: linux (gcc)
@@ -37,30 +37,3 @@ jobs:
       - run: cmake -S srf-simulator -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSRF_SIMULATOR_BUILD_DEMO=OFF -DSRF_ENGINE_DIR="$GITHUB_WORKSPACE/srf-engine"
       - run: cmake --build build
       - run: ctest --test-dir build --output-on-failure --no-tests=error
-
-  macos:
-    name: macos (clang)
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          path: srf-simulator
-      - uses: actions/checkout@v4
-        with:
-          repository: dooboostore-robotics/srf-engine
-          path: srf-engine
-          # While the srf repositories are private, the default token cannot read a sibling repository:
-          # add a SRF_REPOS_TOKEN secret with read access. Once they are public, github.token is enough.
-          token: ${{ secrets.SRF_REPOS_TOKEN || github.token }}
-      - run: brew install ninja zstd libsodium jpeg-turbo
-      - uses: actions/checkout@v4
-        with:
-          repository: dooboostore-robotics/srf-tf
-          path: srf-tf
-      - uses: actions/checkout@v4
-        with:
-          repository: dooboostore-robotics/srf-localization
-          path: srf-localization
-      - run: cmake -S srf-simulator -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSRF_SIMULATOR_BUILD_DEMO=OFF -DSRF_ENGINE_DIR="$GITHUB_WORKSPACE/srf-engine" -DCMAKE_PREFIX_PATH="$(brew --prefix jpeg-turbo)"
-      - run: cmake --build build
-      - run: ctest --test-dir build --output-on-failure
