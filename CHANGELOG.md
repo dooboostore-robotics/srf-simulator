@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The lidar of a wheeled robot looked through every other robot in the world. It passes only its own body now (`Physics::ray` takes the body to pass, `own`).
 - Robots were drawn upright on the floor whatever the physics did: one that leaned or fell over looked as if it stood. They are drawn where their body is.
 - A position motor starts where its joint is placed. It pulled towards 0 for the first step, which threw a standing robot 9 cm up.
 - The provided TurtleBots slipped 3 – 8 % when they turned, as if their wheels stood 290 – 300 mm apart instead of 288: the flat cylinders of the URDF rub over their width. They roll on the middle of the tire now (`shape: ellipsoid` for the wheel links).

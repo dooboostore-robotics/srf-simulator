@@ -25,7 +25,7 @@ struct Pose3D {
 // 충돌 형상 묶음 (geom group). 라이다·카메라가 고를 때 쓴다.
 enum PhysicsGroup : int {
   kEnvironmentGroup = 0,  // 바닥·벽·물체
-  kRobotGroup = 1,        // 로봇 몸 (라이다가 자기 몸을 보지 않게)
+  kRobotGroup = 1,        // 로봇 몸 (라이다는 자기 몸만 지나친다 — ray 의 own)
   kLowGroup = 2,          // 라이다보다 낮아 라이다가 지나치는 것 (회수통 입구 턱 등 lidar_visible=false 벽)
   kCollisionGroup = 3,    // 부딪히기만 하는 단순한 모양 (굴곡진 벽 속의 곧은 상자): 광선은 대신 메시 형상 (add_mesh_geom) 에 맞는다
 };
@@ -89,9 +89,9 @@ class Physics {
   void shrink_geom(const std::string& geom, double by);
   // 모터를 끄고 켠다 (끄면 이득 0 = 힘 0, 켜면 명세의 이득). 다시 컴파일하면 켜진 채가 되니, 끄는 쪽이 매 tick 부른다
   void enable_actuator(const std::string& name, bool enabled);
-  // 광선: from 에서 dir 쪽 첫 형상까지 거리 (없으면 +inf). groups[i] = 1 이면 그 group 을 본다
+  // 광선: from 에서 dir 쪽 첫 형상까지 거리 (없으면 +inf). groups[i] = 1 이면 그 group 을 본다. own = 지나칠 로봇의 몸 하나 (그 로봇의 어느 몸이든): 센서가 자기 몸은 지나치고 다른 로봇은 본다
   [[nodiscard]] double ray(const std::array<double, 3>& from, const std::array<double, 3>& dir,
-                           const std::array<unsigned char, 6>& groups) const;
+                           const std::array<unsigned char, 6>& groups, int own = -1) const;
 
  private:
   friend class RaySnapshot;

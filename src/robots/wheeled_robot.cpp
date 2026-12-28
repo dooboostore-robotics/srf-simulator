@@ -505,13 +505,14 @@ void WheeledRobot::sample_scan(double time) {
   double sensor_z = lidar_mount_[2];
   std::vector<float> hits;
   if (const auto* physics = world != nullptr ? world->physics() : nullptr; physics != nullptr && physics->model() != nullptr && attached_) {
-    const auto p = physics->body_pose(physics->body(name_prefix_ + lidar.link));  // 실제 라이다 자리 (몸이 기울면 같이)
+    const int mount = physics->body(name_prefix_ + lidar.link);
+    const auto p = physics->body_pose(mount);  // 실제 라이다 자리 (몸이 기울면 같이)
     sensor_x = p.x;
     sensor_y = p.y;
     sensor_z = p.z;
     for (int i = 0; i < beams; ++i) {  // 광선도 라이다의 면 위에 있다: 기울면 바닥이 보인다
       const auto dir = srf_engine::math::rotate({p.q[1], p.q[2], p.q[3], p.q[0]}, {std::cos(i * inc), std::sin(i * inc), 0.0});
-      hits.push_back(static_cast<float>(physics->ray({p.x, p.y, p.z}, {dir.x, dir.y, dir.z}, {1, 0, 0, 0, 0, 0})));
+      hits.push_back(static_cast<float>(physics->ray({p.x, p.y, p.z}, {dir.x, dir.y, dir.z}, {1, 1, 0, 0, 0, 0}, mount)));  // 환경 · 다른 로봇
     }
   }
   if (hits.empty() && world != nullptr) {

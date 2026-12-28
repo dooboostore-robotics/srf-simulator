@@ -456,11 +456,21 @@ void Physics::enable_actuator(const std::string& name, bool enabled) {
 }
 
 double Physics::ray(const std::array<double, 3>& from, const std::array<double, 3>& dir,
-                    const std::array<unsigned char, 6>& groups) const {
-  if (model_ == nullptr) return std::numeric_limits<double>::infinity();
-  int geom = -1;
-  const mjtNum distance = mj_ray(model_.get(), data_, from.data(), dir.data(), groups.data(), 1, -1, &geom);
-  return distance < 0.0 ? std::numeric_limits<double>::infinity() : distance;
+                    const std::array<unsigned char, 6>& groups, int own) const {
+  constexpr double kNone = std::numeric_limits<double>::infinity();
+  if (model_ == nullptr) return kNone;
+  const int self = own < 0 ? -1 : model_->body_rootid[own];
+  double passed = 0.0;  // 자기 몸을 지나온 거리
+  for (int hits = 0; hits < 64; ++hits) {
+    const std::array<double, 3> at{from[0] + passed * dir[0], from[1] + passed * dir[1], from[2] + passed * dir[2]};
+    int geom = -1;
+    const mjtNum distance = mj_ray(model_.get(), data_, at.data(), dir.data(), groups.data(), 1, -1, &geom);
+    if (distance < 0.0) return kNone;
+    passed += distance;
+    if (self < 0 || model_->body_rootid[model_->geom_bodyid[geom]] != self) return passed;
+    passed += 1e-4;  // 맞은 면 바로 뒤에서 다시
+  }
+  return kNone;
 }
 
 }  // namespace srf_simulator
