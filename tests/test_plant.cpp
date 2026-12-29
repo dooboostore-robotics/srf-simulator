@@ -75,6 +75,16 @@ SRF_TEST(plant_conveyor_carries_what_lies_on_it) {
   CHECK_NEAR(stopped, world.find("crate")->pose.x, 0.002);
 }
 
+SRF_TEST(plant_conveyor_keeps_its_speed_under_something_stuck) {
+  World world = world_of("objects:\n  line: {extends: " + kObjects + "conveyor_10m.yaml}\n  crate: {body_type: dynamic, mass: 2, shape: box, size: [0.2, 0.2, 0.2], pose: {x: -1.0, z: 0.862}}\n"
+                         "  stuck: {body_type: dynamic, mass: 30, shape: box, size: [0.2, 0.2, 0.2], pose: {x: 2.0, z: 0.862}}\n  post: {body_type: static, shape: box, size: [0.1, 0.1, 1.2], pose: {x: 2.16}}\n");
+  for (int i = 0; i < 100; ++i) world.step(0.01);
+  const double from = world.find("crate")->pose.x;
+  for (int i = 0; i < 300; ++i) world.step(0.01);
+  CHECK_NEAR(2.0, world.find("stuck")->pose.x, 0.05);
+  CHECK_NEAR(0.35 * 3.0, world.find("crate")->pose.x - from, 0.02);
+}
+
 SRF_TEST(plant_sizes_follow_the_seed_and_parts_agree) {
   std::set<int> lengths, forks;
   for (int seed = 0; seed < 8; ++seed) {

@@ -425,6 +425,7 @@ void Solid::attach(Physics& physics) {
         joint_->damping = spec.damping, joint_->frictionloss = spec.friction;
         joint_->ref = joint_->springref = spec.position * unit;  // 지금 놓은 자리가 이 값이다
         joint_->stiffness = spec.stiffness;
+        if (config_->belt) joint_->armature = 1000.0;  // kg: 모터가 끈다. 가벼우면 옆 가드에 낀 물건이 벨트 전체를 늦춘다
       }
     }
   }
