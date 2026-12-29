@@ -1,6 +1,6 @@
 #pragma once
 // 진실 화면 창 (SceneWindow) 의 플러그인: 시뮬 하드웨어의 화면 부분 (카메라 영상 · 팔 조종 · 상태 …) 을 창 오른쪽 탭으로 붙인다.
-//   srf-viz 의 VizPlugin 과 같은 방식 — 창은 이 인터페이스만 알고, 구현은 각자 자기 레포 (예: realsense-srf/sim 의 Qt 부분) 에 있다.
+//   srf-viz 의 VizPlugin 과 같은 방식 — 창은 이 인터페이스만 알고, 구현은 각자 자기 레포 (예: realsense-srf/simulator 의 Qt 부분) 에 있다.
 //   시뮬레이션 쪽 플러그인 (sim_plugin.hpp) 과 짝을 이룬다: 화면 플러그인은 host.simulation() 으로 그 짝을 찾아 데이터를 받는다.
 //
 // 수명 (SceneWindow 가 부른다): initialize(host) — SceneWindow::add_plugin 때 · shutdown() — 창이 닫힐 때

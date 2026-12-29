@@ -1,6 +1,6 @@
 #pragma once
 // 시뮬레이터 플러그인: 시뮬 하드웨어 (카메라 · 라이다 · 모터 보드 …) 를 시뮬레이터에 붙이는 자리.
-//   코어 시뮬레이터는 이 인터페이스만 알고, 구현은 각자 자기 하드웨어 레포의 sim/ 에 있다 (예: realsense-srf/sim, lds03-srf/sim, opencr-srf/sim)
+//   코어 시뮬레이터는 이 인터페이스만 알고, 구현은 각자 자기 하드웨어 레포의 simulator/ 에 있다 (예: realsense-srf/simulator, lds03-srf/simulator, opencr-srf/simulator)
 //   — srf-viz 의 VizPlugin · srf-engine 의 Extension 과 같은 방식. 시뮬레이터는 붙는 것이 무엇인지 모른다.
 //
 // 수명 (Simulator 가 부른다):

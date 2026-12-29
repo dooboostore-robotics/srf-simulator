@@ -16,7 +16,7 @@ namespace srf_simulator::robots {
 // 팔 달린 로봇 = WheeledRobot (바퀴 · 센서. drive 가 없으면 바닥에 고정) + Arm. 예: turtlebot3_manipulation · ur5e
 //   다리로 서는 로봇 (legs: spot · go2 · g1) 도 이것이다: 온몸의 관절을 Arm 이 지키고, 몸통은 고정되지 않아 밀면 버티거나 넘어진다. 걷기는 관절 명령을 주는 쪽의 일
 //   센서를 더 단 로봇은 URDF 를 제 폴더에 복사해 고친 것을 준다. 움직임을 고칠 로봇은 이 클래스를 상속한다.
-//   팔 장착 자리 (ArmMount): 모터 보드 시뮬 (opencr-srf/sim) 이 관절 명령을 주고 상태를 읽는다
+//   팔 장착 자리 (ArmMount): 모터 보드 시뮬 (opencr-srf/simulator) 이 관절 명령을 주고 상태를 읽는다
 class ArmRobot : public WheeledRobot, public mounts::ArmMount {
  public:
   using Joints = Arm::Joints;
