@@ -90,3 +90,26 @@ SRF_TEST(the_robots_of_the_library_open_as_objects) {
     runs(ObjectConfig::load(done.file, kPaths));
   }
 }
+
+// 두 손이 손가락 메시 하나를 같이 쓰고 한쪽은 뒤집는다: 둘째 손의 것도 뒤집혀야 한다
+SRF_TEST(a_mirrored_mesh_stays_mirrored_when_it_is_used_again) {
+  Folder folder;
+  std::ofstream(folder.path / "finger.obj") << "v 0 1 0\nv 1 1 0\nv 0 2 0\nv 0 1 1\nf 1 3 2\nf 1 2 4\nf 1 4 3\nf 2 3 4\n";
+  std::string urdf = "<robot name=\"hands\"><link name=\"base\"/>";
+  for (const char* name : {"a_left", "a_right", "b_left", "b_right"}) {
+    const std::string way = std::string(name).find("right") == std::string::npos ? "1" : "-1";
+    urdf += "<link name=\"" + std::string(name) + "\"><inertial><mass value=\"1\"/><inertia ixx=\"1\" ixy=\"0\" ixz=\"0\" iyy=\"1\" iyz=\"0\" izz=\"1\"/></inertial><collision><geometry><mesh filename=\"" + (folder.path / "finger.obj").string() +
+            "\" scale=\"1 " + way + " 1\"/></geometry></collision></link><joint name=\"" + name + "_joint\" type=\"fixed\"><parent link=\"base\"/><child link=\"" + name + "\"/></joint>";
+  }
+  std::ofstream(folder.path / "hands.urdf") << urdf << "</robot>";
+  std::string why;
+  mjSpec* spec = read_urdf((folder.path / "hands.urdf").string(), why);
+  CHECK(spec != nullptr);
+  if (spec == nullptr) return;
+  for (const char* name : {"a_left", "a_right", "b_left", "b_right"}) {
+    const mjsGeom* geom = mjs_asGeom(mjs_firstChild(mjs_findBody(spec, name), mjOBJ_GEOM, false));
+    const mjsMesh* mesh = mjs_asMesh(mjs_findElement(spec, mjOBJ_MESH, mjs_getString(geom->meshname)));
+    CHECK_NEAR(mesh->scale[1], std::string(name).find("right") == std::string::npos ? 1.0 : -1.0, 1e-9);
+  }
+  mj_deleteSpec(spec);
+}

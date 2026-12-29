@@ -896,7 +896,7 @@ RobotMesh::RobotMesh(const std::string& urdf_text, const std::string& urdf_dir, 
       const auto& g = visual.geometry;
       switch (g.type) {
         case srf_engine::UrdfGeometryType::Mesh: {
-          const std::string key = g.filename + "@" + std::to_string(g.scale[0]);
+          const std::string key = g.filename + "@" + std::to_string(g.scale[0]) + "," + std::to_string(g.scale[1]) + "," + std::to_string(g.scale[2]);
           auto& cached = cache[key];
           if (!cached) {
             cached = load_stl(resolve_mesh_path(urdf_dir_, g.filename, packages), g.scale);

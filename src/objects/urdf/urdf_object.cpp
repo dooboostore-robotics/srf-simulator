@@ -38,6 +38,23 @@ mjsJoint* joint_of(mjsBody* body) {
 }
 
 srf_engine::msgs::Transform transform_of(const Pose3D& p) { return {{p.x, p.y, p.z}, {p.q[1], p.q[2], p.q[3], p.q[0]}}; }
+// MuJoCo 의 URDF 리더는 같은 파일을 다른 배율로 다시 쓰는 셋째 형상부터 처음 것을 가리킨다 (손가락 넷에 메시 하나, 둘은 뒤집어서: 두 번째 손의 한쪽이 안 뒤집혔다). 배율까지 같은 메시로 고쳐 가리킨다
+void name_meshes(mjSpec* spec, const srf_engine::UrdfRobot& urdf) {
+  for (const auto& link : urdf.links) {
+    mjsBody* body = mjs_findBody(spec, link.name.c_str());
+    mjsElement* e = body != nullptr ? mjs_firstChild(body, mjOBJ_GEOM, false) : nullptr;  // discardvisual: 충돌 형상만, 적힌 차례로
+    for (const auto& collision : link.collisions) {
+      if (e == nullptr) break;
+      const mjsGeom* geom = mjs_asGeom(e);
+      const auto& g = collision.geometry;
+      for (mjsElement* m = mjs_firstElement(spec, mjOBJ_MESH); g.type == srf_engine::UrdfGeometryType::Mesh && m != nullptr; m = mjs_nextElement(spec, m)) {
+        const mjsMesh* mesh = mjs_asMesh(m);
+        if (std::equal(g.scale.begin(), g.scale.end(), mesh->scale) && std::filesystem::path(mjs_getString(mesh->file)).stem() == std::filesystem::path(g.filename).stem()) mjs_setString(geom->meshname, mjs_getString(mesh->name));
+      }
+      e = mjs_nextChild(body, e, false);
+    }
+  }
+}
 }  // namespace
 
 mjSpec* read_urdf(const std::string& path, std::string& error, const std::map<std::string, std::string>& packages) {
@@ -47,6 +64,7 @@ mjSpec* read_urdf(const std::string& path, std::string& error, const std::map<st
   char why[1024] = "";
   mjSpec* spec = mj_parseXMLString(urdf.c_str(), nullptr, why, sizeof(why));
   if (spec == nullptr) error = why;
+  else name_meshes(spec, srf_engine::parse_urdf(urdf));
   return spec;
 }
 

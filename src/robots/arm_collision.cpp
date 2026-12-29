@@ -265,7 +265,7 @@ ArmCollision::ArmCollision(const std::string& urdf_path, const std::string& srdf
         case srf_engine::UrdfGeometryType::Cylinder: mesh = srf_simulator::render::make_cylinder(g.radius, g.length, 24); break;
         case srf_engine::UrdfGeometryType::Sphere: mesh = srf_simulator::render::make_lumpy_sphere(g.radius, 0.0, 0, 8, 12); break;
         case srf_engine::UrdfGeometryType::Mesh: {
-          const std::string key = g.filename + "@" + std::to_string(g.scale[0]);
+          const std::string key = g.filename + "@" + std::to_string(g.scale[0]) + "," + std::to_string(g.scale[1]) + "," + std::to_string(g.scale[2]);
           if (auto found = cache.find(key); found != cache.end()) {
             bodies_.push_back({link.name, Pose::rpy(collision.xyz, collision.rpy), found->second});
             continue;
@@ -285,7 +285,7 @@ ArmCollision::ArmCollision(const std::string& urdf_path, const std::string& srdf
       }
       auto bvh = std::make_shared<const Bvh>(std::move(tris));
       if (g.type == srf_engine::UrdfGeometryType::Mesh) {
-        cache[g.filename + "@" + std::to_string(g.scale[0])] = bvh;
+        cache[g.filename + "@" + std::to_string(g.scale[0]) + "," + std::to_string(g.scale[1]) + "," + std::to_string(g.scale[2])] = bvh;
       }
       bodies_.push_back({link.name, Pose::rpy(collision.xyz, collision.rpy), bvh});
     }
