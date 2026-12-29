@@ -8,6 +8,7 @@
 #include <limits>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 
 namespace srf_simulator {
 
@@ -230,6 +231,8 @@ void Physics::sync_pairs() {
       if (entry.values.grip_friction) pair.friction[0] = pair.friction[1] = *entry.values.grip_friction;
     }
   }
+  // object_physics_ 는 주소 순서라 돌릴 때마다 다르다. 짝의 순서가 바뀌면 푸는 순서도 바뀌어 같은 씨에서 물건이 다른 자리에 멈춘다
+  std::sort(wanted.begin(), wanted.end(), [](const Wanted& one, const Wanted& other) { return std::tie(one.a, one.b) < std::tie(other.a, other.b); });
   std::vector<std::pair<std::string, std::string>> keys;
   for (const auto& w : wanted) keys.emplace_back(w.a, w.b);
   const auto ours = [&] {  // 이름 → 지금 spec 에 있는 우리 짝 (떼어 낸 몸의 짝은 MuJoCo 가 이미 지웠다)

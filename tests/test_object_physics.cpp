@@ -4,7 +4,10 @@
 #include <iostream>
 #include <memory>
 #include <stdexcept>
+#include <string>
+#include <vector>
 
+#include "srf_simulator/config/world_config.hpp"
 #include "srf_simulator/objects/solid/solid.hpp"
 #include "srf_simulator/physics.hpp"
 #include "srf_simulator/world.hpp"
@@ -231,4 +234,24 @@ SRF_TEST(object_physics_friction_works_on_other_objects) {
     CHECK_NEAR(0.3, between(0.2, 0.3, mass), 1e-12);
     CHECK_NEAR(0.4, between(0.4, 0.3, mass), 1e-12);
   }
+}
+
+// 바닥과의 짝은 이름 순서로 적힌다. 주소 순서면 몸 하나에 형상이 여럿인 물건 (통) 에서 돌릴 때마다 푸는 순서가 달라, 같은 씨에서도 구르는 물건이 다른 데서 멈춘다
+SRF_TEST(object_physics_pairs_do_not_stand_in_the_order_of_addresses) {
+  const auto paths = with_simulator_package({});
+  WorldConfig config;
+  for (int i = 0; i < 2; ++i) {
+    config.objects.push_back(ObjectConfig::load(srf_engine::yaml::resolve_path("package://srf_simulator/objects/wheelie_bin_small_can.yaml", "", paths), paths));
+    config.objects.back().name = "bin_" + std::to_string(i), config.objects.back().pose.x = 2.0 * i;
+  }
+  World world(config);
+  world.step(0.01);
+  const mjModel* model = world.physics()->model();
+  std::vector<std::pair<int, std::string>> parts;  // 몸 · 형상
+  for (int i = 0; i < model->npair; ++i) {
+    for (const int geom : {model->pair_geom1[i], model->pair_geom2[i]})
+      if (model->geom_type[geom] != mjGEOM_PLANE) parts.emplace_back(model->geom_bodyid[geom], mj_id2name(model, mjOBJ_GEOM, geom));
+  }
+  CHECK(parts.size() > 11);  // object_geom_9 와 object_geom_10 이 한 몸에: 이름 순서와 만든 순서가 다르다
+  CHECK(std::is_sorted(parts.begin(), parts.end()));
 }
