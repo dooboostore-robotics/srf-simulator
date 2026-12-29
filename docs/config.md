@@ -63,6 +63,7 @@ Leave a field out to keep the value of the code.
 | `mass` | kg |
 | `friction` | sliding, against everything it touches. The side that has one wins over the side that has none; when both have one the larger counts. Robot grippers are the exception |
 | `grip_friction` | sliding against gripper pads |
+| `grip_stiffness` | N/m, how hard the object is between gripper pads: the force at each touching point per meter of depth. Left out, the depth depends on the weight: the fingers sink centimeters into an object of a few grams. Not for `soft` objects |
 | `torsional_friction`, `rolling_friction` | m, against turning on the spot and rolling. On a `dynamic` object only against the ground |
 | `restitution` | the ratio of speeds, after the bounce / before, 0 up to 1. The height goes with its square: 0.6 dropped from 1 m comes back to 0.36 m. On a `dynamic` object only against the ground |
 | `contact_time` | s, how soft the contact is (smaller is harder). 0.02, or 0.005 when `restitution` is given |

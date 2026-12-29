@@ -118,7 +118,7 @@ const std::vector<std::pair<const char*, std::set<std::string>>>& groups() {
   static const std::vector<std::pair<const char*, std::set<std::string>>> out{
       {tr_later("srf-simulator.editor.group_shape"), {"shape", "size", "radius", "height", "mesh", "scale", "urdf"}},
       {tr_later("srf-simulator.editor.group_look"), {"color", "texture", "texture_size", "gloss", "roughness", "metallic", "opacity", "contrast", "emission", "visible", "overhead", "contact_shadow", "seed"}},
-      {tr_later("srf-simulator.editor.group_physics"), {"body_type", "mass", "density", "friction", "torsional_friction", "rolling_friction", "grip_friction", "restitution", "contact_time", "collides", "articulated", "gravity"}},
+      {tr_later("srf-simulator.editor.group_physics"), {"body_type", "mass", "density", "friction", "torsional_friction", "rolling_friction", "grip_friction", "grip_stiffness", "restitution", "contact_time", "collides", "articulated", "gravity"}},
       {tr_later("srf-simulator.editor.group_sensors"), {"sensed", "scanned"}}};
   return out;
 }

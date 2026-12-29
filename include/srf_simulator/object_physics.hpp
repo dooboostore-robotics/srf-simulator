@@ -22,6 +22,7 @@ struct SurfacePhysics {
 struct ObjectPhysics : SurfacePhysics {
   std::optional<double> mass;           // kg
   std::optional<double> grip_friction;  // 물건 ↔ 그리퍼 패드의 미끄럼 마찰
+  std::optional<double> grip_stiffness;  // N/m, 물건 ↔ 그리퍼 패드: 닿는 점 하나가 1 m 파일 때의 힘. 없으면 가벼운 물건일수록 깊이 파인다
 
   bool operator==(const ObjectPhysics&) const = default;
 };

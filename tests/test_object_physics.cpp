@@ -107,7 +107,51 @@ double grip_drop(const ObjectPhysics& object) {
   return 1.0 - at[2];
 }
 
+class Can final : public Solid {  // 굵기 66 mm
+ public:
+  Can(SolidShape shape, double solid_mass) : Solid(shape, 0.033, 0.033, 0.12, solid_mass, {0.5, 0.5, 0.5}) {}
+  [[nodiscard]] std::string kind() const override { return "can"; }
+};
+
+// 손가락 둘을 끝까지 닫으라고 시킨다 (OpenArm 의 손: 손가락마다 1400 N/m, 이 캔에서 46 N). 손가락 하나가 파고든 깊이 (m)
+double grip_depth(SolidShape shape, double mass, std::optional<double> stiffness) {
+  World world{0.0, 0.3};
+  auto& physics = world.enable_physics();
+  auto* can = static_cast<Can*>(world.add(std::make_unique<Can>(shape, mass), srf_engine::msgs::Pose2D{0, 0, 0}));
+  for (const double side : {-1.0, 1.0}) {
+    const std::string name = side < 0.0 ? "left" : "right";
+    mjsBody* body = mjs_addBody(physics.world_body(), nullptr);
+    mjs_setString(body->name, name.c_str());
+    body->pos[0] = side * 0.01, body->pos[2] = 0.06;  // 관절이 0 이면 두 안쪽 면이 가운데에서 만난다
+    mjsGeom* pad = mjs_addGeom(body, nullptr);
+    pad->type = mjGEOM_BOX, pad->size[0] = 0.01, pad->size[1] = 0.012, pad->size[2] = 0.03;
+    pad->contype = kRobotContype, pad->conaffinity = kRobotConaffinity;
+    mjsJoint* joint = mjs_addJoint(body, nullptr);
+    joint->type = mjJNT_SLIDE, joint->axis[0] = side, joint->axis[2] = 0.0, joint->armature = 0.1, joint->stiffness = 1400.0, joint->damping = 28.0;
+    mjs_setString(joint->name, name.c_str());
+    physics.add_grip_body(name);
+  }
+  physics.changed();
+  if (stiffness) can->set_object_physics(with(&ObjectPhysics::grip_stiffness, *stiffness));
+  world.step(0.002);
+  double* q[2];
+  for (int k = 0; k < 2; ++k) q[k] = physics.data()->qpos + physics.model()->jnt_qposadr[physics.joint(k == 0 ? "left" : "right")], *q[k] = 0.034;
+  world.step(1.0);
+  return 0.033 - (*q[0] + *q[1]) / 2.0;
+}
+
 }  // namespace
+
+SRF_TEST(object_physics_grip_stiffness_sets_the_depth_whatever_it_weighs) {
+  for (const auto shape : {SolidShape::Box, SolidShape::Cylinder})
+    for (const double mass : {0.004, 0.015, 0.3}) {
+      const double soft = grip_depth(shape, mass, {}), hard = grip_depth(shape, mass, 3e4);
+      std::printf("  %s %3.0f g: %.1f mm, with grip_stiffness 30000 %.2f mm\n", shape == SolidShape::Box ? "box" : "can", 1000 * mass, 1000 * soft, 1000 * hard);
+      CHECK(soft > 0.005);
+      CHECK_NEAR(shape == SolidShape::Box ? 0.00077 : 0.00045, hard, 0.0001);
+    }
+  CHECK(grip_depth(SolidShape::Box, 0.015, 1e4) > 2.0 * grip_depth(SolidShape::Box, 0.015, 3e4));
+}
 
 SRF_TEST(object_physics_floor_friction_sets_the_sliding_distance) {
   const auto distance = [](std::optional<double> friction, std::optional<double> ground) {

@@ -345,7 +345,7 @@ void Solid::move_to(const srf_engine::msgs::Pose2D& new_pose, double new_z) {
 
 void Solid::set_object_physics(const ObjectPhysics& object) {
   check(object, kind());
-  if (is_static && (object.mass || object.grip_friction)) throw i18n::ErrorOf<std::invalid_argument>("srf-simulator.solid.a_fixed_object_takes_no", kind().c_str());
+  if (is_static && (object.mass || object.grip_friction || object.grip_stiffness)) throw i18n::ErrorOf<std::invalid_argument>("srf-simulator.solid.a_fixed_object_takes_no", kind().c_str());
   object_physics_ = object;
   if (object.mass && !code_mass_) code_mass_ = mass;
   if (const double next = object.mass.value_or(code_mass_.value_or(mass)); next != mass) {

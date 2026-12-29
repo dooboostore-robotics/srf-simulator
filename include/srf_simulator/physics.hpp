@@ -64,7 +64,7 @@ class Physics {
   void push(mjsGeom* geom);
   void push(mjsJoint* joint);
   void push(mjsActuator* motor);
-  // 이 몸의 부딪히는 형상은 그리퍼 패드다 (grip_friction 이 듣는 곳). 로봇이 알린다
+  // 이 몸의 부딪히는 형상은 그리퍼 패드다 (grip_friction · grip_stiffness 가 듣는 곳). 로봇이 알린다
   void add_grip_body(const std::string& body);
 
   void step(double dt);  // timestep 단위로 나눠 dt 만큼 진행
@@ -95,6 +95,7 @@ class Physics {
 
  private:
   friend class RaySnapshot;
+  void stiffen(mjModel& model) const;
   void sync_pairs();  // 물성 → geom pair
 
   struct ObjectValues {
@@ -109,6 +110,7 @@ class Physics {
   mjsGeom* floor_ = nullptr;           // 바닥 평면 · 패드 형상 (sync_pairs 가 찾아 둔 것)
   std::vector<mjsGeom*> grip_pads_;
   std::vector<std::pair<std::string, std::string>> pairs_;  // 지금 있는 짝 (형상 이름 둘)
+  std::vector<std::pair<std::string, double>> stiff_;  // 짝의 이름과 grip_stiffness (N/m)
   std::set<std::string> grip_bodies_;
   int geoms_named_ = 0;
   int robots_attached_ = 0;

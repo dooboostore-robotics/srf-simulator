@@ -173,7 +173,7 @@ void make_dynamic(Documents& documents, const std::string& path, const Keys& at,
 void make_static(Documents& documents, const std::string& path, const Keys& at, const std::string& tag) {
   const Json object = documents.shown(path, at);
   if (dynamic(object)) documents.set(path, plus(at, {"body_type"}), Json("static"), tag);
-  for (const char* key : {"mass", "grip_friction"}) if (!object[key].is_null()) documents.remove(path, plus(at, {key}), tag);
+  for (const char* key : {"mass", "grip_friction", "grip_stiffness"}) if (!object[key].is_null()) documents.remove(path, plus(at, {key}), tag);
 }
 
 // 움직이는 물건인가. 모양 (one_of) 의 자리면 그것을 든 물건을 본다

@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `grip_stiffness` of an object: how hard it is between gripper pads, whatever it weighs. Left out, nothing changes.
 - `ArmMount::arm_joints()`: the names of the arm joints, in the order of `arm_state()`. A plugin finds its joints by name.
 - A robot whose URDF starts at a link named `world` (a robot fixed to the floor in ROS) can be loaded.
 - Robots: Boston Dynamics Spot (with and without arm) and a look-alike of the electric Atlas, Unitree Go2, G1 and H1, Pollen Robotics Microduck (meshes not for commercial use), Franka Panda, SO-101, OpenArm, Crazyflie 2 and Skydio X2 ([list and licenses](data/robots/README.md)). `drone` has a new look, same size and collision shape.

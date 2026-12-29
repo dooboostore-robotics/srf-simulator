@@ -26,6 +26,7 @@ void check(const ObjectPhysics& object, const std::string& where) {
   check(static_cast<const SurfacePhysics&>(object), where);
   need(object.mass, 1e-4, 1e4, where, "mass");
   need(object.grip_friction, 0.001, 10.0, where, "grip_friction");
+  need(object.grip_stiffness, 1.0, 1e7, where, "grip_stiffness");
 }
 
 SurfacePhysics merged(const SurfacePhysics& base, const SurfacePhysics& over) {
@@ -40,6 +41,7 @@ ObjectPhysics merged(const ObjectPhysics& base, const ObjectPhysics& over) {
   static_cast<SurfacePhysics&>(out) = merged(static_cast<const SurfacePhysics&>(base), static_cast<const SurfacePhysics&>(over));
   if (over.mass) out.mass = over.mass;
   if (over.grip_friction) out.grip_friction = over.grip_friction;
+  if (over.grip_stiffness) out.grip_stiffness = over.grip_stiffness;
   return out;
 }
 

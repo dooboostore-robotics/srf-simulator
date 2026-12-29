@@ -80,7 +80,7 @@ const std::vector<std::pair<std::string, std::optional<double> SurfacePhysics::*
                                                                                             {"rolling_friction", &SurfacePhysics::rolling_friction},
                                                                                             {"restitution", &SurfacePhysics::restitution},
                                                                                             {"contact_time", &SurfacePhysics::contact_time}};
-const std::vector<std::pair<std::string, std::optional<double> ObjectPhysics::*>> kObject{{"mass", &ObjectPhysics::mass}, {"grip_friction", &ObjectPhysics::grip_friction}};
+const std::vector<std::pair<std::string, std::optional<double> ObjectPhysics::*>> kObject{{"mass", &ObjectPhysics::mass}, {"grip_friction", &ObjectPhysics::grip_friction}, {"grip_stiffness", &ObjectPhysics::grip_stiffness}};
 
 std::vector<std::string> names(bool object) {
   std::vector<std::string> out;
@@ -749,7 +749,7 @@ ObjectConfig read_object(const ConfigNode& node, const std::string& name, const 
   out.physics = read_physics(node, name);
   if (out.body_type == BodyType::Dynamic && !out.physics.mass) node.fail("mass", "srf-simulator.config.dynamic_needs_mass_kg");
   if (out.body_type == BodyType::Static)
-    for (const char* key : {"mass", "grip_friction"}) if (node.has(key)) node.fail(key, "srf-simulator.config.static_does_not_use_this");
+    for (const char* key : {"mass", "grip_friction", "grip_stiffness"}) if (node.has(key)) node.fail(key, "srf-simulator.config.static_does_not_use_this");
   for (const auto& field : names(true))
     if (node.has(field)) out.from_file[field] = file_name(node.file(field));
   out.pose = read_pose(node.map("pose"));
@@ -1376,7 +1376,7 @@ std::vector<std::string> WorldConfig::apply(const PhysicsConfig& physics) {
     ObjectPhysics over;
     for (const auto& key : keys)
       if (const auto found = physics.objects.find(key); found != physics.objects.end()) over = merged(over, found->second), used.insert(key);
-    if (object.body_type == BodyType::Static && (over.mass || over.grip_friction)) throw i18n::Error("srf-simulator.config.is_fixed_it_takes_no", from.c_str(), full.c_str());
+    if (object.body_type == BodyType::Static && (over.mass || over.grip_friction || over.grip_stiffness)) throw i18n::Error("srf-simulator.config.is_fixed_it_takes_no", from.c_str(), full.c_str());
     cover(static_cast<SurfacePhysics&>(object.physics), static_cast<const SurfacePhysics&>(over), kSurface, full, &object.from_file);
     cover(object.physics, over, kObject, full, &object.from_file);
     for (auto& child : object.objects) visit(child, full + "/");

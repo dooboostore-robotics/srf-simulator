@@ -63,6 +63,7 @@ objects:
 | `mass` | kg |
 | `friction` | 미끄럼, 닿는 모든 것과. 적은 쪽이 안 적은 쪽을 이기고, 둘 다 적었으면 큰 값. 로봇 그리퍼만 빼고 |
 | `grip_friction` | 그리퍼 패드와의 미끄럼 |
+| `grip_stiffness` | N/m, 그리퍼 패드 사이에서 얼마나 단단한가: 닿는 점마다 1 m 파일 때의 힘. 안 적으면 깊이가 무게를 따라간다: 몇 g 짜리에는 손가락이 몇 cm 씩 파고든다. `soft` 물건에는 듣지 않는다 |
 | `torsional_friction`, `rolling_friction` | m, 제자리에서 도는 것 · 구르는 것을 막는다. `dynamic` 은 바닥과만 |
 | `restitution` | 빠르기의 비율이다 (튄 빠르기 / 떨어진 빠르기), 0 이상 1 미만. 높이는 그 제곱으로 간다: 0.6 을 1 m 에서 떨어뜨리면 0.36 m 까지 튄다. `dynamic` 은 바닥과만 |
 | `contact_time` | s, 접촉이 얼마나 무른가 (작을수록 단단하다). 0.02, `restitution` 을 적었으면 0.005 |

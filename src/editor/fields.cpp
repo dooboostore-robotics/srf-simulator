@@ -47,6 +47,7 @@ const std::vector<Field> kObject = [] {
                          {"mass", tr_later("srf-simulator.field.mass"), "1"}};
   out.insert(out.end(), kSurface.begin(), kSurface.end());
   for (const Field& field : {Field{"grip_friction", tr_later("srf-simulator.field.grip_friction"), "0.8"},
+                             Field{"grip_stiffness", tr_later("srf-simulator.field.grip_stiffness"), "20000"},
                              Field{"parts", tr_later("srf-simulator.field.parts"), "{body: {shape: box, size: [0.1, 0.1, 0.1]}}"},
                              Field{"objects", tr_later("srf-simulator.field.objects"), "{}"},
                              Field{"one_of", tr_later("srf-simulator.field.one_of"), "{}"},
