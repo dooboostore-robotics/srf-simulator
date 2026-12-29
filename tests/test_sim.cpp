@@ -453,6 +453,15 @@ SRF_TEST(turtlebot3_manipulation_torque_off_and_on) {
   run(3.0);
   CHECK_NEAR(-0.5, robot->arm_state().position[1], 0.05);
 
+  robot->set_arm_joint_torque(2, false);  // 팔꿈치만
+  run(1.0);
+  const double elbow = robot->arm_state().position[2];
+  CHECK(std::abs(elbow - up[2]) > 0.2);
+  CHECK_NEAR(-0.5, robot->arm_state().position[1], 0.1);
+  robot->set_arm_joint_torque(2, true);
+  run(1.0);
+  CHECK_NEAR(elbow, robot->arm_state().position[2], 0.1);
+
   robot->set_wheel_torque(false);
   const double wheel = robot->left_position();
   robot->set_command(srf_engine::msgs::Twist{{0.1, 0.0, 0.0}, {}});

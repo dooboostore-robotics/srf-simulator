@@ -1,5 +1,6 @@
 #include "srf_engine/util/i18n/error.hpp"
 #include "srf_simulator/render/scene_renderer.hpp"
+#include "srf_simulator/render/collada_file.hpp"
 #include "srf_simulator/robot.hpp"
 #include "srf_engine/math.hpp"
 #include "srf_simulator/mesh/mesh.hpp"
@@ -889,24 +890,26 @@ RobotMesh::RobotMesh(const std::string& urdf_path, const std::map<std::string, s
 RobotMesh::RobotMesh(const std::string& urdf_text, const std::string& urdf_dir, const std::map<std::string, std::string>& packages) {
   robot_ = srf_engine::parse_urdf(urdf_text);
   urdf_dir_ = urdf_dir;
-  std::map<std::string, std::shared_ptr<const Mesh>> cache;
+  std::map<std::string, std::vector<ColladaFile::Part>> cache;
   for (const auto& link : robot_.links) {
     for (const auto& visual : link.visuals) {
-      std::shared_ptr<const Mesh> mesh;
+      std::vector<ColladaFile::Part> parts;  // .dae 는 재질마다 하나, 나머지는 색 없는 하나
       const auto& g = visual.geometry;
       switch (g.type) {
         case srf_engine::UrdfGeometryType::Mesh: {
           const std::string key = g.filename + "@" + std::to_string(g.scale[0]) + "," + std::to_string(g.scale[1]) + "," + std::to_string(g.scale[2]);
           auto& cached = cache[key];
-          if (!cached) {
-            cached = load_stl(resolve_mesh_path(urdf_dir_, g.filename, packages), g.scale);
+          if (cached.empty()) {
+            const auto path = resolve_mesh_path(urdf_dir_, g.filename, packages);
+            if (path.ends_with(".dae") || path.ends_with(".DAE")) cached = ColladaFile(path, g.scale).parts();
+            else cached.push_back({load_stl(path, g.scale), std::nullopt});
           }
-          mesh = cached;
+          parts = cached;
           break;
         }
-        case srf_engine::UrdfGeometryType::Box: mesh = make_box(g.size[0], g.size[1], g.size[2]); break;
-        case srf_engine::UrdfGeometryType::Cylinder: mesh = make_cylinder(g.radius, g.length); break;
-        case srf_engine::UrdfGeometryType::Sphere: mesh = make_lumpy_sphere(g.radius, 0.0, 0); break;
+        case srf_engine::UrdfGeometryType::Box: parts.push_back({make_box(g.size[0], g.size[1], g.size[2]), std::nullopt}); break;
+        case srf_engine::UrdfGeometryType::Cylinder: parts.push_back({make_cylinder(g.radius, g.length), std::nullopt}); break;
+        case srf_engine::UrdfGeometryType::Sphere: parts.push_back({make_lumpy_sphere(g.radius, 0.0, 0), std::nullopt}); break;
         case srf_engine::UrdfGeometryType::None: continue;
       }
       Material material;
@@ -925,7 +928,11 @@ RobotMesh::RobotMesh(const std::string& urdf_text, const std::string& urdf_dir, 
       }
       // 바퀴 (링크 이름에 wheel) 는 고무, 나머지는 플라스틱
       material.roughness = static_cast<float>(link.name.find("wheel") != std::string::npos ? roughness::kRubber : roughness::kPlastic);
-      visuals_.push_back({link.name, Pose::rpy(visual.xyz, visual.rpy), mesh, material});
+      for (const auto& part : parts) {
+        auto own = material;
+        if (part.color) own.color = *part.color, own.specular = 0.25F;  // 파일의 색이 URDF 의 것보다 앞선다
+        visuals_.push_back({link.name, Pose::rpy(visual.xyz, visual.rpy), part.mesh, own});
+      }
     }
   }
 }

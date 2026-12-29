@@ -22,6 +22,7 @@ class ArmMount {
   virtual void set_arm_command(const std::vector<double>& target) = 0;
   // 모터 토크: 끄면 팔이 힘을 내지 않는다 (손으로 움직이고 중력에 처진다), 켜면 그때 자세를 지킨다. 힘이 없는 (운동학) 로봇은 무시한다
   virtual void set_arm_torque(bool enabled) { (void)enabled; }
+  virtual void set_arm_joint_torque(std::size_t joint, bool enabled) { (void)joint, (void)enabled; }  // 그 관절만. joint: arm_joints() 의 차례
   [[nodiscard]] virtual ArmState arm_state() const = 0;
 };
 

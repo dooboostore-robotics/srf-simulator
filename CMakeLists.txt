@@ -153,6 +153,7 @@ if(Qt6_FOUND)
   #   CPU 래스터는 늘 되고, GPU 는 리눅스 EGL (cuda → gpu) · 맥 CGL (mps). 텍스처 읽기에 QImage 를 쓴다 (화면은 필요 없다)
   add_library(srf_simulator_render STATIC
     src/render/scene_renderer.cpp
+    src/render/collada_file.cpp
     src/render/gpu_renderer.cpp
     src/render/textures.cpp
     src/render/scene_source.cpp
@@ -160,6 +161,7 @@ if(Qt6_FOUND)
     include/srf_simulator/render/scene_source.hpp
     include/srf_simulator/render/surface_instance.hpp
     include/srf_simulator/render/scene_renderer.hpp
+    include/srf_simulator/render/collada_file.hpp
     include/srf_simulator/render/gpu_renderer.hpp
     include/srf_simulator/render/textures.hpp)
   add_library(srf_simulator::render ALIAS srf_simulator_render)

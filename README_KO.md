@@ -220,8 +220,8 @@ world.add(std::make_unique<Solid>(desk), srf_engine::msgs::Pose2D{2.0, 1.0, 0.0}
 둘 다 sRGB 변환 없이 값 그대로 읽는다. `gloss` 는 반사의 세기, 거칠기는 그 반사가 퍼지는 정도다 (0 = 좁고 밝다, 1 = 넓고 약하다).
 `Surface::roughness` / `RobotVisual::roughness` 는 표면 전체에 값 하나를 주고 `_rough` 맵을 대신한다 (맵이 없는 표면에 쓴다. 재질마다의 값은 실측 맵에서 온 것으로 `roughness.hpp` 에 있다). `render::Material` 을 직접 채우는
 코드는 `normal_map` · `rough_map` · `roughness` 를 넣는다. 셋 다 없으면 카메라 영상은 전과 픽셀까지 같다. 맵은 색 영상만 바꾼다:
-깊이 · 물체 번호 · 라이다는 원래 모양을 본다. `RenderOptions::surface_maps = false` 면 맵을 안 쓴다. URDF 로봇에는 맵이 없고 (URDF 재질은 색뿐이고 STL 메시에는
-그림 좌표가 없다) 거칠기만 있다: `wheel` 링크는 고무, 나머지는 플라스틱. 제공하는 물체는 모든 표면에 맵이나 값이 있다
+깊이 · 물체 번호 · 라이다는 원래 모양을 본다. `RenderOptions::surface_maps = false` 면 맵을 안 쓴다. URDF 로봇에는 맵이 없고 (URDF 재질은 색뿐이고 STL · COLLADA (`.dae`,
+재질의 색은 읽는다) 메시는 그림 없이 그린다) 거칠기만 있다: `wheel` 링크는 고무, 나머지는 플라스틱. 제공하는 물체는 모든 표면에 맵이나 값이 있다
 (`every_provided_object_has_its_images_and_a_roughness` 시험). 둥근 면은 STL 메시까지 매끄럽게, 40° 넘게 꺾인 모서리는 날카롭게 그린다 (`smooth_normals`).
 
 **금속**: `Surface::metallic` / `RobotVisual::metallic` / `render::Material::metallic` (0 ~ 1, 기본 0. `SolidPart::metal()` 은 1).

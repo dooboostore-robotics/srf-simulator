@@ -59,6 +59,7 @@ Arm::Arm(const ArmConfig& config, const std::string& urdf_path, std::string trun
     lower_.push_back(joint->lower), upper_.push_back(joint->upper);
   }
   for (Joints* values : {&manual_position_, &manual_target_, &controller_position_, &controller_target_, &measured_, &velocity_, &effort_}) values->assign(names_.size(), 0.0);
+  torque_.assign(names_.size(), true);
   profile_q_.assign(joint_count(), 0.0), profile_v_.assign(joint_count(), 0.0);
   if (config_.srdf.empty()) return;
   try {
@@ -138,14 +139,12 @@ void Arm::add_motors(mjSpec* world) {
 
 void Arm::tick(Physics* physics, double dt) {
   Joints target;
-  bool torque = true;
+  std::vector<bool> torque;
   {
     std::lock_guard<std::mutex> lock(mutex_);
     torque = torque_;
-    if (!torque) {  // 꺼진 동안 목표가 잰 자세를 따라다닌다 → 켜면 그 자리를 지킨다 (튀지 않는다)
-      manual_position_ = manual_target_ = controller_position_ = controller_target_ = measured_;
-      profiled_ = false;
-    }
+    for (std::size_t i = 0; i < torque.size(); ++i)  // 꺼진 동안 목표가 잰 자세를 따라다닌다 → 켜면 그 자리를 지킨다 (튀지 않는다)
+      if (!torque[i]) manual_position_[i] = manual_target_[i] = controller_position_[i] = controller_target_[i] = measured_[i];
     auto& position = manual_ ? manual_position_ : controller_position_;
     auto next = position;
     if (manual_) {
@@ -159,13 +158,13 @@ void Arm::tick(Physics* physics, double dt) {
   }
   if (physics == nullptr || physics->model() == nullptr) return;
   mjData* d = physics->data();
-  const auto set = [&](const std::string& name, double value) {
-    physics->enable_actuator(name, torque);
+  const auto set = [&](const std::string& name, double value, bool on) {
+    physics->enable_actuator(name, on);
     if (const int id = physics->actuator(name); id >= 0) d->ctrl[id] = value;
   };
   // 실기 모터처럼 목표로 바로 뛰지 않고 프로파일 (최대 속도 · 가속) 로 간 목표를 모터에 준다
   for (std::size_t i = 0; i < joint_count(); ++i) {
-    if (!profiled_) {
+    if (!profiled_ || !torque[i]) {
       const int j = physics->joint(name_prefix_ + names_[i]);
       profile_q_[i] = j >= 0 ? d->qpos[physics->model()->jnt_qposadr[j]] : target[i];
       profile_v_[i] = 0.0;
@@ -179,12 +178,12 @@ void Arm::tick(Physics* physics, double dt) {
     } else {
       profile_q_[i] += profile_v_[i] * dt;
     }
-    set(name_prefix_ + names_[i], profile_q_[i]);
+    set(name_prefix_ + names_[i], profile_q_[i], torque[i]);
   }
-  profiled_ = torque;
+  profiled_ = true;
   if (!config_.gripper) return;
-  set(name_prefix_ + "gripper_left", target.back());
-  set(name_prefix_ + "gripper_right", target.back());
+  set(name_prefix_ + "gripper_left", target.back(), torque.back());
+  set(name_prefix_ + "gripper_right", target.back(), torque.back());
 }
 
 void Arm::sync(const Physics& physics, World* world, const WorldObject* self) {
@@ -297,7 +296,12 @@ void Arm::set_controller_target(const Joints& target) {
 
 void Arm::set_torque(bool enabled) {
   std::lock_guard<std::mutex> lock(mutex_);
-  torque_ = enabled;
+  torque_.assign(names_.size(), enabled);
+}
+
+void Arm::set_torque(std::size_t joint, bool enabled) {
+  std::lock_guard<std::mutex> lock(mutex_);
+  if (joint < torque_.size()) torque_[joint] = enabled;
 }
 
 mounts::ArmState Arm::state() const {

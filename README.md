@@ -224,8 +224,8 @@ conversion. `gloss` is how strongly a surface reflects, roughness is how far tha
 1 = wide and faint). `Surface::roughness` / `RobotVisual::roughness` gives one value for the whole surface and replaces the
 `_rough` map (use it for surfaces without a map; values per material, taken from the measured maps, are in `roughness.hpp`). Code that fills a `render::Material` itself sets `normal_map`, `rough_map` or `roughness`. Without any of
 them a camera image is the same as before, pixel for pixel. The maps change only the colour image: depth, object ids and
-lidar see the plain shape. `RenderOptions::surface_maps = false` leaves them out. URDF robots have no maps (URDF materials carry a colour, STL
-meshes have no texture coordinates) but a roughness: rubber for `wheel` links, plastic for the rest. Every provided object has a map or
+lidar see the plain shape. `RenderOptions::surface_maps = false` leaves them out. URDF robots have no maps (URDF materials carry a colour, STL and
+COLLADA (`.dae`, with the colours of its materials) meshes are drawn without textures) but a roughness: rubber for `wheel` links, plastic for the rest. Every provided object has a map or
 a value on every surface (`every_provided_object_has_its_images_and_a_roughness` test). Round surfaces, STL meshes included, are shaded
 smoothly and edges sharper than 40° stay sharp (`smooth_normals`).
 
