@@ -40,7 +40,7 @@ SIGNS = {
     'bales': ('압축품 보관  BALES', '#37474f', '#ffffff'), 'baler': ('압축기  BALER', '#f2c21b', '#1a1a1a'), 'office': ('사무실  OFFICE', '#37474f', '#ffffff'),
     'exit': ('비상구  EXIT', '#2e7d32', '#ffffff'), 'extinguisher': ('소화기  FIRE EXTINGUISHER', '#c62828', '#ffffff'),
 }
-LABELS = {'plastic': ('플라스틱\nPLASTIC', '#1d4a86'), 'glass': ('유리병\nGLASS', '#1d5c2c'), 'paper': ('종이류\nPAPER', '#6b4722'), 'can': ('캔 · 고철\nCAN · METAL', '#6e5404'), 'general': ('일반쓰레기\nGENERAL', '#3f4448'), 'extinguisher': ('소화기\n분말 ABC', '#a01a14')}
+LABELS = {'plastic': ('플라스틱\nPLASTIC', '#1d4a86'), 'glass': ('유리병\nGLASS', '#1d5c2c'), 'paper': ('종이류\nPAPER', '#6b4722'), 'can': ('캔 · 고철\nCAN · METAL', '#6e5404'), 'film': ('비닐류\nFILM', '#1d5c2c'), 'general': ('일반쓰레기\nGENERAL', '#3f4448'), 'extinguisher': ('소화기\n분말 ABC', '#a01a14')}
 
 
 def sign(text, back, front):
