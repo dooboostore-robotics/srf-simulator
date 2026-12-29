@@ -1,4 +1,3 @@
-#include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/scene/god_control.hpp"
 #include "srf_simulator/scene/scene_view.hpp"
 

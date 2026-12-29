@@ -27,7 +27,7 @@
 #include <utility>
 #include <vector>
 
-#include "srf_engine/util/i18n.hpp"
+#include "srf_engine/util/i18n/text.hpp"
 #include "srf_engine/msgs.hpp"
 #include "srf_simulator/physics.hpp"
 #include "srf_simulator/runner.hpp"

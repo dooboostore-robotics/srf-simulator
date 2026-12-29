@@ -47,7 +47,7 @@
 #include "outline.hpp"
 #include "timeline.hpp"
 #include "connect.hpp"
-#include "srf_engine/util/i18n.hpp"
+#include "srf_engine/util/i18n/in_language.hpp"
 #include "srf_engine/util/yaml.hpp"
 #include "srf_simulator/robots/urdf_convert.hpp"
 #ifdef SRF_SIMULATOR_USD

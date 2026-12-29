@@ -25,7 +25,6 @@
 
 #include "connect.hpp"
 #include "srf_simulator/config/seed.hpp"
-#include "srf_engine/util/i18n.hpp"
 #include "srf_engine/util/yaml.hpp"
 
 namespace srf_simulator::editor {

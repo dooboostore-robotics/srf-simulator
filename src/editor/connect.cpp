@@ -6,7 +6,7 @@
 
 #include "../mesh/collision_fit.hpp"
 #include "srf_engine/math.hpp"
-#include "srf_engine/util/i18n.hpp"
+#include "srf_engine/util/i18n/error.hpp"
 #include "srf_simulator/mesh/mesh.hpp"
 
 namespace srf_simulator::editor {

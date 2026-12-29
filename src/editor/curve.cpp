@@ -13,7 +13,7 @@
 #include <algorithm>
 #include <cmath>
 
-#include "srf_engine/util/i18n.hpp"
+#include "srf_engine/util/i18n/text.hpp"
 #include "srf_simulator/config/object_config.hpp"
 
 namespace srf_simulator::editor {

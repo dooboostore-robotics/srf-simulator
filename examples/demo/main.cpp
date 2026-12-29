@@ -23,7 +23,7 @@
 #include "srf_simulator/robots/arm_robot.hpp"
 #include "srf_simulator/simulator.hpp"
 #include "srf_simulator/simulator_window.hpp"
-#include "srf_engine/time/time.hpp"
+#include "srf_engine/time/simulated_time_source.hpp"
 #include "srf_viz/qt/viz_window.hpp"
 
 // 데모 앱 로컬 ROS 접착제 (코어/에셋 라이브러리에 넣지 않는다).

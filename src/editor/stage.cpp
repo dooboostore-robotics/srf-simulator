@@ -15,7 +15,7 @@
 
 #include "fields.hpp"
 #include "srf_engine/math.hpp"
-#include "srf_engine/util/i18n.hpp"
+#include "srf_engine/util/i18n/error.hpp"
 #include "srf_simulator/objects/solid/solid.hpp"
 #include "srf_simulator/render/scene_source.hpp"
 #include "srf_simulator/mounts/drive_mount.hpp"

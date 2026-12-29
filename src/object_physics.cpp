@@ -1,6 +1,6 @@
 #include "srf_simulator/object_physics.hpp"
 
-#include "srf_engine/util/i18n.hpp"
+#include "srf_engine/util/i18n/error.hpp"
 
 #include <cmath>
 #include <stdexcept>

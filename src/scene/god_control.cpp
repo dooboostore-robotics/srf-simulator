@@ -20,7 +20,7 @@
 #include <cmath>
 #include <filesystem>
 
-#include "srf_engine/util/i18n.hpp"
+#include "srf_engine/util/i18n/error.hpp"
 
 namespace srf_simulator {
 

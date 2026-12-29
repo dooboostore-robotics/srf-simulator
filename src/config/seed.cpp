@@ -1,6 +1,6 @@
 #include "srf_simulator/config/seed.hpp"
 
-#include "srf_engine/util/i18n.hpp"
+#include "srf_engine/util/i18n/error.hpp"
 
 namespace srf_simulator {
 

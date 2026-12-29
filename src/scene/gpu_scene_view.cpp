@@ -1,4 +1,3 @@
-#include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/scene/gpu_scene_view.hpp"
 
 #include <QFont>

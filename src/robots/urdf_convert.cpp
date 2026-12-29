@@ -13,7 +13,6 @@
 #include "../mesh/collision_fit.hpp"
 #include "srf_engine/math.hpp"
 #include "srf_engine/urdf.hpp"
-#include "srf_engine/util/i18n.hpp"
 #include "srf_engine/util/json.hpp"
 #include "srf_engine/util/yaml.hpp"
 #include "srf_simulator/mesh/mesh_io.hpp"

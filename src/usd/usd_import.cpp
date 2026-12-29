@@ -23,7 +23,6 @@
 #include "next/resolver/asset-resolver.hh"
 #include "next/schema/physics-api.hh"
 #include "next/schema/usd-shade.hh"
-#include "srf_engine/util/i18n.hpp"
 #include "srf_engine/util/json.hpp"
 #include "srf_engine/util/yaml.hpp"
 #include "srf_simulator/mesh/mesh.hpp"

@@ -1,4 +1,4 @@
-#include "srf_engine/util/i18n.hpp"
+#include "srf_engine/util/i18n/text.hpp"
 #include "srf_simulator/view/simulator_view.hpp"
 
 #include <QFocusEvent>

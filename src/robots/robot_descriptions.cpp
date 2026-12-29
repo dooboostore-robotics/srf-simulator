@@ -7,7 +7,6 @@
 #include <string_view>
 
 #include "srf_engine/app_config.hpp"
-#include "srf_engine/util/i18n.hpp"
 
 namespace srf_simulator::robots {
 

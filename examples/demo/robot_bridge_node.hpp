@@ -4,7 +4,6 @@
 
 #include "srf_engine/node.hpp"
 #include "srf_simulator/robots/wheeled_robot.hpp"
-#include "srf_engine/time/timer.hpp"
 
 namespace srf_simulator {
 

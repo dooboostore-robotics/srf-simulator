@@ -17,7 +17,7 @@
 #include <cmath>
 
 #include "connect.hpp"
-#include "srf_engine/util/i18n.hpp"
+#include "srf_engine/util/i18n/error.hpp"
 
 namespace srf_simulator::editor {
 

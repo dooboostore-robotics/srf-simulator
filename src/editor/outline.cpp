@@ -15,7 +15,7 @@
 
 #include "bones.hpp"
 #include "connect.hpp"
-#include "srf_engine/util/i18n.hpp"
+#include "srf_engine/util/i18n/text.hpp"
 
 namespace srf_simulator::editor {
 

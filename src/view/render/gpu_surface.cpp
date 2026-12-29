@@ -12,7 +12,7 @@
 #include <array>
 #include <cstring>
 
-#include "srf_engine/util/i18n.hpp"
+#include "srf_engine/util/i18n/text.hpp"
 #include "../../render/surface_glsl.hpp"
 #include "gpu_scene.hpp"
 

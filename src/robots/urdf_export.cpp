@@ -1,4 +1,3 @@
-#include "srf_engine/util/i18n.hpp"
 #include "srf_simulator/robots/urdf_export.hpp"
 
 #include <cmath>

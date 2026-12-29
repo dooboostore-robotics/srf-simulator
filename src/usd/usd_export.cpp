@@ -18,7 +18,7 @@
 #include "next/writer/usdc-writer.hh"
 #include "next/writer/usdz-writer.hh"
 #include "srf_engine/urdf.hpp"
-#include "srf_engine/util/i18n.hpp"
+#include "srf_engine/util/i18n/error.hpp"
 #include "srf_simulator/objects/solid/solid.hpp"
 #include "srf_simulator/physics.hpp"
 #include "srf_simulator/render/scene_renderer.hpp"

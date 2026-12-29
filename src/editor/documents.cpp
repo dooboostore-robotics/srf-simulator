@@ -8,7 +8,6 @@
 #include <functional>
 #include <sstream>
 
-#include "srf_engine/util/i18n.hpp"
 #include "srf_engine/util/yaml.hpp"
 #include "srf_simulator/robots/robot_descriptions.hpp"
 

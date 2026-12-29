@@ -14,7 +14,8 @@
 
 #include <QImage>
 
-#include "srf_engine/util/i18n.hpp"
+#include "srf_engine/util/i18n/error.hpp"
+#include "srf_engine/util/i18n/language.hpp"
 #include "srf_simulator/config/world_config.hpp"
 #include "srf_simulator/render/scene_renderer.hpp"
 #include "srf_simulator/render/scene_source.hpp"

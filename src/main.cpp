@@ -12,7 +12,7 @@
 #include "editor/windows.hpp"
 #include "srf_engine/app.hpp"
 #include "srf_engine/node.hpp"
-#include "srf_engine/util/i18n.hpp"
+#include "srf_engine/util/i18n/language.hpp"
 
 int main(int argc, char** argv) {
   namespace i18n = srf_engine::i18n;

@@ -25,7 +25,7 @@
 #include "srf_simulator/robots/robot_descriptions.hpp"
 #include "srf_engine/urdf.hpp"
 #include "srf_tf/tf_topics.hpp"
-#include "srf_engine/time/time.hpp"
+#include "srf_engine/time/simulated_time_source.hpp"
 
 #include "test_framework.hpp"
 #include "world_file.hpp"

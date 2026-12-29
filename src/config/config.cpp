@@ -11,7 +11,6 @@
 #include <stdexcept>
 
 #include "srf_engine/app_config.hpp"
-#include "srf_engine/util/i18n.hpp"
 #include "srf_engine/urdf.hpp"
 #include "srf_engine/util/yaml.hpp"
 #include "srf_simulator/config/world_config.hpp"
