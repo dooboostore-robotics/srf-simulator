@@ -40,7 +40,7 @@ translation:
   "srf-simulator.choice.step_end": "멈췄다 한 번에 (step-end)"
   "srf-simulator.common.cannot_read_the_urdf_of": "로봇의 URDF 를 읽지 못했다: %s"
   "srf-simulator.config.a_keyframe_takes": "%s: 관절로 붙은 물건이면 숫자 하나, 아니면 x · y · z · roll · pitch · yaw 의 숫자를 적으세요"
-  "srf-simulator.config.a_mesh_is_only_drawn": "mesh 는 그리기만 한다: 부딪히는 모양은 box · cylinder 부품으로 따로 적으세요 (visible: false)"
+  "srf-simulator.config.a_mesh_that_collides_is_closed": "부딪히는 mesh 는 닫힌 모양이어야 한다 (부피가 없다): 막거나, 부딪히는 모양을 box · cylinder 부품으로 적으세요 (visible: false)"
   "srf-simulator.config.a_robot_goes_under_robots": "로봇의 칸이다: %s 은(는) objects 가 아니라 robots 에 적으세요"
   "srf-simulator.config.a_urdf_inside_another_object": "다른 물건 안의 urdf 는 아직 안 된다"
   "srf-simulator.config.an_object_has_this_name": "%s: 같은 이름의 물건이 있다"

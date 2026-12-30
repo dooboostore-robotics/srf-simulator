@@ -24,7 +24,7 @@ double volume(const SolidPart& p) {
     case SolidShape::Cylinder: return kPi * p.a * p.a * p.height;
     case SolidShape::Sphere: return ball;
     case SolidShape::Capsule: return kPi * p.a * p.a * std::max(0.0, p.height - 2.0 * p.a) + ball;
-    case SolidShape::Mesh: return 0.0;
+    case SolidShape::Mesh: return p.mesh->volume();
   }
   return 0.0;
 }
@@ -431,8 +431,8 @@ void Solid::attach(Physics& physics) {
   }
   const bool scanned = std::any_of(parts_.begin(), parts_.end(), [](const SolidPart& part) { return part.scan_mesh; });
   for (const auto& part : parts_) {
-    if (part.shape == SolidShape::Mesh ? !part.scan_mesh : !part.sensed) continue;  // 메시 · 겉모양 조각은 화면에만 (MuJoCo 형상이 늘면 물리 · 광선이 느려진다)
-    mjsGeom* g = part.scan_mesh ? physics.add_mesh_geom(holder, *part.mesh) : mjs_addGeom(holder, nullptr);
+    if (part.shape == SolidShape::Mesh ? !part.scan_mesh && !part.collides : !part.sensed) continue;  // 메시 · 겉모양 조각은 화면에만 (MuJoCo 형상이 늘면 물리 · 광선이 느려진다)
+    mjsGeom* g = part.shape == SolidShape::Mesh ? physics.add_mesh_geom(holder, *part.mesh, part.collides) : mjs_addGeom(holder, nullptr);
     all_geoms_.push_back(g);
     g->size[0] = part.a;
     switch (part.shape) {

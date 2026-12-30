@@ -1,6 +1,6 @@
 #pragma once
 // 화면용 삼각형 메시 (지역 좌표, m) 와 그것을 만드는 생성기들. 굴곡 있는 실제 물체 (의자 · 책상 · 화분 · 관 …) 를 상자 · 원기둥 조합 대신 이것으로 그린다.
-//   충돌 (물리) 은 메시를 쓰지 않는다 — 물체가 따로 단순한 모양 (상자 · 캡슐) 을 둔다 (실제 로봇의 visual / collision 과 같다).
+//   충돌 (물리) 은 대개 단순한 모양 (상자 · 캡슐) 을 따로 둔다 (실제 로봇의 visual / collision 과 같다). 메시로 부딪히면 그것을 감싸는 볼록한 모양이다.
 //   uv 는 m 단위 (그리는 쪽이 texture_size 로 나눈다).
 #include <array>
 #include <functional>
@@ -17,6 +17,7 @@ struct Mesh {
   std::vector<std::uint32_t> indices;  // 삼각형 셋씩
 
   void append(const Mesh& other);  // 다른 메시를 이어 붙인다
+  [[nodiscard]] double volume() const;  // 닫힌 메시의 부피 (m³)
 };
 
 using Vec3f = std::array<double, 3>;

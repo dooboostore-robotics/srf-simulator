@@ -334,7 +334,7 @@ SolidPart read_part(const ConfigNode& node, bool own) {
   if (node.has("metallic")) part.surface.metallic = unit("metallic", 0.0);
   part.emission = unit("emission", 0.0, 100.0);
   part.collides = node.flag("collides").value_or(part.shape != SolidShape::Mesh);
-  if (part.shape == SolidShape::Mesh && part.collides) node.fail("collides", "srf-simulator.config.a_mesh_is_only_drawn");
+  if (part.shape == SolidShape::Mesh && part.collides && !(part.mesh->volume() > 1e-9)) node.fail("collides", "srf-simulator.config.a_mesh_that_collides_is_closed");
   part.visible = node.flag("visible").value_or(true), part.sensed = node.flag("sensed").value_or(true);
   if (node.has("density")) {
     if (!part.collides) node.fail("density", "srf-simulator.config.only_a_part_that_collides");

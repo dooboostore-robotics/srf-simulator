@@ -47,14 +47,15 @@ Physics::~Physics() {
 
 mjsBody* Physics::world_body() { return mjs_findBody(spec_, "world"); }
 
-mjsGeom* Physics::add_mesh_geom(mjsBody* body, const Mesh& mesh) {
+mjsGeom* Physics::add_mesh_geom(mjsBody* body, const Mesh& mesh, bool solid) {
   const std::string name = "scan_mesh_" + std::to_string(meshes_added_++);
   mjsMesh* asset = mjs_addMesh(spec_, nullptr);
   mjs_setString(asset->name, name.c_str());
   mjs_setFloat(asset->uservert, mesh.positions.front().data(), static_cast<int>(3 * mesh.positions.size()));
   const std::vector<int> faces(mesh.indices.begin(), mesh.indices.end());
   mjs_setInt(asset->userface, faces.data(), static_cast<int>(faces.size()));
-  asset->inertia = mjMESH_INERTIA_SHELL;  // 얇은 벽도 된다 (부피로 재면 얇은 메시를 거절한다) — 고정 형상이라 값은 안 쓴다
+  if (solid) asset->maxhullvert = 64;  // 접촉을 찾는 시간이 꼭짓점 수를 따른다
+  asset->inertia = solid ? mjMESH_INERTIA_CONVEX : mjMESH_INERTIA_SHELL;  // 얇은 벽도 된다 (부피로 재면 얇은 메시를 거절한다) — 고정 형상이라 값은 안 쓴다
   mjsGeom* g = mjs_addGeom(body, nullptr);
   g->type = mjGEOM_MESH;
   mjs_setString(g->meshname, name.c_str());

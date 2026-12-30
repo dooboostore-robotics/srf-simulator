@@ -40,7 +40,7 @@ translation:
   "srf-simulator.choice.step_end": "Hold, then jump (step-end)"
   "srf-simulator.common.cannot_read_the_urdf_of": "cannot read the URDF of the robot: %s"
   "srf-simulator.config.a_keyframe_takes": "%s: takes one number for a jointed object, otherwise numbers x, y, z, roll, pitch, yaw"
-  "srf-simulator.config.a_mesh_is_only_drawn": "a mesh is only drawn: write what collides as box or cylinder parts (visible: false)"
+  "srf-simulator.config.a_mesh_that_collides_is_closed": "a mesh that collides must be closed (it has no volume): close it, or write what collides as box or cylinder parts (visible: false)"
   "srf-simulator.config.a_robot_goes_under_robots": "belongs to a robot: write %s under robots, not under objects"
   "srf-simulator.config.a_urdf_inside_another_object": "a urdf inside another object is not supported yet"
   "srf-simulator.config.an_object_has_this_name": "an object already has the name %s"

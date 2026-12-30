@@ -47,7 +47,7 @@ Fields of one shape besides its size: `color`, `texture`, `texture_size` (m), `g
 
 | Field | Meaning |
 |---|---|
-| `collides` | `false`: nothing touches it. A `mesh` never collides |
+| `collides` | `false`: nothing touches it. A `mesh` does not collide unless you write `true`: then its convex hull does (at most 64 corners) |
 | `visible` | `false`: only physics and sensors know it |
 | `sensed` | `false`: lidar and depth rays go through it |
 | `scanned` | `true` on a `mesh`: rays meet the mesh itself, not the colliding shape |
@@ -203,7 +203,7 @@ one_of:
 - `seed` is a whole number from 0 to 4294967295, or `random`: drawn once at the start and logged. A saved world contains the number, not `random`.
 - A file that extends this one changes all shapes at once with `parts`, adds names to `one_of`, and removes one with `name: null`. `plain_can.yaml` changes only the pictures.
 - `srf_simulator_world <world.yaml> --seed <number>|random` wins over the seed of the file. In code: `config.seed = Seed{7};` before `World(config)`.
-- A `mesh` is only drawn. Write at least one part that collides (a box or cylinder with `visible: false`).
+- A `mesh` is only drawn unless it says `collides: true`. Write at least one part that collides: a box or cylinder with `visible: false`, or closed convex pieces, one part each (`piece_0: {shape: mesh, mesh: ./can/piece_0.obj, collides: true, visible: false}`). A hollow shape needs several pieces: a mesh collides as its convex hull.
 
 ## Several layouts of a world
 

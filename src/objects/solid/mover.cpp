@@ -109,7 +109,7 @@ void Solid::animate(double time, double dt) {
 
 namespace {
 constexpr double kDrum = 0.05;  // m, 벨트가 도는 드럼의 반지름
-constexpr int kTurns = 16;
+constexpr double kTurn = 0.005;  // m: 벨트의 그림이 한 번에 밀리는 거리
 double wrap(double value, double length) { return value - length * std::floor(value / length); }
 }  // namespace
 
@@ -227,13 +227,14 @@ void Solid::send_back(double speed, double time) {
 
 std::shared_ptr<const Mesh> Solid::belt_now(const SolidPart& part) const {
   const double picture = part.surface.size;
+  const int turns = std::max(1, static_cast<int>(std::ceil(picture / kTurn)));
   if (turns_.empty())
-    for (int i = 0; i < kTurns; ++i) {
+    for (int i = 0; i < turns; ++i) {
       auto turned = std::make_shared<Mesh>(*part.mesh);
-      for (auto& uv : turned->uvs) uv[1] -= static_cast<float>(picture * i / kTurns);  // 그림의 세로가 도는 방향이다
+      for (auto& uv : turned->uvs) uv[1] -= static_cast<float>(picture * i / turns);  // 그림의 세로가 도는 방향이다
       turns_.push_back(std::move(turned));
     }
-  return turns_[static_cast<std::size_t>(wrap(carried_, picture) / picture * kTurns) % kTurns];
+  return turns_[static_cast<std::size_t>(wrap(carried_, picture) / picture * turns) % turns];
 }
 
 // 벨트를 이은 자리: 한 바퀴에 하나, 윗면을 지나갈 때만 보인다

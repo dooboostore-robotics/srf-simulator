@@ -1,6 +1,8 @@
 // 물성 (object_physics.hpp): 바닥과의 값 · 패드와의 값이 서로 섞이지 않고, 비우면 물리가 그대로다
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <memory>
 #include <stdexcept>
@@ -8,6 +10,7 @@
 #include <vector>
 
 #include "srf_simulator/config/world_config.hpp"
+#include "srf_simulator/mesh/mesh.hpp"
 #include "srf_simulator/objects/solid/solid.hpp"
 #include "srf_simulator/physics.hpp"
 #include "srf_simulator/world.hpp"
@@ -298,4 +301,44 @@ SRF_TEST(object_physics_pairs_do_not_stand_in_the_order_of_addresses) {
   }
   CHECK(parts.size() > 11);  // object_geom_9 와 object_geom_10 이 한 몸에: 이름 순서와 만든 순서가 다르다
   CHECK(std::is_sorted(parts.begin(), parts.end()));
+}
+
+// 부딪히는 메시: 감싸는 볼록한 모양으로 눕고, 무게는 부피대로 나눈다. 적지 않으면 그리기만 한다
+SRF_TEST(object_physics_mesh_pieces_collide) {
+  const auto piece = [](double x) {
+    SolidPart part;
+    part.shape = SolidShape::Mesh, part.mesh = grid_box(0.02, 0.03, 0.01, 0.01), part.a = part.b = part.height = 0.0;
+    part.x = x, part.z0 = 0.01;
+    return part;
+  };
+  CHECK_NEAR(8 * 0.02 * 0.03 * 0.01, piece(0.0).mesh->volume(), 1e-9);
+  WorldConfig config;
+  ObjectConfig object;
+  object.name = "bar", object.body_type = BodyType::Dynamic, object.physics.mass = 0.2, object.pose.z = 0.1;
+  object.parts = {{"left", piece(-0.03)}, {"right", piece(0.03)}, {"skin", piece(0.0)}};
+  object.parts[2].second.collides = false;
+  config.objects.push_back(object);
+  World world(config);
+  world.step(1.0);
+  const auto* model = world.physics()->model();
+  const auto* data = world.physics()->data();
+  const int body = model->nbody - 1;
+  CHECK_NEAR(0.2, model->body_mass[body], 1e-9);
+  CHECK_NEAR(0.01, data->xipos[3 * body + 2], 0.001);  // 가운데가 반 두께 위: 뚫지도 뜨지도 않는다
+  CHECK_NEAR(0.0, data->xipos[3 * body], 0.002);
+  int meshes = 0;
+  for (int i = 0; i < model->ngeom; ++i) meshes += model->geom_type[i] == mjGEOM_MESH;
+  CHECK_EQ(2, meshes);  // 그리기만 하는 것은 물리에 없다
+
+  const auto file = std::filesystem::temp_directory_path() / "srf_simulator_open_mesh.yaml";
+  std::ofstream(file.string() + ".obj") << "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n";
+  std::ofstream(file) << "body_type: dynamic\nmass: 0.1\nparts: {flat: {shape: mesh, mesh: ./" << file.filename().string() << ".obj, collides: true}}\n";
+  bool refused = false;
+  try {
+    (void)ObjectConfig::load(file.string(), {});
+  } catch (const std::exception& error) {
+    refused = std::string(error.what()).find("collides") != std::string::npos;
+  }
+  std::filesystem::remove(file), std::filesystem::remove(file.string() + ".obj");
+  CHECK(refused);
 }

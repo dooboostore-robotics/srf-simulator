@@ -45,8 +45,8 @@ class Physics {
 
   [[nodiscard]] mjSpec* spec() { return spec_; }
   [[nodiscard]] mjsBody* world_body();
-  // 광선만 맞는 메시 형상을 몸에 붙인다 (부딪히지 않는다, kEnvironmentGroup). 자리 · 이름은 부른 쪽이 정한다
-  mjsGeom* add_mesh_geom(mjsBody* body, const Mesh& mesh);
+  // 메시 형상을 몸에 붙인다: 광선은 메시 그대로에 맞고, 부딪히면 (solid) 그것을 감싸는 볼록한 모양이다. 자리 · 이름은 부른 쪽이 정한다
+  mjsGeom* add_mesh_geom(mjsBody* body, const Mesh& mesh, bool solid = false);
   // 이 물리 월드에 붙이는 로봇의 MuJoCo 이름 앞머리: 첫 로봇은 "" (이름 그대로), 둘째부터 "r2_" · "r3_" … — 한 월드에 로봇이 여럿이어도 몸 · 관절 · 모터 이름이 겹치지 않는다
   [[nodiscard]] std::string claim_robot_prefix() { return ++robots_attached_ == 1 ? std::string() : "r" + std::to_string(robots_attached_) + "_"; }
   void changed() { dirty_ = true; }  // spec 을 고쳤다 → 다음 step 전에 다시 컴파일

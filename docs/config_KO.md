@@ -47,7 +47,7 @@ objects:
 
 | 칸 | 뜻 |
 |---|---|
-| `collides` | `false`: 아무것도 안 닿는다. `mesh` 는 늘 안 닿는다 |
+| `collides` | `false`: 아무것도 안 닿는다. `mesh` 는 `true` 라고 적어야 닿고, 그때는 감싸는 볼록한 모양 (꼭짓점 64 개까지) 으로 닿는다 |
 | `visible` | `false`: 물리와 센서만 안다 |
 | `sensed` | `false`: 라이다와 깊이 광선이 지나간다 |
 | `scanned` | `mesh` 에 `true`: 광선이 부딪히는 모양이 아니라 메시 그대로를 맞는다 |
@@ -203,7 +203,7 @@ one_of:
 - `seed` 는 0 – 4294967295 의 정수나 `random` 이다. `random` 은 켤 때 한 번 뽑아 로그에 적고, 저장한 월드에는 그 숫자가 적힌다.
 - 물려받는 쪽은 `parts` 로 모든 모양을 한꺼번에 바꾸고, `one_of` 에 이름을 더하고, `이름: null` 로 뺀다. `plain_can.yaml` 은 그림만 바꾼 예다.
 - `srf_simulator_world <월드.yaml> --seed <숫자>|random` 이 파일의 seed 를 이긴다. 코드에서는 `World(config)` 앞에 `config.seed = Seed{7};`.
-- `mesh` 는 그리기만 한다. 부딪히는 모양 (`visible: false` 인 상자 · 원기둥) 을 하나는 적는다.
+- `mesh` 는 `collides: true` 가 없으면 그리기만 한다. 부딪히는 모양을 하나는 적는다: `visible: false` 인 상자 · 원기둥, 또는 닫힌 볼록 조각을 부품 하나씩 (`piece_0: {shape: mesh, mesh: ./can/piece_0.obj, collides: true, visible: false}`). 메시는 감싸는 볼록한 모양으로 부딪히니 속이 빈 것은 조각을 여럿으로 나눈다.
 
 ## 월드의 배치 여럿
 

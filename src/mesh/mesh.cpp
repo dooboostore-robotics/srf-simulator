@@ -34,6 +34,16 @@ void quad(Mesh& m, std::uint32_t a, std::uint32_t b, std::uint32_t c, std::uint3
 
 }  // namespace
 
+double Mesh::volume() const {
+  double six = 0.0;
+  for (std::size_t i = 0; i + 2 < indices.size(); i += 3) {
+    const auto &a = positions[indices[i]], &b = positions[indices[i + 1]], &c = positions[indices[i + 2]];
+    six += static_cast<double>(a[0]) * (static_cast<double>(b[1]) * c[2] - static_cast<double>(b[2]) * c[1]) + static_cast<double>(a[1]) * (static_cast<double>(b[2]) * c[0] - static_cast<double>(b[0]) * c[2]) +
+           static_cast<double>(a[2]) * (static_cast<double>(b[0]) * c[1] - static_cast<double>(b[1]) * c[0]);
+  }
+  return std::abs(six) / 6.0;
+}
+
 void Mesh::append(const Mesh& other) {
   const auto base = static_cast<std::uint32_t>(positions.size());
   positions.insert(positions.end(), other.positions.begin(), other.positions.end());
