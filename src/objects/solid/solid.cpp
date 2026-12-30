@@ -168,12 +168,12 @@ void Solid::set_shape(const ObjectConfig& config) {
   is_static = config.body_type == BodyType::Static;
   mass = is_static ? 0.0 : *config.physics.mass;
   code_mass_ = mass;
-  shell_.reset(), bent_.clear();
+  shell_.reset(), limp_.reset(), bent_.clear();  // 아래에서 던져도 옛 모양의 것이 남지 않는다
   if (config.soft) {
     if (!config.soft->stiffness || !config.soft->core || !config.soft->yield) throw i18n::Error("srf-simulator.solid.soft_write_stiffness_core_and", config.name.c_str());
     shell_ = std::make_unique<SoftShell>(*config.soft, parts_);
   }
-  limp_ = config.limp ? std::make_unique<LimpBody>(*config.limp, parts_) : nullptr;
+  if (config.limp) limp_ = std::make_unique<LimpBody>(*config.limp, parts_);
   graspable = !is_static;  // 집히는지는 크기와 물리가 정한다
   if (!is_static && std::none_of(parts_.begin(), parts_.end(), [](const SolidPart& part) { return part.collides; })) throw i18n::Error("srf-simulator.solid.dynamic_needs_at_least_one", name.c_str());
 }

@@ -88,18 +88,40 @@ SRF_TEST(limp_crumples_the_same_and_stays_crumpled) {
   CHECK(skin != drawn.end() && skin->mesh != flat && skin->mesh->positions.size() == flat->positions.size());  // 그림도 휘었다
 }
 
-SRF_TEST(limp_is_written_and_read) {
-  const std::string file = (std::filesystem::temp_directory_path() / "srf_simulator_test_limp.yaml").string();
-  std::ofstream(file) << "body_type: dynamic\nmass: 0.01\nshape: box\nsize: [0.1, 0.1, 0.01]\nlimp: {stiffness: 0.004}\n";
-  const auto paths = with_simulator_package({});
-  const auto read = ObjectConfig::load(file, paths);
-  CHECK(read.limp && read.limp->stiffness == 0.004 && read.limp->cell == LimpConfig{}.cell);
-  std::ofstream(file) << "body_type: static\nshape: box\nsize: [0.1, 0.1, 0.01]\nlimp: {}\n";
+SRF_TEST(limp_that_loses_its_mesh_is_refused_and_nothing_old_stays) {
+  Try one(sheet(LimpConfig{}));
+  auto bare = sheet(LimpConfig{});
+  bare.parts.erase(bare.parts.begin());
   bool refused = false;
   try {
-    static_cast<void>(ObjectConfig::load(file, paths));
+    static_cast<void>(one.object->apply(bare));
   } catch (const std::exception&) {
     refused = true;
   }
-  CHECK(refused);
+  CHECK(refused && one.object->limp_body() == nullptr);
+  std::vector<RobotVisual> drawn;
+  one.object->visuals(drawn);
+}
+
+SRF_TEST(limp_is_written_and_read) {
+  const std::string mesh = (std::filesystem::temp_directory_path() / "srf_simulator_test_limp.obj").string();
+  std::ofstream(mesh) << "v 0 0 0\nv 0.2 0 0\nv 0 0.2 0\nv 0 0 0.02\nf 1 3 2\nf 1 2 4\nf 1 4 3\nf 2 3 4\n";
+  const std::string file = (std::filesystem::temp_directory_path() / "srf_simulator_test_limp.yaml").string();
+  std::ofstream(file) << "body_type: dynamic\nmass: 0.01\nshape: mesh\nmesh: ./srf_simulator_test_limp.obj\nlimp: {stiffness: 0.004}\n";
+  const auto paths = with_simulator_package({});
+  const auto read = ObjectConfig::load(file, paths);
+  CHECK(read.limp && read.limp->stiffness == 0.004 && read.limp->cell == LimpConfig{}.cell);
+  const auto refuses = [&](const std::string& text, const std::string& why) {
+    std::ofstream(file) << text;
+    try {
+      static_cast<void>(ObjectConfig::load(file, paths));
+    } catch (const std::exception& error) {
+      return std::string(error.what()).find(why) != std::string::npos;
+    }
+    return false;
+  };
+  const std::string meshed = "shape: mesh\nmesh: ./srf_simulator_test_limp.obj\n";
+  CHECK(refuses("body_type: static\n" + meshed + "limp: {}\n", "limp"));
+  CHECK(refuses("body_type: dynamic\nmass: 0.01\nshape: box\nsize: [0.1, 0.1, 0.01]\nlimp: {}\n", "mesh"));
+  CHECK(refuses("body_type: dynamic\nmass: 0.01\n" + meshed + "limp: {cell: 0.004}\n", "cell"));
 }

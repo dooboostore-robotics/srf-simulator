@@ -276,7 +276,7 @@ LimpConfig read_limp(const ConfigNode& node) {
   node.only({"cell", "stiffness"});
   LimpConfig out;
   out.cell = node.number("cell").value_or(out.cell), out.stiffness = node.number("stiffness").value_or(out.stiffness);
-  if (!(out.cell > 0.0)) node.fail("cell", "srf-simulator.config.takes_a_length_above_0");
+  if (!(out.cell >= 0.005)) node.fail("cell", "srf-simulator.config.takes_a_length_from_5_mm");
   if (!(out.stiffness > 0.0)) node.fail("stiffness", "srf-simulator.config.takes_a_turning_stiffness_above_0");
   return out;
 }
@@ -804,6 +804,8 @@ ObjectConfig read_object(const ConfigNode& node, const std::string& name, const 
   }
   if (node.has("limp")) {
     if (out.body_type == BodyType::Static || out.joint || out.soft) node.fail("limp", "srf-simulator.config.only_for_a_dynamic_object_3");
+    const auto drawn = [](const ObjectConfig& shape) { return std::any_of(shape.parts.begin(), shape.parts.end(), [](const auto& part) { return part.second.visible && part.second.shape == SolidShape::Mesh && part.second.mesh; }); };
+    if (!drawn(out) || !std::all_of(out.one_of.begin(), out.one_of.end(), drawn)) node.fail("limp", "srf-simulator.config.limp_needs_a_visible_mesh");
     out.limp = read_limp(node.map("limp"));
   }
   out.articulated = node.flag("articulated").value_or(true);

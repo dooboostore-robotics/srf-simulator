@@ -180,9 +180,10 @@ bottle: {extends: package://srf_simulator/objects/pokemon_soda_bottle_soft.yaml,
 
 | Field | Meaning | default |
 |---|---|---|
-| `cell` | m, the size of one piece between folds. Three must fit between the fingers, or a sheet cannot buckle | 0.028 |
+| `cell` | m, the size of one piece between folds. Three must fit between the fingers, or a sheet cannot buckle. 0.005 or more | 0.028 |
 | `stiffness` | N·m/rad, the spring of one fold | 0.002 |
 
+- The object needs a visible part with `shape: mesh` (each shape of `one_of` too).
 - The visible mesh is covered with ellipsoids joined by weak ball joints, and the drawn mesh bends with them. These pieces touch the world, not the colliding parts.
 - The joints exist only while a gripper is near (the body of a finger within 10 cm, and 0.5 s after). Otherwise the object is one body in the shape it was left in: it stays crumpled and costs about as much as a hard one.
 - The values are estimates. One sheet of paper (about 0.0003) and film are weaker than the default; below 0.0005 a 2 ms step gets restless.
