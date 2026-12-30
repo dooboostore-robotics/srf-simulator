@@ -107,7 +107,8 @@ SRF_TEST(limp_is_written_and_read) {
   const std::string mesh = (std::filesystem::temp_directory_path() / "srf_simulator_test_limp.obj").string();
   std::ofstream(mesh) << "v 0 0 0\nv 0.2 0 0\nv 0 0.2 0\nv 0 0 0.02\nf 1 3 2\nf 1 2 4\nf 1 4 3\nf 2 3 4\n";
   const std::string file = (std::filesystem::temp_directory_path() / "srf_simulator_test_limp.yaml").string();
-  std::ofstream(file) << "body_type: dynamic\nmass: 0.01\nshape: mesh\nmesh: ./srf_simulator_test_limp.obj\nlimp: {stiffness: 0.004}\n";
+  const std::string meshed = "parts:\n  skin: {shape: mesh, mesh: ./srf_simulator_test_limp.obj}\n  solid: {shape: box, size: [0.1, 0.1, 0.01], visible: false}\n";
+  std::ofstream(file) << "body_type: dynamic\nmass: 0.01\n" << meshed << "limp: {stiffness: 0.004}\n";
   const auto paths = with_simulator_package({});
   const auto read = ObjectConfig::load(file, paths);
   CHECK(read.limp && read.limp->stiffness == 0.004 && read.limp->cell == LimpConfig{}.cell);
@@ -120,7 +121,6 @@ SRF_TEST(limp_is_written_and_read) {
     }
     return false;
   };
-  const std::string meshed = "shape: mesh\nmesh: ./srf_simulator_test_limp.obj\n";
   CHECK(refuses("body_type: static\n" + meshed + "limp: {}\n", "limp"));
   CHECK(refuses("body_type: dynamic\nmass: 0.01\nshape: box\nsize: [0.1, 0.1, 0.01]\nlimp: {}\n", "mesh"));
   CHECK(refuses("body_type: dynamic\nmass: 0.01\n" + meshed + "limp: {cell: 0.004}\n", "cell"));
