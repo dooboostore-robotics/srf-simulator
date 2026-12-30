@@ -114,19 +114,23 @@ void write(const SurfacePhysics& surface, mjsPair& pair) {
 }
 }  // namespace
 
-void Physics::set_object_physics(mjsGeom* geom, const ObjectPhysics& object, bool ready, bool own_friction, bool pads) {
-  std::string name = mjs_getString(geom->name);
-  if (object == ObjectPhysics{} && !ready && object_physics_.count(geom) == 0) return;  // 정한 것이 없으면 모델을 건드리지 않는다 (이름도 안 붙인다)
-  if (name.empty()) name = "object_geom_" + std::to_string(geoms_named_++), mjs_setString(geom->name, name.c_str()), changed();
-  auto& entry = object_physics_.try_emplace(geom, ObjectValues{{}, false, geom->friction[0], geom->priority}).first->second;
-  entry.values = object;
-  entry.ready = entry.ready || ready;
-  entry.own_friction = own_friction, entry.pads = pads;
-  // 적은 값은 안 적은 상대를 이기고, 둘 다 적었으면 큰 값이다 (MuJoCo 의 priority). 큰 값 쓰기만으로는 미끄러운 물건을 못 적는다: 안 적은 책상의 값이 더 크다
-  geom->friction[0] = own_friction ? *object.friction : entry.friction, geom->priority = own_friction ? 1 : entry.priority;
-  if (const int id = dirty_ || model_ == nullptr ? -1 : mj_name2id(model_.get(), mjOBJ_GEOM, name.c_str()); id >= 0)
-    model_->geom_friction[3 * id] = geom->friction[0], model_->geom_priority[id] = geom->priority;
-  sync_pairs();
+void Physics::set_object_physics(const std::vector<mjsGeom*>& geoms, const ObjectPhysics& object, bool ready, bool own_friction, bool pads) {
+  bool any = false;
+  for (mjsGeom* geom : geoms) {
+    std::string name = mjs_getString(geom->name);
+    if (object == ObjectPhysics{} && !ready && object_physics_.count(geom) == 0) continue;  // 정한 것이 없으면 모델을 건드리지 않는다 (이름도 안 붙인다)
+    if (name.empty()) name = "object_geom_" + std::to_string(geoms_named_++), mjs_setString(geom->name, name.c_str()), changed();
+    auto& entry = object_physics_.try_emplace(geom, ObjectValues{{}, false, geom->friction[0], geom->priority}).first->second;
+    entry.values = object;
+    entry.ready = entry.ready || ready;
+    entry.own_friction = own_friction, entry.pads = pads;
+    // 적은 값은 안 적은 상대를 이기고, 둘 다 적었으면 큰 값이다 (MuJoCo 의 priority). 큰 값 쓰기만으로는 미끄러운 물건을 못 적는다: 안 적은 책상의 값이 더 크다
+    geom->friction[0] = own_friction ? *object.friction : entry.friction, geom->priority = own_friction ? 1 : entry.priority;
+    if (const int id = dirty_ || model_ == nullptr ? -1 : mj_name2id(model_.get(), mjOBJ_GEOM, name.c_str()); id >= 0)
+      model_->geom_friction[3 * id] = geom->friction[0], model_->geom_priority[id] = geom->priority;
+    any = true;
+  }
+  if (any) sync_pairs();
 }
 
 void Physics::set_surface_physics(mjsGeom* geom, const SurfacePhysics& surface) {
@@ -188,6 +192,13 @@ void Physics::push(mjsActuator* motor) {
 
 void Physics::add_grip_body(const std::string& body) {
   if (grip_bodies_.insert(body).second) sync_pairs();
+}
+
+std::vector<int> Physics::grips() const {
+  std::vector<int> out;
+  for (const auto& name : grip_bodies_)
+    if (const int id = body(name); id >= 0) out.push_back(id);
+  return out;
 }
 
 namespace {

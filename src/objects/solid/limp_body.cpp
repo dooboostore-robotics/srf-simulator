@@ -1,0 +1,292 @@
+#include "srf_simulator/objects/solid/limp_body.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <map>
+#include <optional>
+#include <stdexcept>
+
+#include "srf_engine/math.hpp"
+#include "srf_simulator/mesh/mesh.hpp"
+#include "srf_simulator/physics.hpp"
+
+namespace srf_simulator {
+
+namespace math = srf_engine::math;
+using srf_engine::msgs::Transform;
+using srf_engine::msgs::Vector3;
+
+namespace {
+constexpr std::size_t kMost = 48;                     // 조각의 수: 이보다 많으면 조각을 키운다 (걸음 시간)
+constexpr double kOutside = 2.6, kLump = 2;         // 조각의 배율: 한 겹의 바깥 · 뭉친 것
+constexpr double kTied = 0.05;                        // m: 한 겹의 가운데에서 이 안의 이웃은 모두 잇는다
+constexpr double kThin = 0.003, kPuffed = 0.004;      // m, 한 겹인 조각의 반 두께
+constexpr double kLap = 1.45, kTouch = 1.3;          // 조각이 제 칸보다 큰 배율: 한 겹은 모서리의 틈까지 덮는다
+constexpr int kLimpContype = 32, kLimpConaffinity = kEnvironmentContype | kRobotContype | 8;  // 8 = 눌리는 물건의 속심
+constexpr double kFriction = 0.6;
+constexpr std::size_t kStale = 4;                     // 걸음: 움직이는 동안 그림은 이만큼에 한 번만 다시 휜다 (메시 하나에 몇 ms)
+
+double apart(const Vector3& a, const Vector3& b) { return std::hypot(a.x - b.x, a.y - b.y, a.z - b.z); }
+Vector3 minus(const Vector3& a, const Vector3& b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
+Vector3 middle(const Vector3& a, const Vector3& b) { return {(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2}; }
+
+Transform frame(const SolidPart& part) {
+  return {{part.x, part.y, part.z0}, math::multiply(math::from_yaw(part.yaw), math::from_rpy(0.0, part.pitch, 0.0))};
+}
+
+// 축 하나를 나눈 자리들. graded: 손가락이 닫히는 가운데는 cell 넷으로 잘게, 바깥은 성기게
+std::vector<double> cuts(double low, double high, double cell, bool graded) {
+  std::vector<double> out{low};
+  const auto fill = [&](double to, int count) {
+    const double from = out.back();
+    for (int i = 1; i <= count; ++i) out.push_back(from + (to - from) * i / count);
+  };
+  if (!graded || high - low < 5.2 * cell) return fill(high, std::max(1, static_cast<int>(std::lround((high - low) / cell)))), out;
+  const double side = (high - low) / 2 - 2 * cell;
+  const int outside = std::max(1, static_cast<int>(std::lround(side / (kOutside * cell))));
+  return fill(low + side, outside), fill(high - side, 4), fill(high, outside), out;
+}
+
+bool bends(const SolidPart& part) { return part.visible && part.shape == SolidShape::Mesh && part.mesh; }
+
+Vector3 at(const SolidPart& part, const std::array<float, 3>& p) { return math::apply(frame(part), Vector3{p[0], p[1], p[2]}); }
+}  // namespace
+
+LimpBody::LimpBody(const LimpConfig& limp, const std::vector<SolidPart>& parts) : limp_(limp) {
+  std::vector<Vector3> points;
+  for (const auto& part : parts) if (bends(part)) for (const auto& p : part.mesh->positions) points.push_back(at(part, p));
+  if (points.empty()) throw std::invalid_argument("limp: a visible mesh is needed");
+  double cell = limp_.cell;
+  for (cover(points, cell); cells_.size() > kMost; cover(points, cell)) cell *= 1.1;
+  link();
+  for (const auto& part : parts) {
+    auto& skin = skins_.emplace_back();
+    if (!bends(part)) continue;
+    for (const auto& p : part.mesh->positions) {
+      const auto here = at(part, p);
+      std::vector<std::pair<double, int>> near;
+      for (std::size_t c = 0; c < cells_.size(); ++c) near.emplace_back(apart(here, cells_[c].at), static_cast<int>(c));
+      const auto last = near.begin() + static_cast<std::ptrdiff_t>(std::min<std::size_t>(4, near.size()));
+      std::partial_sort(near.begin(), last, near.end());
+      Skin one;
+      double total = 0.0;
+      for (auto n = near.begin(); n != last; ++n) total += std::exp(-2.0 * (n->first - near[0].first) / cell);
+      for (auto n = near.begin(); n != last; ++n) {
+        const auto k = static_cast<std::size_t>(n - near.begin());
+        one.cell[k] = n->second, one.share[k] = static_cast<float>(std::exp(-2.0 * (n->first - near[0].first) / cell) / total);
+      }
+      skin.push_back(one);
+    }
+  }
+  bent_.resize(parts.size());
+}
+
+// 메시의 점이 있는 칸마다 조각 하나
+void LimpBody::cover(const std::vector<Vector3>& points, double cell) {
+  constexpr double kFar = std::numeric_limits<double>::max();
+  struct Box {
+    std::array<double, 3> low{kFar, kFar, kFar}, high{-kFar, -kFar, -kFar};
+    void add(const std::array<double, 3>& p) {
+      for (std::size_t k = 0; k < 3; ++k) low[k] = std::min(low[k], p[k]), high[k] = std::max(high[k], p[k]);
+    }
+  };
+  Box all;
+  for (const auto& p : points) all.add({p.x, p.y, p.z});
+  sheet_ = cuts(all.low[2], all.high[2], cell, false).size() == 2;
+  std::array<std::vector<double>, 3> at;
+  for (std::size_t k = 0; k < 3; ++k) at[k] = cuts(all.low[k], all.high[k], sheet_ ? cell : kLump * cell, sheet_);
+  std::map<std::array<int, 3>, Box> boxes;
+  for (const auto& p : points) {
+    const std::array<double, 3> one{p.x, p.y, p.z};
+    std::array<int, 3> index{};
+    for (std::size_t k = 0; k < 3; ++k) index[k] = static_cast<int>(std::upper_bound(at[k].begin() + 1, at[k].end() - 1, one[k]) - at[k].begin()) - 1;
+    boxes[index].add(one);
+  }
+  cells_.clear();
+  for (const auto& [index, box] : boxes) {
+    std::array<double, 3> center{}, half{};
+    for (std::size_t k = 0; k < 3; ++k) center[k] = (box.low[k] + box.high[k]) / 2, half[k] = (box.high[k] - box.low[k]) / 2;
+    if (std::max({half[0], half[1], half[2]}) < 0.18 * cell && boxes.size() > 1) continue;  // 귀퉁이의 부스러기: 이웃 조각이 덮는다
+    if (sheet_) half = {std::max(half[0] * kLap, kThin), std::max(half[1] * kLap, kThin), std::clamp(half[2], kThin, kPuffed)};
+    else for (std::size_t k = 0; k < 3; ++k) half[k] = std::max(half[k] * kTouch, (at[k][1] - at[k][0]) / 4);
+    cells_.push_back({{center[0], center[1], center[2]}, {half[0], half[1], half[2]}, {}, index, -1, {}});
+  }
+}
+
+// 바닥의 가운데에서 가까운 이웃으로 뻗는 나무 (부모가 앞에 오게 다시 놓는다), 한 겹이면 가운데의 남은 이웃까지
+void LimpBody::link() {
+  const Vector3 middle_of{0.0, 0.0, std::min_element(cells_.begin(), cells_.end(), [](const Cell& a, const Cell& b) { return a.at.z < b.at.z; })->at.z};
+  std::vector<Cell> left = std::move(cells_);
+  cells_.clear();
+  const auto root = std::min_element(left.begin(), left.end(), [&](const Cell& a, const Cell& b) { return apart(a.at, middle_of) < apart(b.at, middle_of); });
+  cells_.push_back(*root), left.erase(root);
+  while (!left.empty()) {
+    double best = std::numeric_limits<double>::max();
+    std::size_t parent = 0, child = 0;
+    for (std::size_t a = 0; a < cells_.size(); ++a) for (std::size_t b = 0; b < left.size(); ++b)
+      if (const double far = apart(cells_[a].at, left[b].at) + 0.15 * apart(cells_[a].at, cells_[0].at); far < best) best = far, parent = a, child = b;
+    auto next = left[child];
+    next.parent = static_cast<int>(parent), next.joint = middle(cells_[parent].at, next.at);
+    cells_.push_back(next), left.erase(left.begin() + static_cast<std::ptrdiff_t>(child));
+  }
+  for (auto& cell : cells_) cell.now = {cell.joint, {0, 0, 0, 1}};
+  if (!sheet_) return;
+  const auto inside = [](const Cell& cell) { return std::hypot(cell.at.x, cell.at.y) < kTied; };
+  for (std::size_t i = 1; i < cells_.size(); ++i) for (std::size_t j = 0; j < i; ++j) {
+    const auto &a = cells_[i], &b = cells_[j];
+    if (a.parent != static_cast<int>(j) && inside(a) && inside(b) && std::abs(a.index[0] - b.index[0]) + std::abs(a.index[1] - b.index[1]) == 1) loops_.push_back({static_cast<int>(i), static_cast<int>(j)});
+  }
+}
+
+std::vector<mjsGeom*> LimpBody::attach(Physics& physics, mjsBody* holder, const std::string& body, double mass) {
+  body_ = body, cell_mass_ = mass / static_cast<double>(cells_.size());
+  std::vector<mjsGeom*> out;
+  std::vector<mjsBody*> bodies{holder};
+  const auto place = [](const Transform& t, double* pos, double* quat) {
+    pos[0] = t.translation.x, pos[1] = t.translation.y, pos[2] = t.translation.z;
+    quat[0] = t.rotation.w, quat[1] = t.rotation.x, quat[2] = t.rotation.y, quat[3] = t.rotation.z;
+  };
+  for (std::size_t i = 0; i < cells_.size(); ++i) {
+    const auto& cell = cells_[i];
+    if (i > 0 && loose_) {
+      const auto parent = static_cast<std::size_t>(cell.parent);
+      mjsBody* one = mjs_addBody(bodies[parent], nullptr);
+      mjs_setString(one->name, name(i).c_str());
+      place(math::compose(math::inverse(cells_[parent].now), cell.now), one->pos, one->quat);
+      const double r = apart(cell.at, cell.joint), armature = std::max(limp_.stiffness * 1e-4, 2.0 * cell_mass_ * r * r);  // 이보다 작으면 2 ms 걸음에서 튄다
+      mjsJoint* joint = mjs_addJoint(one, nullptr);
+      joint->type = mjJNT_BALL;
+      mjs_setString(joint->name, (name(i) + "_fold").c_str());  // 이름이 있어야 모델을 다시 만들 때 접힌 각이 이어진다
+      joint->stiffness = limp_.stiffness, joint->armature = armature, joint->damping = std::sqrt(limp_.stiffness * (armature + cell_mass_ * r * r));
+      bodies.push_back(one);
+    }
+    mjsGeom* geom = mjs_addGeom(loose_ ? bodies[i] : holder, nullptr);
+    geom->type = mjGEOM_ELLIPSOID;
+    geom->size[0] = cell.half.x, geom->size[1] = cell.half.y, geom->size[2] = cell.half.z;
+    const Transform inside{minus(cell.at, cell.joint), {0, 0, 0, 1}};
+    place(loose_ ? inside : math::compose(cell.now, inside), geom->pos, geom->quat);
+    geom->mass = cell_mass_, geom->friction[0] = kFriction;
+    geom->contype = kLimpContype, geom->conaffinity = kLimpConaffinity, geom->group = kEnvironmentGroup;
+    out.push_back(geom);
+  }
+  if (loose_) for (const auto& [a, b] : loops_) {
+    const auto first = static_cast<std::size_t>(a), second = static_cast<std::size_t>(b);
+    const auto point = minus(middle(cells_[first].at, cells_[second].at), cells_[first].joint);
+    mjsEquality* tie = mjs_addEquality(physics.spec(), nullptr);
+    tie->type = mjEQ_CONNECT, tie->objtype = mjOBJ_BODY;
+    mjs_setString(tie->name1, name(first).c_str()), mjs_setString(tie->name2, name(second).c_str());
+    tie->data[0] = point.x, tie->data[1] = point.y, tie->data[2] = point.z;
+    tie->solref[0] = 0.004;  // s, 물리 걸음의 두 배: MuJoCo 가 받는 가장 단단한 값
+    ties_.push_back(tie);
+  }
+  return out;
+}
+
+void LimpBody::detach() {
+  for (auto* tie : ties_) mjs_delete(tie->element);
+  ties_.clear();
+}
+
+void LimpBody::scale_mass(Physics& physics, double ratio) const {
+  if (loose_) for (std::size_t i = 1; i < cells_.size(); ++i) physics.scale_body_mass(name(i), ratio);
+}
+
+void LimpBody::sync(const Physics& physics) {
+  if (!loose_ || physics.model() == nullptr) return;
+  const auto pose = [&](std::size_t cell) -> std::optional<Transform> {
+    const int id = physics.body(name(cell));
+    if (id < 0) return std::nullopt;
+    const auto p = physics.body_pose(id);
+    return Transform{{p.x, p.y, p.z}, {p.q[1], p.q[2], p.q[3], p.q[0]}};
+  };
+  const auto root = pose(0);
+  if (!root) return;
+  const auto back = math::inverse(*root);
+  moving_ = false;
+  for (std::size_t i = 1; i < cells_.size(); ++i) if (const auto now = pose(i)) cells_[i].now = math::compose(back, *now);
+  const auto moved = [&](std::size_t i) {
+    const auto before = drawn_.empty() ? Transform{cells_[i].joint, {0, 0, 0, 1}} : drawn_[i];
+    const auto &a = before.rotation, &b = cells_[i].now.rotation;
+    return apart(before.translation, cells_[i].now.translation) > 0.0005 || std::abs(a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w) < 0.99998;
+  };
+  for (std::size_t i = 1; i < cells_.size() && !moving_; ++i) moving_ = moved(i);
+  if (!moving_) return;
+  drawn_.clear();
+  for (const auto& cell : cells_) drawn_.push_back(cell.now);
+  ++version_;
+}
+
+std::pair<std::array<double, 3>, std::array<double, 3>> LimpBody::box() const {
+  std::pair<std::array<double, 3>, std::array<double, 3>> out{{1e9, 1e9, 1e9}, {-1e9, -1e9, -1e9}};
+  for (const auto& cell : cells_) {
+    const auto center = math::apply(cell.now, minus(cell.at, cell.joint));
+    const std::array<double, 3> p{center.x, center.y, center.z};
+    const std::array<Vector3, 3> own{math::rotate(cell.now.rotation, {cell.half.x, 0, 0}), math::rotate(cell.now.rotation, {0, cell.half.y, 0}), math::rotate(cell.now.rotation, {0, 0, cell.half.z})};
+    const std::array<double, 3> reach{std::hypot(own[0].x, own[1].x, own[2].x), std::hypot(own[0].y, own[1].y, own[2].y), std::hypot(own[0].z, own[1].z, own[2].z)};
+    for (std::size_t k = 0; k < 3; ++k) out.first[k] = std::min(out.first[k], p[k] - reach[k]), out.second[k] = std::max(out.second[k], p[k] + reach[k]);
+  }
+  return out;
+}
+
+bool LimpBody::crosses(const std::vector<SolidPart>& parts, const std::array<double, 3>& from, const std::array<double, 3>& to) const {
+  for (std::size_t i = 0; i < parts.size(); ++i) {
+    if (skins_[i].empty()) continue;
+    const auto bent = bend(parts, i, true);
+    const Mesh& mesh = bent ? *bent : *parts[i].mesh;
+    const auto back = math::inverse(frame(parts[i]));
+    const auto a = math::apply(back, Vector3{from[0], from[1], from[2]}), b = math::apply(back, Vector3{to[0], to[1], to[2]});
+    const double start[3] = {a.x, a.y, a.z}, way[3] = {b.x - a.x, b.y - a.y, b.z - a.z};
+    for (std::size_t t = 0; t + 2 < mesh.indices.size(); t += 3) {  // Möller – Trumbore
+      double p[3][3], cross[3], other[3], out[3];
+      for (std::size_t c = 0; c < 3; ++c) for (std::size_t k = 0; k < 3; ++k) p[c][k] = mesh.positions[mesh.indices[t + c]][k];
+      mju_subFrom3(p[1], p[0]), mju_subFrom3(p[2], p[0]);
+      mju_cross(cross, way, p[2]);
+      const double flat = mju_dot3(p[1], cross);
+      if (std::abs(flat) < 1e-15) continue;
+      mju_sub3(out, start, p[0]);
+      const double u = mju_dot3(out, cross) / flat;
+      if (u < 0.0 || u > 1.0) continue;
+      mju_cross(other, out, p[1]);
+      const double v = mju_dot3(way, other) / flat, at = mju_dot3(p[2], other) / flat;
+      if (v >= 0.0 && u + v <= 1.0 && at >= 0.0 && at <= 1.0) return true;
+    }
+  }
+  return false;
+}
+
+std::shared_ptr<const Mesh> LimpBody::bend(const std::vector<SolidPart>& parts, std::size_t index, bool now) const {
+  if (version_ == 0 || skins_[index].empty()) return nullptr;
+  auto& [made, mesh] = bent_[index];
+  if (mesh && (made == version_ || (!now && moving_ && version_ - made < kStale))) return mesh;
+  const auto& part = parts[index];
+  const auto out = frame(part), back = math::inverse(out);
+  std::vector<std::array<Vector3, 4>> moves;  // 조각마다: 물건 기준 점을 옮기는 식 (열 셋과 자리)
+  for (const auto& cell : cells_) {
+    const auto shift = math::compose(cell.now, {{-cell.joint.x, -cell.joint.y, -cell.joint.z}, {0, 0, 0, 1}});
+    moves.push_back({math::rotate(shift.rotation, {1, 0, 0}), math::rotate(shift.rotation, {0, 1, 0}), math::rotate(shift.rotation, {0, 0, 1}), shift.translation});
+  }
+  auto bent = std::make_shared<Mesh>(*part.mesh);
+  for (std::size_t i = 0; i < bent->positions.size(); ++i) {
+    const auto& skin = skins_[index][i];
+    std::array<Vector3, 4> m{};
+    for (std::size_t k = 0; k < 4; ++k) {
+      const double w = skin.share[k];
+      const auto& move = moves[static_cast<std::size_t>(skin.cell[k])];
+      for (std::size_t c = 0; c < 4; ++c) m[c].x += w * move[c].x, m[c].y += w * move[c].y, m[c].z += w * move[c].z;
+    }
+    const auto turned = [&](const Vector3& v) { return Vector3{m[0].x * v.x + m[1].x * v.y + m[2].x * v.z, m[0].y * v.x + m[1].y * v.y + m[2].y * v.z, m[0].z * v.x + m[1].z * v.y + m[2].z * v.z}; };
+    auto p = turned(at(part, bent->positions[i]));
+    p = math::apply(back, Vector3{p.x + m[3].x, p.y + m[3].y, p.z + m[3].z});
+    bent->positions[i] = {static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
+    if (i >= bent->normals.size()) continue;
+    auto& normal = bent->normals[i];
+    const auto n = math::rotate(back.rotation, turned(math::rotate(out.rotation, {normal[0], normal[1], normal[2]})));
+    const double length = std::max(1e-9, std::hypot(n.x, n.y, n.z));
+    normal = {static_cast<float>(n.x / length), static_cast<float>(n.y / length), static_cast<float>(n.z / length)};
+  }
+  made = version_, mesh = std::move(bent);
+  return mesh;
+}
+
+}  // namespace srf_simulator

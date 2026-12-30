@@ -56,6 +56,7 @@ const std::vector<Field> kObject = [] {
                              Field{"articulated", tr_later("srf-simulator.field.articulated"), "false"},
                              Field{"joint", tr_later("srf-simulator.field.joint"), "{type: fixed}"},
                              Field{"soft", tr_later("srf-simulator.field.soft"), "{stiffness: 700, core: 0.85, yield: 0.008}"},
+                             Field{"limp", tr_later("srf-simulator.field.limp"), "{cell: 0.028, stiffness: 0.002}"},
                              Field{"animation", tr_later("srf-simulator.field.animation"), "{duration: 2, iteration_count: infinite, direction: alternate, timing_function: ease-in-out, keyframes: {from: {z: 0}, to: {z: 0.3}}}"},
                              Field{"path", tr_later("srf-simulator.field.path"), "{speed: 1, points: [{x: 1, y: 0}, {x: 0, y: 0}]}"},
                              Field{"belt", tr_later("srf-simulator.field.belt"), "{speed: 0.35}"},
@@ -112,6 +113,8 @@ const std::vector<Field> kSoft{{"stiffness", tr_later("srf-simulator.field.stiff
                                {"core", tr_later("srf-simulator.field.core"), "0.85"},
                                {"yield", tr_later("srf-simulator.field.yield"), "0.008"},
                                {"residue", tr_later("srf-simulator.field.residue"), "0.3"}};
+const std::vector<Field> kLimp{{"cell", tr_later("srf-simulator.field.cell"), "0.028"},
+                               {"stiffness", tr_later("srf-simulator.field.stiffness"), "0.002"}};
 const std::vector<Field> kPath{{"points", tr_later("srf-simulator.field.points"), "[{x: 1, y: 0}, {x: 0, y: 0}]"},
                                {"speed", tr_later("srf-simulator.field.speed"), "1"},
                                {"turn_speed", tr_later("srf-simulator.field.turn_speed"), "1.5"},
@@ -153,6 +156,7 @@ const std::vector<Field>& fields_of(const Keys& at, Whole whole) {
   if (last == "pose") return kPose;
   if (last == "joint") return kJoint;
   if (last == "soft") return kSoft;
+  if (last == "limp") return kLimp;
   if (last == "drive") return kDrive;
   if (last == "path") return kPath;
   if (last == "animation") return kAnimation;
@@ -162,7 +166,7 @@ const std::vector<Field>& fields_of(const Keys& at, Whole whole) {
 }
 
 const char* label_of(const std::string& name) {
-  for (const auto* list : {&kPose, &kObject, &kWorld, &kLighting, &kJoint, &kSoft, &kPath, &kAnimation, &kLight, &kRobot, &kDrive, &kTire})
+  for (const auto* list : {&kPose, &kObject, &kWorld, &kLighting, &kJoint, &kSoft, &kLimp, &kPath, &kAnimation, &kLight, &kRobot, &kDrive, &kTire})
     for (const auto& field : *list) if (name == field.name) return field.label;
   if (name == "lower") return tr_later("srf-simulator.field.lower");
   if (name == "upper") return tr_later("srf-simulator.field.upper");

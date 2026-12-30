@@ -1,0 +1,105 @@
+// 접히는 물건 (limp): 적은 것만 접히고, 손보다 넓어도 눌러 닫으면 모여 들리고, 미끄러우면 빠지고, 같은 일을 하면 같은 자리다
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <memory>
+#include <optional>
+
+#include "lifting_hand.hpp"
+#include "srf_simulator/config/object_config.hpp"
+#include "srf_simulator/mesh/mesh.hpp"
+#include "srf_simulator/objects/solid/solid.hpp"
+#include "srf_simulator/world.hpp"
+#include "test_framework.hpp"
+
+namespace {
+
+using namespace srf_simulator;
+
+// 손 (88 mm) 보다 넓은 20 x 16 cm 의 비닐 한 장, 주름 24 mm. yaw: 놓인 방향
+ObjectConfig sheet(std::optional<LimpConfig> limp, double yaw = 0.0, double friction = 1.0) {
+  ObjectConfig out;
+  out.name = "sheet", out.body_type = BodyType::Dynamic, out.limp = limp;
+  out.physics.mass = 0.008, out.physics.grip_stiffness = 30000.0, out.physics.grip_friction = friction;
+  SolidPart skin, solid;
+  skin.shape = SolidShape::Mesh, skin.collides = false;
+  skin.mesh = warped(*grid_box(0.10, 0.08, 0.0005, 0.005), [](Vec3f p) { return Vec3f{p[0], p[1], p[2] + 0.012 * (1.0 + std::sin(70.0 * p[0] + 50.0 * p[1]))}; });
+  solid.a = 0.10, solid.b = 0.08, solid.height = 0.025, solid.visible = false;
+  out.parts = {{"skin", skin}, {"solid", solid}};
+  out.pose = {0.01, -0.005, 0.003, 0.0, 0.0, yaw};
+  return out;
+}
+
+struct Try {
+  World world{9.81};
+  Solid* object = nullptr;
+  std::unique_ptr<LiftingHand> hand;
+  explicit Try(const ObjectConfig& config) {
+    world.enable_physics();
+    object = dynamic_cast<Solid*>(world.add(config));
+    hand = std::make_unique<LiftingHand>(world);
+    hand->run(0.50, false, 0.2);
+  }
+  bool pierced() const {
+    const auto [left, right] = hand->cores();
+    return object->pierced(left[0], left[1]) || object->pierced(right[0], right[1]);
+  }
+  double lift() {  // 돌려주는 것: 들린 높이 (m)
+    hand->run(0.30, false, 0.3), hand->run(0.004, false, 0.8), hand->run(0.004, true, 0.6);
+    hand->run(0.25, true, 1.0), hand->run(0.25, true, 0.5);
+    return object->z;
+  }
+};
+
+}  // namespace
+
+SRF_TEST(limp_only_when_written) {
+  Try hard(sheet(std::nullopt)), limp(sheet(LimpConfig{}));
+  CHECK(hard.object->limp_body() == nullptr);
+  CHECK(limp.object->limp_body() != nullptr && limp.object->limp_body()->cells() > 20);
+  CHECK(!limp.object->limp_body()->loose());  // 손이 멀면 한 몸이다
+  CHECK_EQ(hard.world.physics()->model()->nv, limp.world.physics()->model()->nv);
+}
+
+SRF_TEST(limp_sheet_wider_than_the_hand_gathers) {
+  int lifted = 0, clean = 0;
+  for (int k = 0; k < 12; ++k) {
+    Try one(sheet(LimpConfig{}, k * 0.5));
+    if (one.lift() > 0.12) ++lifted, clean += !one.pierced();
+  }
+  std::printf("lifted %d of 12, %d of them without a finger through the sheet\n", lifted, clean);
+  CHECK(clean >= 2);  // 나머지는 미끄러지거나 뚫린다
+  CHECK(Try(sheet(std::nullopt)).lift() < 0.05);              // 단단하면 못 든다
+  CHECK(Try(sheet(LimpConfig{}, 0.0, 0.01)).lift() < 0.05);  // 미끄러우면 빠진다: 끼워 넣은 것이 아니다
+}
+
+SRF_TEST(limp_crumples_the_same_and_stays_crumpled) {
+  Try one(sheet(LimpConfig{})), two(sheet(LimpConfig{}));
+  const auto before = one.object->limp_body()->box();
+  one.lift(), two.lift();
+  CHECK(one.object->pose.x == two.object->pose.x && one.object->z == two.object->z);
+  const auto after = one.object->limp_body()->box();
+  CHECK(after.second[2] - after.first[2] > before.second[2] - before.first[2] + 0.03);  // 접혀서 높아졌다
+  std::vector<RobotVisual> drawn;
+  one.object->visuals(drawn);
+  const auto skin = std::find_if(drawn.begin(), drawn.end(), [](const RobotVisual& visual) { return visual.mesh != nullptr; });
+  const auto flat = one.object->config().parts[0].second.mesh;
+  CHECK(skin != drawn.end() && skin->mesh != flat && skin->mesh->positions.size() == flat->positions.size());  // 그림도 휘었다
+}
+
+SRF_TEST(limp_is_written_and_read) {
+  const std::string file = (std::filesystem::temp_directory_path() / "srf_simulator_test_limp.yaml").string();
+  std::ofstream(file) << "body_type: dynamic\nmass: 0.01\nshape: box\nsize: [0.1, 0.1, 0.01]\nlimp: {stiffness: 0.004}\n";
+  const auto paths = with_simulator_package({});
+  const auto read = ObjectConfig::load(file, paths);
+  CHECK(read.limp && read.limp->stiffness == 0.004 && read.limp->cell == LimpConfig{}.cell);
+  std::ofstream(file) << "body_type: static\nshape: box\nsize: [0.1, 0.1, 0.01]\nlimp: {}\n";
+  bool refused = false;
+  try {
+    static_cast<void>(ObjectConfig::load(file, paths));
+  } catch (const std::exception&) {
+    refused = true;
+  }
+  CHECK(refused);
+}

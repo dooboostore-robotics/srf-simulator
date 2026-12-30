@@ -159,7 +159,7 @@ class Writer {
     const ObjectConfig made = solid.config();
     const auto left = [&](bool any, const char* key) { if (any) left_out_.insert(i18n::text(key)); };
     left(made.path || made.belt || made.shape(solid.seed).animation || (made.joint && made.joint->walk), "srf-simulator.usd.left_motion");
-    left(made.soft.has_value(), "srf-simulator.usd.left_soft"), left(!made.lights.empty(), "srf-simulator.usd.left_lamps"), left(!made.one_of.empty(), "srf-simulator.usd.left_shapes");
+    left(made.soft.has_value() || made.limp.has_value(), "srf-simulator.usd.left_soft"), left(!made.lights.empty(), "srf-simulator.usd.left_lamps"), left(!made.one_of.empty(), "srf-simulator.usd.left_shapes");
     std::vector<std::string> apis;
     std::string inside;
     if (!solid.is_static) {

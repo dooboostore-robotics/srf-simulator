@@ -100,6 +100,7 @@ add_library(srf_simulator_core STATIC
   src/config/seed.cpp
   src/objects/solid/mover.cpp
   src/objects/solid/soft_shell.cpp
+  src/objects/solid/limp_body.cpp
   src/objects/solid/solid.cpp
   src/objects/solid/texture_path.cpp
   src/objects/urdf/urdf_object.cpp

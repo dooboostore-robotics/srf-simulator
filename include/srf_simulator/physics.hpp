@@ -54,7 +54,7 @@ class Physics {
 
   // 물건의 부딪히는 형상 하나의 물성 (무게 빼고). 바닥 · 패드와의 접촉은 따로 정하고 (MuJoCo 의 geom pair), 물건이 적은 friction (own_friction) 은 나머지 모든 것에도 듣는다
   //   값만 바뀌면 도는 모델에 바로 쓴다. 처음 정할 때는 짝을 만들어야 해서 모델을 다시 만든다: ready 면 아직 정한 값이 없어도 짝을 미리 만들어 둔다 (손 다이얼)
-  void set_object_physics(mjsGeom* geom, const ObjectPhysics& object, bool ready = false, bool own_friction = false, bool pads = true);
+  void set_object_physics(const std::vector<mjsGeom*>& geoms, const ObjectPhysics& object, bool ready = false, bool own_friction = false, bool pads = true);
   // 움직이지 않는 것 (벽 · 고정 물건) 의 형상: 닿는 모든 것과의 접촉이 이 값을 쓴다. 비우면 MuJoCo 의 기본값
   void set_surface_physics(mjsGeom* geom, const SurfacePhysics& surface);
   void set_gravity(double down);  // m/s², 아래로 당기는 크기
@@ -66,6 +66,7 @@ class Physics {
   void push(mjsActuator* motor);
   // 이 몸의 부딪히는 형상은 그리퍼 패드다 (grip_friction · grip_stiffness 가 듣는 곳). 로봇이 알린다
   void add_grip_body(const std::string& body);
+  [[nodiscard]] std::vector<int> grips() const;  // 그 몸들의 번호
 
   void step(double dt);  // timestep 단위로 나눠 dt 만큼 진행
 

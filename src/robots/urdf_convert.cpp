@@ -331,6 +331,7 @@ class Writer {
     out_ << "  </link>\n";
     if (!parent.empty()) joint(object, own, parent);
     if (object.soft) note("srf-simulator.urdf_convert.no_place_for", full + ": soft");
+    if (object.limp) note("srf-simulator.urdf_convert.no_place_for", full + ": limp");
     if (look.animation) note("srf-simulator.urdf_convert.no_place_for", full + ": animation");
     if (object.path) note("srf-simulator.urdf_convert.no_place_for", full + ": path");
     if (object.belt) note("srf-simulator.urdf_convert.no_place_for", full + ": belt");

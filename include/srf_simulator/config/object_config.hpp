@@ -9,6 +9,7 @@
 #include "srf_engine/config_file.hpp"
 #include "srf_engine/msgs.hpp"
 #include "srf_simulator/config/seed.hpp"
+#include "srf_simulator/config/limp_config.hpp"
 #include "srf_simulator/config/soft_config.hpp"
 #include "srf_simulator/object_physics.hpp"
 #include "srf_simulator/objects/solid/solid_part.hpp"
@@ -145,6 +146,7 @@ struct ObjectConfig {
   std::vector<ObjectConfig> one_of;          // 다른 모양들 (저마다 name · parts · lights · contact_shadow · animation · objects 만). 파일에는 위의 모양에서 다른 칸만 적고, 여기에는 합친 것이 있다
   std::optional<Seed> seed;                  // 모양을 고르는 수. 없음 = 월드의 seed 와 이름에서, 월드에도 없으면 0 (위의 모양 그대로)
   std::optional<SoftConfig> soft;            // 있으면 눌린다. stiffness · core · yield 는 있어야 한다
+  std::optional<LimpConfig> limp;            // 있으면 접히고 구겨진다 (soft 와 같이 못 쓴다)
   std::vector<Light> lights;
   ContactShadow contact_shadow = ContactShadow::Footprint;
   bool articulated = true;           // false = 나와 안의 물건들의 관절을 놓인 각 그대로 굳힌다 (걸음이 싸진다: 의자를 많이 놓을 때)

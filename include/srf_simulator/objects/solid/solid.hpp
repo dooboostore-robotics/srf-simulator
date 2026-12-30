@@ -13,6 +13,7 @@
 
 #include "srf_simulator/roughness.hpp"
 #include "srf_simulator/world.hpp"
+#include "srf_simulator/objects/solid/limp_body.hpp"
 #include "srf_simulator/objects/solid/soft_shell.hpp"
 #include "srf_simulator/objects/solid/texture_path.hpp"
 
@@ -96,6 +97,8 @@ class Solid : public srf_simulator::WorldObject {
   void tick(double time, double dt) override;
   void sync(const srf_simulator::Physics& physics) override;
   [[nodiscard]] const SoftShell* soft_shell() const { return shell_.get(); }  // 눌리는 물건이 아니면 nullptr
+  [[nodiscard]] const LimpBody* limp_body() const { return limp_.get(); }     // 접히는 물건이 아니면 nullptr
+  [[nodiscard]] bool pierced(const std::array<double, 3>& from, const std::array<double, 3>& to) const;  // 이 선 (월드) 이 접히는 물건의 겉을 지나나
   void visuals(std::vector<srf_simulator::RobotVisual>& out) const override;
   void lights(std::vector<srf_simulator::Light>& out) const override;
   // 화면에서 집어 옮기기 · 돌리기: 떠 있는 물체는 물리 몸을, 고정 물체는 형상 자리를 함께 옮긴다
@@ -118,6 +121,7 @@ class Solid : public srf_simulator::WorldObject {
  private:
   void attach(srf_simulator::Physics& physics);
   void place(const ObjectPose& at);
+  void loosen(srf_simulator::Physics& physics, double time);  // 접히는 물건: 손이 가까우면 관절을 달고, 떠나면 굳힌다
   void set_shape(const ObjectConfig& config);
   [[nodiscard]] bool jointed() const { return config_ && config_->joint && !is_static; }  // 부모 몸 아래의 몸이다 (고정 부모에 붙인 것은 그냥 고정)
   [[nodiscard]] srf_engine::msgs::Transform target() const;  // 설정대로면 있을 월드 자리
@@ -169,6 +173,8 @@ class Solid : public srf_simulator::WorldObject {
   std::unique_ptr<SoftShell> shell_;
   std::vector<std::shared_ptr<const Mesh>> bent_;  // 부품마다의 눌린 모양 (비면 안 눌렸다)
   std::array<double, 16> bent_for_{};
+  std::unique_ptr<LimpBody> limp_;
+  double hand_at_ = -1.0;  // s, 손이 마지막으로 가까이 있던 때
   ObjectPhysics object_physics_;
   std::optional<double> code_mass_;  // 물성이 무게를 바꾸기 전의 값
   std::vector<mjsGeom*> geoms_;      // 부딪히는 형상 (물리에 붙은 뒤)

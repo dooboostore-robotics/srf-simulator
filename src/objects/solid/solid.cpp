@@ -173,6 +173,7 @@ void Solid::set_shape(const ObjectConfig& config) {
     if (!config.soft->stiffness || !config.soft->core || !config.soft->yield) throw i18n::Error("srf-simulator.solid.soft_write_stiffness_core_and", config.name.c_str());
     shell_ = std::make_unique<SoftShell>(*config.soft, parts_);
   }
+  limp_ = config.limp ? std::make_unique<LimpBody>(*config.limp, parts_) : nullptr;
   graspable = !is_static;  // 집히는지는 크기와 물리가 정한다
   if (!is_static && std::none_of(parts_.begin(), parts_.end(), [](const SolidPart& part) { return part.collides; })) throw i18n::Error("srf-simulator.solid.dynamic_needs_at_least_one", name.c_str());
 }
@@ -204,6 +205,7 @@ void Solid::detach(Physics& physics) {
   if (!attached_) return;
   for (Solid* child : children_) if (child->jointed() || child->fastened()) child->detach(physics);  // 내 몸을 지우면 그 아래의 몸도 지워진다: 다음 tick 에 다시 붙는다
   if (shell_) shell_->detach();
+  if (limp_) limp_->detach();
   if (holder_ != nullptr) mjs_detachBody(physics.spec(), holder_);
   else for (auto* geom : all_geoms_) mjs_delete(geom->element);
   attached_ = false, surface_set_ = false, holder_ = nullptr, joint_ = nullptr;
@@ -225,7 +227,7 @@ bool Solid::apply(const ObjectConfig& next) {
   if (next.path != before.path) on_path_.reset(), next_point_ = 0, waited_ = 0.0, arrived_ = false;
   const ObjectConfig &shape = next.shape(seed), &now_shape = before.shape(seed);
   const bool frozen = next.joint && before.joint && joint_ == nullptr && next.joint->position != before.joint->position;  // 굳힌 관절의 자리는 모양이다
-  const bool reshaped = frozen || next.articulated != before.articulated || fixed_part(next.joint) != fixed_part(before.joint) || (moved && jointed()) || next.body_type != before.body_type || next.soft != before.soft || !std::equal(shape.parts.begin(), shape.parts.end(), now_shape.parts.begin(), now_shape.parts.end(),
+  const bool reshaped = frozen || next.articulated != before.articulated || fixed_part(next.joint) != fixed_part(before.joint) || (moved && jointed()) || next.body_type != before.body_type || next.soft != before.soft || next.limp != before.limp || !std::equal(shape.parts.begin(), shape.parts.end(), now_shape.parts.begin(), now_shape.parts.end(),
                                                                           [](const auto& a, const auto& b) { return same_shape(a.second, b.second); });
   if (!reshaped && next.joint && jointed()) set_joint(*next.joint);
   config_ = next;
@@ -352,6 +354,7 @@ void Solid::set_object_physics(const ObjectPhysics& object) {
     const double before = mass;
     for (auto* geom : geoms_) geom->mass *= next / before;
     if (shell_) shell_->scale_mass(*world->physics(), next / before);
+    if (limp_) limp_->scale_mass(*world->physics(), next / before);
     mass = next;
     if (!geoms_.empty()) {
       const bool solid = config_ || std::all_of(parts_.begin(), parts_.end(), [](const SolidPart& part) { return part.collides || part.shape == SolidShape::Mesh || !part.sensed; });
@@ -373,7 +376,7 @@ void Solid::apply_physics() {
   }
   ObjectPhysics object = merged(ObjectPhysics{world->ground_physics(), {}, {}}, object_physics_);
   if (jointed() && stiff()) object.torsional_friction.reset(), object.rolling_friction.reset();  // 굳힌 바퀴는 여럿이 디뎌 저절로 안 돈다: 닿는 자리마다 푸는 식이 6 → 3
-  for (auto* geom : geoms_) physics.set_object_physics(geom, object, config_.has_value(), object_physics_.friction.has_value(), shell_ == nullptr);
+  physics.set_object_physics(geoms_, object, config_.has_value(), object_physics_.friction.has_value(), shell_ == nullptr && (!limp_ || limp_->loose()));  // 굳은 조각은 손이 닿기 전에 무르게 된다: 짝이 없어야 모델을 빨리 만든다
   if (shell_) shell_->set_grip(physics, object.grip_friction);
 }
 
@@ -394,7 +397,7 @@ void Solid::attach(Physics& physics) {
     if (part.collides) total_volume += part.density * volume(part);
   }
   if (!is_static) {
-    body = "solid_" + std::to_string(counter++);
+    if (body.empty()) body = "solid_" + std::to_string(counter++);
     holder = holder_ = mjs_addBody(jointed() ? base->holder_ : physics.world_body(), nullptr);
     mjs_setString(holder->name, body.c_str());
     holder->pos[0] = pose.x, holder->pos[1] = pose.y, holder->pos[2] = 0.002;  // 몸 원점은 바닥 위 발자국 가운데
@@ -430,7 +433,9 @@ void Solid::attach(Physics& physics) {
     }
   }
   const bool scanned = std::any_of(parts_.begin(), parts_.end(), [](const SolidPart& part) { return part.scan_mesh; });
+  if (limp_) geoms_ = all_geoms_ = limp_->attach(physics, holder, body, mass);
   for (const auto& part : parts_) {
+    if (limp_) break;  // 조각이 모양을 대신한다
     if (part.shape == SolidShape::Mesh ? !part.scan_mesh : !part.sensed) continue;  // 메시 · 겉모양 조각은 화면에만 (MuJoCo 형상이 늘면 물리 · 광선이 느려진다)
     mjsGeom* g = part.scan_mesh ? physics.add_mesh_geom(holder, *part.mesh) : mjs_addGeom(holder, nullptr);
     all_geoms_.push_back(g);
@@ -574,13 +579,47 @@ void Solid::tick(double time, double dt) {
   if (world == nullptr || world->physics() == nullptr) return;
   if (!attached_) attach(*world->physics());
   else if (config_ && config_->path) follow_path(*config_->path, dt);
+  if (limp_) loosen(*world->physics(), time);
   if (config_ && config_->belt) run_belt(*config_->belt, time, dt);
   if (config_ && config_->joint && (config_->joint->walk || config_->shape(seed).animation)) swing(*config_->joint, time, dt);
   else if (config_ && config_->shape(seed).animation) animate(time, dt);
 }
 
+bool Solid::pierced(const std::array<double, 3>& from, const std::array<double, 3>& to) const {
+  if (!limp_) return false;
+  double back[4];
+  mju_negQuat(back, orientation.data());
+  const auto inside = [&](const std::array<double, 3>& at) {
+    const double out[3] = {at[0] - pose.x, at[1] - pose.y, at[2] - z};
+    std::array<double, 3> own;
+    mju_rotVecQuat(own.data(), out, back);
+    return own;
+  };
+  return limp_->crosses(parts_, inside(from), inside(to));
+}
+
+void Solid::loosen(Physics& physics, double time) {
+  constexpr double kNear = 0.10, kLeft = 0.5;  // m: 손가락의 몸은 손끝보다 9 cm 뒤다 · s: 떨어지는 동안은 무르게 둔다
+  const auto [low, high] = limp_->box();
+  for (const int grip : physics.grips()) {
+    const double* at = physics.data()->xpos + 3 * grip;
+    double here[3], from[3] = {at[0] - pose.x, at[1] - pose.y, at[2] - z}, off = 0.0;
+    double back[4];
+    mju_negQuat(back, orientation.data()), mju_rotVecQuat(here, from, back);
+    for (std::size_t k = 0; k < 3; ++k) off = std::hypot(off, std::max({low[k] - here[k], here[k] - high[k], 0.0}));
+    if (off < kNear) hand_at_ = time;
+  }
+  const bool loose = time - hand_at_ < kLeft;
+  if (loose == limp_->loose()) return;
+  const std::string same = body;  // 이름이 같아야 떠 있는 관절의 빠르기가 이어진다
+  detach(physics);
+  limp_->set_loose(loose), body = same;
+  attach(physics);
+}
+
 void Solid::sync(const Physics& physics) {
   WorldObject::sync(physics);
+  if (limp_) limp_->sync(physics);
   if (!shell_) return;
   shell_->sync(physics, [this](const Press& press) { return kept_after(press); });
   double changed = 0.0;
@@ -645,6 +684,7 @@ void Solid::visuals(std::vector<RobotVisual>& out) const {
       case SolidShape::Mesh: v.type = RobotVisualType::Mesh, v.mesh = config_ && config_->belt ? belt_now(part) : part.mesh; break;
     }
     if (const auto i = static_cast<std::size_t>(&part - parts_.data()); i < bent_.size() && bent_[i]) v.type = RobotVisualType::Mesh, v.mesh = bent_[i];
+    if (limp_) if (auto bent = limp_->bend(parts_, static_cast<std::size_t>(&part - parts_.data()))) v.mesh = std::move(bent);
     v.color = part.color;
     v.overhead = part.overhead;
     // 실제 물건은 모두 질감이 있다: 그림을 안 정한 부품은 밝고 무늬 없는 플라스틱 질감 (미세 굴곡 · 거칠기) 에 색을 곱한다

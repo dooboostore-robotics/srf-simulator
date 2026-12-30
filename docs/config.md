@@ -34,6 +34,7 @@ Paths (`extends`, `mesh`, `texture`, `urdf`, `srdf`): `./x` and `../x` start at 
 | `one_of` | other shapes; `seed` picks one, see below |
 | `seed` | which shape: 0 = the object as written, 1, 2, … = the entries of `one_of`. Only with `one_of` |
 | `soft` | the object gives way when a robot presses it, see below. Only on `dynamic` without `joint`; without it the object is hard |
+| `limp` | the object folds and crumples (film, paper), see [below](#limp-objects-limp). Only on `dynamic` without `joint`, not with `soft`; it needs a visible `mesh` |
 | `objects` | objects inside this one, named `parent/child` |
 | `joint` | how this object is attached to its parent: `type` (`fixed`, `revolute`, `continuous`, `prismatic`), `axis`, `limit`, `damping`, `friction`, `position`, `stiffness` (a spring back to `position`: a door that closes by itself), `walk` (see [`path`](#objects-that-move-by-themselves-path)) |
 | `articulated` | `false` sets every joint inside this object stiff where it stands: one body, quicker to simulate. For worlds with many chairs |
@@ -174,6 +175,21 @@ bottle: {extends: package://srf_simulator/objects/pokemon_soda_bottle_soft.yaml,
 - Standing on a part of a robot tilted by 0.1 rad a soft object falls over; a hard one stands.
 - A dent is not saved: a loaded world starts with whole objects.
 - In code: a class derived from `Solid` overrides `kept_after(press)` (what stays) and `dented(part)` (what is drawn).
+
+## Limp objects (`limp`)
+
+| Field | Meaning | default |
+|---|---|---|
+| `cell` | m, the size of one piece between folds. Three must fit between the fingers, or a sheet cannot buckle | 0.028 |
+| `stiffness` | N·m/rad, the spring of one fold | 0.002 |
+
+- The visible mesh is covered with ellipsoids joined by weak ball joints, and the drawn mesh bends with them. These pieces touch the world, not the colliding parts.
+- The joints exist only while a gripper is near (the body of a finger within 10 cm, and 0.5 s after). Otherwise the object is one body in the shape it was left in: it stays crumpled and costs about as much as a hard one.
+- The values are estimates. One sheet of paper (about 0.0003) and film are weaker than the default; below 0.0005 a 2 ms step gets restless.
+- A hand is meant to take the middle: only there are the pieces of a sheet small and tied to all their neighbours. Further out it can open along a slit.
+- A fingertip can still slip through between two pieces, which real film does not allow. `Solid::pierced(from, to)` tells whether a line (the core of the finger) crosses the drawn skin: do not count such a grasp.
+- Pieces are 6 – 8 mm thick, so a hand can lift a few of them by their shape alone: at friction 0.01, 17 of 100 were lifted (72 at 1.0, 42 at 0.6).
+- Limp objects do not touch each other. A loaded world starts with uncrumpled objects.
 
 ## Several shapes (`one_of`) and `seed`
 

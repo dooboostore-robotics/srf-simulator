@@ -272,6 +272,20 @@ Json write_soft(const SoftConfig& soft) {
   return out;
 }
 
+LimpConfig read_limp(const ConfigNode& node) {
+  node.only({"cell", "stiffness"});
+  LimpConfig out;
+  out.cell = node.number("cell").value_or(out.cell), out.stiffness = node.number("stiffness").value_or(out.stiffness);
+  if (!(out.cell > 0.0)) node.fail("cell", "srf-simulator.config.takes_a_length_above_0");
+  if (!(out.stiffness > 0.0)) node.fail("stiffness", "srf-simulator.config.takes_a_turning_stiffness_above_0");
+  return out;
+}
+Json write_limp(const LimpConfig& limp) {
+  Json out = Json::object();
+  out["cell"] = limp.cell, out["stiffness"] = limp.stiffness;
+  return out;
+}
+
 Json write_seed(const Seed& seed) { return seed.number ? Json(static_cast<double>(*seed.number)) : Json("random"); }
 
 const std::vector<std::string> kPartFields{"shape", "size", "radius", "height", "mesh", "scale", "color", "texture", "texture_size", "gloss", "opacity", "contrast", "roughness", "metallic", "emission", "collides", "visible", "sensed", "scanned", "overhead", "density"};
@@ -715,7 +729,7 @@ void read_shape(const ConfigNode& node, ObjectConfig& out) {
 
 ObjectConfig read_object(const ConfigNode& node, const std::string& name, const ObjectConfig* parent) {
   if (node.has("sensor")) node.fail("sensor", "srf-simulator.config.this_field_is_not_supported");
-  std::vector<std::string> known{"urdf", "body_type", "pose", "joint", "one_of", "seed", "soft", "path", "belt", "articulated", "about"};
+  std::vector<std::string> known{"urdf", "body_type", "pose", "joint", "one_of", "seed", "soft", "limp", "path", "belt", "articulated", "about"};
   for (const auto& field : names(true)) known.push_back(field);
   known.insert(known.end(), kShapeFields.begin(), kShapeFields.end());
   std::vector<std::string> all = known;
@@ -766,7 +780,7 @@ ObjectConfig read_object(const ConfigNode& node, const std::string& name, const 
   const auto animation_of = [&](const ConfigNode& shape) -> std::optional<AnimationConfig> {  // 모양마다 다르게 움직일 수 있다
     if (!shape.has("animation")) return std::nullopt;
     const bool jointed = out.joint && out.joint->type != JointType::Fixed;
-    if (node.has("path") || node.has("belt") || node.has("soft") || (!jointed && (out.body_type == BodyType::Static || parent != nullptr))) shape.fail("animation", "srf-simulator.config.only_a_joint_or_a_dynamic");
+    if (node.has("path") || node.has("belt") || node.has("soft") || node.has("limp") || (!jointed && (out.body_type == BodyType::Static || parent != nullptr))) shape.fail("animation", "srf-simulator.config.only_a_joint_or_a_dynamic");
     return read_animation(shape.map("animation"), jointed);
   };
   out.animation = animation_of(node);
@@ -788,9 +802,13 @@ ObjectConfig read_object(const ConfigNode& node, const std::string& name, const 
     if (out.body_type == BodyType::Static || out.joint) node.fail("soft", "srf-simulator.config.only_for_a_dynamic_object");
     out.soft = read_soft(node.map("soft"));
   }
+  if (node.has("limp")) {
+    if (out.body_type == BodyType::Static || out.joint || out.soft) node.fail("limp", "srf-simulator.config.only_for_a_dynamic_object_3");
+    out.limp = read_limp(node.map("limp"));
+  }
   out.articulated = node.flag("articulated").value_or(true);
   if (node.has("path")) {
-    if (out.body_type == BodyType::Static || parent != nullptr || out.soft) node.fail("path", "srf-simulator.config.only_for_a_dynamic_object_2");
+    if (out.body_type == BodyType::Static || parent != nullptr || out.soft || out.limp) node.fail("path", "srf-simulator.config.only_for_a_dynamic_object_2");
     out.path = read_path(node.map("path"));
   }
   if (node.has("belt")) {
@@ -866,6 +884,7 @@ Json object_values(const ObjectConfig& object, const std::string& file, const Pa
   write_physics(out, object.physics);
   if (object.seed) out["seed"] = write_seed(*object.seed);
   if (object.soft) out["soft"] = write_soft(*object.soft);
+  if (object.limp) out["limp"] = write_limp(*object.limp);
   Json base = Json::object();
   write_shape(base, object, object.name, file, paths);
   for (const auto& [key, value] : base.as_object()) out[key] = value;
