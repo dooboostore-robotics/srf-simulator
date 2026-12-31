@@ -71,8 +71,19 @@ SRF_TEST(limp_lump_is_pressed_as_flat_as_what_it_is_made_of) {
   };
   const double film = gap(0.002), paper = gap(0.02);
   std::printf("7 cm lump in a closed hand: 2 g leaves %.0f mm, 20 g %.0f mm\n", film * 1e3, paper * 1e3);
-  CHECK(film > 0.0 && film < 0.020);
-  CHECK(paper > 0.045);
+  CHECK(film < 0.036);
+  CHECK(paper > 0.055);
+}
+
+SRF_TEST(limp_is_pierced_only_by_a_finger_through_its_pieces) {
+  Try one(sheet(LimpConfig{}));  // 주름 24 mm 의 한 장이 바닥에 누웠다
+  const auto& at = one.object->pose;
+  const auto through = [&](double x, double low, double high) { return one.object->pierced({at.x + x, at.y, low}, {at.x + x, at.y, high}); };
+  int crossed = 0;
+  for (int i = -8; i <= 8; ++i) crossed += through(0.01 * i, -0.02, 0.08);
+  std::printf("%d of 17 upright lines cross the pieces of a sheet\n", crossed);
+  CHECK(crossed > 0);
+  CHECK(!through(0.0, 0.05, 0.10) && !through(0.15, -0.02, 0.08));  // 위에 떠 있는 것 · 옆에 선 것
 }
 
 SRF_TEST(limp_only_when_written) {

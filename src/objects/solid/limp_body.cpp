@@ -28,6 +28,7 @@ constexpr int kLimpContype = 32, kLimpConaffinity = kEnvironmentContype | kRobot
 constexpr double kFriction = 0.6;
 // 구긴 비닐과 종이는 거의 빈 곳이다. 손이 힘껏 쥐면 (35 kPa 쯤) 찬 몫이 kPacked 까지 눌린다: docs/config.md 의 limp
 constexpr double kPacked = 0.1, kDensity = 900.0;  // 부피의 몫 · kg/m³ (비닐 920, 종이 800)
+constexpr double kDeepest = 0.35;                     // 조각의 가장 얇은 쪽의 몫: 한쪽에서 이보다 깊이 눌리면 손가락이 조각의 가운데를 지나 뚫는다
 constexpr std::size_t kStale = 4;                     // 걸음: 움직이는 동안 그림은 이만큼에 한 번만 다시 휜다 (메시 하나에 몇 ms)
 
 double apart(const Vector3& a, const Vector3& b) { return std::hypot(a.x - b.x, a.y - b.y, a.z - b.z); }
@@ -216,7 +217,7 @@ std::vector<double> LimpBody::crush() const {
   for (const auto& cell : cells_) {
     std::array<double, 3> thick{2 * cell.half.x, 2 * cell.half.y, 2 * cell.half.z};
     std::sort(thick.begin(), thick.end());
-    out.push_back(thick[0] > 2.1 * kThin && thick[1] > flat_ ? (thick[1] - flat_) / 2 : 0.0);  // 양쪽에서 반씩. 한 장은 눌릴 것이 없다
+    out.push_back(thick[0] > 2.1 * kThin && thick[1] > flat_ ? std::min((thick[1] - flat_) / 2, kDeepest * thick[0]) : 0.0);  // 양쪽에서 반씩. 한 장은 눌릴 것이 없다
   }
   return out;
 }
@@ -290,36 +291,29 @@ std::pair<std::array<double, 3>, std::array<double, 3>> LimpBody::box() const {
   return out;
 }
 
-bool LimpBody::crosses(const std::vector<SolidPart>& parts, const std::array<double, 3>& from, const std::array<double, 3>& to) const {
-  for (std::size_t i = 0; i < parts.size(); ++i) {
-    if (skins_[i].empty()) continue;
-    const auto bent = bend(parts, i, true);
-    const Mesh& mesh = bent ? *bent : *parts[i].mesh;
-    const auto back = math::inverse(frame(parts[i]));
-    const auto a = math::apply(back, Vector3{from[0], from[1], from[2]}), b = math::apply(back, Vector3{to[0], to[1], to[2]});
-    const double start[3] = {a.x, a.y, a.z}, way[3] = {b.x - a.x, b.y - a.y, b.z - a.z};
-    for (std::size_t t = 0; t + 2 < mesh.indices.size(); t += 3) {  // Möller – Trumbore
-      double p[3][3], cross[3], other[3], out[3];
-      for (std::size_t c = 0; c < 3; ++c) for (std::size_t k = 0; k < 3; ++k) p[c][k] = mesh.positions[mesh.indices[t + c]][k];
-      mju_subFrom3(p[1], p[0]), mju_subFrom3(p[2], p[0]);
-      mju_cross(cross, way, p[2]);
-      const double flat = mju_dot3(p[1], cross);
-      if (std::abs(flat) < 1e-15) continue;
-      mju_sub3(out, start, p[0]);
-      const double u = mju_dot3(out, cross) / flat;
-      if (u < 0.0 || u > 1.0) continue;
-      mju_cross(other, out, p[1]);
-      const double v = mju_dot3(way, other) / flat, at = mju_dot3(p[2], other) / flat;
-      if (v >= 0.0 && u + v <= 1.0 && at >= 0.0 && at <= 1.0) return true;
+// 그려진 겉으로는 못 가른다: 깊이 눌린 뭉치에서 그림이 손끝을 덜 따라와 뚫린 것처럼 보인다
+bool LimpBody::crosses(const std::array<double, 3>& from, const std::array<double, 3>& to) const {
+  constexpr double kCore = 0.0045;  // m, 심의 반지름: 손가락의 두께 (7 mm) 반보다 조금 크고, 앞에서 눌린 한 장 (6 mm) 의 가운데에는 안 닿는다
+  const auto near = [&](const Vector3& a, const Vector3& b) {
+    const double one[3] = {to[0] - from[0], to[1] - from[1], to[2] - from[2]}, two[3] = {b.x - a.x, b.y - a.y, b.z - a.z};
+    for (int i = 0; i <= 20; ++i) {  // 이은 선의 점마다 심까지
+      const double s = i / 20.0, p[3] = {a.x + s * two[0] - from[0], a.y + s * two[1] - from[1], a.z + s * two[2] - from[2]};
+      const double t = std::clamp(mju_dot3(p, one) / mju_dot3(one, one), 0.0, 1.0);
+      if (std::hypot(p[0] - t * one[0], p[1] - t * one[1], p[2] - t * one[2]) < kCore) return true;
     }
-  }
-  return false;
+    return false;
+  };
+  const auto center = [&](std::size_t i) { return math::apply(cells_[i].now, minus(cells_[i].at, cells_[i].joint)); };
+  if (cells_.size() == 1) return near(center(0), center(0));
+  for (std::size_t i = 1; i < cells_.size(); ++i)
+    if (const auto& joint = cells_[i].now.translation; near(center(i), joint) || near(joint, center(static_cast<std::size_t>(cells_[i].parent)))) return true;
+  return std::any_of(loops_.begin(), loops_.end(), [&](const auto& pair) { return near(center(static_cast<std::size_t>(pair[0])), center(static_cast<std::size_t>(pair[1]))); });
 }
 
-std::shared_ptr<const Mesh> LimpBody::bend(const std::vector<SolidPart>& parts, std::size_t index, bool now) const {
+std::shared_ptr<const Mesh> LimpBody::bend(const std::vector<SolidPart>& parts, std::size_t index) const {
   if (version_ == 0 || skins_[index].empty()) return nullptr;
   auto& [made, mesh] = bent_[index];
-  if (mesh && (made == version_ || (!now && moving_ && version_ - made < kStale))) return mesh;
+  if (mesh && (made == version_ || (moving_ && version_ - made < kStale))) return mesh;
   const auto& part = parts[index];
   const auto out = frame(part), back = math::inverse(out);
   std::vector<std::array<Vector3, 4>> moves;  // 조각마다: 물건 기준 점을 옮기는 식 (열 셋과 자리)

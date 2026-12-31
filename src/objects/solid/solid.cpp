@@ -595,7 +595,7 @@ bool Solid::pierced(const std::array<double, 3>& from, const std::array<double, 
     mju_rotVecQuat(own.data(), out, back);
     return own;
   };
-  return limp_->crosses(parts_, inside(from), inside(to));
+  return limp_->crosses(inside(from), inside(to));
 }
 
 void Solid::loosen(Physics& physics, double time) {

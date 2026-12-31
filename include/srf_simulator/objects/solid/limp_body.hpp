@@ -33,8 +33,8 @@ class LimpBody {
   [[nodiscard]] std::vector<double> crush() const;  // m, 조각마다 손이 힘껏 쥐면 한쪽에서 눌리는 깊이: 뭉치는 납작해진다 (attach 뒤에)
   [[nodiscard]] std::pair<std::array<double, 3>, std::array<double, 3>> box() const;       // 지금 모양을 감싼 상자 (물건 기준): 작은 끝 · 큰 끝
   [[nodiscard]] std::size_t cells() const { return cells_.size(); }
-  [[nodiscard]] bool crosses(const std::vector<SolidPart>& parts, const std::array<double, 3>& from, const std::array<double, 3>& to) const;  // 이 선 (물건 기준) 이 보이는 겉을 지나나: 비닐을 뚫은 손끝을 가려낸다
-  [[nodiscard]] std::shared_ptr<const Mesh> bend(const std::vector<SolidPart>& parts, std::size_t part, bool now = false) const;  // 휜 부품. 메시가 아니거나 처음 그대로면 nullptr
+  [[nodiscard]] bool crosses(const std::array<double, 3>& from, const std::array<double, 3>& to) const;  // 이 선 (손가락의 심, 물건 기준) 이 조각의 가운데나 이웃한 두 조각 사이를 지나나: 비닐을 뚫은 손끝을 가려낸다
+  [[nodiscard]] std::shared_ptr<const Mesh> bend(const std::vector<SolidPart>& parts, std::size_t part) const;  // 휜 부품. 메시가 아니거나 처음 그대로면 nullptr
 
  private:
   using Transform = srf_engine::msgs::Transform;

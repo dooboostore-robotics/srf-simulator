@@ -205,7 +205,7 @@ std::vector<int> Physics::grips() const {
 
 namespace {
 constexpr double kHardest = 0.004;  // s, solref: 물리 걸음 (2 ms) 의 두 배. MuJoCo 가 그보다 작게는 안 받는다
-constexpr double kGrip = 45.0;      // N, 손이 힘껏 쥘 때 손가락 하나의 힘: crush 만큼 눌리는 힘
+constexpr double kPressed = 30000.0;  // N/m, crush 까지 다 눌린 것의 단단함 (grip_stiffness 를 안 적었을 때)
 }
 
 void Physics::sync_pairs() {
@@ -248,8 +248,7 @@ void Physics::sync_pairs() {
       if (std::string(mjs_getString(pad->name)).empty()) mjs_setString(pad->name, ("grip_pad_" + std::to_string(geoms_named_++)).c_str()), changed();
       mjsPair& pair = want(pad);
       if (entry.values.grip_friction) pair.friction[0] = pair.friction[1] = *entry.values.grip_friction;
-      const double soft = entry.crush > 0.0 ? kGrip / entry.crush : std::numeric_limits<double>::infinity();
-      if (const double stiffness = std::min(soft, entry.values.grip_stiffness.value_or(soft)); std::isfinite(stiffness)) wanted.back().stiffness = stiffness, wanted.back().crush = stiffness < soft ? 0.0 : entry.crush, pair.solref[0] = kHardest, pair.solref[1] = 1.0;
+      if (entry.values.grip_stiffness || entry.crush > 0.0) wanted.back().stiffness = entry.values.grip_stiffness.value_or(kPressed), wanted.back().crush = entry.crush, pair.solref[0] = kHardest, pair.solref[1] = 1.0;
     }
   }
   // object_physics_ 는 주소 순서라 돌릴 때마다 다르다. 짝의 순서가 바뀌면 푸는 순서도 바뀌어 같은 씨에서 물건이 다른 자리에 멈춘다
