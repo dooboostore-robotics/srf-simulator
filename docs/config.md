@@ -190,6 +190,7 @@ bottle: {extends: package://srf_simulator/objects/pokemon_soda_bottle_soft.yaml,
 - A hand is meant to take the middle: only there are the pieces of a sheet small and tied to all their neighbours. Further out it can open along a slit.
 - A fingertip can still slip through between two pieces, which real film does not allow. `Solid::pierced(from, to)` tells whether a line (the core of the finger) crosses the drawn skin: do not count such a grasp.
 - Pieces are 6 – 8 mm thick, so a hand can lift a few of them by their shape alone: at friction 0.01, 17 of 100 were lifted (72 at 1.0, 42 at 0.6).
+- Known fault: an object drawn lower than 1.5 `cell` (42 mm by default) is covered with one layer of such pieces, so a ball drawn 36 mm high touches the world as if it were 9 mm thick. A higher one touches about 1.3 times as high as it is drawn.
 - Limp objects do not touch each other. A loaded world starts with uncrumpled objects.
 
 ## Several shapes (`one_of`) and `seed`
