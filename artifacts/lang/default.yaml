@@ -96,7 +96,6 @@ translation:
   "srf-simulator.config.static_does_not_use_this": "static does not use this field"
   "srf-simulator.config.static_turns_only_by_yaw": "static turns only by yaw (tilted shapes: pitch of the parts)"
   "srf-simulator.config.takes_0_to_100_m": "takes 0 to 100 m/s² (how hard it pulls down)"
-  "srf-simulator.config.takes_a_length_above_0": "takes a length above 0 (m)"
   "srf-simulator.config.takes_a_length_from_5_mm": "takes a length of 0.005 or more (m)"
   "srf-simulator.config.takes_a_list_of_numbers": "takes a list of numbers like [0.0, 0.3, 0.0]"
   "srf-simulator.config.takes_a_number_above_0": "takes a number above 0 (N/m)"

@@ -96,7 +96,6 @@ translation:
   "srf-simulator.config.static_does_not_use_this": "static 에는 쓰지 않는 칸이다"
   "srf-simulator.config.static_turns_only_by_yaw": "static 은 yaw 로만 돌린다 (기운 모양은 parts 의 pitch)"
   "srf-simulator.config.takes_0_to_100_m": "0 – 100 m/s² 를 적으세요 (아래로 당기는 크기)"
-  "srf-simulator.config.takes_a_length_above_0": "0 보다 큰 길이를 적으세요 (m)"
   "srf-simulator.config.takes_a_length_from_5_mm": "0.005 이상의 길이를 적으세요 (m)"
   "srf-simulator.config.takes_a_list_of_numbers": "수의 목록을 적으세요, [0.0, 0.3, 0.0] 처럼"
   "srf-simulator.config.takes_a_number_above_0": "0 보다 큰 수를 적으세요 (N/m)"
