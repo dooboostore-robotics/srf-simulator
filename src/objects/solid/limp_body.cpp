@@ -22,7 +22,7 @@ constexpr std::size_t kMost = 48;                     // 조각의 수: 이보�
 constexpr double kOutside = 2.6, kLump = 2;         // 조각의 배율: 한 겹의 바깥 · 뭉친 것
 constexpr double kTied = 0.05;                        // m: 한 겹의 가운데에서 이 안의 이웃은 모두 잇는다
 constexpr double kThin = 0.003;                       // m, 조각의 가장 얇은 반 두께
-constexpr double kRound = 0.75;                       // 타원체의 반 높이 / 평균 두께
+constexpr double kFilled = 0.25;                      // 속의 두께 / 그려진 높이: 이보다 차 있으면 뭉치, 아니면 주름진 한 장
 constexpr double kLap = 1.45, kTouch = 1.3;          // 조각이 제 칸보다 큰 배율: 한 겹은 모서리의 틈까지 덮는다
 constexpr int kLimpContype = 32, kLimpConaffinity = kEnvironmentContype | kRobotContype | 8;  // 8 = 눌리는 물건의 속심
 constexpr double kFriction = 0.6;
@@ -123,8 +123,8 @@ void LimpBody::cover(const std::vector<Vector3>& points, const std::vector<std::
     std::array<double, 3> center{}, half{};
     for (std::size_t k = 0; k < 3; ++k) center[k] = (box.low[k] + box.high[k]) / 2, half[k] = (box.high[k] - box.low[k]) / 2;
     if (std::max({half[0], half[1], half[2]}) < 0.18 * cell && boxes.size() > 1) continue;  // 귀퉁이의 부스러기: 이웃 조각이 덮는다
-    const double thick = box.area > 0.0 ? std::abs(box.volume) / (box.area / 2) : 0.0;  // 속의 두께: 한 장은 주름져도 얇고, 뭉치는 높다. 주름의 높이만큼 두껍게 하면 미끄러운 비닐도 걸려 들린다
-    if (sheet_) half = {std::max(half[0] * kLap, kThin), std::max(half[1] * kLap, kThin), std::max(std::min(half[2], kRound * thick), kThin)};
+    const double thick = box.area > 0.0 ? std::abs(box.volume) / (box.area / 2) : 0.0;  // 속의 두께: 한 장은 주름져도 얇다. 한 장의 조각을 주름의 높이만큼 두껍게 하면 미끄러운 비닐도 걸려 들린다
+    if (sheet_) half = {std::max(half[0] * kLap, kThin), std::max(half[1] * kLap, kThin), std::max(thick > kFilled * 2 * half[2] ? half[2] : 0.0, kThin)};
     else for (std::size_t k = 0; k < 3; ++k) half[k] = std::max(half[k] * kTouch, (at[k][1] - at[k][0]) / 4);
     for (std::size_t k = 0; k < 3; ++k) {  // 키운 조각도 그려진 물건 밖으로는 안 나간다: 보이는 만큼 닿는다
       const double low = std::max(center[k] - half[k], all.low[k]), high = std::min(center[k] + half[k], all.high[k]);

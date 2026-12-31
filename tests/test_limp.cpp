@@ -74,6 +74,15 @@ SRF_TEST(limp_touches_as_high_and_wide_as_it_is_drawn) {
     CHECK(std::abs(to[2] - from[2] - height) < 0.0015 && std::abs(from[2]) < 0.001);
     CHECK(std::abs(to[0] - from[0] - 0.07) < 0.002 && std::abs(to[1] - from[1] - 0.07) < 0.002);
   }
+  std::vector<Vec2f> half;
+  for (int i = 0; i <= 36; ++i) half.push_back({0.025 * std::sin(3.14159265 * i / 36.0), -0.016 * std::cos(3.14159265 * i / 36.0)});
+  SolidPart creased;  // 구긴 종이처럼 깊게 주름진 뭉치: 평균 두께는 높이의 반도 안 된다
+  creased.shape = SolidShape::Mesh, creased.mesh = warped(*lathe(half, 72), [](Vec3f p) { const double k = 1.0 + 0.45 * std::sin(160.0 * p[0] + 1.0) * std::sin(190.0 * p[1] + 120.0 * p[2]); return Vec3f{p[0] * k, p[1] * k, p[2] * k}; });
+  double low = 1.0, high = -1.0;
+  for (const auto& p : creased.mesh->positions) low = std::min<double>(low, p[2]), high = std::max<double>(high, p[2]);
+  const auto [least, most] = LimpBody(LimpConfig{}, {creased}).box();
+  std::printf("creased: drawn %.0f mm high, touches %.1f\n", (high - low) * 1e3, (most[2] - least[2]) * 1e3);
+  CHECK(std::abs(most[2] - least[2] - (high - low)) < 0.004);
   SolidPart flat;
   flat.shape = SolidShape::Mesh, flat.mesh = grid_box(0.10, 0.08, 0.0005, 0.005);
   const auto [from, to] = LimpBody(LimpConfig{}, {flat}).box();
