@@ -191,6 +191,7 @@ bottle: {extends: package://srf_simulator/objects/pokemon_soda_bottle_soft.yaml,
 - A fingertip can still slip through between two pieces, which real film does not allow. `Solid::pierced(from, to)` tells whether a line (the core of the finger) crosses the drawn skin: do not count such a grasp.
 - The pieces reach as far as the object is drawn. One layer covers what is lower than 1.5 `cell`: a ball gets pieces as high as it is, but a sheet (told by the volume its mesh encloses) stays 6 mm thin even when it is wrinkled, so its highest wrinkles do not touch. Pieces as high as the wrinkles let a hand lift a sheet at friction 0.01.
 - Of 50 tries on a wrinkled sheet wider than the hand 25 were lifted at friction 1.0, 17 at 0.6, 13 at 0.3 and none at 0.01.
+- A crumpled lump is not squeezed flat: the pieces do not get thinner, so a hand stays open by some centimetres where real film would let it close. Of 360 tries on 15 limp shapes at friction 0.01, 95 were still lifted without a finger through the skin (241 at 0.6). Do not read a lift of a bag as proof that friction holds it.
 - Limp objects do not touch each other. A loaded world starts with uncrumpled objects.
 
 ## Several shapes (`one_of`) and `seed`
