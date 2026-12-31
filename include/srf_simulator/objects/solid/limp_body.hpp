@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <utility>
@@ -46,7 +47,7 @@ class LimpBody {
     std::array<int, 4> cell{};
     std::array<float, 4> share{};
   };
-  void cover(const std::vector<srf_engine::msgs::Vector3>& points, double cell);
+  void cover(const std::vector<srf_engine::msgs::Vector3>& points, const std::vector<std::uint32_t>& triangles, double cell);
   void link();
   [[nodiscard]] std::string name(std::size_t cell) const { return cell == 0 ? body_ : body_ + "_cell_" + std::to_string(cell); }
 

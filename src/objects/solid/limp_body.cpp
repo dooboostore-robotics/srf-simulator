@@ -21,7 +21,8 @@ namespace {
 constexpr std::size_t kMost = 48;                     // 조각의 수: 이보다 많으면 조각을 키운다 (걸음 시간)
 constexpr double kOutside = 2.6, kLump = 2;         // 조각의 배율: 한 겹의 바깥 · 뭉친 것
 constexpr double kTied = 0.05;                        // m: 한 겹의 가운데에서 이 안의 이웃은 모두 잇는다
-constexpr double kThin = 0.003, kPuffed = 0.004;      // m, 한 겹인 조각의 반 두께
+constexpr double kThin = 0.003;                       // m, 조각의 가장 얇은 반 두께
+constexpr double kRound = 0.75;                       // 타원체의 반 높이 / 평균 두께
 constexpr double kLap = 1.45, kTouch = 1.3;          // 조각이 제 칸보다 큰 배율: 한 겹은 모서리의 틈까지 덮는다
 constexpr int kLimpContype = 32, kLimpConaffinity = kEnvironmentContype | kRobotContype | 8;  // 8 = 눌리는 물건의 속심
 constexpr double kFriction = 0.6;
@@ -55,10 +56,15 @@ Vector3 at(const SolidPart& part, const std::array<float, 3>& p) { return math::
 
 LimpBody::LimpBody(const LimpConfig& limp, const std::vector<SolidPart>& parts) : limp_(limp) {
   std::vector<Vector3> points;
-  for (const auto& part : parts) if (bends(part)) for (const auto& p : part.mesh->positions) points.push_back(at(part, p));
+  std::vector<std::uint32_t> triangles;  // points 의 번호 셋씩
+  for (const auto& part : parts) {
+    if (!bends(part)) continue;
+    for (const auto i : part.mesh->indices) triangles.push_back(static_cast<std::uint32_t>(points.size() + i));
+    for (const auto& p : part.mesh->positions) points.push_back(at(part, p));
+  }
   if (points.empty()) throw std::invalid_argument("limp: a visible mesh is needed");
   double cell = limp_.cell;
-  for (cover(points, cell); cells_.size() > kMost; cover(points, cell)) cell *= 1.1;
+  for (cover(points, triangles, cell); cells_.size() > kMost; cover(points, triangles, cell)) cell *= 1.1;
   link();
   for (const auto& part : parts) {
     auto& skin = skins_.emplace_back();
@@ -83,9 +89,10 @@ LimpBody::LimpBody(const LimpConfig& limp, const std::vector<SolidPart>& parts) 
 }
 
 // 메시의 점이 있는 칸마다 조각 하나
-void LimpBody::cover(const std::vector<Vector3>& points, double cell) {
+void LimpBody::cover(const std::vector<Vector3>& points, const std::vector<std::uint32_t>& triangles, double cell) {
   constexpr double kFar = std::numeric_limits<double>::max();
   struct Box {
+    double volume = 0.0, area = 0.0;  // 그 칸의 겉이 감싼 부피 · 위와 아래에서 본 넓이의 합
     std::array<double, 3> low{kFar, kFar, kFar}, high{-kFar, -kFar, -kFar};
     void add(const std::array<double, 3>& p) {
       for (std::size_t k = 0; k < 3; ++k) low[k] = std::min(low[k], p[k]), high[k] = std::max(high[k], p[k]);
@@ -97,19 +104,32 @@ void LimpBody::cover(const std::vector<Vector3>& points, double cell) {
   std::array<std::vector<double>, 3> at;
   for (std::size_t k = 0; k < 3; ++k) at[k] = cuts(all.low[k], all.high[k], sheet_ ? cell : kLump * cell, sheet_);
   std::map<std::array<int, 3>, Box> boxes;
-  for (const auto& p : points) {
-    const std::array<double, 3> one{p.x, p.y, p.z};
+  const auto index_of = [&](const std::array<double, 3>& one) {
     std::array<int, 3> index{};
     for (std::size_t k = 0; k < 3; ++k) index[k] = static_cast<int>(std::upper_bound(at[k].begin() + 1, at[k].end() - 1, one[k]) - at[k].begin()) - 1;
-    boxes[index].add(one);
+    return index;
+  };
+  for (const auto& p : points) boxes[index_of({p.x, p.y, p.z})].add({p.x, p.y, p.z});
+  if (sheet_) for (std::size_t t = 0; t + 2 < triangles.size(); t += 3) {
+    const auto &a = points[triangles[t]], &b = points[triangles[t + 1]], &c = points[triangles[t + 2]];
+    const std::array<double, 3> middle{(a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3, (a.z + b.z + c.z) / 3};
+    const auto box = boxes.find(index_of(middle));
+    if (box == boxes.end()) continue;
+    const double area = ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / 2;
+    box->second.volume += area * (middle[2] - (box->second.low[2] + box->second.high[2]) / 2), box->second.area += std::abs(area);
   }
   cells_.clear();
   for (const auto& [index, box] : boxes) {
     std::array<double, 3> center{}, half{};
     for (std::size_t k = 0; k < 3; ++k) center[k] = (box.low[k] + box.high[k]) / 2, half[k] = (box.high[k] - box.low[k]) / 2;
     if (std::max({half[0], half[1], half[2]}) < 0.18 * cell && boxes.size() > 1) continue;  // 귀퉁이의 부스러기: 이웃 조각이 덮는다
-    if (sheet_) half = {std::max(half[0] * kLap, kThin), std::max(half[1] * kLap, kThin), std::clamp(half[2], kThin, kPuffed)};
+    const double thick = box.area > 0.0 ? std::abs(box.volume) / (box.area / 2) : 0.0;  // 속의 두께: 한 장은 주름져도 얇고, 뭉치는 높다. 주름의 높이만큼 두껍게 하면 미끄러운 비닐도 걸려 들린다
+    if (sheet_) half = {std::max(half[0] * kLap, kThin), std::max(half[1] * kLap, kThin), std::max(std::min(half[2], kRound * thick), kThin)};
     else for (std::size_t k = 0; k < 3; ++k) half[k] = std::max(half[k] * kTouch, (at[k][1] - at[k][0]) / 4);
+    for (std::size_t k = 0; k < 3; ++k) {  // 키운 조각도 그려진 물건 밖으로는 안 나간다: 보이는 만큼 닿는다
+      const double low = std::max(center[k] - half[k], all.low[k]), high = std::min(center[k] + half[k], all.high[k]);
+      if (high - low >= 2 * kThin) center[k] = (low + high) / 2, half[k] = (high - low) / 2;
+    }
     cells_.push_back({{center[0], center[1], center[2]}, {half[0], half[1], half[2]}, {}, index, -1, {}});
   }
 }

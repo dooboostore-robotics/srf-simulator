@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The editor read memory that was already gone when a part was moved or taken off an object with other shapes (`one_of`).
 - A mesh that a URDF uses more than twice with different scales lost its mirroring: the right hand of OpenArm had one finger 12 cm beside its place, in the physics and in the picture.
 - The same world with the same seed did not always end the same: the contact pairs with floor and grippers stood in the order of memory addresses, so a tumbling object could come to rest elsewhere in another run. They stand in the order of their names now.
 - Robots were drawn upright on the floor whatever the physics did: one that leaned or fell over looked as if it stood. They are drawn where their body is.

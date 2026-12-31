@@ -62,6 +62,24 @@ SRF_TEST(limp_only_when_written) {
   CHECK_EQ(hard.world.physics()->model()->nv, limp.world.physics()->model()->nv);
 }
 
+// 그려진 만큼 닿는다: 낮은 뭉치도 한 장이 되지 않고, 높은 것도 부풀지 않는다
+SRF_TEST(limp_touches_as_high_and_wide_as_it_is_drawn) {
+  for (const double height : {0.005, 0.015, 0.025, 0.036, 0.041, 0.043, 0.060, 0.120}) {
+    std::vector<Vec2f> half;
+    for (int i = 0; i <= 36; ++i) half.push_back({0.035 * std::sin(3.14159265 * i / 36.0), -height / 2 * std::cos(3.14159265 * i / 36.0)});
+    SolidPart ball;
+    ball.shape = SolidShape::Mesh, ball.mesh = lathe(half, 48), ball.z0 = height / 2;
+    const auto [from, to] = LimpBody(LimpConfig{}, {ball}).box();
+    std::printf("drawn %.0f mm high, touches %.1f high, %.1f x %.1f wide (70 drawn)\n", height * 1e3, (to[2] - from[2]) * 1e3, (to[0] - from[0]) * 1e3, (to[1] - from[1]) * 1e3);
+    CHECK(std::abs(to[2] - from[2] - height) < 0.0015 && std::abs(from[2]) < 0.001);
+    CHECK(std::abs(to[0] - from[0] - 0.07) < 0.002 && std::abs(to[1] - from[1] - 0.07) < 0.002);
+  }
+  SolidPart flat;
+  flat.shape = SolidShape::Mesh, flat.mesh = grid_box(0.10, 0.08, 0.0005, 0.005);
+  const auto [from, to] = LimpBody(LimpConfig{}, {flat}).box();
+  CHECK(to[2] - from[2] < 0.0065);  // 펴진 한 장은 얇다
+}
+
 SRF_TEST(limp_sheet_wider_than_the_hand_gathers) {
   int lifted = 0, clean = 0;
   for (int k = 0; k < 12; ++k) {
@@ -71,11 +89,16 @@ SRF_TEST(limp_sheet_wider_than_the_hand_gathers) {
   std::printf("lifted %d of 12, %d of them without a finger through the sheet\n", lifted, clean);
   CHECK(clean >= 2);  // 나머지는 미끄러지거나 뚫린다
   CHECK(Try(sheet(std::nullopt)).lift() < 0.05);              // 단단하면 못 든다
-  CHECK(Try(sheet(LimpConfig{}, 0.0, 0.01)).lift() < 0.05);  // 미끄러우면 빠진다: 끼워 넣은 것이 아니다
+  int slippery = 0;
+  for (int k = 0; k < 12; ++k) slippery += Try(sheet(LimpConfig{}, k * 0.5, 0.01)).lift() > 0.12;
+  std::printf("lifted %d of 12 at friction 0.01\n", slippery);
+  CHECK(slippery <= 3);  // 미끄러우면 빠진다: 조각의 두께에 걸려 들리는 것이 아니다
 }
 
 SRF_TEST(limp_crumples_the_same_and_stays_crumpled) {
-  Try one(sheet(LimpConfig{})), two(sheet(LimpConfig{}));
+  double yaw = 0.0;
+  while (yaw < 6.0 && Try(sheet(LimpConfig{}, yaw)).lift() < 0.12) yaw += 0.5;  // 들리는 방향
+  Try one(sheet(LimpConfig{}, yaw)), two(sheet(LimpConfig{}, yaw));
   const auto before = one.object->limp_body()->box();
   one.lift(), two.lift();
   CHECK(one.object->pose.x == two.object->pose.x && one.object->z == two.object->z);

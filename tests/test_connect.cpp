@@ -44,6 +44,14 @@ constexpr const char* kCabinet =
     "    parts:\n      floor: {shape: box, size: [0.3, 0.3, 0.02]}\n      knob: {shape: sphere, radius: 0.02, pose: {x: 0.17}}\n";
 }  // namespace
 
+// 다른 모양 (one_of) 이 스스로 적은 부품은 옮기지 않는다: 그 모양의 칸이 갈 데를 잃는다
+SRF_TEST(a_part_that_a_shape_changes_is_not_taken_off) {
+  const std::string shapes = "one_of: {shape_2: {parts: {leaf: {color: [1, 0, 0]}}}}\n";
+  Bench bench(kCabinet + shapes);
+  CHECK_THROWS_AS(separate(bench.documents, bench.path, {"parts", "leaf"}, JointType::Revolute), std::exception);
+  CHECK(bench.documents.text(bench.path) == kCabinet + shapes);
+}
+
 SRF_TEST(a_part_taken_off_stays_where_it_was_and_gets_a_joint) {
   Bench bench(kCabinet);
   const std::string before = bench.documents.text(bench.path);

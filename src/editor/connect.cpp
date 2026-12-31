@@ -231,7 +231,8 @@ Keys carry(Documents& documents, const std::string& path, const Keys& from, cons
   const Keys above(from.begin(), from.end() - 2);
   if (into == above) return from;
   if (into.size() >= from.size() && std::equal(from.begin(), from.end(), into.begin())) throw Error("srf-simulator.editor.not_into_itself");
-  if (part) for (const auto& [_, shape] : documents.shown(path, above)["one_of"].as_object())
+  const Json object = documents.shown(path, above);
+  if (part) for (const auto& [_, shape] : object["one_of"].as_object())
     if (shape["parts"].contains(from.back())) throw Error("srf-simulator.editor.part_has_other_shapes", from.back().c_str());
   const Json& root = documents.effective(path);
   const Json seen = documents.shown(path, from);
