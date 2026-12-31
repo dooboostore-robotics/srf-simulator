@@ -54,7 +54,8 @@ class Physics {
 
   // 물건의 부딪히는 형상 하나의 물성 (무게 빼고). 바닥 · 패드와의 접촉은 따로 정하고 (MuJoCo 의 geom pair), 물건이 적은 friction (own_friction) 은 나머지 모든 것에도 듣는다
   //   값만 바뀌면 도는 모델에 바로 쓴다. 처음 정할 때는 짝을 만들어야 해서 모델을 다시 만든다: ready 면 아직 정한 값이 없어도 짝을 미리 만들어 둔다 (손 다이얼)
-  void set_object_physics(const std::vector<mjsGeom*>& geoms, const ObjectPhysics& object, bool ready = false, bool own_friction = false, bool pads = true);
+  //   crush: 형상마다 손이 힘껏 쥐면 눌리는 깊이 (m). 처음에는 거의 안 버티고 그 깊이에 다가가면 단단해진다. 0 = 안 눌린다
+  void set_object_physics(const std::vector<mjsGeom*>& geoms, const ObjectPhysics& object, bool ready = false, bool own_friction = false, bool pads = true, const std::vector<double>& crush = {});
   // 움직이지 않는 것 (벽 · 고정 물건) 의 형상: 닿는 모든 것과의 접촉이 이 값을 쓴다. 비우면 MuJoCo 의 기본값
   void set_surface_physics(mjsGeom* geom, const SurfacePhysics& surface);
   void set_gravity(double down);  // m/s², 아래로 당기는 크기
@@ -104,6 +105,7 @@ class Physics {
     bool ready = false;
     double friction = 0.0;  // friction 을 적기 전의 형상 값
     int priority = 0;
+    double crush = 0.0;  // m, 손에 눌리는 깊이
     bool own_friction = false;
     bool pads = true;  // 그리퍼 패드와 닿는 형상인가 (눌리는 물건은 껍질이 닿는다)
   };
@@ -111,7 +113,11 @@ class Physics {
   mjsGeom* floor_ = nullptr;           // 바닥 평면 · 패드 형상 (sync_pairs 가 찾아 둔 것)
   std::vector<mjsGeom*> grip_pads_;
   std::vector<std::pair<std::string, std::string>> pairs_;  // 지금 있는 짝 (형상 이름 둘)
-  std::vector<std::pair<std::string, double>> stiff_;  // 짝의 이름과 grip_stiffness (N/m)
+  struct Stiff {
+    std::string pair;
+    double stiffness, crush;  // N/m · m: 0 이면 깊이와 상관없이 stiffness
+  };
+  std::vector<Stiff> stiff_;
   std::set<std::string> grip_bodies_;
   int geoms_named_ = 0;
   int robots_attached_ = 0;

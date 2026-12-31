@@ -376,7 +376,7 @@ void Solid::apply_physics() {
   }
   ObjectPhysics object = merged(ObjectPhysics{world->ground_physics(), {}, {}}, object_physics_);
   if (jointed() && stiff()) object.torsional_friction.reset(), object.rolling_friction.reset();  // 굳힌 바퀴는 여럿이 디뎌 저절로 안 돈다: 닿는 자리마다 푸는 식이 6 → 3
-  physics.set_object_physics(geoms_, object, config_.has_value(), object_physics_.friction.has_value(), shell_ == nullptr && (!limp_ || limp_->loose()));  // 굳은 조각은 손이 닿기 전에 무르게 된다: 짝이 없어야 모델을 빨리 만든다
+  physics.set_object_physics(geoms_, object, config_.has_value(), object_physics_.friction.has_value(), shell_ == nullptr && (!limp_ || limp_->loose()), limp_ ? limp_->crush() : std::vector<double>{});  // 굳은 조각은 손이 닿기 전에 무르게 된다: 짝이 없어야 모델을 빨리 만든다
   if (shell_) shell_->set_grip(physics, object.grip_friction);
 }
 

@@ -30,6 +30,7 @@ class LimpBody {
   void sync(const Physics& physics);
   void set_loose(bool loose) { loose_ = loose; }  // 떼어 놓은 동안
   [[nodiscard]] bool loose() const { return loose_; }
+  [[nodiscard]] std::vector<double> crush() const;  // m, 조각마다 손이 힘껏 쥐면 한쪽에서 눌리는 깊이: 뭉치는 납작해진다 (attach 뒤에)
   [[nodiscard]] std::pair<std::array<double, 3>, std::array<double, 3>> box() const;       // 지금 모양을 감싼 상자 (물건 기준): 작은 끝 · 큰 끝
   [[nodiscard]] std::size_t cells() const { return cells_.size(); }
   [[nodiscard]] bool crosses(const std::vector<SolidPart>& parts, const std::array<double, 3>& from, const std::array<double, 3>& to) const;  // 이 선 (물건 기준) 이 보이는 겉을 지나나: 비닐을 뚫은 손끝을 가려낸다
@@ -37,11 +38,16 @@ class LimpBody {
 
  private:
   using Transform = srf_engine::msgs::Transform;
+  struct Dent {  // 손가락 하나에 눌린 자리, 조각의 몸 기준. 그림의 겉은 손가락의 면 앞까지 밀린다
+    srf_engine::msgs::Vector3 at, way;  // 손가락의 겉에서 가장 깊은 점 · 밀린 쪽 (길이 1)
+    double deep;                        // m
+  };
   struct Cell {
     srf_engine::msgs::Vector3 at, half, joint;  // 처음 자리 (물건 기준) · 반지름 셋 · 부모와 이어진 점
     std::array<int, 3> index{};  // 몇째 칸
     int parent = -1;
     Transform now;  // 조각의 몸 (원점 = joint) 의 지금 자리, 물건 기준
+    std::vector<Dent> dents;
   };
   struct Skin {
     std::array<int, 4> cell{};
@@ -49,6 +55,7 @@ class LimpBody {
   };
   void cover(const std::vector<srf_engine::msgs::Vector3>& points, const std::vector<std::uint32_t>& triangles, double cell);
   void link();
+  [[nodiscard]] double dented() const;  // m, 눌린 깊이의 합
   [[nodiscard]] std::string name(std::size_t cell) const { return cell == 0 ? body_ : body_ + "_cell_" + std::to_string(cell); }
 
   LimpConfig limp_;
@@ -59,6 +66,7 @@ class LimpBody {
   std::vector<mjsEquality*> ties_;
   std::string body_;
   double cell_mass_ = 0.0;
+  double flat_ = 0.0;                     // m, 손이 다 쥐었을 때 남는 두께
   bool loose_ = false;
   std::vector<Transform> drawn_;  // 지난번 휜 메시를 만든 자리 (비면 처음 그대로)
   std::size_t version_ = 0;

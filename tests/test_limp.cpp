@@ -54,6 +54,27 @@ struct Try {
 
 }  // namespace
 
+SRF_TEST(limp_lump_is_pressed_as_flat_as_what_it_is_made_of) {
+  const auto gap = [](double mass) {  // m, 지름 7 cm 뭉치를 다 쥐었을 때 두 손가락 사이
+    std::vector<Vec2f> half;
+    for (int i = 0; i <= 24; ++i) half.push_back({0.035 * std::sin(3.14159265 * i / 24.0), 0.030 - 0.030 * std::cos(3.14159265 * i / 24.0)});
+    ObjectConfig out = sheet(LimpConfig{});
+    out.physics.mass = mass, out.pose = {0.0, 0.0, 0.003, 0.0, 0.0, 0.0};
+    SolidPart skin, solid;
+    skin.shape = SolidShape::Mesh, skin.collides = false, skin.mesh = lathe(half, 48);
+    solid.a = solid.b = 0.035, solid.height = 0.06, solid.visible = false;
+    out.parts = {{"skin", skin}, {"solid", solid}};
+    Try one(out);
+    one.hand->run(0.30, false, 0.3), one.hand->run(0.012, false, 0.8), one.hand->run(0.012, true, 0.8);
+    const auto [left, right] = one.hand->cores();
+    return right[0][1] - left[0][1] - 0.007;
+  };
+  const double film = gap(0.002), paper = gap(0.02);
+  std::printf("7 cm lump in a closed hand: 2 g leaves %.0f mm, 20 g %.0f mm\n", film * 1e3, paper * 1e3);
+  CHECK(film > 0.0 && film < 0.020);
+  CHECK(paper > 0.045);
+}
+
 SRF_TEST(limp_only_when_written) {
   Try hard(sheet(std::nullopt)), limp(sheet(LimpConfig{}));
   CHECK(hard.object->limp_body() == nullptr);

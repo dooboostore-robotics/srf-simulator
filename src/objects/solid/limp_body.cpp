@@ -26,6 +26,8 @@ constexpr double kFilled = 0.25;                      // 속의 두께 / 그려�
 constexpr double kLap = 1.45, kTouch = 1.3;          // 조각이 제 칸보다 큰 배율: 한 겹은 모서리의 틈까지 덮는다
 constexpr int kLimpContype = 32, kLimpConaffinity = kEnvironmentContype | kRobotContype | 8;  // 8 = 눌리는 물건의 속심
 constexpr double kFriction = 0.6;
+// 구긴 비닐과 종이는 거의 빈 곳이다. 손이 힘껏 쥐면 (35 kPa 쯤) 찬 몫이 kPacked 까지 눌린다: docs/config.md 의 limp
+constexpr double kPacked = 0.1, kDensity = 900.0;  // 부피의 몫 · kg/m³ (비닐 920, 종이 800)
 constexpr std::size_t kStale = 4;                     // 걸음: 움직이는 동안 그림은 이만큼에 한 번만 다시 휜다 (메시 하나에 몇 ms)
 
 double apart(const Vector3& a, const Vector3& b) { return std::hypot(a.x - b.x, a.y - b.y, a.z - b.z); }
@@ -161,6 +163,12 @@ void LimpBody::link() {
 
 std::vector<mjsGeom*> LimpBody::attach(Physics& physics, mjsBody* holder, const std::string& body, double mass) {
   body_ = body, cell_mass_ = mass / static_cast<double>(cells_.size());
+  std::array<double, 3> low{1e9, 1e9, 1e9}, high{-1e9, -1e9, -1e9};
+  for (const auto& cell : cells_) {
+    const std::array<double, 3> center{cell.at.x, cell.at.y, cell.at.z}, half{cell.half.x, cell.half.y, cell.half.z};
+    for (std::size_t k = 0; k < 3; ++k) low[k] = std::min(low[k], center[k] - half[k]), high[k] = std::max(high[k], center[k] + half[k]);
+  }
+  flat_ = mass / kDensity / kPacked / (math::kPi / 4 * std::max(high[0] - low[0], high[1] - low[1]) * (high[2] - low[2]));
   std::vector<mjsGeom*> out;
   std::vector<mjsBody*> bodies{holder};
   const auto place = [](const Transform& t, double* pos, double* quat) {
@@ -203,6 +211,16 @@ std::vector<mjsGeom*> LimpBody::attach(Physics& physics, mjsBody* holder, const 
   return out;
 }
 
+std::vector<double> LimpBody::crush() const {
+  std::vector<double> out;
+  for (const auto& cell : cells_) {
+    std::array<double, 3> thick{2 * cell.half.x, 2 * cell.half.y, 2 * cell.half.z};
+    std::sort(thick.begin(), thick.end());
+    out.push_back(thick[0] > 2.1 * kThin && thick[1] > flat_ ? (thick[1] - flat_) / 2 : 0.0);  // 양쪽에서 반씩. 한 장은 눌릴 것이 없다
+  }
+  return out;
+}
+
 void LimpBody::detach() {
   for (auto* tie : ties_) mjs_delete(tie->element);
   ties_.clear();
@@ -225,16 +243,39 @@ void LimpBody::sync(const Physics& physics) {
   const auto back = math::inverse(*root);
   moving_ = false;
   for (std::size_t i = 1; i < cells_.size(); ++i) if (const auto now = pose(i)) cells_[i].now = math::compose(back, *now);
+  const auto before_dents = dented();
+  std::map<int, std::size_t> cell_of;  // MuJoCo 의 몸 → 조각
+  for (std::size_t i = 0; i < cells_.size(); ++i) cell_of[physics.body(name(i))] = i, cells_[i].dents.clear();
+  const auto grips = physics.grips();
+  for (int c = 0; c < physics.data()->ncon; ++c) {
+    const auto& contact = physics.data()->contact[c];
+    const int one = physics.model()->geom_bodyid[contact.geom[0]], two = physics.model()->geom_bodyid[contact.geom[1]];
+    const bool first = cell_of.count(one) > 0;
+    const auto cell = cell_of.find(first ? one : two);
+    if (contact.dist >= 0.0 || cell == cell_of.end() || std::find(grips.begin(), grips.end(), first ? two : one) == grips.end()) continue;
+    const double side = first ? -1.0 : 1.0, deep = -contact.dist;  // 법선은 첫째에서 둘째로: 조각은 그 반대로 밀린다
+    double way[3], face[3], turned[3], point[3], turn[4];
+    for (int k = 0; k < 3; ++k) way[k] = side * contact.frame[k], face[k] = contact.pos[k] + way[k] * deep / 2 - physics.data()->xpos[3 * cell->first + k];
+    mju_negQuat(turn, physics.data()->xquat + 4 * cell->first), mju_rotVecQuat(turned, way, turn), mju_rotVecQuat(point, face, turn);
+    cells_[cell->second].dents.push_back({{point[0], point[1], point[2]}, {turned[0], turned[1], turned[2]}, deep});
+  }
   const auto moved = [&](std::size_t i) {
     const auto before = drawn_.empty() ? Transform{cells_[i].joint, {0, 0, 0, 1}} : drawn_[i];
     const auto &a = before.rotation, &b = cells_[i].now.rotation;
     return apart(before.translation, cells_[i].now.translation) > 0.0005 || std::abs(a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w) < 0.99998;
   };
   for (std::size_t i = 1; i < cells_.size() && !moving_; ++i) moving_ = moved(i);
+  moving_ = moving_ || std::abs(dented() - before_dents) > 0.0005;
   if (!moving_) return;
   drawn_.clear();
   for (const auto& cell : cells_) drawn_.push_back(cell.now);
   ++version_;
+}
+
+double LimpBody::dented() const {
+  double out = 0.0;
+  for (const auto& cell : cells_) for (const auto& dent : cell.dents) out += dent.deep;
+  return out;
 }
 
 std::pair<std::array<double, 3>, std::array<double, 3>> LimpBody::box() const {
@@ -297,7 +338,17 @@ std::shared_ptr<const Mesh> LimpBody::bend(const std::vector<SolidPart>& parts, 
     }
     const auto turned = [&](const Vector3& v) { return Vector3{m[0].x * v.x + m[1].x * v.y + m[2].x * v.z, m[0].y * v.x + m[1].y * v.y + m[2].y * v.z, m[0].z * v.x + m[1].z * v.y + m[2].z * v.z}; };
     auto p = turned(at(part, bent->positions[i]));
-    p = math::apply(back, Vector3{p.x + m[3].x, p.y + m[3].y, p.z + m[3].z});
+    p = {p.x + m[3].x, p.y + m[3].y, p.z + m[3].z};
+    for (std::size_t k = 0; k < 4; ++k) {
+      const auto& cell = cells_[static_cast<std::size_t>(skin.cell[k])];
+      if (skin.share[k] < 0.05F) continue;  // 먼 조각이 눌린 것은 이 점과 상관없다
+      for (const auto& dent : cell.dents) {
+        const auto face = math::apply(cell.now, dent.at), way = math::rotate(cell.now.rotation, dent.way);
+        const double over = (face.x - p.x) * way.x + (face.y - p.y) * way.y + (face.z - p.z) * way.z;
+        if (over > 0.0) p = {p.x + over * way.x, p.y + over * way.y, p.z + over * way.z};
+      }
+    }
+    p = math::apply(back, p);
     bent->positions[i] = {static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
     if (i >= bent->normals.size()) continue;
     auto& normal = bent->normals[i];

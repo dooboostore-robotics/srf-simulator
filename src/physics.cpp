@@ -114,14 +114,16 @@ void write(const SurfacePhysics& surface, mjsPair& pair) {
 }
 }  // namespace
 
-void Physics::set_object_physics(const std::vector<mjsGeom*>& geoms, const ObjectPhysics& object, bool ready, bool own_friction, bool pads) {
+void Physics::set_object_physics(const std::vector<mjsGeom*>& geoms, const ObjectPhysics& object, bool ready, bool own_friction, bool pads, const std::vector<double>& crush) {
   bool any = false;
-  for (mjsGeom* geom : geoms) {
+  for (std::size_t i = 0; i < geoms.size(); ++i) {
+    mjsGeom* geom = geoms[i];
     std::string name = mjs_getString(geom->name);
     if (object == ObjectPhysics{} && !ready && object_physics_.count(geom) == 0) continue;  // 정한 것이 없으면 모델을 건드리지 않는다 (이름도 안 붙인다)
     if (name.empty()) name = "object_geom_" + std::to_string(geoms_named_++), mjs_setString(geom->name, name.c_str()), changed();
     auto& entry = object_physics_.try_emplace(geom, ObjectValues{{}, false, geom->friction[0], geom->priority}).first->second;
     entry.values = object;
+    entry.crush = i < crush.size() ? crush[i] : 0.0;
     entry.ready = entry.ready || ready;
     entry.own_friction = own_friction, entry.pads = pads;
     // 적은 값은 안 적은 상대를 이기고, 둘 다 적었으면 큰 값이다 (MuJoCo 의 priority). 큰 값 쓰기만으로는 미끄러운 물건을 못 적는다: 안 적은 책상의 값이 더 크다
@@ -203,6 +205,7 @@ std::vector<int> Physics::grips() const {
 
 namespace {
 constexpr double kHardest = 0.004;  // s, solref: 물리 걸음 (2 ms) 의 두 배. MuJoCo 가 그보다 작게는 안 받는다
+constexpr double kGrip = 45.0;      // N, 손이 힘껏 쥘 때 손가락 하나의 힘: crush 만큼 눌리는 힘
 }
 
 void Physics::sync_pairs() {
@@ -210,7 +213,7 @@ void Physics::sync_pairs() {
   struct Wanted {
     std::string a, b;
     mjsPair values;
-    double stiffness = 0.0;
+    double stiffness = 0.0, crush = 0.0;
   };
   if (dirty_) {  // 몸을 떼거나 붙인 뒤: 남아 있는 형상만. 이름 찾기 (mjs_findElement) 는 다시 만들기 전에는 새 이름을 모르므로 쓰지 않는다
     std::set<const mjsGeom*> live;
@@ -233,19 +236,20 @@ void Physics::sync_pairs() {
     mjsGeom plain = *geom;
     plain.friction[0] = entry.friction, plain.priority = entry.priority;
     const auto want = [&](const mjsGeom* other) -> mjsPair& {
-      wanted.push_back({mjs_getString(geom->name), mjs_getString(other->name), {}, 0.0});
+      wanted.push_back({mjs_getString(geom->name), mjs_getString(other->name), {}});
       mjs_defaultPair(&wanted.back().values);
       mix(plain, *other, wanted.back().values);
       return wanted.back().values;
     };
     const SurfacePhysics& surface = entry.values;
     if (floor_ != nullptr && (entry.ready || surface != SurfacePhysics{})) write(surface, want(floor_));
-    if (!entry.pads || (!entry.ready && !entry.values.grip_friction && !entry.values.grip_stiffness && !entry.own_friction)) continue;
+    if (!entry.pads || (!entry.ready && !entry.values.grip_friction && !entry.values.grip_stiffness && !entry.own_friction && entry.crush <= 0.0)) continue;
     for (mjsGeom* pad : grip_pads_) {
       if (std::string(mjs_getString(pad->name)).empty()) mjs_setString(pad->name, ("grip_pad_" + std::to_string(geoms_named_++)).c_str()), changed();
       mjsPair& pair = want(pad);
       if (entry.values.grip_friction) pair.friction[0] = pair.friction[1] = *entry.values.grip_friction;
-      if (entry.values.grip_stiffness) wanted.back().stiffness = *entry.values.grip_stiffness, pair.solref[0] = kHardest, pair.solref[1] = 1.0;
+      const double soft = entry.crush > 0.0 ? kGrip / entry.crush : std::numeric_limits<double>::infinity();
+      if (const double stiffness = std::min(soft, entry.values.grip_stiffness.value_or(soft)); std::isfinite(stiffness)) wanted.back().stiffness = stiffness, wanted.back().crush = stiffness < soft ? 0.0 : entry.crush, pair.solref[0] = kHardest, pair.solref[1] = 1.0;
     }
   }
   // object_physics_ 는 주소 순서라 돌릴 때마다 다르다. 짝의 순서가 바뀌면 푸는 순서도 바뀌어 같은 씨에서 물건이 다른 자리에 멈춘다
@@ -291,17 +295,19 @@ void Physics::sync_pairs() {
     }
   }
   stiff_.clear();
-  for (std::size_t i = 0; i < wanted.size(); ++i) if (wanted[i].stiffness > 0.0) stiff_.emplace_back(kPrefix + std::to_string(i), wanted[i].stiffness);
+  for (std::size_t i = 0; i < wanted.size(); ++i) if (wanted[i].stiffness > 0.0) stiff_.push_back({kPrefix + std::to_string(i), wanted[i].stiffness, wanted[i].crush});
   if (live) stiffen(*model_);
 }
 
 // 닿는 점 하나를 용수철로. MuJoCo 의 접촉력 = 깊이 × 둘이 함께 느끼는 무게 / ((1 − d) × 시간²): 무게는 모델을 만들어야 나오니 거기서 d (solimp) 를 푼다
 void Physics::stiffen(mjModel& model) const {
-  for (const auto& [name, stiffness] : stiff_) {
+  for (const auto& [name, stiffness, crush] : stiff_) {
     const int id = mj_name2id(&model, mjOBJ_PAIR, name.c_str());
     const double give = model.body_invweight0[2 * model.geom_bodyid[model.pair_geom1[id]]] + model.body_invweight0[2 * model.geom_bodyid[model.pair_geom2[id]]];
     const double d = std::clamp(1.0 - 1.0 / (give * stiffness * kHardest * kHardest), mjMINIMP, mjMAXIMP);
-    model.pair_solimp[mjNIMP * id] = model.pair_solimp[mjNIMP * id + 1] = d;
+    double* solimp = model.pair_solimp + mjNIMP * id;
+    solimp[0] = crush > 0.0 ? mjMINIMP : d, solimp[1] = d;
+    if (crush > 0.0) solimp[2] = crush, solimp[3] = 0.5, solimp[4] = 1.0;  // 깊이를 따라 d 가 곧게 는다: 힘은 처음에 거의 없다가 끝에서 가파르다 (구긴 것의 힘 – 두께처럼)
   }
 }
 
