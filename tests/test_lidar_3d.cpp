@@ -86,8 +86,8 @@ SRF_TEST(lidar_3d_casts_against_world_physics) {
   CHECK(last_time > 0.09F && last_time < 0.1F);
 }
 
-// 로봇에 단 라이다는 다른 로봇을 보고, 자기 몸은 안 본다
-SRF_TEST(lidar_3d_sees_other_robots_but_not_the_one_it_is_on) {
+// 로봇에 단 라이다는 제 통만 지나친다: 다른 로봇도, 아래를 보면 자기 상판도 본다
+SRF_TEST(lidar_3d_sees_other_robots_and_its_own_body_but_not_its_housing) {
   using namespace srf_simulator;
   World world;
   world.enable_physics();
@@ -103,10 +103,17 @@ SRF_TEST(lidar_3d_sees_other_robots_but_not_the_one_it_is_on) {
   o.noisy = false;
   o.pattern = Lidar3dOptions::Pattern::Rings;
   o.rings = 1, o.min_elevation_deg = o.max_elevation_deg = 0.0, o.points_per_scan = 360;
+  const int housing = world.physics()->body(own->name_prefix() + "base_scan");
+  const auto at = world.physics()->body_pose(housing);
   SensorPose inside;
-  inside.t = {0.0, 0.0, 0.1};  // 몸 속: 자기 몸을 지나치지 않으면 모두 몸에 맞는다
+  inside.t = {at.x, at.y, at.z};  // 통 속: 통을 지나치지 않으면 모두 통에 맞는다
   RaySnapshot rays(*world.physics());
-  const auto cloud = sensors::lidar_cast(rays, sensors::lidar_pattern(o, 0), {{0.0, inside}}, o, 0.0, 0, world.physics()->body(own->body));
+  const auto cloud = sensors::lidar_cast(rays, sensors::lidar_pattern(o, 0), {{0.0, inside}}, o, 0.0, 0, housing);
   CHECK(cloud.width > 3U);
   for (std::size_t i = 0; i < cloud.width; ++i) CHECK(field(cloud, i, 0) > 1.1F && field(cloud, i, 0) < 1.8F);  // 앞의 로봇만
+
+  o.min_range = 0.02, o.min_elevation_deg = o.max_elevation_deg = -60.0;
+  const auto down = sensors::lidar_cast(rays, sensors::lidar_pattern(o, 0), {{0.0, inside}}, o, 0.0, 0, housing);
+  CHECK(down.width > 300U);
+  for (std::size_t i = 0; i < down.width; ++i) CHECK(field(down, i, 8) > -0.15F);  // 바닥 (17 cm 아래) 이 아니라 제 상판
 }

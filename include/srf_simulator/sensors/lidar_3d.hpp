@@ -30,6 +30,7 @@
 #include "srf_engine/util/i18n/text.hpp"
 #include "srf_engine/msgs.hpp"
 #include "srf_simulator/physics.hpp"
+#include "srf_simulator/robots/wheeled_robot.hpp"
 #include "srf_simulator/runner.hpp"
 #include "srf_simulator/sim_plugin.hpp"
 #include "srf_simulator/world.hpp"
@@ -93,7 +94,7 @@ inline std::vector<LidarRay> lidar_pattern(const Lidar3dOptions& o, std::uint64_
 }
 
 // 광선을 쏴 클라우드를 만든다. poses: (장 시작에서 지난 초, 그때 센서 자세) 시각 순서 — 광선은 자기 시각 이전의 마지막 자세에서 쏜다.
-//   own = 이 라이다를 단 로봇의 몸 (Physics::ray 처럼 그 로봇만 지나친다)
+//   own = 이 라이다의 통 (Physics::ray 처럼 그 몸 하나만 지나친다)
 //   자세 조각마다 한 점에서 여러 광선 (RaySnapshot::rays = mj_multiRay): 사무실 (형상 909 개) 2 만 광선에 mj_ray 되풀이 292 ms → 26 ms (한 스레드, 2026-12-21)
 inline srf_engine::msgs::PointCloud2 lidar_cast(RaySnapshot& world, const std::vector<LidarRay>& rays, const std::vector<std::pair<double, SensorPose>>& poses,
                                                 const Lidar3dOptions& o, double stamp, std::uint64_t scan, int own = -1) {
@@ -195,7 +196,7 @@ class SimulatedLidar3d final : public SimPlugin {
     const double now = world.time();
     if (scan_start_ < 0.0) scan_start_ = now;
     if (now - scan_start_ >= 1.0 / options_.rate_hz - 1e-9) {  // 한 장 끝: 장면 사본과 함께 넘긴다
-      Job job{std::make_shared<RaySnapshot>(*world.physics()), std::move(poses_), scan_start_, robot_->body.empty() ? -1 : world.physics()->body(robot_->body)};
+      Job job{std::make_shared<RaySnapshot>(*world.physics()), std::move(poses_), scan_start_, own(*world.physics())};
       poses_.clear();
       scan_start_ = now;
       {
@@ -206,6 +207,13 @@ class SimulatedLidar3d final : public SimPlugin {
       ready_.notify_one();
     }
     poses_.emplace_back(now - scan_start_, pose_());
+  }
+  // 이 라이다의 통: frame_id 의 링크, 없으면 로봇의 뿌리 몸. 물리 몸이 없는 로봇 (드론 · 손에 든 것) 은 -1
+  [[nodiscard]] int own(const Physics& physics) const {
+    if (robot_->body.empty()) return -1;
+    const auto* wheeled = dynamic_cast<const robots::WheeledRobot*>(robot_);
+    const int link = wheeled != nullptr ? physics.body(wheeled->name_prefix() + options_.frame_id) : -1;
+    return link >= 0 ? link : physics.body(robot_->body);
   }
   [[nodiscard]] bool stopped() {
     std::lock_guard<std::mutex> lock(mutex_);

@@ -513,7 +513,7 @@ void WheeledRobot::sample_scan(double time) {
     sensor_z = p.z;
     for (int i = 0; i < beams; ++i) {  // 광선도 라이다의 면 위에 있다: 기울면 바닥이 보인다
       const auto dir = srf_engine::math::rotate({p.q[1], p.q[2], p.q[3], p.q[0]}, {std::cos(i * inc), std::sin(i * inc), 0.0});
-      hits.push_back(static_cast<float>(physics->ray({p.x, p.y, p.z}, {dir.x, dir.y, dir.z}, {1, 1, 0, 0, 0, 0}, mount)));  // 환경 · 다른 로봇
+      hits.push_back(static_cast<float>(physics->ray({p.x, p.y, p.z}, {dir.x, dir.y, dir.z}, {1, 1, 0, 0, 0, 0}, mount)));  // 환경 · 다른 로봇 · 제 몸 (라이다의 통만 빼고)
     }
   }
   if (hits.empty() && world != nullptr) {

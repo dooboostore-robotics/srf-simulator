@@ -13,6 +13,8 @@
 #include "srf_engine/math.hpp"
 #include "srf_localization/nodes/diff_drive_odometry_node.hpp"
 #include "srf_localization/nodes/ekf_node.hpp"
+#include <mujoco/mujoco.h>
+
 #include "srf_simulator/physics.hpp"
 #include "srf_simulator/config/object_config.hpp"
 #include "srf_simulator/render/scene_source.hpp"
@@ -506,7 +508,7 @@ SRF_TEST(a_robot_can_be_moved_and_tilted_by_hand) {
   CHECK_NEAR(0.0, robot->base_tilt()[1], 0.03);  // 놓으면 바퀴로 내려선다
 }
 
-SRF_TEST(the_lidar_sees_other_robots_but_not_its_own_body) {
+SRF_TEST(the_lidar_sees_other_robots) {
   srf_simulator::World world;
   world.enable_physics();
   const auto add = [&] { return static_cast<srf_simulator::robots::WheeledRobot*>(world.add(std::make_unique<srf_simulator::robots::WheeledRobot>(library_robot("turtlebot3_waffle_pi")))); };
@@ -515,11 +517,43 @@ SRF_TEST(the_lidar_sees_other_robots_but_not_its_own_body) {
   robot->set_scan_callback([&](const auto& m) { scan = m; });
   const auto run = [&](double seconds) { for (int i = 0; i < static_cast<int>(seconds * 100.0); ++i) world.step(0.01); };
   run(0.5);
-  for (const float range : scan.ranges) CHECK(!std::isfinite(range));  // 혼자면 아무것도 없다: 자기 몸은 안 보인다
+  for (const float range : scan.ranges) CHECK(!std::isfinite(range));  // 혼자면 아무것도 없다: 라이다가 맨 위에 있고 제 통은 지나친다
 
   auto* other = add();
   other->move_to({1.5, 0.0, 0.0}, 0.0);  // 앞 1.5 m 에 등을 보이고 섰다
   run(0.5);
   CHECK(scan.ranges[0] > 1.1F && scan.ranges[0] < 1.6F);
   CHECK(!std::isfinite(scan.ranges[90]) && !std::isfinite(scan.ranges[180]) && !std::isfinite(scan.ranges[270]));
+}
+
+// 상판에 기둥 둘: 라이다 앞 20 cm · 옆 8 cm
+class MastRobot final : public srf_simulator::robots::WheeledRobot {
+ public:
+  using WheeledRobot::WheeledRobot;
+
+ protected:
+  void prepare_body(mjSpec* robot) override {
+    for (const auto& [x, y] : {std::pair{0.20, 0.0}, std::pair{0.0, 0.08}}) {
+      auto* mast = mjs_addGeom(mjs_findBody(robot, "base_link"), nullptr);
+      mast->type = mjGEOM_BOX, mast->group = srf_simulator::kRobotGroup, mast->contype = mast->conaffinity = 0, mast->mass = mast->density = 0.0;
+      mast->size[0] = mast->size[1] = 0.02, mast->size[2] = 0.05;
+      mast->pos[0] = -0.064 + x, mast->pos[1] = y, mast->pos[2] = 0.122;  // base_scan 에서
+    }
+  }
+};
+
+SRF_TEST(the_lidar_sees_its_own_body_where_that_is_in_the_way) {
+  srf_simulator::World world;
+  world.enable_physics();
+  auto config = library_robot("turtlebot3_waffle_pi");
+  config.lidar->min_range = 0.12;
+  auto* robot = static_cast<srf_simulator::robots::WheeledRobot*>(world.add(std::make_unique<MastRobot>(config)));
+  srf_engine::msgs::LaserScan scan;
+  robot->set_scan_callback([&](const auto& m) { scan = m; });
+  const auto run = [&](double seconds) { for (int i = 0; i < static_cast<int>(seconds * 100.0); ++i) world.step(0.01); };
+  run(0.5);
+  CHECK_NEAR(0.18, scan.ranges[0], 0.01);       // 앞 20 cm 의 기둥 (두께 4 cm) 에 맞는다
+  CHECK(!std::isfinite(scan.ranges[90]));       // 옆 8 cm 의 기둥: 너무 가까워 못 재고, 그 뒤도 안 보인다
+  CHECK(!std::isfinite(scan.ranges[180]));      // 뒤는 비었다
+  CHECK_NEAR(0.18, robot->state().scan_ranges[0], 0.01);  // 화면에 그리는 점도 같다
 }
