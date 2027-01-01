@@ -3,6 +3,7 @@
 #include <cstring>
 #include <set>
 
+#include "srf_simulator/robots/wheeled_robot.hpp"
 #include "srf_simulator/sensors/lidar_3d.hpp"
 #include "srf_simulator/world.hpp"
 
@@ -83,4 +84,29 @@ SRF_TEST(lidar_3d_casts_against_world_physics) {
   CHECK_NEAR(range_at(still, true) + 0.5, range_at(moved, true), 0.01);  // 장 반 뒤 광선은 0.5 m 서쪽 자리에서 (서쪽 벽이 0.5 m 가깝다)
   const float last_time = field(moved, moved.width - 1, 16);
   CHECK(last_time > 0.09F && last_time < 0.1F);
+}
+
+// 로봇에 단 라이다는 다른 로봇을 보고, 자기 몸은 안 본다
+SRF_TEST(lidar_3d_sees_other_robots_but_not_the_one_it_is_on) {
+  using namespace srf_simulator;
+  World world;
+  world.enable_physics();
+  const auto add = [&](double x) {
+    auto* robot = static_cast<robots::WheeledRobot*>(world.add(std::make_unique<robots::WheeledRobot>(RobotConfig::load("package://srf_simulator/robots/turtlebot3_waffle_pi.yaml", with_simulator_package({})))));
+    robot->move_to({x, 0.0, 0.0}, 0.0);
+    return robot;
+  };
+  const auto* own = add(0.0);
+  add(1.5);
+  for (int i = 0; i < 50; ++i) world.step(0.01);
+  Lidar3dOptions o;
+  o.noisy = false;
+  o.pattern = Lidar3dOptions::Pattern::Rings;
+  o.rings = 1, o.min_elevation_deg = o.max_elevation_deg = 0.0, o.points_per_scan = 360;
+  SensorPose inside;
+  inside.t = {0.0, 0.0, 0.1};  // 몸 속: 자기 몸을 지나치지 않으면 모두 몸에 맞는다
+  RaySnapshot rays(*world.physics());
+  const auto cloud = sensors::lidar_cast(rays, sensors::lidar_pattern(o, 0), {{0.0, inside}}, o, 0.0, 0, world.physics()->body(own->body));
+  CHECK(cloud.width > 3U);
+  for (std::size_t i = 0; i < cloud.width; ++i) CHECK(field(cloud, i, 0) > 1.1F && field(cloud, i, 0) < 1.8F);  // 앞의 로봇만
 }

@@ -93,9 +93,10 @@ inline std::vector<LidarRay> lidar_pattern(const Lidar3dOptions& o, std::uint64_
 }
 
 // 광선을 쏴 클라우드를 만든다. poses: (장 시작에서 지난 초, 그때 센서 자세) 시각 순서 — 광선은 자기 시각 이전의 마지막 자세에서 쏜다.
+//   own = 이 라이다를 단 로봇의 몸 (Physics::ray 처럼 그 로봇만 지나친다)
 //   자세 조각마다 한 점에서 여러 광선 (RaySnapshot::rays = mj_multiRay): 사무실 (형상 909 개) 2 만 광선에 mj_ray 되풀이 292 ms → 26 ms (한 스레드, 2026-12-21)
 inline srf_engine::msgs::PointCloud2 lidar_cast(RaySnapshot& world, const std::vector<LidarRay>& rays, const std::vector<std::pair<double, SensorPose>>& poses,
-                                                const Lidar3dOptions& o, double stamp, std::uint64_t scan) {
+                                                const Lidar3dOptions& o, double stamp, std::uint64_t scan, int own = -1) {
   using srf_engine::msgs::PointField;
   srf_engine::msgs::PointCloud2 cloud;
   cloud.header.stamp = stamp;
@@ -105,7 +106,7 @@ inline srf_engine::msgs::PointCloud2 lidar_cast(RaySnapshot& world, const std::v
   cloud.point_step = 20;
   cloud.is_dense = true;
   if (poses.empty() || rays.empty()) return cloud;
-  constexpr std::array<unsigned char, 6> kGroups{1, 0, 1, 0, 0, 0};  // 환경 (0) · 낮은 턱 (2) — 로봇 몸 (1) 은 뺀다 (points-map-surface 의 라이다와 같다)
+  constexpr std::array<unsigned char, 6> kGroups{1, 1, 1, 0, 0, 0};  // 환경 (0) · 로봇 (1) · 낮은 턱 (2)
   std::mt19937 rng(o.seed ^ static_cast<std::uint32_t>(scan * 7919U));  // 장마다 같은 잡음 (재현)
   std::normal_distribution<double> noise(0.0, o.range_sigma);
   cloud.data.reserve(rays.size() * cloud.point_step);
@@ -120,7 +121,7 @@ inline srf_engine::msgs::PointCloud2 lidar_cast(RaySnapshot& world, const std::v
       const auto& d = rays[i].dir;
       for (int row = 0; row < 3; ++row) dirs.push_back(p.r[row][0] * d[0] + p.r[row][1] * d[1] + p.r[row][2] * d[2]);
     }
-    world.rays(p.t, dirs, kGroups, o.max_range, hits);
+    world.rays(p.t, dirs, kGroups, o.max_range, hits, own);
     for (std::size_t j = 0; j < hits.size(); ++j) {
       const double hit = hits[j];
       if (!(hit >= o.min_range && hit <= o.max_range)) continue;
@@ -153,7 +154,8 @@ class SimulatedLidar3d final : public SimPlugin {
       : SimPlugin({"srf_simulator.lidar_3d", "3D LiDAR (sim)", "1.0", {}}), options_(std::move(options)), pose_(std::move(pose)), on_cloud_(std::move(on_cloud)) {}
   ~SimulatedLidar3d() override { shutdown(); }
 
-  void initialize(SimHost& host, RobotSlot& /*robot*/) override {
+  void initialize(SimHost& host, RobotSlot& robot) override {
+    robot_ = &robot.robot();
     if (host.world().physics() == nullptr) {
       std::fputs(srf_engine::i18n::text("srf-simulator.lidar_3d.srf_simulator_lidar_3d_this").c_str(), stderr);
       return;
@@ -186,13 +188,14 @@ class SimulatedLidar3d final : public SimPlugin {
     std::shared_ptr<RaySnapshot> world;
     std::vector<std::pair<double, SensorPose>> poses;
     double stamp = 0.0;
+    int own = -1;
   };
   void step(World& world) {  // 시뮬레이션 스레드
     if (stopped()) return;
     const double now = world.time();
     if (scan_start_ < 0.0) scan_start_ = now;
     if (now - scan_start_ >= 1.0 / options_.rate_hz - 1e-9) {  // 한 장 끝: 장면 사본과 함께 넘긴다
-      Job job{std::make_shared<RaySnapshot>(*world.physics()), std::move(poses_), scan_start_};
+      Job job{std::make_shared<RaySnapshot>(*world.physics()), std::move(poses_), scan_start_, robot_->body.empty() ? -1 : world.physics()->body(robot_->body)};
       poses_.clear();
       scan_start_ = now;
       {
@@ -222,7 +225,7 @@ class SimulatedLidar3d final : public SimPlugin {
         job_.reset();
       }
       const auto t0 = std::chrono::steady_clock::now();
-      auto cloud = lidar_cast(*job.world, lidar_pattern(options_, scan), job.poses, options_, job.stamp, scan);
+      auto cloud = lidar_cast(*job.world, lidar_pattern(options_, scan), job.poses, options_, job.stamp, scan, job.own);
       const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
       ++scan, sum_ms += ms, ++count;
       std::uint64_t dropped = 0;
@@ -247,6 +250,7 @@ class SimulatedLidar3d final : public SimPlugin {
   Lidar3dOptions options_;
   PoseFn pose_;
   CloudFn on_cloud_;
+  const SimulatorRobot* robot_ = nullptr;               // 이 라이다를 단 로봇
   double scan_start_ = -1.0;                            // 시뮬레이션 스레드만
   std::vector<std::pair<double, SensorPose>> poses_;  // 시뮬레이션 스레드만
   mutable std::mutex mutex_;

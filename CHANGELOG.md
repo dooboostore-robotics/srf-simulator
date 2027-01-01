@@ -28,7 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The editor read memory that was already gone when a part was moved or taken off an object with other shapes (`one_of`).
 - A mesh that a URDF uses more than twice with different scales lost its mirroring: the right hand of OpenArm had one finger 12 cm beside its place, in the physics and in the picture.
 - The same world with the same seed did not always end the same: the contact pairs with floor and grippers stood in the order of memory addresses, so a tumbling object could come to rest elsewhere in another run. They stand in the order of their names now.
-- The lidar of a wheeled robot looked through every other robot in the world. It passes only its own body now (`Physics::ray` takes the body to pass, `own`).
+- Lidars (that of a wheeled robot and the 3D lidar) looked through every other robot in the world. They pass only the robot they are on now (`Physics::ray`, `RaySnapshot::ray` and `rays`, `lidar_cast` take a body of it, `own`).
 - Robots were drawn upright on the floor whatever the physics did: one that leaned or fell over looked as if it stood. They are drawn where their body is.
 - A position motor starts where its joint is placed. It pulled towards 0 for the first step, which threw a standing robot 9 cm up.
 - The provided TurtleBots slipped 3 – 8 % when they turned, as if their wheels stood 290 – 300 mm apart instead of 288: the flat cylinders of the URDF rub over their width. They roll on the middle of the tire now (`shape: ellipsoid` for the wheel links).

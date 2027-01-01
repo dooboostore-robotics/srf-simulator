@@ -22,6 +22,26 @@ double Pose3D::yaw() const {
 namespace {
 // MuJoCo 치명 오류는 기본으로 "Press Enter" 를 띄우고 프로세스를 끝낸다 → 예외로 바꿔 시뮬레이터가 멈추지 않게
 [[noreturn]] void throw_error(const char* message) { throw std::runtime_error(std::string("MuJoCo: ") + message); }
+
+// 이 형상이 own (그 로봇의 어느 몸이든) 과 같은 로봇의 것인가
+bool of_robot(const mjModel* model, int geom, int own) { return own >= 0 && model->body_rootid[model->geom_bodyid[geom]] == model->body_rootid[own]; }
+
+// 첫 형상까지 거리 (없으면 +inf). own 의 로봇은 지나친다
+double first_hit(const mjModel* model, const mjData* data, const double* from, const double* dir, const std::array<unsigned char, 6>& groups, int own) {
+  constexpr double kNone = std::numeric_limits<double>::infinity();
+  if (model == nullptr || data == nullptr) return kNone;
+  double passed = 0.0;  // 자기 몸을 지나온 거리
+  for (int hits = 0; hits < 64; ++hits) {
+    const double at[3] = {from[0] + passed * dir[0], from[1] + passed * dir[1], from[2] + passed * dir[2]};
+    int geom = -1;
+    const mjtNum distance = mj_ray(model, data, at, dir, groups.data(), 1, -1, &geom);
+    if (distance < 0.0) return kNone;
+    passed += distance;
+    if (!of_robot(model, geom, own)) return passed;
+    passed += 1e-4;  // 맞은 면 바로 뒤에서 다시
+  }
+  return kNone;
+}
 }  // namespace
 
 Physics::Physics(double timestep) : timestep_(timestep) {
@@ -494,20 +514,7 @@ void Physics::enable_actuator(const std::string& name, bool enabled) {
 
 double Physics::ray(const std::array<double, 3>& from, const std::array<double, 3>& dir,
                     const std::array<unsigned char, 6>& groups, int own) const {
-  constexpr double kNone = std::numeric_limits<double>::infinity();
-  if (model_ == nullptr) return kNone;
-  const int self = own < 0 ? -1 : model_->body_rootid[own];
-  double passed = 0.0;  // 자기 몸을 지나온 거리
-  for (int hits = 0; hits < 64; ++hits) {
-    const std::array<double, 3> at{from[0] + passed * dir[0], from[1] + passed * dir[1], from[2] + passed * dir[2]};
-    int geom = -1;
-    const mjtNum distance = mj_ray(model_.get(), data_, at.data(), dir.data(), groups.data(), 1, -1, &geom);
-    if (distance < 0.0) return kNone;
-    passed += distance;
-    if (self < 0 || model_->body_rootid[model_->geom_bodyid[geom]] != self) return passed;
-    passed += 1e-4;  // 맞은 면 바로 뒤에서 다시
-  }
-  return kNone;
+  return first_hit(model_.get(), data_, from.data(), dir.data(), groups, own);
 }
 
 }  // namespace srf_simulator
@@ -524,22 +531,22 @@ RaySnapshot::~RaySnapshot() {
   if (data_ != nullptr) mj_deleteData(data_);
 }
 
-double RaySnapshot::ray(const std::array<double, 3>& from, const std::array<double, 3>& dir, const std::array<unsigned char, 6>& groups) const {
-  if (model_ == nullptr || data_ == nullptr) return std::numeric_limits<double>::infinity();
-  int geom = -1;
-  const mjtNum distance = mj_ray(model_.get(), data_, from.data(), dir.data(), groups.data(), 1, -1, &geom);
-  return distance < 0.0 ? std::numeric_limits<double>::infinity() : distance;
+double RaySnapshot::ray(const std::array<double, 3>& from, const std::array<double, 3>& dir, const std::array<unsigned char, 6>& groups, int own) const {
+  return first_hit(model_.get(), data_, from.data(), dir.data(), groups, own);
 }
 
-void RaySnapshot::rays(const std::array<double, 3>& from, const std::vector<double>& dirs, const std::array<unsigned char, 6>& groups, double cutoff, std::vector<double>& out) {
+void RaySnapshot::rays(const std::array<double, 3>& from, const std::vector<double>& dirs, const std::array<unsigned char, 6>& groups, double cutoff, std::vector<double>& out, int own) {
   const int n = static_cast<int>(dirs.size() / 3);
   out.assign(static_cast<std::size_t>(n), std::numeric_limits<double>::infinity());
   if (model_ == nullptr || data_ == nullptr || n == 0) return;
   std::vector<int> geoms(static_cast<std::size_t>(n));
   std::vector<mjtNum> distances(static_cast<std::size_t>(n));
   mj_multiRay(model_.get(), data_, from.data(), dirs.data(), groups.data(), 1, -1, geoms.data(), distances.data(), n, cutoff);
-  for (int i = 0; i < n; ++i)
-    if (distances[static_cast<std::size_t>(i)] >= 0.0) out[static_cast<std::size_t>(i)] = distances[static_cast<std::size_t>(i)];
+  for (std::size_t i = 0; i < out.size(); ++i) {
+    if (distances[i] < 0.0) continue;
+    out[i] = of_robot(model_.get(), geoms[i], own) ? first_hit(model_.get(), data_, from.data(), &dirs[3 * i], groups, own) : distances[i];
+    if (out[i] > cutoff) out[i] = std::numeric_limits<double>::infinity();
+  }
 }
 
 }  // namespace srf_simulator

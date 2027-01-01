@@ -133,10 +133,10 @@ class RaySnapshot {
   RaySnapshot(const RaySnapshot&) = delete;
   RaySnapshot& operator=(const RaySnapshot&) = delete;
 
-  [[nodiscard]] double ray(const std::array<double, 3>& from, const std::array<double, 3>& dir, const std::array<unsigned char, 6>& groups) const;
+  [[nodiscard]] double ray(const std::array<double, 3>& from, const std::array<double, 3>& dir, const std::array<unsigned char, 6>& groups, int own = -1) const;
   // 한 점에서 여러 광선 (mj_multiRay — 형상마다 한 번 거르니 ray 를 되풀이하는 것보다 빠르다): dirs = 광선마다 x · y · z (단위 벡터), out = 거리 (cutoff 너머 · 없음은 +inf).
   //   사본의 작업 메모리를 쓴다 — 한 사본을 여러 스레드가 동시에 부르면 안 된다 (ray 는 된다)
-  void rays(const std::array<double, 3>& from, const std::vector<double>& dirs, const std::array<unsigned char, 6>& groups, double cutoff, std::vector<double>& out);
+  void rays(const std::array<double, 3>& from, const std::vector<double>& dirs, const std::array<unsigned char, 6>& groups, double cutoff, std::vector<double>& out, int own = -1);
 
  private:
   std::shared_ptr<const mjModel> model_;
