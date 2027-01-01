@@ -505,3 +505,21 @@ SRF_TEST(a_robot_can_be_moved_and_tilted_by_hand) {
   run(1.5);
   CHECK_NEAR(0.0, robot->base_tilt()[1], 0.03);  // 놓으면 바퀴로 내려선다
 }
+
+SRF_TEST(the_lidar_sees_other_robots_but_not_its_own_body) {
+  srf_simulator::World world;
+  world.enable_physics();
+  const auto add = [&] { return static_cast<srf_simulator::robots::WheeledRobot*>(world.add(std::make_unique<srf_simulator::robots::WheeledRobot>(library_robot("turtlebot3_waffle_pi")))); };
+  auto* robot = add();
+  srf_engine::msgs::LaserScan scan;
+  robot->set_scan_callback([&](const auto& m) { scan = m; });
+  const auto run = [&](double seconds) { for (int i = 0; i < static_cast<int>(seconds * 100.0); ++i) world.step(0.01); };
+  run(0.5);
+  for (const float range : scan.ranges) CHECK(!std::isfinite(range));  // 혼자면 아무것도 없다: 자기 몸은 안 보인다
+
+  auto* other = add();
+  other->move_to({1.5, 0.0, 0.0}, 0.0);  // 앞 1.5 m 에 등을 보이고 섰다
+  run(0.5);
+  CHECK(scan.ranges[0] > 1.1F && scan.ranges[0] < 1.6F);
+  CHECK(!std::isfinite(scan.ranges[90]) && !std::isfinite(scan.ranges[180]) && !std::isfinite(scan.ranges[270]));
+}
